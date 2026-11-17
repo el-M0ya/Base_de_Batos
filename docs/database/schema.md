@@ -123,6 +123,9 @@ The following constraints are present directly in scripts 001–005:
 | `contains` | `chk_contains_repetitions` | Repetitions is positive |
 | `contains` | `chk_contains_rest_time` | Rest time is zero or greater |
 | `routine` | `chk_routine_status` | Status is one of `DRAFT`, `PENDING_REVIEW`, `APPROVED`, `REJECTED`, `REPLACED` (updated by 012) |
+| `session` | `uq_session_assignment_date` | One session per assignment and calendar date |
+| `session` | `chk_session_intensity_perceived_range` | Optional stored intensity is a value from 1 to 10 |
+| `session` | `chk_session_time_range` | End time is equal to or later than start time |
 | `routine_structure` | `chk_routine_structure_json_object` | `structure_json` must be a JSON object |
 | `validate` | Primary key | `id_validation` |
 | `assignment` | Primary key | `id_assignment` |
@@ -166,6 +169,8 @@ Script 006 uses the physical table and column names declared in scripts 001–00
 | Session uniqueness | `(id_assignment, fecha_sesion)` | Enforces one session per assignment and date. |
 | Assignment/session dates and times | `fecha_fin`, `fecha_asignacion`, `hora_inicio`, `hora_fin`, `fecha_sesion` | Temporal checks use the declared names. |
 | Routine indexes | `routine.status`; `parameters_routine.intensity_level` | Indexes point to the physical status and intensity columns. |
+
+Script 014 adds a trigger that rejects a session date earlier than its assignment date. The session keeps the client identity through its assignment rather than duplicating it.
 
 Additional semantic conflicts:
 

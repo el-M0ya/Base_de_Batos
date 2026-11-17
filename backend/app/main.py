@@ -23,6 +23,7 @@ from app.adapters.routers.informational_reports import (
 from app.adapters.routers.muscle_groups import router as muscle_groups_router
 from app.adapters.routers.sites import router as sites_router
 from app.adapters.routers.training_programs import router as training_programs_router
+from app.adapters.routers.training_sessions import router as training_sessions_router
 from app.adapters.dependencies import get_user_router
 from app.adapters.routers.routine_replacements import router as routine_replacements_router
 from app.adapters.routers.routine_reviews import router as routine_reviews_router
@@ -79,6 +80,7 @@ def create_app() -> FastAPI:
     application.include_router(routine_replacements_router, prefix="/api/v1")
     application.include_router(routine_reviews_router, prefix="/api/v1")
     application.include_router(routines_router, prefix="/api/v1")
+    application.include_router(training_sessions_router, prefix="/api/v1")
 
     @application.get("/health", tags=["Health Check"])
     async def health_check() -> dict[str, str]:
