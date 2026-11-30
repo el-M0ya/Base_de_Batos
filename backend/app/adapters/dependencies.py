@@ -20,6 +20,10 @@ from app.application.dto.auth_dto import UserSessionDTO
 from app.application.exceptions import InvalidInput, InvalidToken
 from app.application.ports.password_hasher import PasswordHasher
 from app.application.ports.token_service import TokenService
+from app.application.ports.informational_performance_reports import (
+    InformationalPerformanceReportsQuery,
+)
+from app.application.ports.informational_reports import InformationalReportsQuery
 from app.application.services.muscle_group_resolver import MuscleGroupResolver
 from app.application.services.user_session_service import UserSessionService
 from app.application.use_cases.authenticate_user import AuthenticateUserUseCase
@@ -50,6 +54,9 @@ from app.application.use_cases.resolve_session import ResolveSessionUseCase
 from app.application.use_cases.reclassify_exercise import ReclassifyExerciseUseCase
 from app.application.use_cases.generate_routine import GenerateRoutineUseCase
 from app.application.use_cases.get_routine import GetRoutineUseCase
+from app.application.use_cases.get_informational_reports import (
+    GetInformationalReportsUseCase,
+)
 from app.application.use_cases.replace_routine import ReplaceRoutineUseCase
 from app.application.use_cases.set_training_program_muscle_groups import (
     SetTrainingProgramMuscleGroupsUseCase,
@@ -97,6 +104,12 @@ from app.infrastructure.persistence.repositories.routine_repository_sql import (
 from app.infrastructure.persistence.repositories.routine_consultation_repository_sql import (
     RoutineConsultationRepositorySql,
 )
+from app.infrastructure.persistence.queries.informational_performance_reports_sql import (
+    InformationalPerformanceReportsSql,
+)
+from app.infrastructure.persistence.queries.informational_reports_sql import (
+    InformationalReportsSql,
+)
 from app.infrastructure.persistence.transaction import PsqlTransactionManager
 from app.infrastructure.security.jwt_token_service import JwtTokenService
 from app.infrastructure.security.password_hasher_bcrypt import BcryptPasswordHasher
@@ -114,6 +127,30 @@ async def get_transaction_manager() -> AsyncGenerator[PsqlTransactionManager, No
     tm = PsqlTransactionManager()
     async with tm:
         yield tm
+
+
+def get_informational_reports_query(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> InformationalReportsQuery:
+    """Build the read adapter for REP-01 through REP-03."""
+    return InformationalReportsSql(tm)
+
+
+def get_informational_performance_reports_query(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> InformationalPerformanceReportsQuery:
+    """Build the read adapter for REP-04 through REP-06."""
+    return InformationalPerformanceReportsSql(tm)
+
+
+def get_informational_reports_use_case(
+    reports: InformationalReportsQuery = Depends(get_informational_reports_query),
+    performance_reports: InformationalPerformanceReportsQuery = Depends(
+        get_informational_performance_reports_query
+    ),
+) -> GetInformationalReportsUseCase:
+    """Build the report use case over request-scoped read adapters."""
+    return GetInformationalReportsUseCase(reports, performance_reports)
 
 
 # ---------------------------------------------------------------------------

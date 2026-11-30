@@ -16,6 +16,9 @@ from app.adapters.routers.enrolments import router as enrolments_router
 from app.adapters.routers.exercises import (
     router as exercise_reclassification_router,
 )
+from app.adapters.routers.informational_reports import (
+    router as informational_reports_router,
+)
 from app.adapters.routers.muscle_groups import router as muscle_groups_router
 from app.adapters.routers.sites import router as sites_router
 from app.adapters.routers.training_programs import router as training_programs_router
@@ -65,6 +68,7 @@ def create_app() -> FastAPI:
     application.include_router(enrolments_router, prefix="/api/v1")
     application.include_router(exercises_router, prefix="/api/v1")
     application.include_router(exercise_reclassification_router, prefix="/api/v1")
+    application.include_router(informational_reports_router, prefix="/api/v1")
     application.include_router(catalogs_router, prefix="/api/v1")
     application.include_router(muscle_groups_router, prefix="/api/v1")
     application.include_router(training_programs_router, prefix="/api/v1")
