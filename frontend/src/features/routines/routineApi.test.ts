@@ -190,4 +190,30 @@ describe('routineApi', () => {
 
     await expect(routineApi.getById(41)).rejects.toBe(error);
   });
+
+  it('rejects unexpected structure block types rather than returning an undefined block', async () => {
+    get.mockResolvedValueOnce({
+      id_routine: 41,
+      id_workout_program: 12,
+      id_trainer_creator: 7,
+      creation_date: '2026-03-01',
+      status: 'APPROVED',
+      parameters: {
+        total_exercises: 0,
+        intensity_level: 'LOW',
+        cardio_ratio: '0',
+        strength_ratio: '0',
+        flexibility_ratio: '0',
+        covered_muscle_group_ids: [],
+      },
+      composition: [],
+      structure: {
+        blocks: [{ block_type: 'UNEXPECTED', order: 1, children: [] }],
+      },
+    });
+
+    await expect(routineApi.getById(41)).rejects.toThrow(
+      'La respuesta de rutinas contiene un tipo de bloque no reconocido.',
+    );
+  });
 });

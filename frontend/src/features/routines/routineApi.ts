@@ -41,7 +41,7 @@ interface RawRoutineComposition {
 }
 
 interface RawRoutineBlock {
-  block_type: RoutineBlock['blockType'];
+  block_type: string;
   order: number;
   children: RawRoutineBlock[];
   id_exercise?: EntityId;
@@ -178,6 +178,8 @@ function mapBlock(raw: RawRoutineBlock): RoutineBlock {
         durationSeconds: raw.duration_seconds,
         ...(raw.rest_seconds === undefined ? {} : { restSeconds: raw.rest_seconds }),
       };
+    default:
+      throw new Error('La respuesta de rutinas contiene un tipo de bloque no reconocido.');
   }
 }
 
