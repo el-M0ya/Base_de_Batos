@@ -109,3 +109,48 @@
   background: #513490;
   color: #e9ddff;
 }
+
+.provenanceCard {
+  padding: 1rem;
+  border: 1px solid #3a2f57;
+  border-radius: 0.5rem;
+  background: #1c1530;
+  margin-bottom: 1rem;
+}
+
+.provenanceCard h2 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #a9a3bf;
+}
+
+.provenanceRow {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.provenanceItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #3a2f57;
+  border-radius: 0.5rem;
+  background: #130e1f;
+}
+
+.provenanceLabel {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #a9a3bf;
+}
+
+.provenanceValue {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #f4f1fb;
+}

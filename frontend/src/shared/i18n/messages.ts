@@ -166,6 +166,7 @@ export const messages = {
     home: 'Inicio',
     exercises: 'Ejercicios',
     routines: 'Rutinas',
+    myRoutines: 'Mis Rutinas',
     reports: 'Informes',
     users: 'Usuarios',
     sites: 'Sedes',
@@ -407,6 +408,11 @@ export const messages = {
     errors: {
       loadFailed: 'No se pudo cargar la rutina.',
       notFound: 'La rutina solicitada no existe.',
+    },
+    resubmit: {
+      button: 'Reenviar para revisión',
+      confirm: 'Confirmar reenvío',
+      cancel: 'Cancelar',
     },
   },
   routineReview: {

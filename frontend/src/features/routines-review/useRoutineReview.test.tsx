@@ -10,6 +10,7 @@ import {
   useRoutineValidations,
   useReviewRoutine,
   useReplaceRoutine,
+  useResubmitRoutine,
 } from './useRoutineReview';
 import type { RoutineSummary } from '../../shared/types/routine';
 
@@ -27,6 +28,7 @@ const createMockApi = (overrides: Partial<RoutineApi>): RoutineApi => ({
   reviewRoutine: vi.fn(),
   replaceRoutine: vi.fn(),
   listValidations: vi.fn(),
+  resubmitRoutine: vi.fn(),
   ...overrides,
 });
 
@@ -170,6 +172,33 @@ describe('useReplaceRoutine', () => {
       totalExercises: 8,
       targetIntensity: 'MEDIO',
       exerciseTypeProportions: { fuerza: 60, cardio: 20, flexibilidad: 20 },
+    });
+    expect(result.current.isPending).toBe(false);
+  });
+});
+
+describe('useResubmitRoutine', () => {
+  it('resubmits a rejected routine for new review', async () => {
+    const output = {
+      idRoutine: 1004,
+      status: 'PENDING_REVIEW',
+    };
+    mocks.getRoutineApi.mockReturnValue(
+      createMockApi({ resubmitRoutine: vi.fn().mockResolvedValue(output) }),
+    );
+
+    const { result } = renderHook(() => useResubmitRoutine(), {
+      wrapper: createWrapper(),
+    });
+
+    await result.current.mutateAsync({
+      id: 1004,
+      input: { id: 1004, observations: '' },
+    });
+
+    expect(mocks.getRoutineApi().resubmitRoutine).toHaveBeenCalledWith(1004, {
+      id: 1004,
+      observations: '',
     });
     expect(result.current.isPending).toBe(false);
   });

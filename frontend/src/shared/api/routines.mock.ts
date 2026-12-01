@@ -2,6 +2,8 @@ import { ApiError } from './apiError';
 import type {
   ReplaceRoutineInput,
   ReplaceRoutineOutput,
+  ResubmitRoutineInput,
+  ResubmitRoutineOutput,
   ReviewRoutineInput,
   ReviewRoutineOutput,
   Routine,
@@ -109,6 +111,44 @@ const validations1001: RoutineValidation[] = [
   },
 ];
 
+/** Demo routine rejected by the reviewer, used to test resubmission by the creator. */
+const routine1004: Routine = {
+  id: 1004,
+  idWorkoutProgram: 2,
+  idTrainerCreator: 10,
+  creationDate: '2026-11-20',
+  status: 'REJECTED',
+  parameters: {
+    totalExercises: 6,
+    intensityLevel: 'MEDIO',
+    strengthRatio: 50,
+    cardioRatio: 30,
+    flexibilityRatio: 20,
+    coveredMuscleGroupIds: [2, 3],
+  },
+  composition: [
+    { idExercise: 5, executionOrder: 1, sets: 3, repetitions: 10, restSeconds: 90 },
+    { idExercise: 6, executionOrder: 2, sets: 3, repetitions: 12, restSeconds: 60 },
+  ],
+  structure: {
+    blocks: [
+      { type: 'warmup', order: 1, durationMin: 5 },
+      { type: 'circuit', order: 2, rounds: 2, blocks: [] },
+    ],
+  },
+};
+
+const validations1004: RoutineValidation[] = [
+  {
+    id: 5004,
+    idRoutine: 1004,
+    idReviewer: 20,
+    decision: 'REJECTED',
+    validationDate: '2026-11-22',
+    observations: 'La intensidad de cardio es demasiado alta para este perfil.',
+  },
+];
+
 /** Mutable replacement counter so the mock behaves statefully. */
 let replacementCounter = 0;
 
@@ -119,6 +159,7 @@ export const routineApiMock: {
   reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput>;
   replaceRoutine(id: number, input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput>;
   listValidations(id: number): Promise<RoutineValidation[]>;
+  resubmitRoutine(id: number, input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput>;
 } = {
   /** Returns the deterministic pending-review list. */
   async listPending(): Promise<RoutineSummary[]> {
@@ -128,6 +169,7 @@ export const routineApiMock: {
   /** Returns the demo routine detail for known ids, 404 otherwise. */
   async getRoutine(id: number): Promise<Routine> {
     if (id === 1001) return resolve(routine1001);
+    if (id === 1004) return resolve(routine1004);
     throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
   },
 
@@ -181,9 +223,22 @@ export const routineApiMock: {
 
   /** Returns the demo validation history for routine 1001. */
   async listValidations(id: number): Promise<RoutineValidation[]> {
-    if (id !== 1001) {
+    if (id === 1001) return resolve(validations1001);
+    if (id === 1004) return resolve(validations1004);
+    throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+  },
+
+  /** Resubmits a rejected routine for a new review cycle. */
+  async resubmitRoutine(
+    id: number,
+    _input: ResubmitRoutineInput,
+  ): Promise<ResubmitRoutineOutput> {
+    if (id !== 1004) {
       throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
     }
-    return resolve(validations1001);
+    return {
+      idRoutine: id,
+      status: 'PENDING_REVIEW',
+    };
   },
 };

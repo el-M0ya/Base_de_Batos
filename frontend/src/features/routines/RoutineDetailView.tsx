@@ -3,7 +3,9 @@ import { EmptyState } from '../../shared/components/EmptyState';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { messages } from '../../shared/i18n/messages';
 import type { Routine } from '../../shared/types/routine';
+import type { RoutineValidation } from '../../shared/types/routine';
 import { ROUTINE_STATUS_LABEL } from '../../shared/types/routine';
+import { RoutineValidationHistory } from './RoutineValidationHistory';
 import styles from './RoutineDetailView.module.css';
 
 const t = messages.routines;
@@ -16,6 +18,8 @@ export interface RoutineDetailViewProps {
   loading: boolean;
   /** Error message if loading failed. */
   error: Error | null;
+  /** Validation history of the routine (RF-25). */
+  validations?: RoutineValidation[];
 }
 
 /** Renders a complete routine: parameters, composition, JSONB blocks, validations. */
@@ -23,11 +27,15 @@ export function RoutineDetailView({
   routine,
   loading,
   error,
+  validations = [],
 }: RoutineDetailViewProps) {
   if (loading) return <LoadingState />;
   if (error !== null) return <Alert>{error.message}</Alert>;
   if (routine === null)
     return <EmptyState title={t.errors.notFound} description={t.errors.loadFailed} />;
+
+  const hasOrigin = routine.idRoutineOrigin !== undefined;
+  const hasSuccessor = routine.idSuccessorRoutine !== undefined;
 
   return (
     <section className={styles.view} aria-labelledby="routine-detail-title">
@@ -35,6 +43,26 @@ export function RoutineDetailView({
         <h1 id="routine-detail-title">{t.detail.title}</h1>
         <span className={styles.badge}>{ROUTINE_STATUS_LABEL[routine.status]}</span>
       </div>
+
+      {(hasOrigin || hasSuccessor) && (
+        <div className={styles.provenanceCard}>
+          <h2>{t.detail.origin}</h2>
+          <div className={styles.provenanceRow}>
+            {hasOrigin && (
+              <div className={styles.provenanceItem}>
+                <span className={styles.provenanceLabel}>{t.detail.origin}</span>
+                <span className={styles.provenanceValue}>#{routine.idRoutineOrigin}</span>
+              </div>
+            )}
+            {hasSuccessor && (
+              <div className={styles.provenanceItem}>
+                <span className={styles.provenanceLabel}>{t.detail.successor}</span>
+                <span className={styles.provenanceValue}>#{routine.idSuccessorRoutine}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className={styles.grid}>
         <div className={styles.card}>
@@ -117,6 +145,8 @@ export function RoutineDetailView({
           </div>
         </div>
       </div>
+
+      <RoutineValidationHistory validations={validations} />
     </section>
   );
 }

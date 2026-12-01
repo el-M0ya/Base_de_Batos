@@ -210,6 +210,10 @@ export interface Routine {
   composition: RoutineCompositionEntry[];
   /** Estructura variable de bloques (JSONB). */
   structure: RoutineStructure;
+  /** Identificador de la rutina de origen, si esta rutina fue generada tras una revisión (R11, RF-27). */
+  idRoutineOrigin?: number;
+  /** Identificador de la rutina sucesora generada tras sustituir esta rutina (R11, RF-27). */
+  idSuccessorRoutine?: number;
 }
 
 /**
@@ -358,4 +362,34 @@ export interface ReplaceRoutineOutput {
   successorStatus: RoutineStatus;
   /** Fecha de creación de la sucesora. */
   creationDate: string;
+}
+
+// ---------------------------------------------------------------------------
+// Reenvío de rutina rechazada para nueva revisión
+// ---------------------------------------------------------------------------
+
+/**
+ * Datos para reenviar una rutina rechazada a revisión.
+ *
+ * @remarks
+ * Cuando un entrenador creador tiene una rutina en estado `REJECTED`,
+ * puede solicitar que vuelva a `PENDING_REVIEW` para ser revisada de nuevo.
+ * Esto corresponde al ciclo de vida del patrón State donde una rutina
+ * rechazada puede volver a pendiente de revisión.
+ */
+export interface ResubmitRoutineInput {
+  /** Identificador de la rutina a reenviar. */
+  id: number;
+  /** Observaciones opcionales del creador al reenviar. */
+  observations?: string;
+}
+
+/**
+ * Respuesta de un reenvío de rutina a revisión.
+ */
+export interface ResubmitRoutineOutput {
+  /** Identificador de la rutina reenviada. */
+  idRoutine: number;
+  /** Nuevo estado de la rutina (debe ser PENDING_REVIEW). */
+  status: RoutineStatus;
 }

@@ -22,6 +22,7 @@ const createMockApi = (overrides: Partial<RoutineApi>): RoutineApi => ({
   reviewRoutine: vi.fn(),
   replaceRoutine: vi.fn(),
   listValidations: vi.fn(),
+  resubmitRoutine: vi.fn(),
   ...overrides,
 });
 

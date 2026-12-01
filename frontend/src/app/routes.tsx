@@ -27,6 +27,7 @@ import { ReportsIndexPage } from '../features/reports/ReportsIndexPage';
 import { ReportContainer } from '../features/reports/components/ReportContainer';
 import { RoutinesPage } from '../features/routines/RoutinesPage';
 import { RoutineDetailPage } from '../features/routines/RoutineDetailPage';
+import { RoutineCreatorPage } from '../features/routines/RoutineCreatorPage';
 import { RoutineReviewPage } from '../features/routines-review/RoutineReviewPage';
 
 /**
@@ -100,6 +101,14 @@ export const routes: RouteDefinition[] = [
     label: messages.routineReview.title,
     roles: ['trainer'],
     capabilities: ['can_validate'],
+  },
+  {
+    // Creator's own routines; trainers can view and resubmit their rejected routines.
+    path: '/routines/creator',
+    element: RoutineCreatorPage,
+    label: messages.nav.myRoutines,
+    roles: ['trainer'],
+    capabilities: ['can_generate'],
   },
   {
     path: '/reports',

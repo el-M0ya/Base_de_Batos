@@ -2,6 +2,8 @@ import { httpClient } from './httpClient';
 import type {
   ReplaceRoutineInput,
   ReplaceRoutineOutput,
+  ResubmitRoutineInput,
+  ResubmitRoutineOutput,
   ReviewRoutineInput,
   ReviewRoutineOutput,
   Routine,
@@ -40,6 +42,11 @@ export interface RoutineApi {
   ): Promise<ReplaceRoutineOutput>;
   /** Retrieves the validation history of a routine. */
   listValidations(id: number): Promise<RoutineValidation[]>;
+  /** Resubmits a rejected routine for a new review cycle. */
+  resubmitRoutine(
+    id: number,
+    input: ResubmitRoutineInput,
+  ): Promise<ResubmitRoutineOutput>;
 }
 
 /** Raw shape returned by the pending-review endpoint. */
@@ -288,5 +295,19 @@ export const routineApi: RoutineApi = {
       `${ROUTINES_ENDPOINT}/${id}/validations`,
     );
     return records.map(mapValidation);
+  },
+
+  /** Resubmits a rejected routine for a new review cycle. */
+  async resubmitRoutine(
+    id: number,
+    input: ResubmitRoutineInput,
+  ): Promise<ResubmitRoutineOutput> {
+    const raw = await httpClient.post<ResubmitRoutineOutput>(
+      `${ROUTINES_ENDPOINT}/${id}/resubmit`,
+      {
+        ...(input.observations !== undefined ? { observations: input.observations } : {}),
+      },
+    );
+    return raw;
   },
 };
