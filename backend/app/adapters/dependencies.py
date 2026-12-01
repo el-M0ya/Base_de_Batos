@@ -39,9 +39,11 @@ from app.application.use_cases.get_training_program import (
     GetTrainingProgramUseCase,
 )
 from app.application.use_cases.list_muscle_groups import ListMuscleGroupsUseCase
+from app.application.use_cases.list_pending_reviews import ListPendingReviewsUseCase
 from app.application.use_cases.list_routines_for_trainer import (
     ListRoutinesForTrainerUseCase,
 )
+from app.application.use_cases.review_routine import ReviewRoutineUseCase
 from app.application.use_cases.list_sites import ListSitesUseCase
 from app.application.use_cases.list_training_programs import (
     ListTrainingProgramsUseCase,
@@ -491,36 +493,20 @@ def get_get_routine_use_case(
     return GetRoutineUseCase(routines, authorisations)
 
 
-def get_enrolment_repository(
-    tm: PsqlTransactionManager = Depends(get_transaction_manager),
-) -> EnrolmentRepositorySql:
-    """Yield an enrolment repository bound to the request transaction."""
-    return EnrolmentRepositorySql(tm.connection())
-
-
-def get_assignment_repository(
-    tm: PsqlTransactionManager = Depends(get_transaction_manager),
-) -> AssignmentRepositorySql:
-    """Yield an assignment repository bound to the request transaction."""
-    return AssignmentRepositorySql(tm)
-
-
-def get_assign_routine_use_case(
+def get_review_routine_use_case(
     routines: RoutineRepositorySql = Depends(get_routine_repository),
-    enrolments: EnrolmentRepositorySql = Depends(get_enrolment_repository),
-    assignments: AssignmentRepositorySql = Depends(get_assignment_repository),
-) -> AssignRoutineUseCase:
-    """Build the assignment flow over the same request transaction."""
-    return AssignRoutineUseCase(routines, enrolments, assignments)
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
+) -> ReviewRoutineUseCase:
+    """Build the routine-review flow over the same request transaction."""
+    return ReviewRoutineUseCase(routines, authorisations)
 
 
-def get_client_active_routine_use_case(
-    tm: PsqlTransactionManager = Depends(get_transaction_manager),
-) -> GetClientActiveRoutineUseCase:
-    """Build the client active-routine flow over the same request transaction."""
-    return GetClientActiveRoutineUseCase(
-        ClientActiveRoutineRepositorySql(tm)
-    )
+def get_list_pending_reviews_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
+) -> ListPendingReviewsUseCase:
+    """Build the pending-reviews listing flow over the same request transaction."""
+    return ListPendingReviewsUseCase(routines, authorisations)
 
 
 async def get_catalog_repository(
