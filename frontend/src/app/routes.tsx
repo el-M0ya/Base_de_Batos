@@ -12,7 +12,6 @@
  * componentes reales en las épocas correspondientes.
  */
 import type { ComponentType } from 'react';
-import { ComingSoonView } from './ComingSoonView';
 import { DashboardView } from './DashboardView';
 import { NotFoundView } from './NotFoundView';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -26,6 +25,9 @@ import type { UserCapabilities } from '../shared/types/roles';
 import { ExercisesPage } from '../features/exercises/ExercisesPage';
 import { ReportsIndexPage } from '../features/reports/ReportsIndexPage';
 import { ReportContainer } from '../features/reports/components/ReportContainer';
+import { RoutinesPage } from '../features/routines/RoutinesPage';
+import { RoutineDetailPage } from '../features/routines/RoutineDetailPage';
+import { RoutineReviewPage } from '../features/routines-review/RoutineReviewPage';
 
 /**
  * Entrada de una ruta registrada.
@@ -78,10 +80,26 @@ export const routes: RouteDefinition[] = [
   },
   {
     path: '/routines',
-    element: () => <ComingSoonView section="Rutinas" />,
+    element: RoutinesPage,
     label: messages.nav.routines,
     roles: ['trainer'],
     capabilities: ['can_generate'],
+  },
+  {
+    // Detail page; kept out of the menu (reached from the routine list).
+    path: '/routines/:id',
+    element: RoutineDetailPage,
+    label: messages.nav.routines,
+    hideInMenu: true,
+    roles: ['trainer'],
+    capabilities: ['can_generate'],
+  },
+  {
+    path: '/routines/review',
+    element: RoutineReviewPage,
+    label: messages.routineReview.title,
+    roles: ['trainer'],
+    capabilities: ['can_validate'],
   },
   {
     path: '/reports',

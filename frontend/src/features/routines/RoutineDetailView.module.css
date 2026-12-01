@@ -1,0 +1,111 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #3a2f57;
+  border-radius: 0.5rem;
+  background: #130e1f;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #a9a3bf;
+}
+
+.paramList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.paramRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.paramLabel {
+  font-size: 0.875rem;
+  color: #6f6889;
+}
+
+.paramValue {
+  font-size: 1rem;
+  color: #f4f1fb;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #3a2f57;
+}
+
+.table th {
+  color: #a9a3bf;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.block {
+  padding: 0.75rem;
+  border: 1px solid #3a2f57;
+  border-radius: 0.5rem;
+  background: #1c1530;
+  font-size: 0.875rem;
+}
+
+.block ul {
+  margin: 0.5rem 0 0 1.25rem;
+  padding: 0;
+  color: #a9a3bf;
+}
+
+.block li {
+  margin-bottom: 0.25rem;
+}
+
+.badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #513490;
+  color: #e9ddff;
+}
