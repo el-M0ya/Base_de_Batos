@@ -1,10 +1,5 @@
 import { ApiError } from '../../shared/api/apiError';
-import type {
-  Exercise,
-  ExerciseApi,
-  ExerciseCatalogs,
-  ExerciseClassificationInput,
-} from './types';
+import type { Exercise, ExerciseApi, ExerciseCatalogs, ExerciseClassificationInput } from './types';
 
 const catalogs: ExerciseCatalogs = {
   muscleGroups: [
@@ -16,6 +11,8 @@ const catalogs: ExerciseCatalogs = {
   intensityLevels: ['bajo', 'medio', 'alto'],
 };
 
+// Creator ids must match the demo users of `shared/auth/authApi.mock.ts`
+// (`user-<email>`); otherwise no demo trainer could reclassify anything.
 let records: Exercise[] = [
   {
     id: 'exercise-1',
@@ -26,7 +23,7 @@ let records: Exercise[] = [
     intensity: 'alto',
     muscleGroupId: '1',
     muscleGroupName: 'Pecho',
-    trainerId: 'trainer-1',
+    trainerId: 'user-trainer@forjafit.demo',
   },
   {
     id: 'exercise-2',
@@ -37,7 +34,7 @@ let records: Exercise[] = [
     intensity: 'medio',
     muscleGroupId: '2',
     muscleGroupName: 'Espalda',
-    trainerId: 'trainer-2',
+    trainerId: 'user-chief@forjafit.demo',
   },
   {
     id: 'exercise-3',
@@ -48,7 +45,7 @@ let records: Exercise[] = [
     intensity: 'bajo',
     muscleGroupId: '3',
     muscleGroupName: 'Piernas',
-    trainerId: 'client-1',
+    trainerId: 'user-trainer@forjafit.demo',
   },
 ];
 
@@ -104,10 +101,7 @@ export const exerciseApiMock: ExerciseApi = {
   },
 
   /** Updates a demo classification with the same validation errors as the API. */
-  async updateClassification(
-    id: string,
-    input: ExerciseClassificationInput,
-  ): Promise<Exercise> {
+  async updateClassification(id: string, input: ExerciseClassificationInput): Promise<Exercise> {
     validateInput(input);
     const current = records.find((record) => record.id === id);
     if (current === undefined) {
