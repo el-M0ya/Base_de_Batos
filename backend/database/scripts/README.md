@@ -21,6 +21,8 @@ Scripts must be executed in the following numeric order:
 | `010_add_user_is_active.sql` | Auth | Adds the active flag used by user sessions |
 | `011_routine_parameters_full_generation.sql` | E6-02 | Adds the flexibility proportion and muscle-group coverage snapshot to `parameters_routine` |
 | `012_routine_replacement.sql` | #122 | Adds `routine.id_routine_origin`, the `REPLACED` status, and a unique successor-per-source constraint |
+| `013_assignment_indexes.sql` | #125 | Adds indexes for assignment lookup and listing |
+| `014_training_session_integrity.sql` | #129 | Rejects session dates before the assignment start date |
 
 ## Initialize from Scratch
 

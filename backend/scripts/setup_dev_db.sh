@@ -75,7 +75,9 @@ for script in \
   "${SCRIPTS_DIR}/008_catalog_seeds.sql" \
   "${SCRIPTS_DIR}/010_add_user_is_active.sql" \
   "${SCRIPTS_DIR}/011_routine_parameters_full_generation.sql" \
-  "${SCRIPTS_DIR}/012_routine_replacement.sql"
+  "${SCRIPTS_DIR}/012_routine_replacement.sql" \
+  "${SCRIPTS_DIR}/013_assignment_indexes.sql" \
+  "${SCRIPTS_DIR}/014_training_session_integrity.sql"
 do
   if [[ -f "${script}" ]]; then
     echo "[RUN] $(basename "${script}")"

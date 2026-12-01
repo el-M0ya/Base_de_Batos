@@ -68,6 +68,17 @@ class AssignmentRepositorySql(AssignmentRepository):
             )
         return connection
 
+    async def get_by_id(self, id_assignment: int) -> Optional[Assignment]:
+        """Return an assignment by its identifier, or ``None``."""
+        cursor = await self._conn.execute(
+            f"""SELECT {_ASSIGNMENT_COLUMNS}
+                FROM assignment
+                WHERE id_assignment = %s""",
+            (id_assignment,),
+        )
+        row = await cursor.fetchone()
+        return Assignment(**row) if row is not None else None
+
     async def find_by_routine_and_client(
         self, id_routine: int, id_client: int
     ) -> Optional[Assignment]:
