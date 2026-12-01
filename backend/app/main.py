@@ -10,6 +10,7 @@ from app.adapters.presentation.api.error_handlers import (
 from app.adapters.presentation.api.routes.catalogs import router as catalogs_router
 from app.adapters.presentation.api.routes.exercises import router as exercises_router
 from app.adapters.routers._errors import install_error_handlers
+from app.adapters.routers.assignments import router as assignments_router
 from app.adapters.routers.auth import router as auth_router
 from app.adapters.routers.authorisations import router as authorisations_router
 from app.adapters.routers.enrolments import router as enrolments_router
@@ -61,6 +62,7 @@ def create_app() -> FastAPI:
     application.add_exception_handler(Exception, unexpected_error_handler)
 
     application.include_router(sites_router, prefix="/api/v1")
+    application.include_router(assignments_router, prefix="/api/v1")
     application.include_router(auth_router, prefix="/api/v1")
     application.include_router(authorisations_router, prefix="/api/v1")
     application.include_router(enrolments_router, prefix="/api/v1")

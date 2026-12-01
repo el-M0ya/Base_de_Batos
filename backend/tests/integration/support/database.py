@@ -45,6 +45,7 @@ SCRIPT_FILES = [
     "010_add_user_is_active.sql",
     "011_routine_parameters_full_generation.sql",
     "012_routine_replacement.sql",
+    "013_assignment_indexes.sql",
 ]
 
 _pool: Optional[AsyncConnectionPool] = None
