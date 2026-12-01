@@ -10,6 +10,7 @@ from app.adapters.presentation.api.error_handlers import (
 from app.adapters.presentation.api.routes.catalogs import router as catalogs_router
 from app.adapters.presentation.api.routes.exercises import router as exercises_router
 from app.adapters.routers._errors import install_error_handlers
+from app.adapters.routers.assignments import router as assignments_router
 from app.adapters.routers.auth import router as auth_router
 from app.adapters.routers.authorisations import router as authorisations_router
 from app.adapters.routers.enrolments import router as enrolments_router
@@ -24,6 +25,7 @@ from app.adapters.routers.sites import router as sites_router
 from app.adapters.routers.training_programs import router as training_programs_router
 from app.adapters.dependencies import get_user_router
 from app.adapters.routers.routine_replacements import router as routine_replacements_router
+from app.adapters.routers.routine_reviews import router as routine_reviews_router
 from app.adapters.routers.routines import router as routines_router
 from app.application.exceptions import ApplicationError
 from app.infrastructure.persistence.connection import close_db_pool, init_db_pool
@@ -63,6 +65,7 @@ def create_app() -> FastAPI:
     application.add_exception_handler(Exception, unexpected_error_handler)
 
     application.include_router(sites_router, prefix="/api/v1")
+    application.include_router(assignments_router, prefix="/api/v1")
     application.include_router(auth_router, prefix="/api/v1")
     application.include_router(authorisations_router, prefix="/api/v1")
     application.include_router(enrolments_router, prefix="/api/v1")
@@ -74,6 +77,7 @@ def create_app() -> FastAPI:
     application.include_router(training_programs_router, prefix="/api/v1")
     application.include_router(get_user_router(), prefix="/api/v1")
     application.include_router(routine_replacements_router, prefix="/api/v1")
+    application.include_router(routine_reviews_router, prefix="/api/v1")
     application.include_router(routines_router, prefix="/api/v1")
 
     @application.get("/health", tags=["Health Check"])

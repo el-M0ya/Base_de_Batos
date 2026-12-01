@@ -43,9 +43,11 @@ from app.application.use_cases.get_training_program import (
     GetTrainingProgramUseCase,
 )
 from app.application.use_cases.list_muscle_groups import ListMuscleGroupsUseCase
+from app.application.use_cases.list_pending_reviews import ListPendingReviewsUseCase
 from app.application.use_cases.list_routines_for_trainer import (
     ListRoutinesForTrainerUseCase,
 )
+from app.application.use_cases.review_routine import ReviewRoutineUseCase
 from app.application.use_cases.list_sites import ListSitesUseCase
 from app.application.use_cases.list_training_programs import (
     ListTrainingProgramsUseCase,
@@ -53,6 +55,10 @@ from app.application.use_cases.list_training_programs import (
 from app.application.use_cases.resolve_session import ResolveSessionUseCase
 from app.application.use_cases.reclassify_exercise import ReclassifyExerciseUseCase
 from app.application.use_cases.generate_routine import GenerateRoutineUseCase
+from app.application.use_cases.assign_routine import AssignRoutineUseCase
+from app.application.use_cases.get_client_active_routine import (
+    GetClientActiveRoutineUseCase,
+)
 from app.application.use_cases.get_routine import GetRoutineUseCase
 from app.application.use_cases.get_informational_reports import (
     GetInformationalReportsUseCase,
@@ -77,6 +83,9 @@ from app.domain.repositories.user_repository import UserRepository
 from app.domain.strategies.balanced_strategy import BalancedRoutineGenerationStrategy
 from app.domain.strategies.strategy_registry import StrategyRegistry
 from app.domain.value_objects.user_role import UserRole
+from app.infrastructure.persistence.repositories.assignment_repository_sql import (
+    AssignmentRepositorySql,
+)
 from app.infrastructure.persistence.repositories.authorisation_repository_sql import (
     AuthorisationRepositorySql,
 )
@@ -85,6 +94,9 @@ from app.infrastructure.persistence.repositories.catalog_repository_sql import (
 )
 from app.infrastructure.persistence.repositories.exercise_repository_sql import (
     ExerciseRepositorySql,
+)
+from app.infrastructure.persistence.repositories.enrolment_repository_sql import (
+    EnrolmentRepositorySql,
 )
 from app.infrastructure.persistence.repositories.muscle_group_repository_sql import (
     MuscleGroupRepositorySql,
@@ -104,11 +116,8 @@ from app.infrastructure.persistence.repositories.routine_repository_sql import (
 from app.infrastructure.persistence.repositories.routine_consultation_repository_sql import (
     RoutineConsultationRepositorySql,
 )
-from app.infrastructure.persistence.queries.informational_performance_reports_sql import (
-    InformationalPerformanceReportsSql,
-)
-from app.infrastructure.persistence.queries.informational_reports_sql import (
-    InformationalReportsSql,
+from app.infrastructure.persistence.repositories.client_active_routine_repository_sql import (
+    ClientActiveRoutineRepositorySql,
 )
 from app.infrastructure.persistence.transaction import PsqlTransactionManager
 from app.infrastructure.security.jwt_token_service import JwtTokenService
@@ -513,6 +522,22 @@ def get_get_routine_use_case(
 ) -> GetRoutineUseCase:
     """Build the routine-retrieval flow over the same request transaction."""
     return GetRoutineUseCase(routines, authorisations)
+
+
+def get_review_routine_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
+) -> ReviewRoutineUseCase:
+    """Build the routine-review flow over the same request transaction."""
+    return ReviewRoutineUseCase(routines, authorisations)
+
+
+def get_list_pending_reviews_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
+) -> ListPendingReviewsUseCase:
+    """Build the pending-reviews listing flow over the same request transaction."""
+    return ListPendingReviewsUseCase(routines, authorisations)
 
 
 async def get_catalog_repository(
