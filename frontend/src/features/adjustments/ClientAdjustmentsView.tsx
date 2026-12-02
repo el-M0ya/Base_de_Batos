@@ -26,10 +26,10 @@ export interface ClientAdjustmentsViewProps {
  * Client screen: request routine adjustments and follow their status (RF-32 to RF-34).
  *
  * @remarks
- * Shows the summary cards, a reminder of rule R12 and the history table;
- * "Ver detalle" opens the reason and result of a request.
- * The routines with an open request are computed from the history and passed
- * to the dialog, so the form can warn before the client submits.
+ * Shows the summary cards and the history table; "Ver detalle" opens the
+ * reason and result of a request. Rule R12 is explained where it matters:
+ * the routines with an open request are computed from the history and passed
+ * to the dialog, so the form warns as soon as the client picks one.
  *
  * @param props - Screen properties.
  */
@@ -104,7 +104,6 @@ export function ClientAdjustmentsView({ clientId }: ClientAdjustmentsViewProps) 
           {successMessage}
         </Alert>
       )}
-      <Alert variant="info">{t.ruleNotice}</Alert>
 
       {renderRequests()}
 

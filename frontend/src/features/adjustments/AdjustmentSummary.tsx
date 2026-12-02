@@ -1,18 +1,10 @@
 import type { ReactNode } from 'react';
-import { CircleCheck, CircleX, ClipboardList, Hourglass, RefreshCw } from 'lucide-react';
+import { CircleCheck, ClipboardList, Hourglass } from 'lucide-react';
 import { messages } from '../../shared/i18n/messages';
-import { ADJUSTMENT_STATUSES, type AdjustmentRequest, type AdjustmentStatus } from './types';
+import { isOpenAdjustmentStatus, type AdjustmentRequest } from './types';
 import styles from './AdjustmentSummary.module.css';
 
 const t = messages.adjustments.summary;
-
-/** Icon and color class of each status card. */
-const STATUS_STYLE: Record<AdjustmentStatus, { icon: ReactNode; className: string | undefined }> = {
-  PENDING: { icon: <Hourglass size={20} />, className: styles.pending },
-  IN_PROGRESS: { icon: <RefreshCw size={20} />, className: styles.inProgress },
-  RESOLVED: { icon: <CircleCheck size={20} />, className: styles.resolved },
-  CANCELLED: { icon: <CircleX size={20} />, className: styles.cancelled },
-};
 
 /** Props of the summary cards. */
 export interface AdjustmentSummaryProps {
@@ -49,30 +41,35 @@ function SummaryCard({ label, value, icon, className }: SummaryCardProps) {
 }
 
 /**
- * Row of cards with the total number of requests and the count per status.
+ * Three cards: total, pending and resolved requests.
  *
  * @remarks
- * Used by both the client and the trainer screens. It is a description list
- * (`dl`), so screen readers announce each label with its number.
+ * Used by both the client and the trainer screens. "Pendientes" counts every
+ * open request (pending or in progress): for the reader both mean "not
+ * answered yet". Cancelled requests only count in the total. It is a
+ * description list (`dl`), so screen readers announce each label with its number.
  *
  * @param props - Summary properties.
  */
 export function AdjustmentSummary({ requests }: AdjustmentSummaryProps) {
-  const countByStatus = (status: AdjustmentStatus) =>
-    requests.filter((request) => request.status === status).length;
+  const open = requests.filter((request) => isOpenAdjustmentStatus(request.status)).length;
+  const resolved = requests.filter((request) => request.status === 'RESOLVED').length;
 
   return (
     <dl className={styles.grid} aria-label={t.label}>
       <SummaryCard label={t.total} value={requests.length} icon={<ClipboardList size={20} />} />
-      {ADJUSTMENT_STATUSES.map((status) => (
-        <SummaryCard
-          key={status}
-          label={t.byStatus[status]}
-          value={countByStatus(status)}
-          icon={STATUS_STYLE[status].icon}
-          className={STATUS_STYLE[status].className}
-        />
-      ))}
+      <SummaryCard
+        label={t.open}
+        value={open}
+        icon={<Hourglass size={20} />}
+        className={styles.pending}
+      />
+      <SummaryCard
+        label={t.resolved}
+        value={resolved}
+        icon={<CircleCheck size={20} />}
+        className={styles.resolved}
+      />
     </dl>
   );
 }

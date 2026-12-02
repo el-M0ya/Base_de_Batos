@@ -33,14 +33,6 @@ export type AdjustmentStatus = 'PENDING' | 'IN_PROGRESS' | 'RESOLVED' | 'CANCELL
  */
 export type AdjustmentPerspective = 'client' | 'trainer';
 
-/** Every status, in lifecycle order (used by the summary cards). */
-export const ADJUSTMENT_STATUSES: readonly AdjustmentStatus[] = [
-  'PENDING',
-  'IN_PROGRESS',
-  'RESOLVED',
-  'CANCELLED',
-];
-
 /** Statuses that keep a request open and block a new one for the same routine (R12). */
 export const OPEN_ADJUSTMENT_STATUSES: readonly AdjustmentStatus[] = ['PENDING', 'IN_PROGRESS'];
 

@@ -58,17 +58,7 @@
   --accent-bg: var(--color-warning-bg);
 }
 
-.inProgress {
-  --accent: var(--color-info);
-  --accent-bg: var(--color-info-bg);
-}
-
 .resolved {
   --accent: var(--color-success);
   --accent-bg: var(--color-success-bg);
-}
-
-.cancelled {
-  --accent: var(--color-text-subtle);
-  --accent-bg: var(--color-surface-raised);
 }

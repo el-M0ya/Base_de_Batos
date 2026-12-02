@@ -381,8 +381,6 @@ export const messages = {
       createButton: 'Solicitar ajuste',
       listLabel: 'Historial de solicitudes de ajuste',
       tableLabel: 'Tabla de solicitudes de ajuste',
-      ruleNotice:
-        'Solo puedes tener una solicitud abierta por rutina. Si necesitas otro cambio, espera a que tu entrenador responda la anterior.',
       created: (trainer: string) => `Solicitud enviada. ${trainer} la revisará pronto.`,
       emptyTitle: 'Aún no has solicitado ajustes',
       emptyDescription: 'Cuando necesites cambiar una rutina asignada, pulsa «Solicitar ajuste».',
@@ -410,12 +408,9 @@ export const messages = {
     summary: {
       label: 'Resumen de solicitudes',
       total: 'Total',
-      byStatus: {
-        PENDING: 'Pendientes',
-        IN_PROGRESS: 'En curso',
-        RESOLVED: 'Resueltas',
-        CANCELLED: 'Canceladas',
-      },
+      // Open requests: pending or in progress, i.e. not answered yet.
+      open: 'Pendientes',
+      resolved: 'Resueltas',
     },
     table: {
       client: 'Cliente',
