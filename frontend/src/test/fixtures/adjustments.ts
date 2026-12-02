@@ -1,4 +1,4 @@
-import type { AdjustmentRequest } from '../../features/adjustments/types';
+import type { AdjustmentRequest } from '../../features/adjustments/api/types';
 
 /**
  * Builds an adjustment request for component tests.

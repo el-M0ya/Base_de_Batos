@@ -26,8 +26,8 @@ import type { UserCapabilities } from '../shared/types/roles';
 import { ExercisesPage } from '../features/exercises/ExercisesPage';
 import { ReportsIndexPage } from '../features/reports/ReportsIndexPage';
 import { ReportContainer } from '../features/reports/components/ReportContainer';
-import { ClientAdjustmentsPage } from '../features/adjustments/ClientAdjustmentsPage';
-import { AssignedAdjustmentsPage } from '../features/adjustments/AssignedAdjustmentsPage';
+import { ClientAdjustmentsPage } from '../features/adjustments/client/ClientAdjustmentsPage';
+import { AssignedAdjustmentsPage } from '../features/adjustments/trainer/AssignedAdjustmentsPage';
 
 /**
  * Entrada de una ruta registrada.
