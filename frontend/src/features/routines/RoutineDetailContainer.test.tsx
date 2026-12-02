@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../shared/api/apiError';
 import type { Exercise } from '../exercises/types';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
 import type { RoutineDetail } from './types';
@@ -57,6 +59,17 @@ const exercises: Exercise[] = [
 const muscleGroups: MuscleGroup[] = [{ id: '3', name: 'Pecho', description: '' }];
 const refetch = vi.fn();
 
+function detailRoute(initialEntry = '/routines/41') {
+  return (
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <Routes>
+        <Route path="/routines/:id" element={<RoutineDetailContainer />} />
+        <Route path="/routines" element={<h1>Listado de rutinas</h1>} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
 beforeEach(() => {
   mocks.useRoutineDetail.mockReset();
   mocks.useExercises.mockReset();
@@ -72,8 +85,8 @@ beforeEach(() => {
 });
 
 describe('RoutineDetailContainer', () => {
-  it('queries the selected routine and resolves catalog names', () => {
-    render(<RoutineDetailContainer routineId="41" />);
+  it('reads the routine identifier from the route and resolves catalog names', () => {
+    render(detailRoute());
 
     expect(mocks.useRoutineDetail).toHaveBeenCalledWith('41');
     expect(screen.getByText('Press de banca')).toBeInTheDocument();
@@ -81,14 +94,14 @@ describe('RoutineDetailContainer', () => {
   });
 
   it('shows loading and generic error states and retries the detail query', async () => {
-    const { rerender } = render(<RoutineDetailContainer routineId="41" />);
+    const { rerender } = render(detailRoute());
     mocks.useRoutineDetail.mockReturnValue({
       data: undefined,
       isLoading: true,
       isError: false,
       refetch,
     });
-    rerender(<RoutineDetailContainer routineId="41" />);
+    rerender(detailRoute());
     expect(screen.getByRole('status')).toHaveTextContent('Cargando rutina');
 
     const user = userEvent.setup();
@@ -100,7 +113,7 @@ describe('RoutineDetailContainer', () => {
       error,
       refetch,
     });
-    rerender(<RoutineDetailContainer routineId="41" />);
+    rerender(detailRoute());
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudieron cargar los datos');
     expect(screen.queryByText(error.message)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
@@ -115,8 +128,51 @@ describe('RoutineDetailContainer', () => {
       refetch,
     });
 
-    render(<RoutineDetailContainer routineId="invalid" />);
+    render(detailRoute('/routines/invalid'));
+
+    expect(mocks.useRoutineDetail).toHaveBeenCalledWith('invalid');
+    expect(screen.getByText('Rutina no encontrada')).toBeInTheDocument();
+  });
+
+  it('renders not found for a routine that the API reports as missing', () => {
+    mocks.useRoutineDetail.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND'),
+      refetch,
+    });
+
+    render(detailRoute());
 
     expect(screen.getByText('Rutina no encontrada')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('does not query when a detail container has no route identifier', () => {
+    mocks.useRoutineDetail.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: false,
+      refetch,
+    });
+
+    render(
+      <MemoryRouter>
+        <RoutineDetailContainer />
+      </MemoryRouter>,
+    );
+
+    expect(mocks.useRoutineDetail).toHaveBeenCalledWith(undefined);
+    expect(screen.getByText('Rutina no encontrada')).toBeInTheDocument();
+  });
+
+  it('returns to the routine list from the detail view', async () => {
+    const user = userEvent.setup();
+    render(detailRoute());
+
+    await user.click(screen.getByRole('link', { name: 'Volver a rutinas' }));
+
+    expect(screen.getByRole('heading', { name: 'Listado de rutinas' })).toBeInTheDocument();
   });
 });

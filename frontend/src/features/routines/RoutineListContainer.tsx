@@ -1,32 +1,37 @@
 import { useState } from 'react';
-import { useRoutines } from './useRoutines';
-import type { RoutineProgramOption } from './RoutineListView';
+import { useNavigate } from 'react-router-dom';
+import { ErrorState } from '../../shared/components/ErrorState';
+import { LoadingState } from '../../shared/components/LoadingState';
+import { messages } from '../../shared/i18n/messages';
+import { useAuthorizedRoutinePrograms, useRoutines } from './useRoutines';
 import { RoutineListView } from './RoutineListView';
-
-/** Provides authorized program options to the routine list. */
-export interface RoutineListContainerProps {
-  /** Programs supplied by an approved trainer-scoped source. */
-  authorizedPrograms: RoutineProgramOption[];
-  /** Opens a routine detail through the caller's navigation mechanism. */
-  onOpenDetail: (routineId: string) => void;
-}
 
 /**
  * Coordinates the selected authorized program and its routine query.
- *
- * Program options are injected because the current program catalog is not
- * scoped to the authenticated trainer.
  */
-export function RoutineListContainer({
-  authorizedPrograms,
-  onOpenDetail,
-}: RoutineListContainerProps) {
+export function RoutineListContainer() {
   const [selectedProgramId, setSelectedProgramId] = useState('');
+  const navigate = useNavigate();
+  const programsQuery = useAuthorizedRoutinePrograms();
+  const authorizedPrograms = programsQuery.data ?? [];
   const selectedProgram =
     authorizedPrograms.length === 1
       ? authorizedPrograms[0]
       : authorizedPrograms.find((program) => program.id === selectedProgramId);
   const routinesQuery = useRoutines(selectedProgram?.id ?? null);
+
+  if (programsQuery.isLoading) {
+    return <LoadingState message={messages.routineList.loadingPrograms} />;
+  }
+
+  if (programsQuery.isError) {
+    return (
+      <ErrorState
+        onRetry={() => void programsQuery.refetch()}
+        isRetrying={programsQuery.isFetching}
+      />
+    );
+  }
 
   return (
     <RoutineListView
@@ -37,7 +42,7 @@ export function RoutineListContainer({
       isError={routinesQuery.isError}
       onProgramChange={setSelectedProgramId}
       onRetry={() => void routinesQuery.refetch()}
-      onOpenDetail={onOpenDetail}
+      onOpenDetail={(routineId) => navigate(`/routines/${encodeURIComponent(routineId)}`)}
     />
   );
 }

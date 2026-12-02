@@ -7,12 +7,11 @@
  * de navegación de E3-04: "la navegación se declara en un único archivo,
  * indicando qué rol o capacidad ve cada entrada".
  *
- * Las rutas de funcionalidades que aún no se implementan (ejercicios, rutinas,
- * informes, administración) apuntan a `ComingSoonView` y se conectarán a sus
- * componentes reales en las épocas correspondientes.
+ * Las rutas de funcionalidades que aún no se implementan apuntan a
+ * `ComingSoonView` y se conectarán a sus componentes reales en las épocas
+ * correspondientes.
  */
 import type { ComponentType } from 'react';
-import { ComingSoonView } from './ComingSoonView';
 import { DashboardView } from './DashboardView';
 import { NotFoundView } from './NotFoundView';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -26,6 +25,8 @@ import type { UserCapabilities } from '../shared/types/roles';
 import { ExercisesPage } from '../features/exercises/ExercisesPage';
 import { ReportsIndexPage } from '../features/reports/ReportsIndexPage';
 import { ReportContainer } from '../features/reports/components/ReportContainer';
+import { RoutineListContainer } from '../features/routines/RoutineListContainer';
+import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
 
 /**
  * Entrada de una ruta registrada.
@@ -78,10 +79,18 @@ export const routes: RouteDefinition[] = [
   },
   {
     path: '/routines',
-    element: () => <ComingSoonView section="Rutinas" />,
+    element: RoutineListContainer,
+    label: messages.nav.routines,
+    roles: ['trainer'],
+    capabilities: ['can_generate', 'can_validate'],
+  },
+  {
+    path: '/routines/:id',
+    element: RoutineDetailContainer,
     label: messages.nav.routines,
     roles: ['trainer'],
     capabilities: ['can_generate'],
+    hideInMenu: true,
   },
   {
     path: '/reports',

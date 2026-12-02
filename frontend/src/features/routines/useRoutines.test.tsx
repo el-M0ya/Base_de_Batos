@@ -8,13 +8,19 @@ const mocks = vi.hoisted(() => ({
   getRoutineApi: vi.fn(),
   listByProgram: vi.fn(),
   getById: vi.fn(),
+  listAuthorizedPrograms: vi.fn(),
 }));
 
 vi.mock('./routineApiSelector', () => ({
   getRoutineApi: mocks.getRoutineApi,
 }));
 
-import { routineQueryKeys, useRoutineDetail, useRoutines } from './useRoutines';
+import {
+  routineQueryKeys,
+  useAuthorizedRoutinePrograms,
+  useRoutineDetail,
+  useRoutines,
+} from './useRoutines';
 
 const summary: RoutineSummary = {
   routineId: '23',
@@ -86,13 +92,42 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.listByProgram.mockResolvedValue([summary]);
   mocks.getById.mockResolvedValue(detail);
+  mocks.listAuthorizedPrograms.mockResolvedValue([{ id: '12', name: 'Fuerza' }]);
   mocks.getRoutineApi.mockReturnValue({
     listByProgram: mocks.listByProgram,
     getById: mocks.getById,
+    listAuthorizedPrograms: mocks.listAuthorizedPrograms,
   } satisfies RoutineApi);
 });
 
 describe('routine query hooks', () => {
+  it('loads and caches authorized programs through the selected API', async () => {
+    const queryClient = createQueryClient();
+    const wrapper = createWrapper(queryClient);
+    const first = renderHook(() => useAuthorizedRoutinePrograms(), { wrapper });
+
+    await waitFor(() => expect(first.result.current.isSuccess).toBe(true));
+
+    const second = renderHook(() => useAuthorizedRoutinePrograms(), { wrapper });
+    expect(second.result.current.data).toEqual([{ id: '12', name: 'Fuerza' }]);
+    expect(mocks.getRoutineApi).toHaveBeenCalledOnce();
+    expect(mocks.listAuthorizedPrograms).toHaveBeenCalledOnce();
+    expect(routineQueryKeys.authorizedPrograms()).toEqual(['routines', 'authorized-programs']);
+  });
+
+  it('preserves the original error from an authorized-program query', async () => {
+    const error = new Error('No fue posible consultar los programas autorizados.');
+    mocks.listAuthorizedPrograms.mockRejectedValueOnce(error);
+    const queryClient = createQueryClient();
+    const { result } = renderHook(() => useAuthorizedRoutinePrograms(), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.error).toBe(error);
+  });
+
   it('loads program routines through the selected API', async () => {
     const queryClient = createQueryClient();
     const { result } = renderHook(() => useRoutines(12), {

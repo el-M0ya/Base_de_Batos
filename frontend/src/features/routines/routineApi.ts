@@ -1,6 +1,7 @@
 import { httpClient } from '../../shared/api/httpClient';
 import type {
   EntityId,
+  AuthorizedRoutineProgram,
   RoutineApi,
   RoutineBlock,
   RoutineBlockBase,
@@ -21,6 +22,11 @@ interface RawRoutineSummary {
   id_trainer_creator: EntityId;
   creation_date: string;
   status: string;
+}
+
+interface RawAuthorizedProgram {
+  id_workout_program: EntityId;
+  name: string;
 }
 
 interface RawRoutineParameters {
@@ -200,6 +206,17 @@ function mapDetail(raw: RawRoutineDetail): RoutineDetail {
 
 /** Real HTTP implementation for the routine data contract. */
 export const routineApi: RoutineApi = {
+  /** Lists program options provided by the trainer-scoped authorization endpoint. */
+  async listAuthorizedPrograms(): Promise<AuthorizedRoutineProgram[]> {
+    const records = await httpClient.get<RawAuthorizedProgram[]>(
+      `${TRAINING_PROGRAMS_ENDPOINT}/authorized`,
+    );
+    return records.map((record) => ({
+      id: requireIdentifier(record.id_workout_program, 'id_workout_program'),
+      name: record.name,
+    }));
+  },
+
   /** Lists routines available through the selected training program. */
   async listByProgram(programId: EntityId): Promise<RoutineSummary[]> {
     const records = await httpClient.get<RawRoutineSummary[]>(

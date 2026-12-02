@@ -39,6 +39,19 @@ describe('routineApi', () => {
     expect(get).toHaveBeenCalledWith('/training-programs/12/routines');
   });
 
+  it('maps authorized training programs and normalizes their identifiers', async () => {
+    get.mockResolvedValueOnce([
+      { id_workout_program: 12, name: 'Fuerza' },
+      { id_workout_program: '24', name: 'Movilidad' },
+    ]);
+
+    await expect(routineApi.listAuthorizedPrograms()).resolves.toEqual([
+      { id: '12', name: 'Fuerza' },
+      { id: '24', name: 'Movilidad' },
+    ]);
+    expect(get).toHaveBeenCalledWith('/training-programs/authorized');
+  });
+
   it('maps detail parameters, exercise composition and nested structure blocks', async () => {
     get.mockResolvedValueOnce({
       id_routine: '41',
@@ -189,6 +202,13 @@ describe('routineApi', () => {
     get.mockRejectedValueOnce(error);
 
     await expect(routineApi.getById(41)).rejects.toBe(error);
+  });
+
+  it('propagates authorized-program HTTP errors without replacing them', async () => {
+    const error = new ApiError(403, 'No autorizado.', 'FORBIDDEN');
+    get.mockRejectedValueOnce(error);
+
+    await expect(routineApi.listAuthorizedPrograms()).rejects.toBe(error);
   });
 
   it('rejects unexpected structure block types rather than returning an undefined block', async () => {

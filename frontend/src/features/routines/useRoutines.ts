@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { getRoutineApi } from './routineApiSelector';
-import type { EntityId, RoutineDetail, RoutineSummary } from './types';
+import type { AuthorizedRoutineProgram, EntityId, RoutineDetail, RoutineSummary } from './types';
 
 function normalizeRoutineId(identifier: EntityId | null | undefined): string | null {
   if (typeof identifier === 'number') {
@@ -23,6 +23,8 @@ export const routineQueryKeys = {
   all: ['routines'] as const,
   /** Prefix shared by all routine list queries. */
   lists: () => [...routineQueryKeys.all, 'list'] as const,
+  /** Cache key for the authenticated trainer's authorized program options. */
+  authorizedPrograms: () => [...routineQueryKeys.all, 'authorized-programs'] as const,
   /** Cache key for one program's routine list. */
   listByProgram: (programId: EntityId | null | undefined) =>
     [...routineQueryKeys.lists(), normalizeRoutineId(programId)] as const,
@@ -32,6 +34,14 @@ export const routineQueryKeys = {
   detail: (routineId: EntityId | null | undefined) =>
     [...routineQueryKeys.details(), normalizeRoutineId(routineId)] as const,
 };
+
+/** Loads programs authorized for the authenticated trainer. */
+export function useAuthorizedRoutinePrograms(): UseQueryResult<AuthorizedRoutineProgram[], Error> {
+  return useQuery({
+    queryKey: routineQueryKeys.authorizedPrograms(),
+    queryFn: () => getRoutineApi().listAuthorizedPrograms(),
+  });
+}
 
 /**
  * Loads routines for a training program.

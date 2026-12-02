@@ -134,6 +134,7 @@ export const messages = {
     title: 'Rutinas',
     subtitle: 'Consulta rutinas creadas por otros entrenadores en tus programas autorizados.',
     loading: 'Cargando rutinas…',
+    loadingPrograms: 'Cargando programas autorizados…',
     tableLabel: 'Tabla de rutinas',
     programLabel: 'Programa',
     programPlaceholder: 'Selecciona un programa',

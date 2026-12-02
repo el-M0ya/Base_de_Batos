@@ -1,5 +1,10 @@
 import { ApiError } from '../../shared/api/apiError';
-import type { EntityId, RoutineApi, RoutineDetail } from './types';
+import type { AuthorizedRoutineProgram, EntityId, RoutineApi, RoutineDetail } from './types';
+
+const authorizedPrograms: AuthorizedRoutineProgram[] = [
+  { id: '12', name: 'Fuerza' },
+  { id: '20', name: 'Movilidad' },
+];
 
 const records: RoutineDetail[] = [
   {
@@ -118,6 +123,11 @@ function toSummary(record: RoutineDetail) {
 
 /** In-memory implementation of the routine data contract. */
 export const routineApiMock: RoutineApi = {
+  /** Returns demo program options through the same contract as the real API. */
+  async listAuthorizedPrograms() {
+    return clone(authorizedPrograms);
+  },
+
   /** Lists demo routines associated with the selected program identifier. */
   async listByProgram(programId: EntityId) {
     return clone(

@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { Exercise } from '../exercises/types';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
@@ -56,14 +57,16 @@ const muscleGroups: MuscleGroup[] = [
 
 function renderDetail(overrides: Partial<Parameters<typeof RoutineDetailView>[0]> = {}) {
   return render(
-    <RoutineDetailView
-      routine={routine}
-      exercises={exercises}
-      muscleGroups={muscleGroups}
-      state="ready"
-      onRetry={vi.fn()}
-      {...overrides}
-    />,
+    <MemoryRouter>
+      <RoutineDetailView
+        routine={routine}
+        exercises={exercises}
+        muscleGroups={muscleGroups}
+        state="ready"
+        onRetry={vi.fn()}
+        {...overrides}
+      />
+    </MemoryRouter>,
   );
 }
 

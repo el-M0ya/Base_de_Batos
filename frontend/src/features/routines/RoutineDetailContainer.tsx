@@ -1,23 +1,25 @@
+import { useParams } from 'react-router-dom';
+import { ApiError } from '../../shared/api/apiError';
 import { useRoutineDetail } from './useRoutines';
 import { useExercises } from '../exercises/useExercises';
 import { useMuscleGroups } from '../../shared/hooks/useMuscleGroups';
 import { RoutineDetailView } from './RoutineDetailView';
 
-/** Loads one routine and the optional catalogs used to resolve its identifiers. */
-export interface RoutineDetailContainerProps {
-  routineId: string;
-}
-
 /** Coordinates routine and catalog queries for the detail view. */
-export function RoutineDetailContainer({ routineId }: RoutineDetailContainerProps) {
-  const routineQuery = useRoutineDetail(routineId);
+export function RoutineDetailContainer() {
+  const { id } = useParams<{ id: string }>();
+  const routineQuery = useRoutineDetail(id);
   const exercisesQuery = useExercises();
   const muscleGroupsQuery = useMuscleGroups();
 
+  const isMissingRoutine =
+    routineQuery.error instanceof ApiError && routineQuery.error.status === 404;
   const state = routineQuery.isLoading
     ? 'loading'
     : routineQuery.isError
-      ? 'error'
+      ? isMissingRoutine
+        ? 'not-found'
+        : 'error'
       : routineQuery.data === undefined
         ? 'not-found'
         : 'ready';

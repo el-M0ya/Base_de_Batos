@@ -26,6 +26,11 @@ const rawSummary = {
   status: 'APPROVED',
 };
 
+const rawAuthorizedPrograms = [
+  { id: '12', name: 'Fuerza' },
+  { id: '20', name: 'Movilidad' },
+];
+
 const rawDetail = {
   ...rawSummary,
   parameters: {
@@ -79,9 +84,18 @@ describe('routine API implementations', () => {
     '$name implements the shared list and detail contract',
     async ({ name, api }) => {
       if (name === 'real') {
-        get.mockResolvedValueOnce([rawSummary]).mockResolvedValueOnce(rawDetail);
+        get
+          .mockResolvedValueOnce(
+            rawAuthorizedPrograms.map((program) => ({
+              id_workout_program: program.id,
+              name: program.name,
+            })),
+          )
+          .mockResolvedValueOnce([rawSummary])
+          .mockResolvedValueOnce(rawDetail);
       }
 
+      await expect(api.listAuthorizedPrograms()).resolves.toEqual(rawAuthorizedPrograms);
       const summaries = await api.listByProgram(12);
       expect(summaries).toEqual([
         {
@@ -129,6 +143,13 @@ describe('routine API implementations', () => {
     expect(numericProgram).toHaveLength(1);
     expect(stringProgram).toEqual(numericProgram);
     await expect(routineApiMock.listByProgram(999)).resolves.toEqual([]);
+  });
+
+  it('returns only trainer-authorized program options from the mock', async () => {
+    await expect(routineApiMock.listAuthorizedPrograms()).resolves.toEqual([
+      { id: '12', name: 'Fuerza' },
+      { id: '20', name: 'Movilidad' },
+    ]);
   });
 
   it('returns a not-found ApiError for an unknown mock routine', async () => {

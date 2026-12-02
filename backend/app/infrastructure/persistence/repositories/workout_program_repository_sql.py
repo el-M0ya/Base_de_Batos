@@ -194,6 +194,27 @@ class WorkoutProgramRepositorySql(WorkoutProgramRepository):
             programs.append(_row_to_program(row, groups))
         return programs
 
+    async def list_authorized(
+        self, id_trainer: int, on_date: date
+    ) -> list[WorkoutProgram]:
+        """Return only programs with an active trainer authorization."""
+        cursor = await self._conn.execute(
+            """
+            SELECT p.id_workout_program, p.name, p.objective
+            FROM workout_program AS p
+            JOIN authorises AS a
+              ON a.id_workout_program = p.id_workout_program
+            WHERE a.id_trainer = %s
+              AND a.start_date <= %s
+              AND (a.end_date IS NULL OR a.end_date >= %s)
+              AND (a.can_generate = TRUE OR a.can_validate = TRUE)
+            ORDER BY p.name ASC
+            """,
+            (id_trainer, on_date, on_date),
+        )
+        rows = await cursor.fetchall()
+        return [_row_to_program(row, []) for row in rows]
+
     async def delete(self, id_workout_program: int) -> None:
         """Delete a program and its coverage, preserving other references."""
         try:

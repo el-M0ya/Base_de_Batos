@@ -119,8 +119,18 @@ export interface RoutineDetail extends RoutineSummary {
   structure: RoutineStructure;
 }
 
+/** A training program the authenticated trainer is authorized to access. */
+export interface AuthorizedRoutineProgram {
+  /** Training program identifier. */
+  id: string;
+  /** Training program name. */
+  name: string;
+}
+
 /** Data operations implemented by the real and mock routine APIs. */
 export interface RoutineApi {
+  /** Lists programs with an active authorization for the authenticated trainer. */
+  listAuthorizedPrograms(): Promise<AuthorizedRoutineProgram[]>;
   /** Lists routines available through a training program. */
   listByProgram(programId: EntityId): Promise<RoutineSummary[]>;
   /** Retrieves the complete routine by identifier. */

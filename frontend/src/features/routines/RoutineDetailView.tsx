@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { DataTable } from '../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { EmptyState } from '../../shared/components/EmptyState';
@@ -132,6 +133,7 @@ export function RoutineDetailView({
           <p className={styles.eyebrow}>{t.sections.general}</p>
           <h1>{t.title(routine.routineId)}</h1>
         </div>
+        <Link to="/routines">{t.back}</Link>
       </header>
 
       <section className={styles.panel} aria-labelledby="routine-general-heading">

@@ -63,6 +63,19 @@ class InMemoryWorkoutProgramRepository(WorkoutProgramRepository):
             self._programs.values(), key=lambda program: program.name.casefold()
         )
 
+    async def list_authorized(
+        self, id_trainer: int, on_date: date
+    ) -> list[WorkoutProgram]:
+        programs = [
+            self._programs[authorization.id_workout_program]
+            for key, authorization in self.authorisations.items()
+            if key[0] == id_trainer
+            and authorization.is_active_on(on_date)
+            and (authorization.can_generate or authorization.can_validate)
+            and authorization.id_workout_program in self._programs
+        ]
+        return sorted(programs, key=lambda program: program.name.casefold())
+
     async def delete(self, id_workout_program: int) -> None:
         if id_workout_program in self.blocked_deletion_ids:
             raise BusinessRuleViolation(

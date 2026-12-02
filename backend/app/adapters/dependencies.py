@@ -16,6 +16,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.adapters.routers._errors import to_http_exception
 from app.adapters.routers.user_router import build_user_router
 from app.application.dto.actor import ActorDTO
+from app.application.use_cases.list_authorized_training_programs import (
+    ListAuthorizedTrainingProgramsUseCase,
+)
 from app.application.dto.auth_dto import UserSessionDTO
 from app.application.exceptions import InvalidInput, InvalidToken
 from app.application.ports.password_hasher import PasswordHasher
@@ -459,6 +462,13 @@ async def get_list_training_programs_use_case(
 ) -> AsyncGenerator[ListTrainingProgramsUseCase, None]:
     """Yield a ``ListTrainingProgramsUseCase``."""
     yield ListTrainingProgramsUseCase(repo)
+
+
+async def get_list_authorized_training_programs_use_case(
+    repo: WorkoutProgramRepositorySql = Depends(get_workout_program_repository),
+) -> AsyncGenerator[ListAuthorizedTrainingProgramsUseCase, None]:
+    """Yield a ``ListAuthorizedTrainingProgramsUseCase``."""
+    yield ListAuthorizedTrainingProgramsUseCase(repo)
 
 
 async def get_routine_consultation_repository(
