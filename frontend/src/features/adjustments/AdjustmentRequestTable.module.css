@@ -1,0 +1,7 @@
+/* The client's reason, quoted and muted as in the FORJA mockup. */
+.reason {
+  display: block;
+  max-width: 18rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+}

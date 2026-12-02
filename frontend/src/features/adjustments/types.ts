@@ -40,6 +40,22 @@ export function isOpenAdjustmentStatus(status: AdjustmentStatus): boolean {
 }
 
 /**
+ * Collects the routines that already have an open request (R12).
+ *
+ * @param requests - Requests of one client.
+ * @returns Ids of the routines a new request cannot be made for.
+ */
+export function routinesWithOpenRequest(
+  requests: readonly AdjustmentRequest[],
+): ReadonlySet<string> {
+  return new Set(
+    requests
+      .filter((request) => isOpenAdjustmentStatus(request.status))
+      .map((request) => request.routineId),
+  );
+}
+
+/**
  * Error codes the adjustment API reports in `ApiError.code`.
  *
  * @remarks
