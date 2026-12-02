@@ -39,6 +39,32 @@ export function isOpenAdjustmentStatus(status: AdjustmentStatus): boolean {
   return OPEN_ADJUSTMENT_STATUSES.includes(status);
 }
 
+/**
+ * Error codes the adjustment API reports in `ApiError.code`.
+ *
+ * @remarks
+ * The views translate these codes into Spanish texts from `messages.ts`, so
+ * the API layer never carries user-facing wording.
+ */
+export const ADJUSTMENT_ERROR_CODES = {
+  /** The routine already has an open request from the same client (R12). */
+  pendingRequestExists: 'PENDING_REQUEST_EXISTS',
+  /** The routine is not assigned to the client. */
+  routineNotAssigned: 'ROUTINE_NOT_ASSIGNED',
+  /** The chosen trainer does not exist. */
+  trainerNotFound: 'TRAINER_NOT_FOUND',
+  /** The acting trainer is not the one the client selected (RF-34). */
+  trainerMismatch: 'TRAINER_MISMATCH',
+  /** The request is already resolved or cancelled. */
+  requestNotOpen: 'REQUEST_NOT_OPEN',
+  /** The request does not exist. */
+  requestNotFound: 'REQUEST_NOT_FOUND',
+  /** The resulting routine is unknown or is the same routine being adjusted. */
+  invalidResultingRoutine: 'INVALID_RESULTING_ROUTINE',
+  /** A required text field is empty. */
+  invalidInput: 'INVALID_INPUT',
+} as const;
+
 /** Outcome recorded by the selected trainer when resolving a request. */
 export interface AdjustmentResult {
   /** Description of the manual adjustment that was made. */
