@@ -1,5 +1,4 @@
 import {
-  skipToken,
   useMutation,
   useQuery,
   useQueryClient,
@@ -82,21 +81,15 @@ export function useAdjustmentRequestOptions(
 /**
  * Loads the routines a request can be resolved with.
  *
- * @remarks
- * Nothing is fetched while no request is selected (`skipToken`).
- *
- * @param requestId - Selected request, or `undefined` when none is selected.
+ * @param requestId - Request being resolved.
  * @returns TanStack Query state for the resulting-routine options.
  */
 export function useResultingRoutineOptions(
-  requestId: string | undefined,
+  requestId: string,
 ): UseQueryResult<AdjustmentOption[], Error> {
   return useQuery({
-    queryKey: adjustmentKeys.resultingRoutines(requestId ?? ''),
-    queryFn:
-      requestId === undefined
-        ? skipToken
-        : () => getAdjustmentApi().getResultingRoutineOptions(requestId),
+    queryKey: adjustmentKeys.resultingRoutines(requestId),
+    queryFn: () => getAdjustmentApi().getResultingRoutineOptions(requestId),
   });
 }
 

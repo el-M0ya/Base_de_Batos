@@ -1,0 +1,5 @@
+/* Request details on top, resolution form below. */
+.body {
+  display: grid;
+  gap: var(--space-5);
+}

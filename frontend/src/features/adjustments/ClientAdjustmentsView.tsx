@@ -72,7 +72,11 @@ export function ClientAdjustmentsView({ clientId }: ClientAdjustmentsViewProps) 
       <>
         <AdjustmentSummary requests={requestsQuery.data} />
         <section className={styles.content} aria-label={t.listLabel}>
-          <AdjustmentRequestTable requests={requestsQuery.data} ariaLabel={t.tableLabel} />
+          <AdjustmentRequestTable
+            requests={requestsQuery.data}
+            ariaLabel={t.tableLabel}
+            perspective="client"
+          />
         </section>
       </>
     );
