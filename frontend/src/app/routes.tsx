@@ -26,6 +26,8 @@ import type { UserCapabilities } from '../shared/types/roles';
 import { ExercisesPage } from '../features/exercises/ExercisesPage';
 import { ReportsIndexPage } from '../features/reports/ReportsIndexPage';
 import { ReportContainer } from '../features/reports/components/ReportContainer';
+import { ClientAdjustmentsPage } from '../features/adjustments/ClientAdjustmentsPage';
+import { AssignedAdjustmentsPage } from '../features/adjustments/AssignedAdjustmentsPage';
 
 /**
  * Entrada de una ruta registrada.
@@ -82,6 +84,21 @@ export const routes: RouteDefinition[] = [
     label: messages.nav.routines,
     roles: ['trainer'],
     capabilities: ['can_generate'],
+  },
+  {
+    // Clients request adjustments of their assigned routines (RF-32, RF-33).
+    path: '/adjustments',
+    element: ClientAdjustmentsPage,
+    label: messages.nav.adjustments,
+    roles: ['client'],
+  },
+  {
+    // Trainers resolve the requests addressed to them (RF-34). A separate
+    // top-level path keeps it from being highlighted as part of `/adjustments`.
+    path: '/assigned-adjustments',
+    element: AssignedAdjustmentsPage,
+    label: messages.nav.assignedAdjustments,
+    roles: ['trainer'],
   },
   {
     path: '/reports',
