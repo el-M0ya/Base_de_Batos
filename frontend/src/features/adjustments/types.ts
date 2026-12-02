@@ -24,6 +24,15 @@
  */
 export type AdjustmentStatus = 'PENDING' | 'IN_PROGRESS' | 'RESOLVED' | 'CANCELLED';
 
+/**
+ * Who is looking at a request.
+ *
+ * @remarks
+ * A client wants to know which trainer handles it; a trainer, which client
+ * made it. Tables and detail cards show that counterpart accordingly.
+ */
+export type AdjustmentPerspective = 'client' | 'trainer';
+
 /** Every status, in lifecycle order (used by the summary cards). */
 export const ADJUSTMENT_STATUSES: readonly AdjustmentStatus[] = [
   'PENDING',

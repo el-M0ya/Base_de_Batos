@@ -420,12 +420,21 @@ export const messages = {
     table: {
       client: 'Cliente',
       routine: 'Rutina',
-      reason: 'Motivo',
       trainer: 'Entrenador',
       status: 'Estado',
       requestDate: 'Fecha',
-      result: 'Resultado',
       actions: 'Acciones',
+      viewButton: 'Ver detalle',
+      viewRow: (subject: string) => `Ver detalle de ${subject}`,
+    },
+    // Read-only detail of a request: who, which routine, why and what happened.
+    details: {
+      title: 'Detalle de la solicitud',
+      clientLabel: 'Cliente',
+      trainerLabel: 'Entrenador',
+      routineLabel: 'Rutina original',
+      reasonLabel: 'Motivo de la solicitud',
+      resultTitle: 'Resultado',
     },
     result: {
       pending: 'En espera de la respuesta del entrenador.',
@@ -454,9 +463,6 @@ export const messages = {
     },
     resolutionForm: {
       title: 'Resolver solicitud',
-      clientLabel: 'Cliente',
-      routineLabel: 'Rutina original',
-      reasonLabel: 'Motivo del cliente',
       descriptionLabel: 'Descripción del ajuste',
       descriptionPlaceholder:
         'Ej. Se sustituye el press militar por press con mancuernas en banco a 75°.',

@@ -4,6 +4,7 @@ import { EmptyState } from '../../shared/components/EmptyState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { messages } from '../../shared/i18n/messages';
+import { AdjustmentDetailDialog } from './AdjustmentDetailDialog';
 import { AdjustmentRequestTable } from './AdjustmentRequestTable';
 import { AdjustmentResolutionDialog } from './AdjustmentResolutionDialog';
 import { AdjustmentSummary } from './AdjustmentSummary';
@@ -33,6 +34,7 @@ export interface AssignedAdjustmentsViewProps {
 export function AssignedAdjustmentsView({ trainerId }: AssignedAdjustmentsViewProps) {
   const requestsQuery = useTrainerAdjustments(trainerId);
   const [resolvingRequest, setResolvingRequest] = useState<AdjustmentRequest>();
+  const [viewingRequest, setViewingRequest] = useState<AdjustmentRequest>();
   const [successMessage, setSuccessMessage] = useState<string>();
 
   /** Only the selected trainer can resolve, and only while the request is open. */
@@ -75,6 +77,7 @@ export function AssignedAdjustmentsView({ trainerId }: AssignedAdjustmentsViewPr
             requests={requestsQuery.data}
             ariaLabel={t.tableLabel}
             perspective="trainer"
+            onView={setViewingRequest}
             onResolve={openResolution}
             canResolve={canResolve}
           />
@@ -106,6 +109,11 @@ export function AssignedAdjustmentsView({ trainerId }: AssignedAdjustmentsViewPr
         trainerId={trainerId}
         onClose={() => setResolvingRequest(undefined)}
         onResolved={handleResolved}
+      />
+      <AdjustmentDetailDialog
+        request={viewingRequest}
+        perspective="trainer"
+        onClose={() => setViewingRequest(undefined)}
       />
     </main>
   );

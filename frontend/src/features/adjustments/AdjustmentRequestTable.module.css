@@ -1,7 +1,6 @@
-/* The client's reason, quoted and muted as in the FORJA mockup. */
-.reason {
-  display: block;
-  max-width: 18rem;
-  color: var(--color-text-muted);
-  font-style: italic;
+/* Dates are secondary: subtle gray, like the result's metadata. */
+.date {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }

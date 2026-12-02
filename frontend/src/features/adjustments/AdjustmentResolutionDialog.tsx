@@ -56,7 +56,7 @@ function DialogContent({ request, trainerId, onClose, onResolved }: DialogConten
 
   return (
     <div className={styles.body}>
-      <AdjustmentRequestDetails request={request} />
+      <AdjustmentRequestDetails request={request} perspective="trainer" />
       {renderForm()}
     </div>
   );

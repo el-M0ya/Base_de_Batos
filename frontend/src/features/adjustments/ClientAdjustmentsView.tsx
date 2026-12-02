@@ -6,6 +6,7 @@ import { EmptyState } from '../../shared/components/EmptyState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { messages } from '../../shared/i18n/messages';
+import { AdjustmentDetailDialog } from './AdjustmentDetailDialog';
 import { AdjustmentRequestDialog } from './AdjustmentRequestDialog';
 import { AdjustmentRequestTable } from './AdjustmentRequestTable';
 import { AdjustmentSummary } from './AdjustmentSummary';
@@ -25,7 +26,8 @@ export interface ClientAdjustmentsViewProps {
  * Client screen: request routine adjustments and follow their status (RF-32 to RF-34).
  *
  * @remarks
- * Shows the summary cards, a reminder of rule R12 and the history table.
+ * Shows the summary cards, a reminder of rule R12 and the history table;
+ * "Ver detalle" opens the reason and result of a request.
  * The routines with an open request are computed from the history and passed
  * to the dialog, so the form can warn before the client submits.
  *
@@ -35,6 +37,7 @@ export function ClientAdjustmentsView({ clientId }: ClientAdjustmentsViewProps) 
   const requestsQuery = useClientAdjustments(clientId);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string>();
+  const [viewingRequest, setViewingRequest] = useState<AdjustmentRequest>();
 
   const openRoutineIds = useMemo(
     () => routinesWithOpenRequest(requestsQuery.data ?? []),
@@ -76,6 +79,7 @@ export function ClientAdjustmentsView({ clientId }: ClientAdjustmentsViewProps) 
             requests={requestsQuery.data}
             ariaLabel={t.tableLabel}
             perspective="client"
+            onView={setViewingRequest}
           />
         </section>
       </>
@@ -110,6 +114,11 @@ export function ClientAdjustmentsView({ clientId }: ClientAdjustmentsViewProps) 
         openRoutineIds={openRoutineIds}
         onClose={() => setIsDialogOpen(false)}
         onCreated={handleCreated}
+      />
+      <AdjustmentDetailDialog
+        request={viewingRequest}
+        perspective="client"
+        onClose={() => setViewingRequest(undefined)}
       />
     </main>
   );

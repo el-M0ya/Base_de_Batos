@@ -1,0 +1,23 @@
+/* Details card on top, result below. */
+.body {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.result {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.resultHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.resultTitle {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
