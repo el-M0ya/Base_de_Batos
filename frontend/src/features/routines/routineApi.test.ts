@@ -39,6 +39,30 @@ describe('routineApi', () => {
     expect(get).toHaveBeenCalledWith('/training-programs/12/routines');
   });
 
+  it('keeps permitted routines created by other trainers in the program response', async () => {
+    get.mockResolvedValueOnce([
+      {
+        id_routine: 41,
+        id_workout_program: 12,
+        id_trainer_creator: 7,
+        creation_date: '2026-03-01',
+        status: 'APPROVED',
+      },
+      {
+        id_routine: 42,
+        id_workout_program: 12,
+        id_trainer_creator: 9,
+        creation_date: '2026-03-02',
+        status: 'PENDING_REVIEW',
+      },
+    ]);
+
+    await expect(routineApi.listByProgram(12)).resolves.toMatchObject([
+      { routineId: '41', trainerCreatorId: '7' },
+      { routineId: '42', trainerCreatorId: '9' },
+    ]);
+  });
+
   it('maps authorized training programs and normalizes their identifiers', async () => {
     get.mockResolvedValueOnce([
       { id_workout_program: 12, name: 'Fuerza' },
@@ -202,6 +226,13 @@ describe('routineApi', () => {
     get.mockRejectedValueOnce(error);
 
     await expect(routineApi.getById(41)).rejects.toBe(error);
+  });
+
+  it('propagates a forbidden program-routine response without replacing it', async () => {
+    const error = new ApiError(403, 'No autorizado para consultar el programa.', 'FORBIDDEN');
+    get.mockRejectedValueOnce(error);
+
+    await expect(routineApi.listByProgram(12)).rejects.toBe(error);
   });
 
   it('propagates authorized-program HTTP errors without replacing them', async () => {

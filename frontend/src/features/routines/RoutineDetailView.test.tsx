@@ -82,6 +82,10 @@ describe('RoutineDetailView', () => {
     expect(screen.getByText('50.00%')).toBeInTheDocument();
     expect(screen.getByText('25.50%')).toBeInTheDocument();
     expect(screen.getByText('24.50%')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Parámetros de generación' })).getByText('2'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Alta')).toBeInTheDocument();
     expect(screen.getByText('Pecho')).toBeInTheDocument();
     expect(screen.getByText('Piernas')).toBeInTheDocument();
   });
@@ -91,10 +95,16 @@ describe('RoutineDetailView', () => {
 
     const table = screen.getByRole('table', { name: 'Composición de ejercicios' });
     const rows = within(table).getAllByRole('row').slice(1);
-    expect(rows.map((row) => row.textContent)).toEqual([
-      expect.stringContaining('Press de banca'),
-      expect.stringContaining('Sentadilla'),
-      expect.stringContaining('Ejercicio #98'),
+    expect(
+      rows.map((row) =>
+        within(row)
+          .getAllByRole('cell')
+          .map((cell) => cell.textContent),
+      ),
+    ).toEqual([
+      ['1', 'Press de banca', '3', '8', '45 s'],
+      ['2', 'Sentadilla', '2', '10', '60 s'],
+      ['3', 'Ejercicio #98', '1', '12', '30 s'],
     ]);
   });
 

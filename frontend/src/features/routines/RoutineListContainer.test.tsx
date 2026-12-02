@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../shared/api/apiError';
 import type { RoutineSummary } from './types';
 import { RoutineListContainer } from './RoutineListContainer';
 
@@ -121,7 +122,11 @@ describe('RoutineListContainer', () => {
 
   it('retries authorized-program failures without exposing protected program details', async () => {
     const user = userEvent.setup();
-    const sensitiveError = new Error('403: no autorizado para el programa 99');
+    const sensitiveError = new ApiError(
+      403,
+      'No autorizado para consultar el programa 99.',
+      'FORBIDDEN',
+    );
     mocks.useAuthorizedRoutinePrograms.mockReturnValue({
       data: undefined,
       isLoading: false,
@@ -142,7 +147,11 @@ describe('RoutineListContainer', () => {
 
   it('retries a failed routine query without exposing authorization details', async () => {
     const user = userEvent.setup();
-    const sensitiveError = new Error('403: no autorizado para el programa 99');
+    const sensitiveError = new ApiError(
+      403,
+      'No autorizado para consultar el programa 99.',
+      'FORBIDDEN',
+    );
     mocks.useRoutines.mockReturnValue({
       data: undefined,
       isLoading: false,

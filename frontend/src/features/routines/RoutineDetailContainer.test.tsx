@@ -105,7 +105,11 @@ describe('RoutineDetailContainer', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Cargando rutina');
 
     const user = userEvent.setup();
-    const error = new Error('403: no autorizado para el programa 12');
+    const error = new ApiError(
+      403,
+      'No autorizado para consultar la rutina del programa 12.',
+      'FORBIDDEN',
+    );
     mocks.useRoutineDetail.mockReturnValue({
       data: undefined,
       isLoading: false,

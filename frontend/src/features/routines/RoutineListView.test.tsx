@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { RoutineSummary } from './types';
@@ -47,6 +47,31 @@ describe('RoutineListView', () => {
     expect(screen.getByText('Aprobada')).toBeInTheDocument();
   });
 
+  it('displays routines created by different trainers in the same program', () => {
+    renderView({
+      routines: [
+        {
+          routineId: '31',
+          trainingProgramId: '7',
+          trainerCreatorId: '4',
+          creationDate: '2025-11-12',
+          status: 'APPROVED',
+        },
+        {
+          routineId: '32',
+          trainingProgramId: '7',
+          trainerCreatorId: '9',
+          creationDate: '2025-11-13',
+          status: 'PENDING_REVIEW',
+        },
+      ],
+    });
+
+    const table = screen.getByRole('table', { name: 'Tabla de rutinas' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows.map((row) => row.querySelectorAll('td')[1]?.textContent)).toEqual(['4', '9']);
+  });
+
   it('notifies the selected program without reimplementing table sorting', async () => {
     const user = userEvent.setup();
     const props = renderView();
@@ -63,6 +88,38 @@ describe('RoutineListView', () => {
     await user.click(screen.getByRole('button', { name: 'Ver detalle de la rutina 31' }));
 
     expect(props.onOpenDetail).toHaveBeenCalledWith('31');
+  });
+
+  it('sorts routine rows by creation date using the shared table control', async () => {
+    const user = userEvent.setup();
+    renderView({
+      routines: [
+        {
+          routineId: '33',
+          trainingProgramId: '7',
+          trainerCreatorId: '6',
+          creationDate: '2025-11-14',
+          status: 'DRAFT',
+        },
+        {
+          routineId: '31',
+          trainingProgramId: '7',
+          trainerCreatorId: '4',
+          creationDate: '2025-11-12',
+          status: 'APPROVED',
+        },
+      ],
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Ordenar Fecha de creación ascendente' }));
+
+    const table = screen.getByRole('table', { name: 'Tabla de rutinas' });
+    expect(
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getByRole('button').getAttribute('aria-label')),
+    ).toEqual(['Ver detalle de la rutina 31', 'Ver detalle de la rutina 33']);
   });
 
   it('shows the shared loading state', () => {
