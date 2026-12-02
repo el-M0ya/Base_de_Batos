@@ -5,10 +5,11 @@ import { messages } from '../../shared/i18n/messages';
 import { AdjustmentRequestDetails } from './AdjustmentRequestDetails';
 import { AdjustmentResolutionForm } from './AdjustmentResolutionForm';
 import type { AdjustmentRequest, AdjustmentResolutionInput } from './types';
-import { useResolveAdjustmentRequest, useResultingRoutineOptions } from './useAdjustments';
+import { useOriginalComposition, useResolveAdjustmentRequest } from './useAdjustments';
 import styles from './AdjustmentResolutionDialog.module.css';
 
 const t = messages.adjustments.resolutionForm;
+const editor = messages.adjustments.compositionEditor;
 
 /** Props of the dialog body. */
 interface DialogContentProps {
@@ -28,9 +29,9 @@ export interface AdjustmentResolutionDialogProps extends Omit<DialogContentProps
   request: AdjustmentRequest | undefined;
 }
 
-/** Loads the resulting-routine options and saves the resolution. */
+/** Loads the original composition and saves the resolution. */
 function DialogContent({ request, trainerId, onClose, onResolved }: DialogContentProps) {
-  const routinesQuery = useResultingRoutineOptions(request.id);
+  const compositionQuery = useOriginalComposition(request.id);
   const resolveMutation = useResolveAdjustmentRequest(trainerId);
 
   /** Saves the result; a rejection propagates to the form, which shows it. */
@@ -39,14 +40,13 @@ function DialogContent({ request, trainerId, onClose, onResolved }: DialogConten
     onResolved(resolved);
   }
 
+  /** The form needs the original composition: show its loading and error states first. */
   function renderForm() {
-    if (routinesQuery.isError) return <Alert>{t.resultingRoutinesError}</Alert>;
-    if (routinesQuery.data === undefined) {
-      return <LoadingState message={t.resultingRoutinesLoading} />;
-    }
+    if (compositionQuery.isError) return <Alert>{editor.loadError}</Alert>;
+    if (compositionQuery.data === undefined) return <LoadingState message={editor.loading} />;
     return (
       <AdjustmentResolutionForm
-        resultingRoutines={routinesQuery.data}
+        originalComposition={compositionQuery.data}
         onSubmit={resolveRequest}
         onCancel={onClose}
         isSubmitting={resolveMutation.isPending}
@@ -68,7 +68,7 @@ function DialogContent({ request, trainerId, onClose, onResolved }: DialogConten
  * @remarks
  * Container of `AdjustmentResolutionForm`, like `AdjustmentRequestDialog`
  * is for the client. `Modal` only renders its children while open, so the
- * options query runs only for the request being resolved.
+ * composition query runs only for the request being resolved.
  *
  * @param props - Dialog properties.
  */

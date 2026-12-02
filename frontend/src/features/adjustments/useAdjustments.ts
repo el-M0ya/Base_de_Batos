@@ -7,11 +7,11 @@ import {
 } from '@tanstack/react-query';
 import { getAdjustmentApi } from './adjustmentApiSelector';
 import type {
-  AdjustmentOption,
   AdjustmentRequest,
   AdjustmentRequestInput,
   AdjustmentRequestOptions,
   AdjustmentResolutionInput,
+  CompositionEntry,
 } from './types';
 
 /**
@@ -30,9 +30,9 @@ export const adjustmentKeys = {
   trainer: (trainerId: string) => ['adjustments', 'trainer', trainerId] as const,
   /** Routines and trainers a client can choose from. */
   requestOptions: (clientId: string) => ['adjustments', 'request-options', clientId] as const,
-  /** Routines a request can be resolved with. */
-  resultingRoutines: (requestId: string) =>
-    ['adjustments', 'resulting-routines', requestId] as const,
+  /** Composition of the routine a request wants adjusted. */
+  originalComposition: (requestId: string) =>
+    ['adjustments', 'original-composition', requestId] as const,
 };
 
 /**
@@ -79,17 +79,17 @@ export function useAdjustmentRequestOptions(
 }
 
 /**
- * Loads the routines a request can be resolved with.
+ * Loads the composition of the routine a request wants adjusted.
  *
  * @param requestId - Request being resolved.
- * @returns TanStack Query state for the resulting-routine options.
+ * @returns TanStack Query state for the original composition, in execution order.
  */
-export function useResultingRoutineOptions(
+export function useOriginalComposition(
   requestId: string,
-): UseQueryResult<AdjustmentOption[], Error> {
+): UseQueryResult<CompositionEntry[], Error> {
   return useQuery({
-    queryKey: adjustmentKeys.resultingRoutines(requestId),
-    queryFn: () => getAdjustmentApi().getResultingRoutineOptions(requestId),
+    queryKey: adjustmentKeys.originalComposition(requestId),
+    queryFn: () => getAdjustmentApi().getOriginalComposition(requestId),
   });
 }
 

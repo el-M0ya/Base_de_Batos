@@ -7,6 +7,11 @@
  * the result (RF-34). A routine cannot have two open requests from the same
  * client at once (R12).
  *
+ * Resolving does not pick another routine: the trainer edits the composition
+ * of the original routine and the backend creates a new, approved routine
+ * for that client from it (origin = original routine, RF-27), closes the old
+ * assignment and assigns the new routine, all in one transaction.
+ *
  * The API adapter maps the backend's snake_case fields (`id_request`,
  * `request_date`, `adjustment_description`, ...) to this camelCase model.
  */
@@ -75,8 +80,8 @@ export const ADJUSTMENT_ERROR_CODES = {
   requestNotOpen: 'REQUEST_NOT_OPEN',
   /** The request does not exist. */
   requestNotFound: 'REQUEST_NOT_FOUND',
-  /** The resulting routine is unknown or is the same routine being adjusted. */
-  invalidResultingRoutine: 'INVALID_RESULTING_ROUTINE',
+  /** The adjusted composition is empty, has invalid values or adds exercises. */
+  invalidComposition: 'INVALID_COMPOSITION',
   /** A required text field is empty. */
   invalidInput: 'INVALID_INPUT',
 } as const;
@@ -91,10 +96,31 @@ export interface AdjustmentResult {
   resolverTrainerId: string;
   /** Display name of the trainer who resolved the request. */
   resolverTrainerName: string;
-  /** Identifier of the routine produced by the adjustment. */
+  /** Identifier of the routine the backend created from the adjusted composition. */
   resultingRoutineId: string;
-  /** Display name of the routine produced by the adjustment. */
+  /** Display name of the routine the backend created. */
   resultingRoutineName: string;
+}
+
+/**
+ * One exercise of a routine's composition (the `contains` relation).
+ *
+ * @remarks
+ * The order is the position in the array, so reordering means moving the
+ * entry; the adapter sends it as `execution_order`. The database requires
+ * `sets > 0`, `repetitions > 0` and `rest_time_seconds >= 0`.
+ */
+export interface CompositionEntry {
+  /** Exercise identifier. */
+  exerciseId: string;
+  /** Exercise display name. */
+  exerciseName: string;
+  /** Number of sets. */
+  sets: number;
+  /** Repetitions per set. */
+  repetitions: number;
+  /** Rest between sets, in seconds. */
+  restSeconds: number;
 }
 
 /** Adjustment request as shown to clients and trainers. */
@@ -153,8 +179,11 @@ export interface AdjustmentRequestInput {
 export interface AdjustmentResolutionInput {
   /** Description of the manual adjustment. */
   description: string;
-  /** Routine produced by the adjustment (required, as in `adjustment_result`). */
-  resultingRoutineId: string;
+  /**
+   * Adjusted composition: the original exercises, possibly removed,
+   * reordered or with new values. The backend builds the new routine from it.
+   */
+  composition: CompositionEntry[];
 }
 
 /** Contract shared by the real and in-memory adjustment API implementations. */
@@ -165,11 +194,15 @@ export interface AdjustmentApi {
   listForTrainer(trainerId: string): Promise<AdjustmentRequest[]>;
   /** Loads the routines and trainers a client can choose from. */
   getRequestOptions(clientId: string): Promise<AdjustmentRequestOptions>;
-  /** Loads the routines a request can be resolved with. */
-  getResultingRoutineOptions(requestId: string): Promise<AdjustmentOption[]>;
+  /** Loads the composition of the routine a request wants adjusted, in execution order. */
+  getOriginalComposition(requestId: string): Promise<CompositionEntry[]>;
   /** Creates a request; rejects with 409 when the routine already has an open one (R12). */
   create(clientId: string, input: AdjustmentRequestInput): Promise<AdjustmentRequest>;
-  /** Resolves a request; rejects with 403 when the trainer is not the selected one. */
+  /**
+   * Resolves a request with an adjusted composition; the backend creates the
+   * new routine and reassigns it. Rejects with 403 when the trainer is not the
+   * selected one.
+   */
   resolve(
     requestId: string,
     trainerId: string,

@@ -15,7 +15,7 @@ const MESSAGE_BY_CODE: Readonly<Record<string, string>> = {
   [CODES.trainerMismatch]: t.trainerMismatch,
   [CODES.requestNotOpen]: t.requestNotOpen,
   [CODES.requestNotFound]: t.requestNotFound,
-  [CODES.invalidResultingRoutine]: t.invalidResultingRoutine,
+  [CODES.invalidComposition]: t.invalidComposition,
   [CODES.invalidInput]: t.invalidInput,
 };
 

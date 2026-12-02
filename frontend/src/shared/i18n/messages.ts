@@ -396,7 +396,7 @@ export const messages = {
       tableLabel: 'Tabla de solicitudes asignadas',
       resolveButton: 'Resolver',
       resolveRow: (client: string) => `Resolver la solicitud de ${client}`,
-      resolved: 'Ajuste registrado. El cliente ya puede ver el resultado.',
+      resolved: 'Ajuste registrado. El cliente ya tiene asignada la rutina ajustada.',
       emptyTitle: 'No tienes solicitudes asignadas',
       emptyDescription: 'Aquí aparecerán las solicitudes en las que un cliente te elija.',
     },
@@ -461,12 +461,23 @@ export const messages = {
       descriptionPlaceholder:
         'Ej. Se sustituye el press militar por press con mancuernas en banco a 75°.',
       descriptionRequired: 'Describe el ajuste que realizaste.',
-      resultingRoutineLabel: 'Rutina resultante',
-      resultingRoutinePlaceholder: 'Selecciona la rutina ajustada',
-      resultingRoutineRequired: 'Selecciona la rutina resultante.',
-      resultingRoutinesLoading: 'Cargando rutinas…',
-      resultingRoutinesError: 'No se pudieron cargar las rutinas disponibles.',
       submit: 'Registrar ajuste',
+    },
+    // Editor of the adjusted routine, preloaded with the original composition.
+    compositionEditor: {
+      legend: 'Composición de la rutina ajustada',
+      hint: 'Parte de la rutina original: quita o reordena ejercicios y cambia series, repeticiones o descanso. Al registrar el ajuste se creará una rutina nueva para el cliente.',
+      loading: 'Cargando la composición de la rutina…',
+      loadError: 'No se pudo cargar la composición de la rutina original.',
+      exerciseTitle: (position: number, exercise: string) => `${position}. ${exercise}`,
+      setsLabel: 'Series',
+      repetitionsLabel: 'Repeticiones',
+      restLabel: 'Descanso (s)',
+      moveUp: (exercise: string) => `Subir ${exercise}`,
+      moveDown: (exercise: string) => `Bajar ${exercise}`,
+      remove: (exercise: string) => `Quitar ${exercise}`,
+      positiveRequired: 'Introduce un número entero mayor que cero.',
+      restInvalid: 'Introduce un número entero de segundos, 0 o más.',
     },
     // Keys match `ADJUSTMENT_ERROR_CODES`; see `adjustmentErrorMessage.ts`.
     errors: {
@@ -477,7 +488,8 @@ export const messages = {
       trainerMismatch: 'Solo el entrenador elegido por el cliente puede resolver esta solicitud.',
       requestNotOpen: 'Esta solicitud ya se resolvió o se canceló.',
       requestNotFound: 'La solicitud ya no existe. Recarga la página.',
-      invalidResultingRoutine: 'Elige una rutina resultante distinta de la rutina original.',
+      invalidComposition:
+        'Revisa la composición: cada ejercicio necesita series y repeticiones mayores que cero y un descanso de 0 o más segundos.',
       invalidInput: 'Revisa los datos del formulario.',
       createFailed: 'No se pudo enviar la solicitud. Inténtalo de nuevo.',
       resolveFailed: 'No se pudo registrar el ajuste. Inténtalo de nuevo.',

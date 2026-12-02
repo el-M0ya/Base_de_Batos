@@ -8,6 +8,7 @@ import {
   type AdjustmentRequestInput,
   type AdjustmentRequestOptions,
   type AdjustmentResolutionInput,
+  type CompositionEntry,
 } from './types';
 
 // Trainer and client ids must match the demo users of
@@ -30,106 +31,192 @@ const CLIENTS: readonly AdjustmentOption[] = [
   { id: 'client-3', name: 'Elena Valdés' },
 ];
 
-/** Every demo routine: assigned ones and the ones produced by adjustments. */
-const ROUTINES: readonly AdjustmentOption[] = [
-  { id: 'routine-1', name: 'Hipertrofia tren superior' },
-  { id: 'routine-2', name: 'Fuerza máxima · fase 2' },
-  { id: 'routine-3', name: 'Movilidad y control articular' },
-  { id: 'routine-4', name: 'Fuerza máxima · fase 2 (ajustada)' },
-  { id: 'routine-5', name: 'Movilidad y control articular · fase 2' },
-  { id: 'routine-6', name: 'Resistencia general' },
-  { id: 'routine-7', name: 'Hipertrofia tren inferior' },
-];
+/** `assignment` row: an open assignment has no `endDate`. */
+interface MockAssignment {
+  clientId: string;
+  routineId: string;
+  assignmentDate: string;
+  endDate?: string;
+}
 
-/** Routines assigned to each client (the `assignment` relation). */
-const ASSIGNMENTS: Readonly<Record<string, readonly string[]>> = {
-  [DEMO_CLIENT_ID]: ['routine-1', 'routine-2', 'routine-3'],
-  'client-2': ['routine-6'],
-  'client-3': ['routine-7'],
-};
+/** Everything the mock stores; rebuilt from scratch by `resetAdjustmentApiMock`. */
+interface MockState {
+  routines: AdjustmentOption[];
+  /** `contains` rows per routine, in execution order. */
+  compositions: Record<string, CompositionEntry[]>;
+  assignments: MockAssignment[];
+  /** `request` rows plus their `adjustment_result`. */
+  requests: AdjustmentRequest[];
+}
 
-/** Initial requests: one per status the demo needs to show. */
-const INITIAL_REQUESTS: readonly AdjustmentRequest[] = [
-  {
-    id: 'adjustment-1',
-    clientId: DEMO_CLIENT_ID,
-    clientName: 'Rodrigo Ramos',
-    routineId: 'routine-1',
-    routineName: 'Hipertrofia tren superior',
-    trainerId: DEMO_TRAINER_ID,
-    trainerName: 'Marcos García',
-    reason: 'Siento dolor en el hombro izquierdo al hacer fondos y press inclinado.',
-    requestDate: '2026-11-28',
-    status: 'PENDING',
-  },
-  {
-    id: 'adjustment-2',
-    clientId: DEMO_CLIENT_ID,
-    clientName: 'Rodrigo Ramos',
-    routineId: 'routine-2',
-    routineName: 'Fuerza máxima · fase 2',
-    trainerId: DEMO_TRAINER_ID,
-    trainerName: 'Marcos García',
-    reason: 'Sobrecarga en la espalda baja durante el peso muerto.',
-    requestDate: '2026-11-10',
-    status: 'RESOLVED',
-    result: {
-      description: 'Se sustituye el peso muerto por peso muerto con barra hexagonal 4x6.',
-      responseDate: '2026-11-12',
-      resolverTrainerId: DEMO_TRAINER_ID,
-      resolverTrainerName: 'Marcos García',
-      resultingRoutineId: 'routine-4',
-      resultingRoutineName: 'Fuerza máxima · fase 2 (ajustada)',
+/** Builds one composition entry. */
+function entry(
+  exerciseId: string,
+  exerciseName: string,
+  sets: number,
+  repetitions: number,
+  restSeconds: number,
+): CompositionEntry {
+  return { exerciseId, exerciseName, sets, repetitions, restSeconds };
+}
+
+/**
+ * Initial demo data.
+ *
+ * @remarks
+ * The two resolved requests already went through the full flow: their
+ * resulting routines (`routine-4`, `routine-5`) are assigned to Rodrigo and
+ * the assignments of the original routines are closed.
+ */
+function createInitialState(): MockState {
+  return {
+    routines: [
+      { id: 'routine-1', name: 'Hipertrofia tren superior' },
+      { id: 'routine-2', name: 'Fuerza máxima · fase 2' },
+      { id: 'routine-3', name: 'Movilidad y control articular' },
+      { id: 'routine-4', name: 'Fuerza máxima · fase 2 (ajustada)' },
+      { id: 'routine-5', name: 'Movilidad y control articular (ajustada)' },
+      { id: 'routine-6', name: 'Resistencia general' },
+      { id: 'routine-7', name: 'Hipertrofia tren inferior' },
+    ],
+    compositions: {
+      'routine-1': [
+        entry('exercise-1', 'Press de banca', 4, 10, 90),
+        entry('exercise-2', 'Fondos en paralelas', 3, 12, 60),
+        entry('exercise-3', 'Press inclinado con mancuernas', 3, 10, 90),
+        entry('exercise-4', 'Remo con barra', 4, 10, 90),
+      ],
+      'routine-2': [
+        entry('exercise-5', 'Sentadilla', 5, 5, 180),
+        entry('exercise-6', 'Peso muerto', 5, 5, 180),
+        entry('exercise-7', 'Press militar', 4, 6, 120),
+      ],
+      'routine-3': [
+        entry('exercise-8', 'Movilidad de tobillo', 3, 15, 30),
+        entry('exercise-9', 'Puente de glúteos', 3, 12, 45),
+        entry('exercise-10', 'Estiramiento de isquiotibiales', 3, 10, 30),
+      ],
+      'routine-4': [
+        entry('exercise-5', 'Sentadilla', 5, 5, 180),
+        entry('exercise-7', 'Press militar', 3, 6, 120),
+      ],
+      'routine-5': [
+        entry('exercise-8', 'Movilidad de tobillo', 4, 20, 20),
+        entry('exercise-9', 'Puente de glúteos', 3, 15, 30),
+        entry('exercise-10', 'Estiramiento de isquiotibiales', 3, 10, 30),
+      ],
+      'routine-6': [
+        entry('exercise-11', 'Burpees', 4, 12, 60),
+        entry('exercise-12', 'Saltos a la comba', 4, 50, 45),
+        entry('exercise-4', 'Remo con barra', 3, 12, 60),
+      ],
+      'routine-7': [
+        entry('exercise-13', 'Sentadilla profunda', 4, 10, 90),
+        entry('exercise-14', 'Prensa de piernas', 4, 12, 90),
+        entry('exercise-15', 'Zancadas', 3, 12, 60),
+      ],
     },
-  },
-  {
-    id: 'adjustment-3',
-    clientId: DEMO_CLIENT_ID,
-    clientName: 'Rodrigo Ramos',
-    routineId: 'routine-3',
-    routineName: 'Movilidad y control articular',
-    trainerId: DEMO_CHIEF_ID,
-    trainerName: 'Ana Lorente',
-    reason: 'Gané rango de movimiento en los tobillos y quiero pasar a la fase 2.',
-    requestDate: '2026-10-02',
-    status: 'RESOLVED',
-    result: {
-      description: 'Se avanza a la fase 2 con movilidad dinámica de cadera y dorsiflexión.',
-      responseDate: '2026-10-04',
-      resolverTrainerId: DEMO_CHIEF_ID,
-      resolverTrainerName: 'Ana Lorente',
-      resultingRoutineId: 'routine-5',
-      resultingRoutineName: 'Movilidad y control articular · fase 2',
-    },
-  },
-  {
-    id: 'adjustment-4',
-    clientId: 'client-2',
-    clientName: 'Carlos Mendieta',
-    routineId: 'routine-6',
-    routineName: 'Resistencia general',
-    trainerId: DEMO_TRAINER_ID,
-    trainerName: 'Marcos García',
-    reason: 'No puedo completar el circuito final por falta de tiempo.',
-    requestDate: '2026-11-25',
-    status: 'PENDING',
-  },
-  {
-    id: 'adjustment-5',
-    clientId: 'client-3',
-    clientName: 'Elena Valdés',
-    routineId: 'routine-7',
-    routineName: 'Hipertrofia tren inferior',
-    trainerId: DEMO_CHIEF_ID,
-    trainerName: 'Ana Lorente',
-    reason: 'Molestia en la rodilla derecha con las sentadillas profundas.',
-    requestDate: '2026-11-20',
-    status: 'IN_PROGRESS',
-  },
-];
+    assignments: [
+      { clientId: DEMO_CLIENT_ID, routineId: 'routine-1', assignmentDate: '2026-09-01' },
+      {
+        clientId: DEMO_CLIENT_ID,
+        routineId: 'routine-2',
+        assignmentDate: '2026-09-01',
+        endDate: '2026-11-12',
+      },
+      { clientId: DEMO_CLIENT_ID, routineId: 'routine-4', assignmentDate: '2026-11-12' },
+      {
+        clientId: DEMO_CLIENT_ID,
+        routineId: 'routine-3',
+        assignmentDate: '2026-08-01',
+        endDate: '2026-10-04',
+      },
+      { clientId: DEMO_CLIENT_ID, routineId: 'routine-5', assignmentDate: '2026-10-04' },
+      { clientId: 'client-2', routineId: 'routine-6', assignmentDate: '2026-10-15' },
+      { clientId: 'client-3', routineId: 'routine-7', assignmentDate: '2026-10-20' },
+    ],
+    requests: [
+      {
+        id: 'adjustment-1',
+        clientId: DEMO_CLIENT_ID,
+        clientName: 'Rodrigo Ramos',
+        routineId: 'routine-1',
+        routineName: 'Hipertrofia tren superior',
+        trainerId: DEMO_TRAINER_ID,
+        trainerName: 'Marcos García',
+        reason: 'Siento dolor en el hombro izquierdo al hacer fondos y press inclinado.',
+        requestDate: '2026-11-28',
+        status: 'PENDING',
+      },
+      {
+        id: 'adjustment-2',
+        clientId: DEMO_CLIENT_ID,
+        clientName: 'Rodrigo Ramos',
+        routineId: 'routine-2',
+        routineName: 'Fuerza máxima · fase 2',
+        trainerId: DEMO_TRAINER_ID,
+        trainerName: 'Marcos García',
+        reason: 'Sobrecarga en la espalda baja durante el peso muerto.',
+        requestDate: '2026-11-10',
+        status: 'RESOLVED',
+        result: {
+          description: 'Se quita el peso muerto y el press militar baja a 3 series.',
+          responseDate: '2026-11-12',
+          resolverTrainerId: DEMO_TRAINER_ID,
+          resolverTrainerName: 'Marcos García',
+          resultingRoutineId: 'routine-4',
+          resultingRoutineName: 'Fuerza máxima · fase 2 (ajustada)',
+        },
+      },
+      {
+        id: 'adjustment-3',
+        clientId: DEMO_CLIENT_ID,
+        clientName: 'Rodrigo Ramos',
+        routineId: 'routine-3',
+        routineName: 'Movilidad y control articular',
+        trainerId: DEMO_CHIEF_ID,
+        trainerName: 'Ana Lorente',
+        reason: 'Gané rango de movimiento en los tobillos y quiero más volumen.',
+        requestDate: '2026-10-02',
+        status: 'RESOLVED',
+        result: {
+          description: 'Más repeticiones de movilidad de tobillo y descansos más cortos.',
+          responseDate: '2026-10-04',
+          resolverTrainerId: DEMO_CHIEF_ID,
+          resolverTrainerName: 'Ana Lorente',
+          resultingRoutineId: 'routine-5',
+          resultingRoutineName: 'Movilidad y control articular (ajustada)',
+        },
+      },
+      {
+        id: 'adjustment-4',
+        clientId: 'client-2',
+        clientName: 'Carlos Mendieta',
+        routineId: 'routine-6',
+        routineName: 'Resistencia general',
+        trainerId: DEMO_TRAINER_ID,
+        trainerName: 'Marcos García',
+        reason: 'No puedo completar el circuito final por falta de tiempo.',
+        requestDate: '2026-11-25',
+        status: 'PENDING',
+      },
+      {
+        id: 'adjustment-5',
+        clientId: 'client-3',
+        clientName: 'Elena Valdés',
+        routineId: 'routine-7',
+        routineName: 'Hipertrofia tren inferior',
+        trainerId: DEMO_CHIEF_ID,
+        trainerName: 'Ana Lorente',
+        reason: 'Molestia en la rodilla derecha con las sentadillas profundas.',
+        requestDate: '2026-11-20',
+        status: 'IN_PROGRESS',
+      },
+    ],
+  };
+}
 
-/** In-memory `request` + `adjustment_result` rows. */
-let records: AdjustmentRequest[] = structuredClone([...INITIAL_REQUESTS]);
+let state: MockState = createInitialState();
 
 /** Returns a copied value asynchronously to mimic a network request. */
 function resolve<T>(value: T): Promise<T> {
@@ -160,16 +247,61 @@ function ensureText(value: string): string {
 
 /** Finds a request or rejects with 404. */
 function findRequest(requestId: string): AdjustmentRequest {
-  const request = records.find((record) => record.id === requestId);
+  const request = state.requests.find((record) => record.id === requestId);
   if (request === undefined) {
     throw new ApiError(404, 'The adjustment request does not exist.', ERRORS.requestNotFound);
   }
   return request;
 }
 
-/** Routines a request can be resolved with: any routine except the one being adjusted. */
-function resultingRoutinesFor(request: AdjustmentRequest): AdjustmentOption[] {
-  return ROUTINES.filter((routine) => routine.id !== request.routineId);
+/** Ids of the routines a client has an open assignment for. */
+function activeRoutineIds(clientId: string): string[] {
+  return state.assignments
+    .filter((assignment) => assignment.clientId === clientId && assignment.endDate === undefined)
+    .map((assignment) => assignment.routineId);
+}
+
+/** Returns whether a value is an integer greater than or equal to `min`. */
+function isIntegerFrom(value: number, min: number): boolean {
+  return Number.isInteger(value) && value >= min;
+}
+
+/**
+ * Checks the adjusted composition against the original one.
+ *
+ * @remarks
+ * An adjustment can remove, reorder or change exercises, never add new ones.
+ * Values follow the `contains` checks: sets and repetitions > 0, rest >= 0.
+ * Names are taken from the original, not from the client of the API.
+ */
+function validateComposition(
+  original: readonly CompositionEntry[],
+  adjusted: readonly CompositionEntry[],
+): CompositionEntry[] {
+  const seen = new Set<string>();
+  const result = adjusted.map((item) => {
+    const source = original.find((candidate) => candidate.exerciseId === item.exerciseId);
+    const isValid =
+      source !== undefined &&
+      !seen.has(item.exerciseId) &&
+      isIntegerFrom(item.sets, 1) &&
+      isIntegerFrom(item.repetitions, 1) &&
+      isIntegerFrom(item.restSeconds, 0);
+    if (!isValid) {
+      throw new ApiError(422, 'The adjusted composition is not valid.', ERRORS.invalidComposition);
+    }
+    seen.add(item.exerciseId);
+    return { ...item, exerciseName: source.exerciseName };
+  });
+
+  if (result.length === 0) {
+    throw new ApiError(
+      422,
+      'The adjusted routine needs at least one exercise.',
+      ERRORS.invalidComposition,
+    );
+  }
+  return result;
 }
 
 /**
@@ -178,13 +310,15 @@ function resultingRoutinesFor(request: AdjustmentRequest): AdjustmentOption[] {
  * @remarks
  * It enforces the same rules the backend will (E8-07): the routine must be
  * assigned to the client, only one open request per client and routine (R12),
- * and only the selected trainer can resolve a request (RF-34).
+ * and only the selected trainer can resolve a request (RF-34). Resolving
+ * mimics the backend transaction: it creates the adjusted routine, closes the
+ * old assignment and assigns the new routine to the client.
  */
 export const adjustmentApiMock: AdjustmentApi = {
   /** Returns the client's requests, newest first. */
   listForClient(clientId: string): Promise<AdjustmentRequest[]> {
     return resolve(
-      records
+      state.requests
         .filter((record) => record.clientId === clientId)
         .sort((a, b) => b.requestDate.localeCompare(a.requestDate)),
     );
@@ -193,32 +327,33 @@ export const adjustmentApiMock: AdjustmentApi = {
   /** Returns only the requests addressed to the trainer, newest first. */
   listForTrainer(trainerId: string): Promise<AdjustmentRequest[]> {
     return resolve(
-      records
+      state.requests
         .filter((record) => record.trainerId === trainerId)
         .sort((a, b) => b.requestDate.localeCompare(a.requestDate)),
     );
   },
 
-  /** Returns the client's assigned routines and the selectable trainers. */
+  /** Returns the client's currently assigned routines and the selectable trainers. */
   getRequestOptions(clientId: string): Promise<AdjustmentRequestOptions> {
-    const assigned = ASSIGNMENTS[clientId] ?? [];
+    const active = activeRoutineIds(clientId);
     return resolve({
-      routines: ROUTINES.filter((routine) => assigned.includes(routine.id)),
+      routines: state.routines.filter((routine) => active.includes(routine.id)),
       trainers: [...TRAINERS],
     });
   },
 
-  /** Returns the routines the request can be resolved with. */
-  async getResultingRoutineOptions(requestId: string): Promise<AdjustmentOption[]> {
-    return resolve(resultingRoutinesFor(findRequest(requestId)));
+  /** Returns the composition of the routine the request wants adjusted. */
+  async getOriginalComposition(requestId: string): Promise<CompositionEntry[]> {
+    const request = findRequest(requestId);
+    return resolve(state.compositions[request.routineId] ?? []);
   },
 
   /** Creates a pending request after checking assignment, trainer and R12. */
   async create(clientId: string, input: AdjustmentRequestInput): Promise<AdjustmentRequest> {
     const reason = ensureText(input.reason);
 
-    const routine = findOption(ROUTINES, input.routineId);
-    if (routine === undefined || !(ASSIGNMENTS[clientId] ?? []).includes(routine.id)) {
+    const routine = findOption(state.routines, input.routineId);
+    if (routine === undefined || !activeRoutineIds(clientId).includes(routine.id)) {
       throw new ApiError(
         422,
         'The routine is not assigned to the client.',
@@ -232,7 +367,7 @@ export const adjustmentApiMock: AdjustmentApi = {
     }
 
     // R12: only one open request per client and routine.
-    const hasOpenRequest = records.some(
+    const hasOpenRequest = state.requests.some(
       (record) =>
         record.clientId === clientId &&
         record.routineId === routine.id &&
@@ -258,11 +393,11 @@ export const adjustmentApiMock: AdjustmentApi = {
       requestDate: today(),
       status: 'PENDING',
     };
-    records = [...records, record];
+    state.requests = [...state.requests, record];
     return resolve(record);
   },
 
-  /** Records the result after checking trainer, status and resulting routine. */
+  /** Creates the adjusted routine, reassigns it and records the result. */
   async resolve(
     requestId: string,
     trainerId: string,
@@ -283,39 +418,56 @@ export const adjustmentApiMock: AdjustmentApi = {
     }
 
     const description = ensureText(input.description);
-    const resultingRoutine = findOption(resultingRoutinesFor(request), input.resultingRoutineId);
-    if (resultingRoutine === undefined) {
-      throw new ApiError(
-        422,
-        'The resulting routine must exist and differ from the adjusted one.',
-        ERRORS.invalidResultingRoutine,
-      );
-    }
+    const composition = validateComposition(
+      state.compositions[request.routineId] ?? [],
+      input.composition,
+    );
+
+    // New routine built from the original (its origin, RF-27) with the adjusted composition.
+    const date = today();
+    const newRoutine: AdjustmentOption = {
+      id: `routine-${Date.now()}`,
+      name: `${request.routineName} (ajustada)`,
+    };
+    state.routines = [...state.routines, newRoutine];
+    state.compositions = { ...state.compositions, [newRoutine.id]: composition };
+
+    // Close the old assignment (kept for sessions and reports) and assign the new routine.
+    state.assignments = [
+      ...state.assignments.map((assignment) =>
+        assignment.clientId === request.clientId &&
+        assignment.routineId === request.routineId &&
+        assignment.endDate === undefined
+          ? { ...assignment, endDate: date }
+          : assignment,
+      ),
+      { clientId: request.clientId, routineId: newRoutine.id, assignmentDate: date },
+    ];
 
     const resolved: AdjustmentRequest = {
       ...request,
       status: 'RESOLVED',
       result: {
         description,
-        responseDate: today(),
+        responseDate: date,
         resolverTrainerId: trainerId,
         resolverTrainerName: request.trainerName,
-        resultingRoutineId: resultingRoutine.id,
-        resultingRoutineName: resultingRoutine.name,
+        resultingRoutineId: newRoutine.id,
+        resultingRoutineName: newRoutine.name,
       },
     };
-    records = records.map((record) => (record.id === requestId ? resolved : record));
+    state.requests = state.requests.map((record) => (record.id === requestId ? resolved : record));
     return resolve(resolved);
   },
 };
 
 /**
- * Restores the initial demo requests.
+ * Restores the initial demo data.
  *
  * @remarks
  * The store lives at module level, so tests call this in `beforeEach` to keep
  * one test's changes from leaking into the next.
  */
 export function resetAdjustmentApiMock(): void {
-  records = structuredClone([...INITIAL_REQUESTS]);
+  state = createInitialState();
 }

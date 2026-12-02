@@ -8,6 +8,7 @@ import type {
   AdjustmentResolutionInput,
   AdjustmentResult,
   AdjustmentStatus,
+  CompositionEntry,
 } from './types';
 
 /**
@@ -59,6 +60,35 @@ interface RawOption {
 interface RawRequestOptions {
   routines: RawOption[];
   trainers: RawOption[];
+}
+
+/**
+ * Composition entry as returned by the backend.
+ *
+ * @remarks
+ * Same fields as `CompositionEntry` in `routers/assignments.py`, plus the
+ * exercise name for display.
+ */
+interface RawCompositionEntry {
+  id_exercise: RawId;
+  exercise_name: string;
+  execution_order: number;
+  sets: number;
+  repetitions: number;
+  rest_seconds: number;
+}
+
+/** Maps a backend composition, sorted by execution order, to the frontend model. */
+function mapComposition(raw: readonly RawCompositionEntry[]): CompositionEntry[] {
+  return [...raw]
+    .sort((a, b) => a.execution_order - b.execution_order)
+    .map((item) => ({
+      exerciseId: String(item.id_exercise),
+      exerciseName: item.exercise_name,
+      sets: item.sets,
+      repetitions: item.repetitions,
+      restSeconds: item.rest_seconds,
+    }));
 }
 
 /** Maps a backend result to the frontend model. */
@@ -132,12 +162,12 @@ export const adjustmentApi: AdjustmentApi = {
     };
   },
 
-  /** Loads the routines a request can be resolved with. */
-  async getResultingRoutineOptions(requestId: string): Promise<AdjustmentOption[]> {
-    const options = await httpClient.get<RawOption[]>(
-      `${ADJUSTMENTS_ENDPOINT}/${encodeURIComponent(requestId)}/resulting-routines`,
+  /** Loads the composition of the routine the request wants adjusted. */
+  async getOriginalComposition(requestId: string): Promise<CompositionEntry[]> {
+    const composition = await httpClient.get<RawCompositionEntry[]>(
+      `${ADJUSTMENTS_ENDPOINT}/${encodeURIComponent(requestId)}/original-composition`,
     );
-    return options.map(mapOption);
+    return mapComposition(composition);
   },
 
   /** Creates a request for one of the client's assigned routines. */
@@ -151,7 +181,15 @@ export const adjustmentApi: AdjustmentApi = {
     return mapRequest(record);
   },
 
-  /** Records the result of a request on behalf of the selected trainer. */
+  /**
+   * Resolves a request with the adjusted composition.
+   *
+   * @remarks
+   * In one transaction the backend creates the new routine (approved, for
+   * this client, with the original as its origin), closes the old assignment,
+   * assigns the new routine and stores the `adjustment_result`. The response
+   * is the resolved request, whose result names the new routine.
+   */
   async resolve(
     requestId: string,
     trainerId: string,
@@ -162,7 +200,13 @@ export const adjustmentApi: AdjustmentApi = {
       {
         id_trainer_resolver: trainerId,
         adjustment_description: input.description,
-        id_routine_resulting: input.resultingRoutineId,
+        composition: input.composition.map((item, index) => ({
+          id_exercise: item.exerciseId,
+          execution_order: index + 1,
+          sets: item.sets,
+          repetitions: item.repetitions,
+          rest_seconds: item.restSeconds,
+        })),
       },
     );
     return mapRequest(record);
