@@ -38,6 +38,9 @@ __pycache__/
 *.dump
 *.sql.gz
 
+# Artefactos generados por Graphify (análisis de código)
+graphify-out/
+
 # Editores y sistema operativo
 .vscode/*
 !.vscode/extensions.json
