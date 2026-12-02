@@ -1,0 +1,136 @@
+/**
+ * Domain types and API contract for routine adjustment requests (E8-08).
+ *
+ * @remarks
+ * A client asks for an adjustment of one of their assigned routines and picks
+ * the trainer who will handle it (RF-32, RF-33). Only that trainer can record
+ * the result (RF-34). A routine cannot have two open requests from the same
+ * client at once (R12).
+ *
+ * The API adapter maps the backend's snake_case fields (`id_request`,
+ * `request_date`, `adjustment_description`, ...) to this camelCase model.
+ */
+
+/**
+ * Lifecycle status of a request, mirroring the backend `RequestStatus` enum.
+ *
+ * @remarks
+ * `PENDING` and `IN_PROGRESS` count as open requests for rule R12.
+ */
+export type AdjustmentStatus = 'PENDING' | 'IN_PROGRESS' | 'RESOLVED' | 'CANCELLED';
+
+/** Every status, in lifecycle order (used by the summary cards). */
+export const ADJUSTMENT_STATUSES: readonly AdjustmentStatus[] = [
+  'PENDING',
+  'IN_PROGRESS',
+  'RESOLVED',
+  'CANCELLED',
+];
+
+/** Statuses that keep a request open and block a new one for the same routine (R12). */
+export const OPEN_ADJUSTMENT_STATUSES: readonly AdjustmentStatus[] = ['PENDING', 'IN_PROGRESS'];
+
+/**
+ * Returns whether a request is still open (pending or in progress).
+ *
+ * @param status - Status to check.
+ */
+export function isOpenAdjustmentStatus(status: AdjustmentStatus): boolean {
+  return OPEN_ADJUSTMENT_STATUSES.includes(status);
+}
+
+/** Outcome recorded by the selected trainer when resolving a request. */
+export interface AdjustmentResult {
+  /** Description of the manual adjustment that was made. */
+  description: string;
+  /** Date on which the trainer answered the request. */
+  responseDate: string;
+  /** Identifier of the trainer who resolved the request. */
+  resolverTrainerId: string;
+  /** Display name of the trainer who resolved the request. */
+  resolverTrainerName: string;
+  /** Identifier of the routine produced by the adjustment. */
+  resultingRoutineId: string;
+  /** Display name of the routine produced by the adjustment. */
+  resultingRoutineName: string;
+}
+
+/** Adjustment request as shown to clients and trainers. */
+export interface AdjustmentRequest {
+  /** Unique request identifier. */
+  id: string;
+  /** Identifier of the client who made the request. */
+  clientId: string;
+  /** Display name of the client who made the request. */
+  clientName: string;
+  /** Identifier of the assigned routine to adjust. */
+  routineId: string;
+  /** Display name of the routine to adjust. */
+  routineName: string;
+  /** Identifier of the trainer selected by the client. */
+  trainerId: string;
+  /** Display name of the trainer selected by the client. */
+  trainerName: string;
+  /** Reason given by the client. */
+  reason: string;
+  /** Date on which the request was made. */
+  requestDate: string;
+  /** Current lifecycle status. */
+  status: AdjustmentStatus;
+  /** Result recorded by the trainer; present only once the request is resolved. */
+  result?: AdjustmentResult;
+}
+
+/** Selectable item (routine or trainer) shown in the forms. */
+export interface AdjustmentOption {
+  /** Identifier sent to the API. */
+  id: string;
+  /** Display name. */
+  name: string;
+}
+
+/** Choices the client needs to fill in a new request. */
+export interface AdjustmentRequestOptions {
+  /** Routines currently assigned to the client. */
+  routines: AdjustmentOption[];
+  /** Trainers the client can choose to handle the request. */
+  trainers: AdjustmentOption[];
+}
+
+/** Fields sent when a client creates a request. */
+export interface AdjustmentRequestInput {
+  /** Assigned routine to adjust. */
+  routineId: string;
+  /** Trainer who will handle the request. */
+  trainerId: string;
+  /** Reason for the adjustment. */
+  reason: string;
+}
+
+/** Fields sent when the selected trainer resolves a request. */
+export interface AdjustmentResolutionInput {
+  /** Description of the manual adjustment. */
+  description: string;
+  /** Routine produced by the adjustment (required, as in `adjustment_result`). */
+  resultingRoutineId: string;
+}
+
+/** Contract shared by the real and in-memory adjustment API implementations. */
+export interface AdjustmentApi {
+  /** Lists the requests made by a client. */
+  listForClient(clientId: string): Promise<AdjustmentRequest[]>;
+  /** Lists the requests addressed to a trainer. */
+  listForTrainer(trainerId: string): Promise<AdjustmentRequest[]>;
+  /** Loads the routines and trainers a client can choose from. */
+  getRequestOptions(clientId: string): Promise<AdjustmentRequestOptions>;
+  /** Loads the routines a request can be resolved with. */
+  getResultingRoutineOptions(requestId: string): Promise<AdjustmentOption[]>;
+  /** Creates a request; rejects with 409 when the routine already has an open one (R12). */
+  create(clientId: string, input: AdjustmentRequestInput): Promise<AdjustmentRequest>;
+  /** Resolves a request; rejects with 403 when the trainer is not the selected one. */
+  resolve(
+    requestId: string,
+    trainerId: string,
+    input: AdjustmentResolutionInput,
+  ): Promise<AdjustmentRequest>;
+}
