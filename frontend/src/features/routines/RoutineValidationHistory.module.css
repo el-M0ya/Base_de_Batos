@@ -1,0 +1,60 @@
+.section {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #3a2f57;
+}
+
+.section h2 {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #a9a3bf;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #3a2f57;
+}
+
+.table th {
+  color: #a9a3bf;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.row:hover {
+  background: #1c1530;
+}
+
+.badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badgeRejected {
+  background: #93000a;
+  color: #ffdad6;
+}
+
+.badgeApproved {
+  background: #008657;
+  color: #f9fff8;
+}
+
+.none {
+  color: #6f6889;
+  font-style: italic;
+}
