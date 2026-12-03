@@ -32,7 +32,9 @@ describe('RoutineValidationHistory', () => {
     expect(screen.getByText('#5001')).toBeInTheDocument();
     expect(screen.getByText('2026-11-26')).toBeInTheDocument();
     expect(screen.getByText('Rechazada')).toBeInTheDocument();
-    expect(screen.getByText('El descanso en press banca debe aumentarse a 120s.')).toBeInTheDocument();
+    expect(
+      screen.getByText('El descanso en press banca debe aumentarse a 120s.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('#5002')).toBeInTheDocument();
     expect(screen.getByText('Aprobada')).toBeInTheDocument();
   });

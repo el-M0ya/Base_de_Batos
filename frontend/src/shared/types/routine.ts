@@ -38,12 +38,7 @@
  * - `REJECTED`: rechazada, puede volver a `PENDING_REVIEW` (reenvío).
  * - `REPLACED`: sustituida por una rutina sucesora, sin transiciones salientes.
  */
-export type RoutineStatus =
-  | 'DRAFT'
-  | 'PENDING_REVIEW'
-  | 'APPROVED'
-  | 'REJECTED'
-  | 'REPLACED';
+export type RoutineStatus = 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'REPLACED';
 
 /**
  * Etiqueta de estado para mostrar en la interfaz (español).

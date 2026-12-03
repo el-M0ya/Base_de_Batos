@@ -76,9 +76,7 @@ export function RoutinesView() {
       />
 
       {!canViewDetail && routines.length > 0 && (
-        <p className={styles.hint}>
-          {messages.auth.notAuthorized}
-        </p>
+        <p className={styles.hint}>{messages.auth.notAuthorized}</p>
       )}
     </section>
   );

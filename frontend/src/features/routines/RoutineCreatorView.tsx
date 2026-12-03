@@ -22,11 +22,7 @@ export interface RoutineCreatorViewProps {
 }
 
 /** Coordinates the creator's routine list and resubmission flow. */
-export function RoutineCreatorView({
-  routines,
-  loading,
-  error,
-}: RoutineCreatorViewProps) {
+export function RoutineCreatorView({ routines, loading, error }: RoutineCreatorViewProps) {
   const { user } = useAuth();
   const resubmitMutation = useResubmitRoutine();
 
@@ -74,9 +70,7 @@ export function RoutineCreatorView({
       </div>
 
       {creatorRoutines.length === 0 && (
-        <div className={styles.empty}>
-          No hay rutinas creadas por ti pendientes de revisión.
-        </div>
+        <div className={styles.empty}>No hay rutinas creadas por ti pendientes de revisión.</div>
       )}
 
       <table className={styles.table}>
@@ -96,16 +90,21 @@ export function RoutineCreatorView({
               <td>Rutina #{routine.id}</td>
               <td>{routine.creationDate}</td>
               <td>
-                <span className={routine.status === 'REJECTED' ? styles.badgeRejected : routine.status === 'PENDING_REVIEW' ? styles.badgePending : styles.badgeApproved}>
+                <span
+                  className={
+                    routine.status === 'REJECTED'
+                      ? styles.badgeRejected
+                      : routine.status === 'PENDING_REVIEW'
+                        ? styles.badgePending
+                        : styles.badgeApproved
+                  }
+                >
                   {ROUTINE_STATUS_LABEL[routine.status]}
                 </span>
               </td>
               <td className={styles.actionsTd}>
                 {routine.status === 'REJECTED' && selectedForResubmit === null && (
-                  <Button
-                    variant="primary"
-                    onClick={() => handleResubmit(routine.id)}
-                  >
+                  <Button variant="primary" onClick={() => handleResubmit(routine.id)}>
                     {resubmit.button}
                   </Button>
                 )}
@@ -118,18 +117,13 @@ export function RoutineCreatorView({
                     >
                       {resubmit.confirm}
                     </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => setSelectedForResubmit(null)}
-                    >
+                    <Button variant="ghost" onClick={() => setSelectedForResubmit(null)}>
                       {messages.common.cancel}
                     </Button>
                   </div>
                 )}
                 {resubmitMutation.error !== null && (
-                  <span className={styles.errorText}>
-                    {resubmitMutation.error.message}
-                  </span>
+                  <span className={styles.errorText}>{resubmitMutation.error.message}</span>
                 )}
               </td>
             </tr>
@@ -138,9 +132,7 @@ export function RoutineCreatorView({
       </table>
 
       {resubmitMutation.isPending && (
-        <div className={styles.loading}>
-          {messages.states.loading}
-        </div>
+        <div className={styles.loading}>{messages.states.loading}</div>
       )}
     </section>
   );
