@@ -172,6 +172,8 @@ export const messages = {
     sites: 'Sedes',
     programs: 'Programas',
     muscleGroups: 'Grupos musculares',
+    adjustments: 'Ajustes de rutina',
+    assignedAdjustments: 'Ajustes asignados',
     logout: 'Cerrar sesión',
   },
   comingSoon: {
@@ -497,6 +499,132 @@ export const messages = {
       conflict: 'La rutina ya fue revisada.',
       invalid: 'La decisión de revisión no es válida.',
       serverError: 'No se pudo completar la revisión. Inténtalo de nuevo.',
+    },
+  },
+  // Routine adjustment requests (E8-08, RF-32 to RF-34).
+  adjustments: {
+    loadError: 'No se pudieron cargar las solicitudes de ajuste.',
+    // Client screen: request adjustments and follow their status.
+    client: {
+      eyebrow: 'Mi entrenamiento',
+      title: 'Solicitudes de ajuste',
+      subtitle: 'Pide cambios en tus rutinas asignadas y consulta la respuesta de tu entrenador.',
+      createButton: 'Solicitar ajuste',
+      listLabel: 'Historial de solicitudes de ajuste',
+      tableLabel: 'Tabla de solicitudes de ajuste',
+      created: (trainer: string) => `Solicitud enviada. ${trainer} la revisará pronto.`,
+      emptyTitle: 'Aún no has solicitado ajustes',
+      emptyDescription: 'Cuando necesites cambiar una rutina asignada, pulsa «Solicitar ajuste».',
+    },
+    // Trainer screen: only the requests addressed to the trainer.
+    trainer: {
+      eyebrow: 'Entrenamiento',
+      title: 'Ajustes asignados',
+      subtitle: 'Solicitudes de ajuste en las que un cliente te eligió como entrenador.',
+      listLabel: 'Listado de solicitudes asignadas',
+      tableLabel: 'Tabla de solicitudes asignadas',
+      resolveButton: 'Resolver',
+      resolveRow: (client: string) => `Resolver la solicitud de ${client}`,
+      resolved: 'Ajuste registrado. El cliente ya tiene asignada la rutina ajustada.',
+      emptyTitle: 'No tienes solicitudes asignadas',
+      emptyDescription: 'Aquí aparecerán las solicitudes en las que un cliente te elija.',
+    },
+    // Keys match `AdjustmentStatus`, so a status indexes its label directly.
+    status: {
+      PENDING: 'Pendiente',
+      IN_PROGRESS: 'En curso',
+      RESOLVED: 'Resuelta',
+      CANCELLED: 'Cancelada',
+    },
+    summary: {
+      label: 'Resumen de solicitudes',
+      total: 'Total',
+      // Open requests: pending or in progress, i.e. not answered yet.
+      open: 'Pendientes',
+      resolved: 'Resueltas',
+    },
+    table: {
+      client: 'Cliente',
+      routine: 'Rutina',
+      trainer: 'Entrenador',
+      status: 'Estado',
+      requestDate: 'Fecha',
+      actions: 'Acciones',
+      viewButton: 'Ver detalle',
+      viewRow: (subject: string) => `Ver detalle de ${subject}`,
+    },
+    // Read-only detail of a request: who, which routine, why and what happened.
+    details: {
+      title: 'Detalle de la solicitud',
+      clientLabel: 'Cliente',
+      trainerLabel: 'Entrenador',
+      routineLabel: 'Rutina original',
+      reasonLabel: 'Motivo de la solicitud',
+      resultTitle: 'Resultado',
+    },
+    result: {
+      pending: 'En espera de la respuesta del entrenador.',
+      cancelled: 'La solicitud se canceló.',
+      resultingRoutine: 'Rutina resultante',
+      respondedBy: (trainer: string, date: string) => `Respondida por ${trainer} el ${date}`,
+    },
+    requestForm: {
+      title: 'Solicitar ajuste de rutina',
+      optionsLoading: 'Cargando tus rutinas y entrenadores…',
+      optionsError: 'No se pudieron cargar tus rutinas y entrenadores.',
+      noRoutines: 'No tienes rutinas asignadas. Cuando tengas una, podrás pedir un ajuste.',
+      routineLabel: 'Rutina asignada',
+      routinePlaceholder: 'Selecciona una rutina',
+      routineRequired: 'Selecciona la rutina que quieres ajustar.',
+      routineHasOpenRequest:
+        'Esta rutina ya tiene una solicitud abierta. Espera a que tu entrenador la responda.',
+      trainerLabel: 'Entrenador',
+      trainerPlaceholder: 'Selecciona un entrenador',
+      trainerRequired: 'Selecciona el entrenador que atenderá tu solicitud.',
+      trainerHint: 'Solo este entrenador podrá resolver la solicitud.',
+      reasonLabel: 'Motivo del ajuste',
+      reasonPlaceholder: 'Ej. Siento dolor en el hombro al hacer press inclinado.',
+      reasonRequired: 'Describe el motivo del ajuste.',
+      submit: 'Enviar solicitud',
+    },
+    resolutionForm: {
+      title: 'Resolver solicitud',
+      descriptionLabel: 'Descripción del ajuste',
+      descriptionPlaceholder:
+        'Ej. Se sustituye el press militar por press con mancuernas en banco a 75°.',
+      descriptionRequired: 'Describe el ajuste que realizaste.',
+      submit: 'Registrar ajuste',
+    },
+    // Editor of the adjusted routine, preloaded with the original composition.
+    compositionEditor: {
+      legend: 'Composición de la rutina ajustada',
+      hint: 'Parte de la rutina original: quita o reordena ejercicios y cambia series, repeticiones o descanso. Al registrar el ajuste se creará una rutina nueva para el cliente.',
+      loading: 'Cargando la composición de la rutina…',
+      loadError: 'No se pudo cargar la composición de la rutina original.',
+      exerciseTitle: (position: number, exercise: string) => `${position}. ${exercise}`,
+      setsLabel: 'Series',
+      repetitionsLabel: 'Repeticiones',
+      restLabel: 'Descanso (s)',
+      moveUp: (exercise: string) => `Subir ${exercise}`,
+      moveDown: (exercise: string) => `Bajar ${exercise}`,
+      remove: (exercise: string) => `Quitar ${exercise}`,
+      positiveRequired: 'Introduce un número entero mayor que cero.',
+      restInvalid: 'Introduce un número entero de segundos, 0 o más.',
+    },
+    // Keys match `ADJUSTMENT_ERROR_CODES`; see `adjustmentErrorMessage.ts`.
+    errors: {
+      pendingRequestExists:
+        'Ya tienes una solicitud abierta para esta rutina. Espera a que se resuelva antes de pedir otro ajuste.',
+      routineNotAssigned: 'Esta rutina ya no está asignada a ti. Recarga la página y elige otra.',
+      trainerNotFound: 'El entrenador elegido no está disponible. Elige otro.',
+      trainerMismatch: 'Solo el entrenador elegido por el cliente puede resolver esta solicitud.',
+      requestNotOpen: 'Esta solicitud ya se resolvió o se canceló.',
+      requestNotFound: 'La solicitud ya no existe. Recarga la página.',
+      invalidComposition:
+        'Revisa la composición: cada ejercicio necesita series y repeticiones mayores que cero y un descanso de 0 o más segundos.',
+      invalidInput: 'Revisa los datos del formulario.',
+      createFailed: 'No se pudo enviar la solicitud. Inténtalo de nuevo.',
+      resolveFailed: 'No se pudo registrar el ajuste. Inténtalo de nuevo.',
     },
   },
 } as const;

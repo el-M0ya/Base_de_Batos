@@ -1,0 +1,27 @@
+/*
+ * Shared by the detail and resolution dialogs: the request details card on
+ * top, then the result (detail dialog) or the resolution form below.
+ */
+.body {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Detail dialog only: status badge next to the "Resultado" heading. */
+.result {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.resultHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.resultTitle {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
