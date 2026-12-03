@@ -1,0 +1,6 @@
+/* Dates are secondary: subtle gray, like the result's metadata. */
+.date {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}

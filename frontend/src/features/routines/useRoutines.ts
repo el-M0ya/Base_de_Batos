@@ -1,33 +1,31 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { getRoutineApi } from './routineApiSelector';
-import type { AuthorizedRoutineProgram, EntityId, RoutineDetail, RoutineSummary } from './types';
+import { getRoutineApi } from '../../shared/api/routinesApiSelector';
+import type { AuthorizedRoutineProgram, Routine, RoutineSummary } from '../../shared/types/routine';
 
-function normalizeRoutineId(identifier: EntityId | null | undefined): string | null {
-  if (typeof identifier === 'number') {
-    return Number.isSafeInteger(identifier) && identifier > 0 ? String(identifier) : null;
-  }
+type EntityId = string | number;
 
-  if (typeof identifier !== 'string' || !/^\d+$/.test(identifier)) {
+function normalizeRoutineId(identifier: EntityId | null | undefined): number | null {
+  if (typeof identifier !== 'number' && typeof identifier !== 'string') {
     return null;
   }
 
-  const numericIdentifier = Number(identifier);
-  return Number.isSafeInteger(numericIdentifier) && numericIdentifier > 0
-    ? String(numericIdentifier)
-    : null;
+  const normalized = Number(identifier);
+  return Number.isSafeInteger(normalized) && normalized > 0 ? normalized : null;
 }
 
 /** Centralized cache keys for routine list and detail queries. */
 export const routineQueryKeys = {
   /** Root namespace shared by routine queries. */
   all: ['routines'] as const,
-  /** Prefix shared by all routine list queries. */
+  /** Prefix shared by all program-specific list queries. */
   lists: () => [...routineQueryKeys.all, 'list'] as const,
-  /** Cache key for the authenticated trainer's authorized program options. */
+  /** Cache key for authorized program options. */
   authorizedPrograms: () => [...routineQueryKeys.all, 'authorized-programs'] as const,
   /** Cache key for one program's routine list. */
   listByProgram: (programId: EntityId | null | undefined) =>
     [...routineQueryKeys.lists(), normalizeRoutineId(programId)] as const,
+  /** Cache key for routines pending review. */
+  pending: () => [...routineQueryKeys.all, 'pending'] as const,
   /** Prefix shared by all routine detail queries. */
   details: () => [...routineQueryKeys.all, 'detail'] as const,
   /** Cache key for one routine's detail. */
@@ -43,12 +41,7 @@ export function useAuthorizedRoutinePrograms(): UseQueryResult<AuthorizedRoutine
   });
 }
 
-/**
- * Loads routines for a training program.
- *
- * @param programId - Positive numeric or digit-string program identifier.
- * @returns TanStack Query state for the program's routines.
- */
+/** Loads routines associated with a selected training program. */
 export function useRoutines(programId?: EntityId | null): UseQueryResult<RoutineSummary[], Error> {
   const normalizedProgramId = normalizeRoutineId(programId);
 
@@ -64,15 +57,16 @@ export function useRoutines(programId?: EntityId | null): UseQueryResult<Routine
   });
 }
 
-/**
- * Loads the complete routine detail.
- *
- * @param routineId - Positive numeric or digit-string routine identifier.
- * @returns TanStack Query state for the routine detail.
- */
-export function useRoutineDetail(
-  routineId?: EntityId | null,
-): UseQueryResult<RoutineDetail, Error> {
+/** Loads routines pending review for the routine creator page. */
+export function usePendingRoutines(): UseQueryResult<RoutineSummary[], Error> {
+  return useQuery({
+    queryKey: routineQueryKeys.pending(),
+    queryFn: () => getRoutineApi().listPending(),
+  });
+}
+
+/** Loads the complete routine detail. */
+export function useRoutineDetail(routineId?: EntityId | null): UseQueryResult<Routine, Error> {
   const normalizedRoutineId = normalizeRoutineId(routineId);
 
   return useQuery({
@@ -82,7 +76,7 @@ export function useRoutineDetail(
       if (normalizedRoutineId === null) {
         throw new Error('Se requiere un identificador válido de rutina.');
       }
-      return getRoutineApi().getById(normalizedRoutineId);
+      return getRoutineApi().getRoutine(normalizedRoutineId);
     },
   });
 }

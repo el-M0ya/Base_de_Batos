@@ -1,0 +1,11 @@
+/* Layout shared by the request and resolution forms. */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

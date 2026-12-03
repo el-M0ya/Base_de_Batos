@@ -1,0 +1,150 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.kpiCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid #3a2f57;
+  border-radius: 0.5rem;
+  background: #130e1f;
+}
+
+.kpiLabel {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #a9a3bf;
+}
+
+.kpiValue {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #f4f1fb;
+}
+
+.kpiSub {
+  font-size: 0.75rem;
+  color: #6f6889;
+}
+
+.sectionTitle {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.25rem;
+  color: #f4f1fb;
+}
+
+.sectionSubtitle {
+  margin: 0 0 1rem 0;
+  font-size: 0.875rem;
+  color: #a9a3bf;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.75rem;
+  border-bottom: 1px solid #3a2f57;
+}
+
+.table th {
+  color: #a9a3bf;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.row:hover {
+  background: #1c1530;
+}
+
+.actionsTh,
+.actionsTd {
+  text-align: center;
+}
+
+.empty {
+  margin-top: 1rem;
+  color: #a9a3bf;
+  font-size: 0.875rem;
+}
+
+.modalContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.decisionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.decisionButtons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.observationsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.observationsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.observationsLabel {
+  font-weight: 600;
+  color: #f4f1fb;
+}
+
+.required {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ff5c7a;
+}
+
+.errorText {
+  font-size: 0.75rem;
+  color: #ff5c7a;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #a9a3bf;
+}

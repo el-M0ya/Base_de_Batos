@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { messages } from '../../shared/i18n/messages';
 import type { Exercise } from '../exercises/types';
-import type { RoutineStructure } from './types';
+import type { RoutineStructure } from '../../shared/types/routine';
 import styles from './RoutineStructureTree.module.css';
 
 const t = messages.routineDetail;
@@ -40,7 +40,14 @@ function toBlockViewModel(value: unknown): BlockViewModel {
   }
 
   const block = value;
-  const type = 'blockType' in block && typeof block.blockType === 'string' ? block.blockType : '';
+  const rawType =
+    'type' in block && typeof block.type === 'string'
+      ? block.type
+      : 'blockType' in block && typeof block.blockType === 'string'
+        ? block.blockType
+        : '';
+  const upperType = rawType.toUpperCase();
+  const type = upperType === 'WARMUP' ? 'WARM_UP' : upperType;
   const order =
     'order' in block && typeof block.order === 'number' && Number.isFinite(block.order)
       ? block.order
@@ -54,29 +61,35 @@ function toBlockViewModel(value: unknown): BlockViewModel {
     'sets' in block && typeof block.sets === 'number' && Number.isFinite(block.sets)
       ? block.sets
       : undefined;
+  const repetitionsValue =
+    'repetitions' in block ? block.repetitions : 'reps' in block ? block.reps : undefined;
   const repetitions =
-    'repetitions' in block &&
-    typeof block.repetitions === 'number' &&
-    Number.isFinite(block.repetitions)
-      ? block.repetitions
+    typeof repetitionsValue === 'number' && Number.isFinite(repetitionsValue)
+      ? repetitionsValue
       : undefined;
+  const restSecondsValue =
+    'restSeconds' in block ? block.restSeconds : 'restSec' in block ? block.restSec : undefined;
   const restSeconds =
-    'restSeconds' in block &&
-    typeof block.restSeconds === 'number' &&
-    Number.isFinite(block.restSeconds)
-      ? block.restSeconds
+    typeof restSecondsValue === 'number' && Number.isFinite(restSecondsValue)
+      ? restSecondsValue
       : undefined;
-  const durationSeconds =
-    'durationSeconds' in block &&
-    typeof block.durationSeconds === 'number' &&
-    Number.isFinite(block.durationSeconds)
+  const durationValue =
+    'durationSeconds' in block
       ? block.durationSeconds
-      : undefined;
+      : 'durationSec' in block
+        ? block.durationSec
+        : 'durationMin' in block && typeof block.durationMin === 'number'
+          ? block.durationMin * 60
+          : undefined;
+  const durationSeconds =
+    typeof durationValue === 'number' && Number.isFinite(durationValue) ? durationValue : undefined;
   const notes =
     'notes' in block && typeof block.notes === 'string' && block.notes.trim() !== ''
       ? block.notes
       : undefined;
-  const children = 'children' in block && Array.isArray(block.children) ? block.children : [];
+  const nestedBlocks =
+    'children' in block ? block.children : 'blocks' in block ? block.blocks : undefined;
+  const children = Array.isArray(nestedBlocks) ? nestedBlocks : [];
 
   return {
     type,

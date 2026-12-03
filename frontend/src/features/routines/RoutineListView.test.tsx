@@ -1,19 +1,19 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { RoutineSummary } from './types';
+import type { RoutineSummary } from '../../shared/types/routine';
 import { RoutineListView } from './RoutineListView';
 
 const programs = [
-  { id: '7', name: 'Fuerza general' },
-  { id: '12', name: 'Movilidad' },
+  { id: 7, name: 'Fuerza general' },
+  { id: 12, name: 'Movilidad' },
 ];
 
 const routines: RoutineSummary[] = [
   {
-    routineId: '31',
-    trainingProgramId: '7',
-    trainerCreatorId: '4',
+    id: 31,
+    idWorkoutProgram: 7,
+    idTrainerCreator: 4,
     creationDate: '2025-11-12',
     status: 'APPROVED',
   },
@@ -51,16 +51,16 @@ describe('RoutineListView', () => {
     renderView({
       routines: [
         {
-          routineId: '31',
-          trainingProgramId: '7',
-          trainerCreatorId: '4',
+          id: 31,
+          idWorkoutProgram: 7,
+          idTrainerCreator: 4,
           creationDate: '2025-11-12',
           status: 'APPROVED',
         },
         {
-          routineId: '32',
-          trainingProgramId: '7',
-          trainerCreatorId: '9',
+          id: 32,
+          idWorkoutProgram: 7,
+          idTrainerCreator: 9,
           creationDate: '2025-11-13',
           status: 'PENDING_REVIEW',
         },
@@ -95,16 +95,16 @@ describe('RoutineListView', () => {
     renderView({
       routines: [
         {
-          routineId: '33',
-          trainingProgramId: '7',
-          trainerCreatorId: '6',
+          id: 33,
+          idWorkoutProgram: 7,
+          idTrainerCreator: 6,
           creationDate: '2025-11-14',
           status: 'DRAFT',
         },
         {
-          routineId: '31',
-          trainingProgramId: '7',
-          trainerCreatorId: '4',
+          id: 31,
+          idWorkoutProgram: 7,
+          idTrainerCreator: 4,
           creationDate: '2025-11-12',
           status: 'APPROVED',
         },

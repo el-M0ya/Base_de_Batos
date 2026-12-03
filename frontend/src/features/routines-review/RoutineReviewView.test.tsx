@@ -1,0 +1,211 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import type { AuthenticatedUser } from '../../shared/types/roles';
+import type { RoutineSummary } from '../../shared/types/routine';
+import { RoutineReviewView } from './RoutineReviewView';
+
+const mocks = vi.hoisted(() => ({
+  useAuth: vi.fn(),
+  usePendingReviews: vi.fn(),
+  useReviewRoutine: vi.fn(),
+  useReplaceRoutine: vi.fn(),
+}));
+
+vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
+vi.mock('./useRoutineReview', () => ({
+  usePendingReviews: mocks.usePendingReviews,
+  useReviewRoutine: mocks.useReviewRoutine,
+  useReplaceRoutine: mocks.useReplaceRoutine,
+}));
+vi.mock('../../shared/components/Modal', () => ({
+  Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
+    isOpen ? <div data-testid="review-modal">{children}</div> : null,
+}));
+vi.mock('../../shared/components/TextArea', () => ({
+  TextArea: ({
+    label,
+    value,
+    onChange,
+    error,
+    rows,
+  }: {
+    label: string;
+    value: string;
+    onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+    error?: string;
+    rows?: number;
+  }) => (
+    <div data-testid="observations-field">
+      <label>{label}</label>
+      <textarea data-testid="observations-input" value={value} onChange={onChange} rows={rows} />
+      {error && <span data-testid="observations-error">{error}</span>}
+    </div>
+  ),
+}));
+vi.mock('../../shared/components/Button', () => ({
+  Button: ({
+    children,
+    onClick,
+    disabled,
+    variant,
+  }: {
+    children: React.ReactNode;
+    onClick?: () => void;
+    disabled?: boolean;
+    variant?: string;
+  }) => (
+    <button
+      data-testid={`button-${String(children)}`}
+      disabled={disabled}
+      onClick={onClick}
+      data-variant={variant ?? ''}
+    >
+      {children}
+    </button>
+  ),
+}));
+vi.mock('../../shared/components/Alert', () => ({
+  Alert: ({ children }: { children: React.ReactNode }) => <div role="alert">{children}</div>,
+}));
+
+const routine: RoutineSummary = {
+  id: 1001,
+  idWorkoutProgram: 1,
+  idTrainerCreator: 10,
+  creationDate: '2026-11-25',
+  status: 'PENDING_REVIEW',
+};
+
+const reviewer = (): AuthenticatedUser => ({
+  id: 'reviewer-1',
+  email: 'reviewer@example.com',
+  role: 'trainer',
+  capabilities: { can_generate: false, can_validate: true },
+});
+
+const queryState = {
+  data: [routine],
+  isLoading: false,
+  error: null,
+};
+
+const mutationState = {
+  error: null as Error | null,
+  isPending: false,
+  mutateAsync: vi.fn().mockResolvedValue(undefined),
+};
+
+beforeEach(() => {
+  queryState.data = [routine];
+  queryState.isLoading = false;
+  queryState.error = null;
+  mutationState.error = null;
+  mutationState.isPending = false;
+  mutationState.mutateAsync.mockReset();
+});
+
+function renderView(user: AuthenticatedUser | null = reviewer()) {
+  mocks.useAuth.mockReturnValue({ user });
+  mocks.usePendingReviews.mockReturnValue(queryState);
+  mocks.useReviewRoutine.mockReturnValue(mutationState);
+  mocks.useReplaceRoutine.mockReturnValue(mutationState);
+  return render(<RoutineReviewView />);
+}
+
+describe('RoutineReviewView', () => {
+  it('renders the pending reviews list', () => {
+    renderView();
+    expect(screen.getByText('Revisión de rutinas')).toBeInTheDocument();
+    expect(screen.getAllByText(/#1001/)[0]).toBeInTheDocument();
+  });
+
+  it('shows forbidden when user cannot validate', () => {
+    const user = {
+      ...reviewer(),
+      capabilities: { can_generate: false, can_validate: false },
+    };
+    renderView(user);
+    expect(screen.getByText('No tienes permiso para revisar esta rutina.')).toBeInTheDocument();
+  });
+
+  it('opens the decision modal when clicking audit', async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(screen.getByText('Auditar rutina'));
+    expect(screen.getByTestId('review-modal')).toBeInTheDocument();
+  });
+
+  it('requires observations when rejecting', async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(screen.getByText('Auditar rutina'));
+
+    await user.click(screen.getByText('Pedir Nueva Generación'));
+    expect(screen.getByTestId('observations-error')).toBeInTheDocument();
+
+    const submitButton = screen.getByTestId('button-Emitir Dictamen y Notificar al Entrenador');
+    expect(submitButton).toBeDisabled();
+  });
+
+  it('allows submitting a rejection with observations', async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(screen.getByText('Auditar rutina'));
+
+    await user.click(screen.getByText('Pedir Nueva Generación'));
+    const textarea = screen.getByTestId('observations-input');
+    await user.clear(textarea);
+    await user.type(textarea, 'Observaciones de prueba para rechazo.');
+
+    mutationState.mutateAsync.mockResolvedValue({
+      idValidation: 6001,
+      idRoutine: 1001,
+      idReviewer: 20,
+      decision: 'REJECTED',
+      validationDate: '2026-11-27',
+      observations: 'Observaciones de prueba para rechazo.',
+      routineStatus: 'REJECTED',
+    } as never);
+
+    await user.click(screen.getByTestId('button-Emitir Dictamen y Notificar al Entrenador'));
+
+    await waitFor(() =>
+      expect(mutationState.mutateAsync).toHaveBeenCalledWith({
+        id: 1001,
+        input: { decision: 'REJECTED', observations: 'Observaciones de prueba para rechazo.' },
+      }),
+    );
+  });
+
+  it('allows submitting an approval without observations', async () => {
+    const user = userEvent.setup();
+    renderView();
+    await user.click(screen.getByText('Auditar rutina'));
+
+    mutationState.mutateAsync.mockResolvedValue({
+      idValidation: 6001,
+      idRoutine: 1001,
+      idReviewer: 20,
+      decision: 'APPROVED',
+      validationDate: '2026-11-27',
+      routineStatus: 'APPROVED',
+    } as never);
+
+    await user.click(screen.getByTestId('button-Emitir Dictamen y Notificar al Entrenador'));
+
+    await waitFor(() =>
+      expect(mutationState.mutateAsync).toHaveBeenCalledWith({
+        id: 1001,
+        input: { decision: 'APPROVED', observations: '' },
+      }),
+    );
+  });
+
+  it('shows empty state when no pending reviews', () => {
+    queryState.data = [];
+    renderView();
+    expect(screen.getByText('No hay rutinas pendientes de revisión.')).toBeInTheDocument();
+  });
+});

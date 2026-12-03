@@ -5,13 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../shared/api/apiError';
 import type { Exercise } from '../exercises/types';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
-import type { RoutineDetail } from './types';
+import type { Routine } from '../../shared/types/routine';
 import { RoutineDetailContainer } from './RoutineDetailContainer';
 
 const mocks = vi.hoisted(() => ({
   useRoutineDetail: vi.fn(),
   useExercises: vi.fn(),
   useMuscleGroups: vi.fn(),
+  useRoutineValidations: vi.fn(),
 }));
 
 vi.mock('./useRoutines', () => ({
@@ -26,21 +27,25 @@ vi.mock('../../shared/hooks/useMuscleGroups', () => ({
   useMuscleGroups: mocks.useMuscleGroups,
 }));
 
-const routine: RoutineDetail = {
-  routineId: '41',
-  trainingProgramId: '12',
-  trainerCreatorId: '7',
+vi.mock('../routines-review/useRoutineReview', () => ({
+  useRoutineValidations: mocks.useRoutineValidations,
+}));
+
+const routine: Routine = {
+  id: 41,
+  idWorkoutProgram: 12,
+  idTrainerCreator: 7,
   creationDate: '2026-03-01',
   status: 'APPROVED',
   parameters: {
     totalExercises: 1,
     intensityLevel: 'HIGH',
-    cardioRatio: '0',
-    strengthRatio: '100',
-    flexibilityRatio: '0',
-    coveredMuscleGroupIds: ['3'],
+    cardioRatio: 0,
+    strengthRatio: 100,
+    flexibilityRatio: 0,
+    coveredMuscleGroupIds: [3],
   },
-  composition: [{ exerciseId: '1', executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 45 }],
+  composition: [{ idExercise: 1, executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 45 }],
   structure: { blocks: [] },
 };
 
@@ -58,6 +63,7 @@ const exercises: Exercise[] = [
 
 const muscleGroups: MuscleGroup[] = [{ id: '3', name: 'Pecho', description: '' }];
 const refetch = vi.fn();
+const refetchValidations = vi.fn();
 
 function detailRoute(initialEntry = '/routines/41') {
   return (
@@ -74,6 +80,7 @@ beforeEach(() => {
   mocks.useRoutineDetail.mockReset();
   mocks.useExercises.mockReset();
   mocks.useMuscleGroups.mockReset();
+  mocks.useRoutineValidations.mockReset();
   mocks.useRoutineDetail.mockReturnValue({
     data: routine,
     isLoading: false,
@@ -82,6 +89,13 @@ beforeEach(() => {
   });
   mocks.useExercises.mockReturnValue({ data: exercises });
   mocks.useMuscleGroups.mockReturnValue({ data: muscleGroups });
+  mocks.useRoutineValidations.mockReturnValue({
+    data: [],
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: refetchValidations,
+  });
 });
 
 describe('RoutineDetailContainer', () => {
@@ -89,6 +103,7 @@ describe('RoutineDetailContainer', () => {
     render(detailRoute());
 
     expect(mocks.useRoutineDetail).toHaveBeenCalledWith('41');
+    expect(mocks.useRoutineValidations).toHaveBeenCalledWith(41);
     expect(screen.getByText('Press de banca')).toBeInTheDocument();
     expect(screen.getByText('Pecho')).toBeInTheDocument();
   });
@@ -122,6 +137,7 @@ describe('RoutineDetailContainer', () => {
     expect(screen.queryByText(error.message)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(refetch).toHaveBeenCalledOnce();
+    expect(refetchValidations).toHaveBeenCalledOnce();
   });
 
   it('shows not found when the routine identifier has no result', () => {

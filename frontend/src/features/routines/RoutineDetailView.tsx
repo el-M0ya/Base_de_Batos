@@ -6,19 +6,26 @@ import { EmptyState } from '../../shared/components/EmptyState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { messages } from '../../shared/i18n/messages';
+import type {
+  Routine,
+  RoutineCompositionEntry,
+  RoutineStatus,
+  RoutineValidation,
+} from '../../shared/types/routine';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
 import type { Exercise } from '../exercises/types';
 import { RoutineStructureTree } from './RoutineStructureTree';
-import type { RoutineDetail, RoutineExerciseComposition, RoutineStatus } from './types';
+import { RoutineValidationHistory } from './RoutineValidationHistory';
 import styles from './RoutineDetailView.module.css';
 
 const t = messages.routineDetail;
 
 /** Props for the routine detail presentational view. */
 export interface RoutineDetailViewProps {
-  routine: RoutineDetail | undefined;
+  routine: Routine | undefined;
   exercises: Exercise[];
   muscleGroups: MuscleGroup[];
+  validations?: RoutineValidation[];
   state: 'loading' | 'error' | 'not-found' | 'ready';
   onRetry: () => void;
   isRetrying?: boolean;
@@ -42,14 +49,16 @@ function formatStatus(status: RoutineStatus): string {
   return messages.routineList.status[status];
 }
 
-function formatExerciseName(exerciseId: string, exercisesById: Map<string, Exercise>): string {
-  const exercise = exercisesById.get(exerciseId);
-  return exercise?.name.trim() || t.exerciseFallback(exerciseId);
+function formatExerciseName(exerciseId: number, exercisesById: Map<string, Exercise>): string {
+  const id = String(exerciseId);
+  const exercise = exercisesById.get(id);
+  return exercise?.name.trim() || t.exerciseFallback(id);
 }
 
-function formatMuscleGroupName(groupId: string, groupsById: Map<string, MuscleGroup>): string {
-  const group = groupsById.get(groupId);
-  return group?.name.trim() || t.muscleGroupFallback(groupId);
+function formatMuscleGroupName(groupId: number, groupsById: Map<string, MuscleGroup>): string {
+  const id = String(groupId);
+  const group = groupsById.get(id);
+  return group?.name.trim() || t.muscleGroupFallback(id);
 }
 
 /** Displays one label/value pair in the routine metadata panels. */
@@ -67,6 +76,7 @@ export function RoutineDetailView({
   routine,
   exercises,
   muscleGroups,
+  validations = [],
   state,
   onRetry,
   isRetrying = false,
@@ -79,26 +89,17 @@ export function RoutineDetailView({
     () => new Map(muscleGroups.map((group) => [group.id, group])),
     [muscleGroups],
   );
-  const columns = useMemo<ColumnDef<RoutineExerciseComposition>[]>(
+  const columns = useMemo<ColumnDef<RoutineCompositionEntry>[]>(
     () => [
+      { accessor: 'executionOrder', header: t.fields.order },
       {
-        accessor: 'executionOrder',
-        header: t.fields.order,
-      },
-      {
-        accessor: 'exerciseId',
+        accessor: 'idExercise',
         header: t.fields.exercise,
         sortable: false,
-        render: (composition) => formatExerciseName(composition.exerciseId, exercisesById),
+        render: (composition) => formatExerciseName(composition.idExercise, exercisesById),
       },
-      {
-        accessor: 'sets',
-        header: t.fields.sets,
-      },
-      {
-        accessor: 'repetitions',
-        header: t.fields.repetitions,
-      },
+      { accessor: 'sets', header: t.fields.sets },
+      { accessor: 'repetitions', header: t.fields.repetitions },
       {
         accessor: 'restSeconds',
         header: t.fields.rest,
@@ -125,13 +126,14 @@ export function RoutineDetailView({
     id: groupId,
     name: formatMuscleGroupName(groupId, groupsById),
   }));
+  const intensity = parameters.intensityLevel as keyof typeof t.intensity;
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>{t.sections.general}</p>
-          <h1>{t.title(routine.routineId)}</h1>
+          <h1>{t.title(String(routine.id))}</h1>
         </div>
         <Link to="/routines">{t.back}</Link>
       </header>
@@ -139,14 +141,14 @@ export function RoutineDetailView({
       <section className={styles.panel} aria-labelledby="routine-general-heading">
         <h2 id="routine-general-heading">{t.sections.general}</h2>
         <dl className={styles.fields}>
-          <DetailField label={t.fields.routineId} value={routine.routineId} />
+          <DetailField label={t.fields.routineId} value={String(routine.id)} />
           <DetailField
             label={t.fields.program}
-            value={t.programReference(routine.trainingProgramId)}
+            value={t.programReference(String(routine.idWorkoutProgram))}
           />
           <DetailField
             label={t.fields.trainerCreator}
-            value={t.trainerReference(routine.trainerCreatorId)}
+            value={t.trainerReference(String(routine.idTrainerCreator))}
           />
           <DetailField
             label={t.fields.creationDate}
@@ -160,12 +162,21 @@ export function RoutineDetailView({
         <h2 id="routine-parameters-heading">{t.sections.parameters}</h2>
         <dl className={styles.fields}>
           <DetailField label={t.fields.totalExercises} value={String(parameters.totalExercises)} />
-          <DetailField label={t.fields.intensity} value={t.intensity[parameters.intensityLevel]} />
-          <DetailField label={t.fields.strengthRatio} value={`${parameters.strengthRatio}%`} />
-          <DetailField label={t.fields.cardioRatio} value={`${parameters.cardioRatio}%`} />
+          <DetailField
+            label={t.fields.intensity}
+            value={t.intensity[intensity] ?? parameters.intensityLevel}
+          />
+          <DetailField
+            label={t.fields.strengthRatio}
+            value={`${parameters.strengthRatio.toFixed(2)}%`}
+          />
+          <DetailField
+            label={t.fields.cardioRatio}
+            value={`${parameters.cardioRatio.toFixed(2)}%`}
+          />
           <DetailField
             label={t.fields.flexibilityRatio}
-            value={`${parameters.flexibilityRatio}%`}
+            value={`${parameters.flexibilityRatio.toFixed(2)}%`}
           />
           <div className={styles.field}>
             <dt>{t.fields.coveredMuscleGroups}</dt>
@@ -196,6 +207,7 @@ export function RoutineDetailView({
       </section>
 
       <RoutineStructureTree structure={routine.structure} exercises={exercises} />
+      <RoutineValidationHistory validations={validations} />
     </main>
   );
 }

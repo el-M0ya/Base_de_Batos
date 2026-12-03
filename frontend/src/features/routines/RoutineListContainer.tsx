@@ -17,7 +17,7 @@ export function RoutineListContainer() {
   const selectedProgram =
     authorizedPrograms.length === 1
       ? authorizedPrograms[0]
-      : authorizedPrograms.find((program) => program.id === selectedProgramId);
+      : authorizedPrograms.find((program) => String(program.id) === selectedProgramId);
   const routinesQuery = useRoutines(selectedProgram?.id ?? null);
 
   if (programsQuery.isLoading) {
@@ -36,7 +36,7 @@ export function RoutineListContainer() {
   return (
     <RoutineListView
       authorizedPrograms={authorizedPrograms}
-      selectedProgramId={selectedProgram?.id ?? ''}
+      selectedProgramId={selectedProgram ? String(selectedProgram.id) : ''}
       routines={routinesQuery.data ?? []}
       isLoading={routinesQuery.isLoading}
       isError={routinesQuery.isError}

@@ -27,6 +27,10 @@ import { ReportsIndexPage } from '../features/reports/ReportsIndexPage';
 import { ReportContainer } from '../features/reports/components/ReportContainer';
 import { RoutineListContainer } from '../features/routines/RoutineListContainer';
 import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
+import { RoutineCreatorPage } from '../features/routines/RoutineCreatorPage';
+import { RoutineReviewPage } from '../features/routines-review/RoutineReviewPage';
+import { ClientAdjustmentsPage } from '../features/adjustments/client/ClientAdjustmentsPage';
+import { AssignedAdjustmentsPage } from '../features/adjustments/trainer/AssignedAdjustmentsPage';
 
 /**
  * Entrada de una ruta registrada.
@@ -88,9 +92,39 @@ export const routes: RouteDefinition[] = [
     path: '/routines/:id',
     element: RoutineDetailContainer,
     label: messages.nav.routines,
+    hideInMenu: true,
     roles: ['trainer'],
     capabilities: ['can_generate'],
-    hideInMenu: true,
+  },
+  {
+    path: '/routines/review',
+    element: RoutineReviewPage,
+    label: messages.routineReview.title,
+    roles: ['trainer'],
+    capabilities: ['can_validate'],
+  },
+  {
+    // Creator's own routines; trainers can view and resubmit their rejected routines.
+    path: '/routines/creator',
+    element: RoutineCreatorPage,
+    label: messages.nav.myRoutines,
+    roles: ['trainer'],
+    capabilities: ['can_generate'],
+  },
+  {
+    // Clients request adjustments of their assigned routines (RF-32, RF-33).
+    path: '/adjustments',
+    element: ClientAdjustmentsPage,
+    label: messages.nav.adjustments,
+    roles: ['client'],
+  },
+  {
+    // Trainers resolve the requests addressed to them (RF-34). A separate
+    // top-level path keeps it from being highlighted as part of `/adjustments`.
+    path: '/assigned-adjustments',
+    element: AssignedAdjustmentsPage,
+    label: messages.nav.assignedAdjustments,
+    roles: ['trainer'],
   },
   {
     path: '/reports',

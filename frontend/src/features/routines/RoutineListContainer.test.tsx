@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../shared/api/apiError';
-import type { RoutineSummary } from './types';
+import type { RoutineSummary } from '../../shared/types/routine';
 import { RoutineListContainer } from './RoutineListContainer';
 
 const mocks = vi.hoisted(() => ({
@@ -17,15 +17,15 @@ vi.mock('./useRoutines', () => ({
 }));
 
 const programs = [
-  { id: '7', name: 'Fuerza general' },
-  { id: '12', name: 'Movilidad' },
+  { id: 7, name: 'Fuerza general' },
+  { id: 12, name: 'Movilidad' },
 ];
 
 const routines: RoutineSummary[] = [
   {
-    routineId: '31',
-    trainingProgramId: '12',
-    trainerCreatorId: '4',
+    id: 31,
+    idWorkoutProgram: 12,
+    idTrainerCreator: 4,
     creationDate: '2025-11-12',
     status: 'APPROVED',
   },
@@ -73,13 +73,13 @@ describe('RoutineListContainer', () => {
     expect(mocks.useRoutines).toHaveBeenLastCalledWith(null);
     await user.selectOptions(screen.getByRole('combobox', { name: 'Programa' }), '12');
 
-    expect(mocks.useRoutines).toHaveBeenLastCalledWith('12');
+    expect(mocks.useRoutines).toHaveBeenLastCalledWith(12);
     expect(screen.getByRole('table', { name: 'Tabla de rutinas' })).toBeInTheDocument();
   });
 
   it('automatically selects the sole authorized program', () => {
     mocks.useAuthorizedRoutinePrograms.mockReturnValue({
-      data: [{ id: '7', name: 'Fuerza general' }],
+      data: [{ id: 7, name: 'Fuerza general' }],
       isLoading: false,
       isError: false,
       isFetching: false,
@@ -87,7 +87,7 @@ describe('RoutineListContainer', () => {
     });
     renderList();
 
-    expect(mocks.useRoutines).toHaveBeenLastCalledWith('7');
+    expect(mocks.useRoutines).toHaveBeenLastCalledWith(7);
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
@@ -161,7 +161,7 @@ describe('RoutineListContainer', () => {
     });
 
     mocks.useAuthorizedRoutinePrograms.mockReturnValue({
-      data: [{ id: '7', name: 'Fuerza general' }],
+      data: [{ id: 7, name: 'Fuerza general' }],
       isLoading: false,
       isError: false,
       isFetching: false,

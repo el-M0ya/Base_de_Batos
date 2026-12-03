@@ -4,27 +4,27 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { Exercise } from '../exercises/types';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
-import type { RoutineDetail } from './types';
+import type { Routine } from '../../shared/types/routine';
 import { RoutineDetailView } from './RoutineDetailView';
 
-const routine: RoutineDetail = {
-  routineId: '41',
-  trainingProgramId: '12',
-  trainerCreatorId: '7',
+const routine: Routine = {
+  id: 41,
+  idWorkoutProgram: 12,
+  idTrainerCreator: 7,
   creationDate: '2026-03-01',
   status: 'APPROVED',
   parameters: {
     totalExercises: 2,
     intensityLevel: 'HIGH',
-    cardioRatio: '25.50',
-    strengthRatio: '50.00',
-    flexibilityRatio: '24.50',
-    coveredMuscleGroupIds: ['3', '4'],
+    cardioRatio: 25.5,
+    strengthRatio: 50,
+    flexibilityRatio: 24.5,
+    coveredMuscleGroupIds: [3, 4],
   },
   composition: [
-    { exerciseId: '2', executionOrder: 2, sets: 2, repetitions: 10, restSeconds: 60 },
-    { exerciseId: '1', executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 45 },
-    { exerciseId: '98', executionOrder: 3, sets: 1, repetitions: 12, restSeconds: 30 },
+    { idExercise: 2, executionOrder: 2, sets: 2, repetitions: 10, restSeconds: 60 },
+    { idExercise: 1, executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 45 },
+    { idExercise: 98, executionOrder: 3, sets: 1, repetitions: 12, restSeconds: 30 },
   ],
   structure: { blocks: [] },
 };
@@ -138,13 +138,15 @@ describe('RoutineDetailView', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Cargando rutina');
 
     rerender(
-      <RoutineDetailView
-        routine={undefined}
-        exercises={[]}
-        muscleGroups={[]}
-        state="error"
-        onRetry={onRetry}
-      />,
+      <MemoryRouter>
+        <RoutineDetailView
+          routine={undefined}
+          exercises={[]}
+          muscleGroups={[]}
+          state="error"
+          onRetry={onRetry}
+        />
+      </MemoryRouter>,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudieron cargar los datos');
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));

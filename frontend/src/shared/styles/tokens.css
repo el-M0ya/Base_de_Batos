@@ -47,6 +47,8 @@
   --color-success-bg: rgb(61 220 151 / 10%); /* Soft background of a success alert */
   --color-info: #b99cff; /* Lavender: informative messages */
   --color-info-bg: rgb(138 75 255 / 12%); /* Soft background of an info alert */
+  --color-warning: #ffb547; /* Amber: waiting states (from frontend_models/adjustment request) */
+  --color-warning-bg: rgb(255 181 71 / 12%); /* Soft background of a waiting state */
 
   /* ---------------------------------------------------------------------
    * Tipografía

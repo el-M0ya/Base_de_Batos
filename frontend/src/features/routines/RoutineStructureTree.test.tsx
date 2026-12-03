@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../exercises/types';
-import type { RoutineStructure } from './types';
+import type { RoutineStructure } from '../../shared/types/routine';
 import { RoutineStructureTree } from './RoutineStructureTree';
 
 const exercises: Exercise[] = [
@@ -19,50 +19,50 @@ const exercises: Exercise[] = [
 const structure: RoutineStructure = {
   blocks: [
     {
-      blockType: 'WARM_UP',
+      type: 'WARM_UP',
       order: 2,
-      durationSeconds: 90,
+      durationSec: 90,
       notes: 'Preparación general',
-      children: [
+      blocks: [
         {
-          blockType: 'EXERCISE',
+          type: 'EXERCISE',
           order: 1,
-          exerciseId: '1',
-          durationSeconds: 30,
+          exerciseId: 1,
+          durationSec: 30,
           notes: 'Controlar el movimiento',
-          children: [],
+          blocks: [],
         },
       ],
     },
     {
-      blockType: 'CIRCUIT',
+      type: 'CIRCUIT',
       order: 1,
-      children: [
+      blocks: [
         {
-          blockType: 'SET',
+          type: 'SET',
           order: 2,
-          exerciseId: '1',
+          exerciseId: 1,
           sets: 3,
-          repetitions: 8,
-          restSeconds: 30,
-          children: [
+          reps: 8,
+          restSec: 30,
+          blocks: [
             {
-              blockType: 'REST',
+              type: 'REST',
               order: 1,
-              durationSeconds: 45,
-              restSeconds: 15,
+              durationSec: 45,
+              restSec: 15,
               notes: 'Descanso entre series',
-              children: [],
+              blocks: [],
             },
           ],
         },
         {
-          blockType: 'SET',
+          type: 'SET',
           order: 1,
-          exerciseId: '1',
+          exerciseId: 1,
           sets: 2,
-          repetitions: 12,
-          children: [],
+          reps: 12,
+          blocks: [],
         },
       ],
     },
@@ -94,7 +94,7 @@ describe('RoutineStructureTree', () => {
 
   it('renders optional block fields only when supplied and shows an empty structure', () => {
     const optionalStructure: RoutineStructure = {
-      blocks: [{ blockType: 'CIRCUIT', order: 1, children: [] }],
+      blocks: [{ type: 'CIRCUIT', order: 1, blocks: [] }],
     };
     const { rerender } = render(
       <RoutineStructureTree structure={optionalStructure} exercises={[]} />,

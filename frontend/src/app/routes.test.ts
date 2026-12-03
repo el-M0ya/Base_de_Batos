@@ -108,6 +108,29 @@ describe('isMenuEntryVisible', () => {
   });
 });
 
+describe('adjustment entries (E8-08)', () => {
+  const noCapabilities = { can_generate: false, can_validate: false };
+
+  it.each([
+    ['client', noCapabilities, true, false],
+    ['trainer', { can_generate: true, can_validate: false }, false, true],
+    ['trainer', { can_generate: false, can_validate: true }, false, true],
+    ['administrator', noCapabilities, false, false],
+  ] as const)(
+    '%s %o: requests %s, assigned %s',
+    (role, capabilities, seesRequests, seesAssigned) => {
+      const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
+      expect(isMenuEntryVisible(entryFor('/adjustments'), hasRole, hasCapability)).toBe(
+        seesRequests,
+      );
+      expect(isMenuEntryVisible(entryFor('/assigned-adjustments'), hasRole, hasCapability)).toBe(
+        seesAssigned,
+      );
+    },
+  );
+});
+
 describe('menuEntries', () => {
   it('keeps detail routes such as /reports/:id out of the menu', () => {
     const paths = menuEntries.map((entry) => entry.path);

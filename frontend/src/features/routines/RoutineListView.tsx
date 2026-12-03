@@ -7,20 +7,18 @@ import { EmptyState } from '../../shared/components/EmptyState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { messages } from '../../shared/i18n/messages';
-import type { RoutineStatus, RoutineSummary } from './types';
+import type {
+  AuthorizedRoutineProgram,
+  RoutineStatus,
+  RoutineSummary,
+} from '../../shared/types/routine';
 import styles from './RoutineListView.module.css';
 
 const t = messages.routineList;
 
-/** Minimal program information required to populate the selector. */
-export interface RoutineProgramOption {
-  id: string;
-  name: string;
-}
-
 /** Props for the presentational routine list. */
 export interface RoutineListViewProps {
-  authorizedPrograms: RoutineProgramOption[];
+  authorizedPrograms: AuthorizedRoutineProgram[];
   selectedProgramId: string;
   routines: RoutineSummary[];
   isLoading: boolean;
@@ -64,15 +62,15 @@ export function RoutineListView({
   const columns = useMemo<ColumnDef<RoutineSummary>[]>(
     () => [
       {
-        accessor: 'routineId',
+        accessor: 'id',
         header: t.columns.routineId,
         render: (routine) => (
           <div className={styles.routineCell}>
-            <span>{routine.routineId}</span>
+            <span>{routine.id}</span>
             <Button
               variant="ghost"
-              onClick={() => onOpenDetail(routine.routineId)}
-              aria-label={t.openDetailAccessibleName(routine.routineId)}
+              onClick={() => onOpenDetail(String(routine.id))}
+              aria-label={t.openDetailAccessibleName(String(routine.id))}
               icon={<Eye size={16} aria-hidden="true" />}
             >
               {t.openDetail}
@@ -81,7 +79,7 @@ export function RoutineListView({
         ),
       },
       {
-        accessor: 'trainerCreatorId',
+        accessor: 'idTrainerCreator',
         header: t.columns.trainerCreatorId,
       },
       {
