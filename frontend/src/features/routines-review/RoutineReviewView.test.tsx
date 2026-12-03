@@ -20,13 +20,7 @@ vi.mock('./useRoutineReview', () => ({
   useReplaceRoutine: mocks.useReplaceRoutine,
 }));
 vi.mock('../../shared/components/Modal', () => ({
-  Modal: ({
-    isOpen,
-    children,
-  }: {
-    isOpen: boolean;
-    children: ReactNode;
-  }) =>
+  Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
     isOpen ? <div data-testid="review-modal">{children}</div> : null,
 }));
 vi.mock('../../shared/components/TextArea', () => ({
@@ -45,12 +39,7 @@ vi.mock('../../shared/components/TextArea', () => ({
   }) => (
     <div data-testid="observations-field">
       <label>{label}</label>
-      <textarea
-        data-testid="observations-input"
-        value={value}
-        onChange={onChange}
-        rows={rows}
-      />
+      <textarea data-testid="observations-input" value={value} onChange={onChange} rows={rows} />
       {error && <span data-testid="observations-error">{error}</span>}
     </div>
   ),
@@ -78,9 +67,7 @@ vi.mock('../../shared/components/Button', () => ({
   ),
 }));
 vi.mock('../../shared/components/Alert', () => ({
-  Alert: ({ children }: { children: React.ReactNode }) => (
-    <div role="alert">{children}</div>
-  ),
+  Alert: ({ children }: { children: React.ReactNode }) => <div role="alert">{children}</div>,
 }));
 
 const routine: RoutineSummary = {

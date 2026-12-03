@@ -48,13 +48,9 @@ const routine: Routine = {
     flexibilityRatio: 20,
     coveredMuscleGroupIds: [1, 2, 3, 4],
   },
-  composition: [
-    { idExercise: 1, executionOrder: 1, sets: 4, repetitions: 6, restSeconds: 120 },
-  ],
+  composition: [{ idExercise: 1, executionOrder: 1, sets: 4, repetitions: 6, restSeconds: 120 }],
   structure: {
-    blocks: [
-      { type: 'warmup', order: 1, durationMin: 8 },
-    ],
+    blocks: [{ type: 'warmup', order: 1, durationMin: 8 }],
   },
 };
 

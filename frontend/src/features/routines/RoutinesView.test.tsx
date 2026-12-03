@@ -16,13 +16,7 @@ vi.mock('./useRoutines', () => ({
 }));
 vi.mock('../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
 vi.mock('../../shared/components/DataTable/DataTable', () => ({
-  DataTable: ({
-    data,
-    loading,
-  }: {
-    data: unknown[];
-    loading?: boolean;
-  }) => {
+  DataTable: ({ data, loading }: { data: unknown[]; loading?: boolean }) => {
     if (loading) {
       return <div data-testid="routine-table-loading" role="status" aria-label="Cargando…" />;
     }
@@ -40,18 +34,8 @@ vi.mock('../../shared/components/DataTable/DataTable', () => ({
   },
 }));
 vi.mock('../../shared/components/ExportPdfButton', () => ({
-  ExportPdfButton: ({
-    getExport,
-    disabled,
-  }: {
-    getExport: () => unknown;
-    disabled?: boolean;
-  }) => (
-    <button
-      data-testid="export-pdf"
-      disabled={disabled}
-      onClick={() => void getExport()}
-    >
+  ExportPdfButton: ({ getExport, disabled }: { getExport: () => unknown; disabled?: boolean }) => (
+    <button data-testid="export-pdf" disabled={disabled} onClick={() => void getExport()}>
       Exportar PDF
     </button>
   ),
@@ -65,10 +49,7 @@ const routine: RoutineSummary = {
   status: 'PENDING_REVIEW',
 };
 
-const trainer = (
-  id: string,
-  role: AuthenticatedUser['role'] = 'trainer',
-): AuthenticatedUser => ({
+const trainer = (id: string, role: AuthenticatedUser['role'] = 'trainer'): AuthenticatedUser => ({
   id,
   email: `${id}@example.com`,
   role,

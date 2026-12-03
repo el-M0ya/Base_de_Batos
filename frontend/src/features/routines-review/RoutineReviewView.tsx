@@ -6,11 +6,7 @@ import { Modal } from '../../shared/components/Modal';
 import { TextArea } from '../../shared/components/TextArea';
 import { messages } from '../../shared/i18n/messages';
 import type { RoutineDecision } from '../../shared/types/routine';
-import {
-  usePendingReviews,
-  useReplaceRoutine,
-  useReviewRoutine,
-} from './useRoutineReview';
+import { usePendingReviews, useReplaceRoutine, useReviewRoutine } from './useRoutineReview';
 import styles from './RoutineReviewView.module.css';
 
 const t = messages.routineReview;
@@ -82,7 +78,9 @@ function DecisionModal({
               onChange={(e) => setObservations(e.target.value)}
               placeholder={t.decision.observationsHint}
               rows={4}
-              error={observationsRequired && !hasObservations ? t.decision.validationError : undefined}
+              error={
+                observationsRequired && !hasObservations ? t.decision.validationError : undefined
+              }
             />
           </div>
         )}
@@ -157,9 +155,7 @@ export function RoutineReviewView() {
         <Alert>{pendingQuery.error.message || t.errors.serverError}</Alert>
       )}
 
-      {!canValidate && (
-        <Alert>{t.errors.forbidden}</Alert>
-      )}
+      {!canValidate && <Alert>{t.errors.forbidden}</Alert>}
 
       <div className={styles.kpiGrid}>
         <div className={styles.kpiCard}>
@@ -223,9 +219,7 @@ export function RoutineReviewView() {
       </table>
 
       {pending.length === 0 && pendingQuery.isLoading === false && (
-        <div className={styles.empty}>
-          No hay rutinas pendientes de revisión.
-        </div>
+        <div className={styles.empty}>No hay rutinas pendientes de revisión.</div>
       )}
 
       <DecisionModal

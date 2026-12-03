@@ -13,9 +13,7 @@ export interface RoutineValidationHistoryProps {
 }
 
 /** Renders the validation history of a routine (RF-25). */
-export function RoutineValidationHistory({
-  validations,
-}: RoutineValidationHistoryProps) {
+export function RoutineValidationHistory({ validations }: RoutineValidationHistoryProps) {
   if (validations.length === 0) {
     return <EmptyState title={t.noValidations} />;
   }
@@ -38,15 +36,15 @@ export function RoutineValidationHistory({
               <td>#{validation.id}</td>
               <td>{validation.validationDate}</td>
               <td>
-                <span className={validation.decision === 'REJECTED' ? styles.badgeRejected : styles.badgeApproved}>
+                <span
+                  className={
+                    validation.decision === 'REJECTED' ? styles.badgeRejected : styles.badgeApproved
+                  }
+                >
                   {ROUTINE_DECISION_LABEL[validation.decision]}
                 </span>
               </td>
-              <td>
-                {validation.observations ?? (
-                  <span className={styles.none}>—</span>
-                )}
-              </td>
+              <td>{validation.observations ?? <span className={styles.none}>—</span>}</td>
             </tr>
           ))}
         </tbody>
