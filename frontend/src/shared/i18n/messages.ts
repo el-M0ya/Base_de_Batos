@@ -475,7 +475,8 @@ export const messages = {
       exerciseLimit: 'Límite de Ejercicios por Sesión',
       observationsLabel: 'Observaciones Técnicas Mandatorias',
       observationsRequired: 'Obligatorio',
-      observationsHint: 'Las observaciones biomecánicas y de seguridad quedarán registradas en la auditoría del sistema.',
+      observationsHint:
+        'Las observaciones biomecánicas y de seguridad quedarán registradas en la auditoría del sistema.',
       submit: 'Emitir Dictamen y Notificar al Entrenador',
       draft: 'Guardar borrador de auditoría',
       validationError: 'Las observaciones son obligatorias para rechazar una rutina.',

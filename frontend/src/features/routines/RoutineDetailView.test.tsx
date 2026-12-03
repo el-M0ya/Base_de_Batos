@@ -38,11 +38,13 @@ const routine: Routine = {
   },
 };
 
-function renderView(overrides: Partial<{
-  routine: Routine | null;
-  loading: boolean;
-  error: Error | null;
-}> = {}) {
+function renderView(
+  overrides: Partial<{
+    routine: Routine | null;
+    loading: boolean;
+    error: Error | null;
+  }> = {},
+) {
   return render(
     <RoutineDetailView
       routine={overrides.routine !== undefined ? overrides.routine : routine}

@@ -31,22 +31,13 @@ export interface RoutineApi {
   /** Retrieves a complete routine by identifier (header, parameters, composition, JSONB structure). */
   getRoutine(id: number): Promise<Routine>;
   /** Registers an approval or rejection decision for a pending routine. */
-  reviewRoutine(
-    id: number,
-    input: ReviewRoutineInput,
-  ): Promise<ReviewRoutineOutput>;
+  reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput>;
   /** Requests a successor routine and marks the reviewed one as replaced. */
-  replaceRoutine(
-    id: number,
-    input: ReplaceRoutineInput,
-  ): Promise<ReplaceRoutineOutput>;
+  replaceRoutine(id: number, input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput>;
   /** Retrieves the validation history of a routine. */
   listValidations(id: number): Promise<RoutineValidation[]>;
   /** Resubmits a rejected routine for a new review cycle. */
-  resubmitRoutine(
-    id: number,
-    input: ResubmitRoutineInput,
-  ): Promise<ResubmitRoutineOutput>;
+  resubmitRoutine(id: number, input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput>;
 }
 
 /** Raw shape returned by the pending-review endpoint. */
@@ -116,7 +107,9 @@ interface RawValidation {
   observations?: string | null;
 }
 
-function mapStatus(value: string): 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'REPLACED' {
+function mapStatus(
+  value: string,
+): 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'REPLACED' {
   switch (value) {
     case 'DRAFT':
       return 'DRAFT';
@@ -246,7 +239,9 @@ function mapValidation(raw: RawValidation): RoutineValidation {
 export const routineApi: RoutineApi = {
   /** Retrieves routines pending review for the authorised reviewer. */
   async listPending(): Promise<RoutineSummary[]> {
-    const records = await httpClient.get<RawRoutineSummary[]>(`${ROUTINES_ENDPOINT}/pending-review`);
+    const records = await httpClient.get<RawRoutineSummary[]>(
+      `${ROUTINES_ENDPOINT}/pending-review`,
+    );
     return records.map(mapSummary);
   },
 
@@ -256,52 +251,35 @@ export const routineApi: RoutineApi = {
   },
 
   /** Registers an approval or rejection decision for a routine. */
-  async reviewRoutine(
-    id: number,
-    input: ReviewRoutineInput,
-  ): Promise<ReviewRoutineOutput> {
-    const raw = await httpClient.post<RawReviewOutput>(
-      `${ROUTINES_ENDPOINT}/${id}/review`,
-      {
-        decision: input.decision,
-        ...(input.observations !== undefined ? { observations: input.observations } : {}),
-        ...(input.validationDate !== undefined ? { validation_date: input.validationDate } : {}),
-      },
-    );
+  async reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput> {
+    const raw = await httpClient.post<RawReviewOutput>(`${ROUTINES_ENDPOINT}/${id}/review`, {
+      decision: input.decision,
+      ...(input.observations !== undefined ? { observations: input.observations } : {}),
+      ...(input.validationDate !== undefined ? { validation_date: input.validationDate } : {}),
+    });
     return mapReviewOutput(raw);
   },
 
   /** Requests a successor routine for a reviewed routine. */
-  async replaceRoutine(
-    id: number,
-    input: ReplaceRoutineInput,
-  ): Promise<ReplaceRoutineOutput> {
-    const raw = await httpClient.post<RawReplaceOutput>(
-      `${ROUTINES_ENDPOINT}/${id}/replacement`,
-      {
-        strategy_name: input.strategyName,
-        total_exercises: input.totalExercises,
-        target_intensity: input.targetIntensity,
-        exercise_type_proportions: input.exerciseTypeProportions,
-        ...(input.requestDate !== undefined ? { request_date: input.requestDate } : {}),
-      },
-    );
+  async replaceRoutine(id: number, input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput> {
+    const raw = await httpClient.post<RawReplaceOutput>(`${ROUTINES_ENDPOINT}/${id}/replacement`, {
+      strategy_name: input.strategyName,
+      total_exercises: input.totalExercises,
+      target_intensity: input.targetIntensity,
+      exercise_type_proportions: input.exerciseTypeProportions,
+      ...(input.requestDate !== undefined ? { request_date: input.requestDate } : {}),
+    });
     return mapReplaceOutput(raw);
   },
 
   /** Retrieves the validation history of a routine. */
   async listValidations(id: number): Promise<RoutineValidation[]> {
-    const records = await httpClient.get<RawValidation[]>(
-      `${ROUTINES_ENDPOINT}/${id}/validations`,
-    );
+    const records = await httpClient.get<RawValidation[]>(`${ROUTINES_ENDPOINT}/${id}/validations`);
     return records.map(mapValidation);
   },
 
   /** Resubmits a rejected routine for a new review cycle. */
-  async resubmitRoutine(
-    id: number,
-    input: ResubmitRoutineInput,
-  ): Promise<ResubmitRoutineOutput> {
+  async resubmitRoutine(id: number, input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput> {
     const raw = await httpClient.post<ResubmitRoutineOutput>(
       `${ROUTINES_ENDPOINT}/${id}/resubmit`,
       {

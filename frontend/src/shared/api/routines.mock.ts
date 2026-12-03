@@ -174,14 +174,18 @@ export const routineApiMock: {
   },
 
   /** Records a demo review decision; rejection requires observations. */
-  async reviewRoutine(
-    id: number,
-    input: ReviewRoutineInput,
-  ): Promise<ReviewRoutineOutput> {
+  async reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput> {
     if (id !== 1001) {
-      throw new ApiError(404, 'La rutina no existe o no está pendiente de revisión.', 'ROUTINE_NOT_FOUND');
+      throw new ApiError(
+        404,
+        'La rutina no existe o no está pendiente de revisión.',
+        'ROUTINE_NOT_FOUND',
+      );
     }
-    if (input.decision === 'REJECTED' && (!input.observations || input.observations.trim() === '')) {
+    if (
+      input.decision === 'REJECTED' &&
+      (!input.observations || input.observations.trim() === '')
+    ) {
       throw new ApiError(
         422,
         'Las observaciones son obligatorias para rechazar una rutina.',
@@ -200,10 +204,7 @@ export const routineApiMock: {
   },
 
   /** Requests a demo successor; marks the source as replaced. */
-  async replaceRoutine(
-    id: number,
-    _input: ReplaceRoutineInput,
-  ): Promise<ReplaceRoutineOutput> {
+  async replaceRoutine(id: number, _input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput> {
     if (id !== 1001) {
       throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
     }
@@ -229,10 +230,7 @@ export const routineApiMock: {
   },
 
   /** Resubmits a rejected routine for a new review cycle. */
-  async resubmitRoutine(
-    id: number,
-    _input: ResubmitRoutineInput,
-  ): Promise<ResubmitRoutineOutput> {
+  async resubmitRoutine(id: number, _input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput> {
     if (id !== 1004) {
       throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
     }

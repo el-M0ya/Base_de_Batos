@@ -41,9 +41,7 @@ export function usePendingReviews(): UseQueryResult<RoutineSummary[], Error> {
  * @param id - Routine identifier.
  * @returns TanStack Query state for the validations.
  */
-export function useRoutineValidations(
-  id: number,
-): UseQueryResult<RoutineValidation[], Error> {
+export function useRoutineValidations(id: number): UseQueryResult<RoutineValidation[], Error> {
   return useQuery({
     queryKey: routineValidationsQueryKey(id),
     queryFn: () => getRoutineApi().listValidations(id),
