@@ -79,6 +79,23 @@ describe('DataTable - renderizado', () => {
   });
 });
 
+describe('DataTable - hidden header', () => {
+  it('keeps a hidden header for screen readers only', () => {
+    render(
+      <DataTable<Row>
+        columns={[
+          ...columns,
+          { accessor: 'name', header: 'Acciones', sortable: false, hideHeader: true },
+        ]}
+        data={data}
+      />,
+    );
+
+    const header = screen.getByRole('columnheader', { name: 'Acciones' });
+    expect(header.firstElementChild).toHaveClass('visuallyHidden');
+  });
+});
+
 describe('DataTable - acciones de edición', () => {
   it('muestra la acción cuando canEdit devuelve true', () => {
     render(

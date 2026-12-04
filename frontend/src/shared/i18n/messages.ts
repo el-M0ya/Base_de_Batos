@@ -174,6 +174,8 @@ export const messages = {
     muscleGroups: 'Grupos musculares',
     adjustments: 'Ajustes de rutina',
     assignedAdjustments: 'Ajustes asignados',
+    authorizations: 'Autorizaciones',
+    enrollments: 'Inscripciones',
     logout: 'Cerrar sesión',
   },
   comingSoon: {
@@ -629,6 +631,83 @@ export const messages = {
   },
   // Trainer authorizations and client enrollments (E5-05, RF-16 to RF-18).
   programAccess: {
+    // Admin screen of trainer authorizations (RF-16); texts from frontend_models/authorizations.
+    authorizations: {
+      title: 'Autorizaciones',
+      subtitle: 'Gestiona qué entrenadores pueden generar o validar rutinas en cada programa.',
+      createButton: 'Nueva autorización',
+      listLabel: 'Listado de autorizaciones',
+      tableLabel: 'Tabla de autorizaciones',
+      loading: 'Cargando autorizaciones…',
+      loadErrorTitle: 'No se pudieron cargar las autorizaciones',
+      loadErrorDescription: 'Ocurrió un problema de conexión con el servidor. Inténtalo de nuevo.',
+      emptyTitle: 'Aún no hay autorizaciones',
+      emptyDescription: 'Crea la primera con «Nueva autorización».',
+      emptyFilteredTitle: 'No hay autorizaciones para los filtros seleccionados.',
+      emptyFilteredDescription:
+        'Prueba ajustando el entrenador o programa, o crea una nueva autorización.',
+      created: 'Autorización creada.',
+      updated: 'Autorización actualizada.',
+      deleted: 'Autorización eliminada.',
+      filters: {
+        trainerLabel: 'Entrenador',
+        allTrainers: 'Todos los entrenadores',
+        programLabel: 'Programa',
+        allPrograms: 'Todos los programas',
+      },
+      columns: {
+        trainer: 'Entrenador',
+        program: 'Programa',
+        permissions: 'Permisos',
+        validity: 'Vigencia',
+      },
+      // Accessible name of each row's "⋯" menu.
+      actionsLabel: (trainer: string, program: string) =>
+        `Acciones de la autorización de ${trainer} en ${program}`,
+      // Chips of the Permisos column: only the allowed operations are shown.
+      permission: {
+        generate: 'Generar',
+        validate: 'Validar',
+      },
+      // Vigencia column; the dates arrive already formatted.
+      validity: {
+        range: (start: string, end: string) => `${start} – ${end}`,
+        openEnded: (start: string) => `Desde ${start}`,
+      },
+      form: {
+        createTitle: 'Nueva autorización',
+        editTitle: 'Editar autorización',
+        trainerLabel: 'Entrenador',
+        trainerPlaceholder: 'Seleccionar entrenador',
+        programLabel: 'Programa',
+        programPlaceholder: 'Seleccionar programa',
+        permissionsLegend: 'Permisos',
+        generateLabel: 'Generar',
+        generateHint: 'Crear y proponer nuevas rutinas en el programa',
+        validateLabel: 'Validar',
+        validateHint: 'Aprobar rutinas antes de su publicación',
+        startDateLabel: 'Fecha de inicio',
+        endDateLabel: 'Fecha de fin',
+        endDateHint: 'Déjala vacía si la autorización no caduca.',
+        trainerRequired: 'Elige un entrenador.',
+        programRequired: 'Elige un programa.',
+        permissionRequired: 'Elige al menos un permiso.',
+        startDateRequired: 'Indica una fecha de inicio válida.',
+        optionsLoading: 'Cargando entrenadores y programas…',
+        optionsError:
+          'No se pudieron cargar los entrenadores y programas. Cierra y vuelve a intentarlo.',
+        noOptions:
+          'Para crear una autorización necesitas al menos un entrenador activo y un programa.',
+        save: 'Guardar',
+      },
+      delete: {
+        title: 'Eliminar autorización',
+        question: (trainer: string, program: string) =>
+          `¿Seguro que deseas eliminar la autorización de ${trainer} en ${program}?`,
+        consequence:
+          'El entrenador dejará de poder generar o validar rutinas en este programa. Esta acción no se puede deshacer.',
+      },
+    },
     // See `programAccessErrorMessage.ts` for how codes and statuses map here.
     errors: {
       duplicateAuthorization:
@@ -647,7 +726,7 @@ export const messages = {
       forbidden: 'Solo un administrador puede gestionar autorizaciones e inscripciones.',
       createAuthorizationFailed: 'No se pudo crear la autorización. Inténtalo de nuevo.',
       updateAuthorizationFailed: 'No se pudo guardar la autorización. Inténtalo de nuevo.',
-      deleteAuthorizationFailed: 'No se pudo revocar la autorización. Inténtalo de nuevo.',
+      deleteAuthorizationFailed: 'No se pudo eliminar la autorización. Inténtalo de nuevo.',
       createEnrollmentFailed: 'No se pudo registrar la inscripción. Inténtalo de nuevo.',
     },
   },
