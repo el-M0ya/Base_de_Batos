@@ -40,7 +40,6 @@ interface RawUser {
 interface RawProgram {
   id_workout_program: RawId;
   name: string;
-  objective: string;
 }
 
 /** `AuthorisationOutput` as returned by the backend. */
@@ -116,13 +115,11 @@ function mapAuthorization(raw: RawAuthorisation, directory: Directory): TrainerA
 function mapEnrollment(raw: RawEnrolment, directory: Directory): ClientEnrollment {
   const clientId = String(raw.id_client);
   const programId = String(raw.id_workout_program);
-  const program = directory.programs.get(programId);
   return {
     clientId,
     clientName: directory.users.get(clientId)?.name ?? unknownName(clientId),
     programId,
-    programName: program?.name ?? unknownName(programId),
-    programObjective: program?.objective ?? '',
+    programName: directory.programs.get(programId)?.name ?? unknownName(programId),
     enrollmentDate: raw.enrollment_date,
   };
 }
@@ -171,7 +168,6 @@ export const programAccessApi: ProgramAccessApi = {
         .map((program): ProgramOption => ({
           id: String(program.id_workout_program),
           name: program.name,
-          objective: program.objective,
         }))
         .sort(byName),
     };

@@ -92,8 +92,6 @@ export interface ProgramOption {
   id: string;
   /** Program name. */
   name: string;
-  /** Training objective of the program. */
-  objective: string;
 }
 
 /** Choices the authorization and enrollment forms need. */
@@ -156,8 +154,6 @@ export interface ClientEnrollment extends EnrollmentInput {
   clientName: string;
   /** Display name of the program. */
   programName: string;
-  /** Training objective of the program. */
-  programObjective: string;
 }
 
 /**

@@ -149,7 +149,6 @@ describe('programAccessApiMock: enrollments', () => {
         clientName: 'Elena Valdés',
         programId: 'program-4',
         programName: 'Resistencia cardiovascular',
-        programObjective: 'Mejorar la capacidad aeróbica.',
         enrollmentDate: '2026-12-04',
       },
     ]);

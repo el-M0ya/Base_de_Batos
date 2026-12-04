@@ -8,7 +8,7 @@ import { AuthorizationForm } from './AuthorizationForm';
 const options: ProgramAccessOptions = {
   trainers: [{ id: '2', name: 'Marcos García', email: 'marcos@x.demo' }],
   clients: [],
-  programs: [{ id: '10', name: 'Fuerza', objective: 'Ganar fuerza' }],
+  programs: [{ id: '10', name: 'Fuerza' }],
 };
 
 const existing: TrainerAuthorization = {

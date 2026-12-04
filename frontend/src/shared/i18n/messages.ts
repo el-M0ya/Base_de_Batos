@@ -708,6 +708,44 @@ export const messages = {
           'El entrenador dejará de poder generar o validar rutinas en este programa. Esta acción no se puede deshacer.',
       },
     },
+    // Admin screen of client enrollments (RF-17); texts from frontend_models/enrollments.
+    enrollments: {
+      title: 'Inscripciones',
+      subtitle:
+        'Consulta los programas en los que está inscrito cada cliente y registra nuevas inscripciones.',
+      createButton: 'Inscribir en programa',
+      clientLabel: 'Cliente',
+      clientsLoading: 'Cargando clientes…',
+      clientsErrorTitle: 'No se pudieron cargar los clientes',
+      noClientsTitle: 'Aún no hay clientes activos',
+      noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder inscribirla.',
+      listLabel: 'Inscripciones del cliente',
+      tableLabel: 'Tabla de inscripciones',
+      loading: 'Cargando inscripciones…',
+      loadErrorTitle: 'No se pudieron cargar las inscripciones',
+      loadErrorDescription:
+        'Ocurrió un problema de conexión al consultar los programas del cliente. Intenta nuevamente.',
+      emptyTitle: 'Este cliente aún no tiene inscripciones registradas.',
+      emptyDescription: 'Inscríbelo con «Inscribir en programa».',
+      created: 'Inscripción registrada.',
+      columns: {
+        program: 'Programa',
+        enrollmentDate: 'Fecha de inscripción',
+      },
+      form: {
+        title: 'Inscribir en programa',
+        clientLabel: 'Cliente',
+        programLabel: 'Programa',
+        programPlaceholder: 'Selecciona un programa',
+        programRequired: 'Elige un programa.',
+        dateLabel: 'Fecha de inscripción',
+        dateRequired: 'Indica una fecha de inscripción válida.',
+        submit: 'Inscribir',
+        optionsLoading: 'Cargando programas…',
+        optionsError: 'No se pudieron cargar los programas. Cierra y vuelve a intentarlo.',
+        allEnrolled: 'Este cliente ya está inscrito en todos los programas.',
+      },
+    },
     // See `programAccessErrorMessage.ts` for how codes and statuses map here.
     errors: {
       duplicateAuthorization:

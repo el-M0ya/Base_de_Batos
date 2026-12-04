@@ -60,22 +60,18 @@ function createInitialState(): MockState {
       {
         id: 'program-1',
         name: 'Fuerza de tren superior',
-        objective: 'Mejorar la fuerza de los músculos del tren superior.',
       },
       {
         id: 'program-2',
         name: 'Hipertrofia general',
-        objective: 'Aumentar la masa muscular de todo el cuerpo.',
       },
       {
         id: 'program-3',
         name: 'Movilidad y recuperación',
-        objective: 'Ganar rango de movimiento y prevenir lesiones.',
       },
       {
         id: 'program-4',
         name: 'Resistencia cardiovascular',
-        objective: 'Mejorar la capacidad aeróbica.',
       },
     ],
     authorizations: [
@@ -263,12 +259,10 @@ export const programAccessApiMock: ProgramAccessApi = {
       state.enrollments
         .filter((row) => row.clientId === clientId)
         .map((row) => {
-          const program = findById(state.programs, row.programId);
           return {
             ...row,
             clientName: client.name,
-            programName: program?.name ?? `#${row.programId}`,
-            programObjective: program?.objective ?? '',
+            programName: findById(state.programs, row.programId)?.name ?? `#${row.programId}`,
           };
         })
         .sort((a, b) => b.enrollmentDate.localeCompare(a.enrollmentDate)),

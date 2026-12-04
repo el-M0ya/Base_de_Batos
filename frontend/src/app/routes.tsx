@@ -32,6 +32,7 @@ import { RoutineReviewPage } from '../features/routines-review/RoutineReviewPage
 import { ClientAdjustmentsPage } from '../features/adjustments/client/ClientAdjustmentsPage';
 import { AssignedAdjustmentsPage } from '../features/adjustments/trainer/AssignedAdjustmentsPage';
 import { AuthorizationsPage } from '../features/program-access/authorizations/AuthorizationsPage';
+import { EnrollmentsPage } from '../features/program-access/enrollments/EnrollmentsPage';
 
 /**
  * Entrada de una ruta registrada.
@@ -170,6 +171,13 @@ export const routes: RouteDefinition[] = [
     path: '/authorizations',
     element: AuthorizationsPage,
     label: messages.nav.authorizations,
+    roles: ['administrator'],
+  },
+  {
+    // Client enrollments per program (RF-17). Same pending confirmation as above.
+    path: '/enrollments',
+    element: EnrollmentsPage,
+    label: messages.nav.enrollments,
     roles: ['administrator'],
   },
   {

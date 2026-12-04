@@ -13,8 +13,8 @@ const rawUsers = [
 
 /** `/training-programs` as the backend sends it. */
 const rawPrograms = [
-  { id_workout_program: 10, name: 'Movilidad', objective: 'Rango de movimiento' },
-  { id_workout_program: 11, name: 'Fuerza', objective: 'Ganar fuerza' },
+  { id_workout_program: 10, name: 'Movilidad' },
+  { id_workout_program: 11, name: 'Fuerza' },
 ];
 
 /**
@@ -50,8 +50,8 @@ describe('programAccessApi: queries', () => {
     ]);
     expect(options.clients.map((client) => client.id)).toEqual(['5']);
     expect(options.programs).toEqual([
-      { id: '11', name: 'Fuerza', objective: 'Ganar fuerza' },
-      { id: '10', name: 'Movilidad', objective: 'Rango de movimiento' },
+      { id: '11', name: 'Fuerza' },
+      { id: '10', name: 'Movilidad' },
     ]);
   });
 
@@ -138,7 +138,6 @@ describe('programAccessApi: queries', () => {
         clientName: 'Rodrigo Ramos',
         programId: '10',
         programName: 'Movilidad',
-        programObjective: 'Rango de movimiento',
         enrollmentDate: '2026-10-15',
       },
       {
@@ -146,7 +145,6 @@ describe('programAccessApi: queries', () => {
         clientName: 'Rodrigo Ramos',
         programId: '11',
         programName: 'Fuerza',
-        programObjective: 'Ganar fuerza',
         enrollmentDate: '2026-09-01',
       },
     ]);

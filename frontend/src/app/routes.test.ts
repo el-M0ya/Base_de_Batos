@@ -136,10 +136,11 @@ describe('program access entries (E5-05)', () => {
     ['administrator', noCapabilities, true],
     ['trainer', { can_generate: true, can_validate: true }, false],
     ['client', noCapabilities, false],
-  ] as const)('%s %o sees authorizations: %s', (role, capabilities, expected) => {
+  ] as const)('%s %o sees authorizations and enrollments: %s', (role, capabilities, expected) => {
     const { hasRole, hasCapability } = sessionWith(role, capabilities);
 
     expect(isMenuEntryVisible(entryFor('/authorizations'), hasRole, hasCapability)).toBe(expected);
+    expect(isMenuEntryVisible(entryFor('/enrollments'), hasRole, hasCapability)).toBe(expected);
   });
 });
 
