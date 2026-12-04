@@ -661,6 +661,15 @@ export const messages = {
         permissions: 'Permisos',
         validity: 'Vigencia',
       },
+      // Phone layout (frontend_models/authorizations/movil_view): one card per authorization.
+      cards: {
+        listLabel: 'Lista de autorizaciones',
+        count: (count: number) =>
+          `${count} ${plural(count, { one: 'autorización', other: 'autorizaciones' })}`,
+        start: 'Inicio',
+        end: 'Fin',
+        noEnd: 'Sin definir',
+      },
       // Accessible name of each row's "⋯" menu.
       actionsLabel: (trainer: string, program: string) =>
         `Acciones de la autorización de ${trainer} en ${program}`,
@@ -731,6 +740,14 @@ export const messages = {
       columns: {
         program: 'Programa',
         enrollmentDate: 'Fecha de inscripción',
+      },
+      // Phone layout (frontend_models/enrollments mobile_view): one card per enrollment.
+      cards: {
+        listLabel: 'Lista de inscripciones',
+        count: (count: number) =>
+          `${count} ${plural(count, { one: 'inscripción', other: 'inscripciones' })}`,
+        programLabel: 'Programa',
+        dateLabel: 'Fecha de inscripción',
       },
       form: {
         title: 'Inscribir en programa',

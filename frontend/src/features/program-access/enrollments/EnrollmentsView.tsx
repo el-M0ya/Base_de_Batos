@@ -5,10 +5,12 @@ import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { LoadingState } from '../../../shared/components/LoadingState';
+import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { messages } from '../../../shared/i18n/messages';
 import { useClientEnrollments, useProgramAccessOptions } from '../api/useProgramAccess';
 import styles from '../components/ProgramAccessView.module.css';
 import { ClientPicker } from './ClientPicker';
+import { EnrollmentCardList } from './EnrollmentCardList';
 import { EnrollmentDialog } from './EnrollmentDialog';
 import { EnrollmentTable } from './EnrollmentTable';
 
@@ -21,13 +23,15 @@ interface ClientEnrollmentsProps {
 }
 
 /**
- * Enrollments of the selected client: error, loading, empty state or table.
+ * Enrollments of the selected client: error, loading, empty state, or the
+ * table (cards on phones).
  *
  * @remarks
  * A separate component so its query only runs once a client is chosen.
  */
 function ClientEnrollments({ clientId }: ClientEnrollmentsProps) {
   const enrollmentsQuery = useClientEnrollments(clientId);
+  const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
 
   if (enrollmentsQuery.isError) {
     return (
@@ -45,7 +49,11 @@ function ClientEnrollments({ clientId }: ClientEnrollmentsProps) {
   }
   return (
     <section className={styles.content} aria-label={t.listLabel}>
-      <EnrollmentTable enrollments={enrollmentsQuery.data} />
+      {isPhone ? (
+        <EnrollmentCardList enrollments={enrollmentsQuery.data} />
+      ) : (
+        <EnrollmentTable enrollments={enrollmentsQuery.data} />
+      )}
     </section>
   );
 }

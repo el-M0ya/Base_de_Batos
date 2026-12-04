@@ -5,10 +5,12 @@ import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { LoadingState } from '../../../shared/components/LoadingState';
+import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { messages } from '../../../shared/i18n/messages';
 import type { AuthorizationFilter, TrainerAuthorization } from '../api/types';
 import { useAuthorizations, useProgramAccessOptions } from '../api/useProgramAccess';
 import styles from '../components/ProgramAccessView.module.css';
+import { AuthorizationCardList } from './AuthorizationCardList';
 import { AuthorizationDialog, type AuthorizationSaveKind } from './AuthorizationDialog';
 import { AuthorizationFilters } from './AuthorizationFilters';
 import { AuthorizationTable } from './AuthorizationTable';
@@ -25,7 +27,8 @@ type FormState =
  *
  * @remarks
  * Lists the authorizations with trainer and program filters, and lets the
- * administrator create, edit and delete them. Each change refreshes the list
+ * administrator create, edit and delete them. Phones get one card per
+ * authorization instead of the table. Each change refreshes the list
  * through the hooks' cache invalidation. The route is administrator-only;
  * see `docs/frontend/program-access.md` for the pending confirmation of that
  * assumption.
@@ -41,6 +44,7 @@ export function AuthorizationsView() {
     [trainerId, programId],
   );
   const isFiltered = trainerId !== '' || programId !== '';
+  const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
 
   const optionsQuery = useProgramAccessOptions();
   const authorizationsQuery = useAuthorizations(filter);
@@ -100,11 +104,19 @@ export function AuthorizationsView() {
     }
     return (
       <section className={styles.content} aria-label={t.listLabel}>
-        <AuthorizationTable
-          authorizations={authorizationsQuery.data}
-          onEdit={openEdit}
-          onDelete={openDelete}
-        />
+        {isPhone ? (
+          <AuthorizationCardList
+            authorizations={authorizationsQuery.data}
+            onEdit={openEdit}
+            onDelete={openDelete}
+          />
+        ) : (
+          <AuthorizationTable
+            authorizations={authorizationsQuery.data}
+            onEdit={openEdit}
+            onDelete={openDelete}
+          />
+        )}
       </section>
     );
   }

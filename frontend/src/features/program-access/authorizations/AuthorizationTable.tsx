@@ -1,10 +1,9 @@
-import { Pencil, Trash2 } from 'lucide-react';
-import { ActionsMenu } from '../../../shared/components/ActionsMenu';
 import { DataTable } from '../../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { TrainerAuthorization } from '../api/types';
+import { AuthorizationActions } from './AuthorizationActions';
 import { PermissionChips } from './PermissionChips';
 import styles from './AuthorizationTable.module.css';
 
@@ -65,22 +64,7 @@ export function AuthorizationTable({ authorizations, onEdit, onDelete }: Authori
       // The "⋯" explains itself; screen readers still hear "Acciones".
       hideHeader: true,
       render: (authorization) => (
-        <ActionsMenu
-          label={t.actionsLabel(authorization.trainerName, authorization.programName)}
-          items={[
-            {
-              label: messages.common.edit,
-              icon: <Pencil size={16} />,
-              onSelect: () => onEdit(authorization),
-            },
-            {
-              label: messages.common.delete,
-              icon: <Trash2 size={16} />,
-              onSelect: () => onDelete(authorization),
-              tone: 'danger',
-            },
-          ]}
-        />
+        <AuthorizationActions authorization={authorization} onEdit={onEdit} onDelete={onDelete} />
       ),
     },
   ];

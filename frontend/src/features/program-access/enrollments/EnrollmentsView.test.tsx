@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../shared/api/apiError';
+import { stubMatchMedia } from '../../../test/matchMedia';
 import { renderWithQueryClient, screen, waitFor, within } from '../../../test/test-utils';
 import { programAccessApiMock, resetProgramAccessApiMock } from '../api/programAccessApi.mock';
 import { EnrollmentsView } from './EnrollmentsView';
@@ -135,5 +136,26 @@ describe('EnrollmentsView: enrolling', () => {
     expect(
       await within(dialog).findByText('Este cliente ya está inscrito en este programa.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('EnrollmentsView: phone layout', () => {
+  let restoreMatchMedia: () => void = () => undefined;
+
+  beforeEach(() => {
+    restoreMatchMedia = stubMatchMedia(true);
+  });
+
+  afterEach(() => {
+    restoreMatchMedia();
+  });
+
+  it('shows one card per enrollment instead of the table', async () => {
+    renderWithQueryClient(<EnrollmentsView />);
+
+    const list = await screen.findByRole('list', { name: 'Lista de inscripciones' });
+    expect(screen.getByText('1 inscripción')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(within(list).getByText('Hipertrofia general')).toBeInTheDocument();
   });
 });

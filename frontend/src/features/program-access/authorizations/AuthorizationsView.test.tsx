@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubMatchMedia } from '../../../test/matchMedia';
 import { renderWithQueryClient, screen, waitFor, within } from '../../../test/test-utils';
 import { programAccessApiMock, resetProgramAccessApiMock } from '../api/programAccessApi.mock';
 import { AuthorizationsView } from './AuthorizationsView';
@@ -139,5 +140,38 @@ describe('AuthorizationsView: changes', () => {
 
     expect(await screen.findByText('Autorización eliminada.')).toBeInTheDocument();
     expect(await dataRows()).toHaveLength(4);
+  });
+});
+
+describe('AuthorizationsView: phone layout', () => {
+  let restoreMatchMedia: () => void = () => undefined;
+
+  beforeEach(() => {
+    restoreMatchMedia = stubMatchMedia(true);
+  });
+
+  afterEach(() => {
+    restoreMatchMedia();
+  });
+
+  it('shows one card per authorization instead of the table', async () => {
+    renderWithQueryClient(<AuthorizationsView />);
+
+    const list = await screen.findByRole('list', { name: 'Lista de autorizaciones' });
+    expect(screen.getByText('5 autorizaciones')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(list.children).toHaveLength(5);
+    // Marcos García's program-1 authorization has no end date.
+    expect(within(list).getAllByText('Sin definir')).toHaveLength(2);
+  });
+
+  it('edits from the card menu', async () => {
+    const { user } = renderWithQueryClient(<AuthorizationsView />);
+    await screen.findByRole('list', { name: 'Lista de autorizaciones' });
+
+    await user.click(screen.getByRole('button', { name: FIRST_ROW_MENU }));
+    await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Editar autorización' })).toBeInTheDocument();
   });
 });

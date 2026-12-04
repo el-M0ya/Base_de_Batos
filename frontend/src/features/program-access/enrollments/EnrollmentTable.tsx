@@ -1,5 +1,6 @@
 import { DataTable } from '../../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
+import { ProgramIcon } from '../../../shared/components/ProgramIcon';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { ClientEnrollment } from '../api/types';
@@ -24,7 +25,16 @@ export interface EnrollmentTableProps {
  */
 export function EnrollmentTable({ enrollments }: EnrollmentTableProps) {
   const columns: ColumnDef<ClientEnrollment>[] = [
-    { accessor: 'programName', header: t.columns.program },
+    {
+      accessor: 'programName',
+      header: t.columns.program,
+      render: (enrollment) => (
+        <span className={styles.program}>
+          <ProgramIcon size="small" />
+          {enrollment.programName}
+        </span>
+      ),
+    },
     {
       accessor: 'enrollmentDate',
       header: t.columns.enrollmentDate,
