@@ -627,4 +627,28 @@ export const messages = {
       resolveFailed: 'No se pudo registrar el ajuste. Inténtalo de nuevo.',
     },
   },
+  // Trainer authorizations and client enrollments (E5-05, RF-16 to RF-18).
+  programAccess: {
+    // See `programAccessErrorMessage.ts` for how codes and statuses map here.
+    errors: {
+      duplicateAuthorization:
+        'Este entrenador ya tiene una autorización para este programa. Edítala en lugar de crear otra.',
+      duplicateEnrollment: 'Este cliente ya está inscrito en este programa.',
+      authorizationReferenceNotFound:
+        'El entrenador o el programa elegido ya no existe. Recarga la página y vuelve a elegir.',
+      enrollmentReferenceNotFound:
+        'El cliente o el programa elegido ya no existe. Recarga la página y vuelve a elegir.',
+      authorizationNotFound: 'Esta autorización ya no existe. Recarga la página.',
+      invalidDate: 'Introduce una fecha válida.',
+      invalidDateRange: 'La fecha de fin no puede ser anterior a la fecha de inicio.',
+      invalidAuthorization:
+        'Revisa los datos: comprueba las fechas y que el entrenador y el programa sigan existiendo.',
+      invalidEnrollment: 'Revisa los datos: comprueba la fecha de inscripción.',
+      forbidden: 'Solo un administrador puede gestionar autorizaciones e inscripciones.',
+      createAuthorizationFailed: 'No se pudo crear la autorización. Inténtalo de nuevo.',
+      updateAuthorizationFailed: 'No se pudo guardar la autorización. Inténtalo de nuevo.',
+      deleteAuthorizationFailed: 'No se pudo revocar la autorización. Inténtalo de nuevo.',
+      createEnrollmentFailed: 'No se pudo registrar la inscripción. Inténtalo de nuevo.',
+    },
+  },
 } as const;
