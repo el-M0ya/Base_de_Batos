@@ -27,6 +27,35 @@
  */
 export type AuthorizationScope = 'generate' | 'validate' | 'both';
 
+/** One operation an authorization can allow. */
+export type AuthorizationOperation = 'generate' | 'validate';
+
+/**
+ * Returns whether a scope allows an operation.
+ *
+ * @param scope - Scope of the authorization.
+ * @param operation - Operation to check.
+ */
+export function scopeAllows(scope: AuthorizationScope, operation: AuthorizationOperation): boolean {
+  return scope === 'both' || scope === operation;
+}
+
+/**
+ * Builds a scope from the two permissions (backend flags or form checkboxes).
+ *
+ * @param canGenerate - Whether routine generation is allowed.
+ * @param canValidate - Whether routine validation is allowed.
+ * @returns The scope, or `null` when neither is allowed (not a valid authorization).
+ */
+export function scopeFromPermissions(
+  canGenerate: boolean,
+  canValidate: boolean,
+): AuthorizationScope | null {
+  if (canGenerate && canValidate) return 'both';
+  if (canGenerate) return 'generate';
+  return canValidate ? 'validate' : null;
+}
+
 /**
  * Error codes the program-access API reports in `ApiError.code`.
  *

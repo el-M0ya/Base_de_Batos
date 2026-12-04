@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -55,6 +56,10 @@ export function useProgramAccessOptions(): UseQueryResult<ProgramAccessOptions, 
 /**
  * Loads the authorizations that match a filter.
  *
+ * @remarks
+ * While a new filter loads, the previous list stays on screen instead of a
+ * spinner, so changing a filter does not make the table jump.
+ *
  * @param filter - Trainer and program to filter by; empty for all.
  * @returns TanStack Query state for the authorization list.
  */
@@ -64,6 +69,7 @@ export function useAuthorizations(
   return useQuery({
     queryKey: programAccessKeys.authorizationList(filter),
     queryFn: () => getProgramAccessApi().listAuthorizations(filter),
+    placeholderData: keepPreviousData,
   });
 }
 

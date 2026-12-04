@@ -1,16 +1,17 @@
 import { httpClient } from '../../../shared/api/httpClient';
-import type {
-  AuthorizationFilter,
-  AuthorizationInput,
-  AuthorizationKey,
-  AuthorizationScope,
-  ClientEnrollment,
-  EnrollmentInput,
-  PersonOption,
-  ProgramAccessApi,
-  ProgramAccessOptions,
-  ProgramOption,
-  TrainerAuthorization,
+import {
+  scopeAllows,
+  scopeFromPermissions,
+  type AuthorizationFilter,
+  type AuthorizationInput,
+  type AuthorizationKey,
+  type ClientEnrollment,
+  type EnrollmentInput,
+  type PersonOption,
+  type ProgramAccessApi,
+  type ProgramAccessOptions,
+  type ProgramOption,
+  type TrainerAuthorization,
 } from './types';
 
 /** Administrative authorization endpoints (E5-03, admin only). */
@@ -95,12 +96,6 @@ function peopleWithRole(users: readonly RawUser[], role: string): PersonOption[]
     .sort(byName);
 }
 
-/** Converts the backend flags into a scope; the backend never stores both as false. */
-function scopeFromFlags(canGenerate: boolean, canValidate: boolean): AuthorizationScope {
-  if (canGenerate && canValidate) return 'both';
-  return canGenerate ? 'generate' : 'validate';
-}
-
 /** Maps a backend authorization to the frontend model, with names. */
 function mapAuthorization(raw: RawAuthorisation, directory: Directory): TrainerAuthorization {
   const trainerId = String(raw.id_trainer);
@@ -110,7 +105,8 @@ function mapAuthorization(raw: RawAuthorisation, directory: Directory): TrainerA
     trainerName: directory.users.get(trainerId)?.name ?? unknownName(trainerId),
     programId,
     programName: directory.programs.get(programId)?.name ?? unknownName(programId),
-    scope: scopeFromFlags(raw.can_generate, raw.can_validate),
+    // The backend rejects authorizations without permissions, so `null` cannot arrive.
+    scope: scopeFromPermissions(raw.can_generate, raw.can_validate) ?? 'validate',
     startDate: raw.start_date,
     endDate: raw.end_date,
   };
@@ -142,8 +138,8 @@ function authorisationBody(input: AuthorizationInput): RawAuthorisation {
   return {
     id_trainer: Number(input.trainerId),
     id_workout_program: Number(input.programId),
-    can_generate: input.scope !== 'validate',
-    can_validate: input.scope !== 'generate',
+    can_generate: scopeAllows(input.scope, 'generate'),
+    can_validate: scopeAllows(input.scope, 'validate'),
     start_date: input.startDate,
     end_date: input.endDate,
   };

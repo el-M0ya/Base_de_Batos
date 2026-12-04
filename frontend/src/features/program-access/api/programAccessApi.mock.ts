@@ -1,5 +1,5 @@
 import { ApiError } from '../../../shared/api/apiError';
-import { isIsoDate } from './accessPeriod';
+import { isIsoDate } from './dates';
 import {
   PROGRAM_ACCESS_ERROR_CODES as ERRORS,
   type AuthorizationFilter,
