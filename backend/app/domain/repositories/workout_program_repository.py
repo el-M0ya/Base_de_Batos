@@ -29,6 +29,13 @@ class WorkoutProgramRepository(ABC):
     @abstractmethod
     async def list(self) -> list[WorkoutProgram]:
         """Return all workout programs ordered by name."""
+        ...
+
+    @abstractmethod
+    async def list_authorized(
+        self, id_trainer: int, on_date: date
+    ) -> list[WorkoutProgram]:
+        """Return programs with an active authorization for the trainer."""
 
     @abstractmethod
     async def delete(self, id_workout_program: int) -> None:

@@ -1,0 +1,84 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.header h1 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-3xl);
+}
+
+.header p {
+  max-width: 42rem;
+  color: var(--color-text-muted);
+}
+
+.programSelector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(100%, 24rem);
+}
+
+.programSelector label {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.programSelector select {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-input);
+}
+
+.content {
+  min-width: 0;
+}
+
+.tableScroller {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  overscroll-behavior-inline: contain;
+}
+
+.routineCell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 12rem;
+}
+
+@media (min-width: 48rem) {
+  .header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .programSelector {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .header h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .tableScroller table {
+    min-width: 42rem;
+  }
+}

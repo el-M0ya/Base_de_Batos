@@ -112,6 +112,8 @@ export interface RoutineStructureBlock {
   rounds?: number;
   /** Descanso entre rondas en segundos (solo para bloques `circuit`). */
   restBetweenRoundsSec?: number;
+  /** Nota opcional del entrenador. */
+  notes?: string;
   /** Bloques anidados (solo para bloques `circuit`). */
   blocks?: RoutineStructureBlock[];
 }
@@ -230,6 +232,12 @@ export interface RoutineSummary {
   creationDate: string;
   /** Estado actual. */
   status: RoutineStatus;
+}
+
+/** A training program the authenticated trainer is authorized to access. */
+export interface AuthorizedRoutineProgram {
+  id: number;
+  name: string;
 }
 
 // ---------------------------------------------------------------------------

@@ -1,152 +1,213 @@
-import { Alert } from '../../shared/components/Alert';
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { DataTable } from '../../shared/components/DataTable/DataTable';
+import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { EmptyState } from '../../shared/components/EmptyState';
+import { ErrorState } from '../../shared/components/ErrorState';
 import { LoadingState } from '../../shared/components/LoadingState';
 import { messages } from '../../shared/i18n/messages';
-import type { Routine } from '../../shared/types/routine';
-import type { RoutineValidation } from '../../shared/types/routine';
-import { ROUTINE_STATUS_LABEL } from '../../shared/types/routine';
+import type {
+  Routine,
+  RoutineCompositionEntry,
+  RoutineStatus,
+  RoutineValidation,
+} from '../../shared/types/routine';
+import type { MuscleGroup } from '../../shared/types/muscleGroup';
+import type { Exercise } from '../exercises/types';
+import { RoutineStructureTree } from './RoutineStructureTree';
 import { RoutineValidationHistory } from './RoutineValidationHistory';
 import styles from './RoutineDetailView.module.css';
 
-const t = messages.routines;
+const t = messages.routineDetail;
 
-/** Props for the routine detail view. */
+/** Props for the routine detail presentational view. */
 export interface RoutineDetailViewProps {
-  /** Routine to display. */
-  routine: Routine | null;
-  /** Whether the detail is being loaded. */
-  loading: boolean;
-  /** Error message if loading failed. */
-  error: Error | null;
-  /** Validation history of the routine (RF-25). */
+  routine: Routine | undefined;
+  exercises: Exercise[];
+  muscleGroups: MuscleGroup[];
   validations?: RoutineValidation[];
+  state: 'loading' | 'error' | 'not-found' | 'ready';
+  onRetry: () => void;
+  isRetrying?: boolean;
 }
 
-/** Renders a complete routine: parameters, composition, JSONB blocks, validations. */
+function formatCreationDate(value: string): string {
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const date = new Date(dateOnly ? `${value}T00:00:00` : value);
+  if (Number.isNaN(date.getTime())) {
+    return messages.common.emptyValue;
+  }
+
+  return new Intl.DateTimeFormat('es-ES', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(date);
+}
+
+function formatStatus(status: RoutineStatus): string {
+  return messages.routineList.status[status];
+}
+
+function formatExerciseName(exerciseId: number, exercisesById: Map<string, Exercise>): string {
+  const id = String(exerciseId);
+  const exercise = exercisesById.get(id);
+  return exercise?.name.trim() || t.exerciseFallback(id);
+}
+
+function formatMuscleGroupName(groupId: number, groupsById: Map<string, MuscleGroup>): string {
+  const id = String(groupId);
+  const group = groupsById.get(id);
+  return group?.name.trim() || t.muscleGroupFallback(id);
+}
+
+/** Displays one label/value pair in the routine metadata panels. */
+function DetailField({ label, value }: { label: string; value: string }) {
+  return (
+    <div className={styles.field}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+/** Presents routine metadata, generation parameters, composition, and structure. */
 export function RoutineDetailView({
   routine,
-  loading,
-  error,
+  exercises,
+  muscleGroups,
   validations = [],
+  state,
+  onRetry,
+  isRetrying = false,
 }: RoutineDetailViewProps) {
-  if (loading) return <LoadingState />;
-  if (error !== null) return <Alert>{error.message}</Alert>;
-  if (routine === null)
-    return <EmptyState title={t.errors.notFound} description={t.errors.loadFailed} />;
+  const exercisesById = useMemo(
+    () => new Map(exercises.map((exercise) => [exercise.id, exercise])),
+    [exercises],
+  );
+  const groupsById = useMemo(
+    () => new Map(muscleGroups.map((group) => [group.id, group])),
+    [muscleGroups],
+  );
+  const columns = useMemo<ColumnDef<RoutineCompositionEntry>[]>(
+    () => [
+      { accessor: 'executionOrder', header: t.fields.order },
+      {
+        accessor: 'idExercise',
+        header: t.fields.exercise,
+        sortable: false,
+        render: (composition) => formatExerciseName(composition.idExercise, exercisesById),
+      },
+      { accessor: 'sets', header: t.fields.sets },
+      { accessor: 'repetitions', header: t.fields.repetitions },
+      {
+        accessor: 'restSeconds',
+        header: t.fields.rest,
+        render: (composition) => t.seconds(composition.restSeconds),
+      },
+    ],
+    [exercisesById],
+  );
 
-  const hasOrigin = routine.idRoutineOrigin !== undefined;
-  const hasSuccessor = routine.idSuccessorRoutine !== undefined;
+  if (state === 'loading') {
+    return <LoadingState message={t.loading} />;
+  }
+
+  if (state === 'error') {
+    return <ErrorState onRetry={onRetry} isRetrying={isRetrying} />;
+  }
+
+  if (state === 'not-found' || routine === undefined) {
+    return <EmptyState title={t.notFoundTitle} description={t.notFoundDescription} />;
+  }
+
+  const parameters = routine.parameters;
+  const coveredGroups = parameters.coveredMuscleGroupIds.map((groupId) => ({
+    id: groupId,
+    name: formatMuscleGroupName(groupId, groupsById),
+  }));
+  const intensity = parameters.intensityLevel as keyof typeof t.intensity;
 
   return (
-    <section className={styles.view} aria-labelledby="routine-detail-title">
-      <div className={styles.header}>
-        <h1 id="routine-detail-title">{t.detail.title}</h1>
-        <span className={styles.badge}>{ROUTINE_STATUS_LABEL[routine.status]}</span>
-      </div>
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>{t.sections.general}</p>
+          <h1>{t.title(String(routine.id))}</h1>
+        </div>
+        <Link to="/routines">{t.back}</Link>
+      </header>
 
-      {(hasOrigin || hasSuccessor) && (
-        <div className={styles.provenanceCard}>
-          <h2>{t.detail.origin}</h2>
-          <div className={styles.provenanceRow}>
-            {hasOrigin && (
-              <div className={styles.provenanceItem}>
-                <span className={styles.provenanceLabel}>{t.detail.origin}</span>
-                <span className={styles.provenanceValue}>#{routine.idRoutineOrigin}</span>
-              </div>
-            )}
-            {hasSuccessor && (
-              <div className={styles.provenanceItem}>
-                <span className={styles.provenanceLabel}>{t.detail.successor}</span>
-                <span className={styles.provenanceValue}>#{routine.idSuccessorRoutine}</span>
-              </div>
-            )}
+      <section className={styles.panel} aria-labelledby="routine-general-heading">
+        <h2 id="routine-general-heading">{t.sections.general}</h2>
+        <dl className={styles.fields}>
+          <DetailField label={t.fields.routineId} value={String(routine.id)} />
+          <DetailField
+            label={t.fields.program}
+            value={t.programReference(String(routine.idWorkoutProgram))}
+          />
+          <DetailField
+            label={t.fields.trainerCreator}
+            value={t.trainerReference(String(routine.idTrainerCreator))}
+          />
+          <DetailField
+            label={t.fields.creationDate}
+            value={formatCreationDate(routine.creationDate)}
+          />
+          <DetailField label={t.fields.status} value={formatStatus(routine.status)} />
+        </dl>
+      </section>
+
+      <section className={styles.panel} aria-labelledby="routine-parameters-heading">
+        <h2 id="routine-parameters-heading">{t.sections.parameters}</h2>
+        <dl className={styles.fields}>
+          <DetailField label={t.fields.totalExercises} value={String(parameters.totalExercises)} />
+          <DetailField
+            label={t.fields.intensity}
+            value={t.intensity[intensity] ?? parameters.intensityLevel}
+          />
+          <DetailField
+            label={t.fields.strengthRatio}
+            value={`${parameters.strengthRatio.toFixed(2)}%`}
+          />
+          <DetailField
+            label={t.fields.cardioRatio}
+            value={`${parameters.cardioRatio.toFixed(2)}%`}
+          />
+          <DetailField
+            label={t.fields.flexibilityRatio}
+            value={`${parameters.flexibilityRatio.toFixed(2)}%`}
+          />
+          <div className={styles.field}>
+            <dt>{t.fields.coveredMuscleGroups}</dt>
+            <dd>
+              {coveredGroups.length > 0 ? (
+                <ul className={styles.tagList}>
+                  {coveredGroups.map((group) => (
+                    <li key={group.id}>{group.name}</li>
+                  ))}
+                </ul>
+              ) : (
+                messages.common.emptyValue
+              )}
+            </dd>
           </div>
-        </div>
-      )}
+        </dl>
+      </section>
 
-      <div className={styles.grid}>
-        <div className={styles.card}>
-          <h2>{t.detail.parameters}</h2>
-          <div className={styles.paramList}>
-            <div className={styles.paramRow}>
-              <span className={styles.paramLabel}>{t.detail.totalExercises}</span>
-              <span className={styles.paramValue}>{routine.parameters.totalExercises}</span>
-            </div>
-            <div className={styles.paramRow}>
-              <span className={styles.paramLabel}>{t.detail.intensity}</span>
-              <span className={styles.paramValue}>{routine.parameters.intensityLevel}</span>
-            </div>
-            <div className={styles.paramRow}>
-              <span className={styles.paramLabel}>Fuerza</span>
-              <span className={styles.paramValue}>{routine.parameters.strengthRatio}%</span>
-            </div>
-            <div className={styles.paramRow}>
-              <span className={styles.paramLabel}>Cardio</span>
-              <span className={styles.paramValue}>{routine.parameters.cardioRatio}%</span>
-            </div>
-            <div className={styles.paramRow}>
-              <span className={styles.paramLabel}>Flexibilidad</span>
-              <span className={styles.paramValue}>{routine.parameters.flexibilityRatio}%</span>
-            </div>
-            <div className={styles.paramRow}>
-              <span className={styles.paramLabel}>Grupos musculares</span>
-              <span className={styles.paramValue}>
-                {routine.parameters.coveredMuscleGroupIds.join(', ')}
-              </span>
-            </div>
+      <section className={styles.panel} aria-labelledby="routine-composition-heading">
+        <h2 id="routine-composition-heading">{t.sections.composition}</h2>
+        {routine.composition.length === 0 ? (
+          <EmptyState title={t.emptyCompositionTitle} description={t.emptyCompositionDescription} />
+        ) : (
+          <div className={styles.tableScroller}>
+            <DataTable columns={columns} data={routine.composition} ariaLabel={t.tableLabel} />
           </div>
-        </div>
+        )}
+      </section>
 
-        <div className={styles.card}>
-          <h2>{t.detail.composition}</h2>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>{t.detail.order}</th>
-                <th>Ejercicio</th>
-                <th>{t.detail.sets}</th>
-                <th>{t.detail.repetitions}</th>
-                <th>{t.detail.rest}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {routine.composition.map((entry, index) => (
-                <tr key={index}>
-                  <td>{entry.executionOrder}</td>
-                  <td>#{entry.idExercise}</td>
-                  <td>{entry.sets}</td>
-                  <td>{entry.repetitions}</td>
-                  <td>{entry.restSeconds}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className={styles.card}>
-          <h2>{t.detail.structure}</h2>
-          <div className={styles.blocks}>
-            {routine.structure.blocks.map((block, index) => (
-              <div key={index} className={styles.block}>
-                <strong>Bloque {block.order}</strong> - {block.type}
-                {block.blocks && block.blocks.length > 0 && (
-                  <ul>
-                    {block.blocks.map((nested, ni) => (
-                      <li key={ni}>
-                        {nested.type} #{nested.exerciseId ?? 'n/a'}
-                        {nested.sets !== undefined ? ` x${nested.sets}` : ''}
-                        {nested.reps !== undefined ? ` x${nested.reps}` : ''}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
+      <RoutineStructureTree structure={routine.structure} exercises={exercises} />
       <RoutineValidationHistory validations={validations} />
-    </section>
+    </main>
   );
 }

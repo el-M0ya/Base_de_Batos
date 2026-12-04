@@ -10,6 +10,7 @@ import type {
   RoutineSummary,
   RoutineValidation,
   RoutineStructureBlock,
+  AuthorizedRoutineProgram,
 } from '../types/routine';
 
 /** Base path for all routine endpoints (E6-03, E7-03). */
@@ -19,13 +20,17 @@ const ROUTINES_ENDPOINT = '/routines';
  * Contract consumed by the routines and routine-review features.
  *
  * @remarks
- * The real implementation calls the backend endpoints exposed by E6-03
- * (generation/retrieval) and E7-03 (review/replacement). The mock implementation
- * (`routines.mock.ts`) reproduces the same contract for local development and
- * the static demo. Features only depend on this interface, never on a concrete
- * implementation, so swapping sources is a one-line change in the selector.
+ * The real implementation covers the authorized-program list from E6-05,
+ * routine retrieval from E6-03, and review/replacement operations from E7-03.
+ * The mock implementation (`routines.mock.ts`) reproduces the same contract
+ * for local development and the static demo. Features only depend on this
+ * interface, never on a concrete implementation.
  */
 export interface RoutineApi {
+  /** Lists programs with an active authorization for the authenticated trainer. */
+  listAuthorizedPrograms(): Promise<AuthorizedRoutineProgram[]>;
+  /** Lists routines available through a training program. */
+  listByProgram(programId: number): Promise<RoutineSummary[]>;
   /** Lists routines pending review that the authenticated reviewer may validate. */
   listPending(): Promise<RoutineSummary[]>;
   /** Retrieves a complete routine by identifier (header, parameters, composition, JSONB structure). */
@@ -42,18 +47,23 @@ export interface RoutineApi {
 
 /** Raw shape returned by the pending-review endpoint. */
 interface RawRoutineSummary {
-  id_routine: number;
-  id_workout_program: number;
-  id_trainer_creator: number;
+  id_routine: number | string;
+  id_workout_program: number | string;
+  id_trainer_creator: number | string;
   creation_date: string;
   status: string;
 }
 
+interface RawAuthorizedProgram {
+  id_workout_program: number | string;
+  name: string;
+}
+
 /** Raw shape returned by the get-routine endpoint. */
 interface RawRoutine {
-  id_routine: number;
-  id_workout_program: number;
-  id_trainer_creator: number;
+  id_routine: number | string;
+  id_workout_program: number | string;
+  id_trainer_creator: number | string;
   creation_date: string;
   status: string;
   parameters: {
@@ -62,10 +72,10 @@ interface RawRoutine {
     cardio_ratio: string;
     strength_ratio: string;
     flexibility_ratio: string;
-    covered_muscle_group_ids: number[];
+    covered_muscle_group_ids: Array<number | string>;
   };
   composition: Array<{
-    id_exercise: number;
+    id_exercise: number | string;
     execution_order: number;
     sets: number;
     repetitions: number;
@@ -130,32 +140,51 @@ function mapDecision(value: string): 'APPROVED' | 'REJECTED' {
   return value === 'REJECTED' ? 'REJECTED' : 'APPROVED';
 }
 
+function mapIdentifier(value: unknown, field: string): number {
+  const identifier =
+    typeof value === 'number' || typeof value === 'string' ? Number(value) : Number.NaN;
+  if (!Number.isSafeInteger(identifier) || identifier <= 0) {
+    throw new Error(`La respuesta de rutinas contiene un identificador inválido: ${field}.`);
+  }
+  return identifier;
+}
+
 function mapSummary(raw: RawRoutineSummary): RoutineSummary {
   return {
-    id: raw.id_routine,
-    idWorkoutProgram: raw.id_workout_program,
-    idTrainerCreator: raw.id_trainer_creator,
+    id: mapIdentifier(raw.id_routine, 'id_routine'),
+    idWorkoutProgram: mapIdentifier(raw.id_workout_program, 'id_workout_program'),
+    idTrainerCreator: mapIdentifier(raw.id_trainer_creator, 'id_trainer_creator'),
     creationDate: raw.creation_date,
     status: mapStatus(raw.status),
   };
 }
 
 function mapBlock(raw: Record<string, unknown>): RoutineStructureBlock {
+  const rawType = String(raw.block_type ?? raw.type ?? '').toUpperCase();
   const block: RoutineStructureBlock = {
-    type: String(raw.type ?? ''),
+    type: rawType === 'WARMUP' ? 'WARM_UP' : rawType,
     order: Number(raw.order ?? 0),
   };
-  if (raw.exerciseId !== undefined) block.exerciseId = Number(raw.exerciseId);
+  const exerciseId = raw.exerciseId ?? raw.id_exercise;
+  const repetitions = raw.repetitions ?? raw.reps;
+  const restSeconds = raw.restSeconds ?? raw.rest_seconds ?? raw.restSec;
+  const durationSeconds = raw.durationSeconds ?? raw.duration_seconds ?? raw.durationSec;
+  const durationMinutes = raw.durationMin ?? raw.duration_min;
+  const restBetweenRounds = raw.restBetweenRoundsSec ?? raw.rest_between_rounds_sec;
+  if (typeof raw.notes === 'string') block.notes = raw.notes;
+  if (exerciseId !== undefined) block.exerciseId = mapIdentifier(exerciseId, 'id_exercise');
   if (raw.sets !== undefined) block.sets = Number(raw.sets);
-  if (raw.reps !== undefined) block.reps = Number(raw.reps);
-  if (raw.restSec !== undefined) block.restSec = Number(raw.restSec);
-  if (raw.durationMin !== undefined) block.durationMin = Number(raw.durationMin);
-  if (raw.durationSec !== undefined) block.durationSec = Number(raw.durationSec);
+  if (repetitions !== undefined) block.reps = Number(repetitions);
+  if (restSeconds !== undefined) block.restSec = Number(restSeconds);
+  if (durationMinutes !== undefined) block.durationMin = Number(durationMinutes);
+  if (durationSeconds !== undefined) block.durationSec = Number(durationSeconds);
   if (raw.rounds !== undefined) block.rounds = Number(raw.rounds);
-  if (raw.restBetweenRoundsSec !== undefined)
-    block.restBetweenRoundsSec = Number(raw.restBetweenRoundsSec);
-  if (Array.isArray(raw.blocks)) {
-    block.blocks = raw.blocks.map(mapBlock);
+  if (restBetweenRounds !== undefined) {
+    block.restBetweenRoundsSec = Number(restBetweenRounds);
+  }
+  const children = raw.children ?? raw.blocks;
+  if (Array.isArray(children)) {
+    block.blocks = children.map((child) => mapBlock(child as Record<string, unknown>));
   }
   return block;
 }
@@ -165,9 +194,9 @@ function mapRoutine(raw: RawRoutine): Routine {
     blocks?: Array<Record<string, unknown>>;
   };
   return {
-    id: raw.id_routine,
-    idWorkoutProgram: raw.id_workout_program,
-    idTrainerCreator: raw.id_trainer_creator,
+    id: mapIdentifier(raw.id_routine, 'id_routine'),
+    idWorkoutProgram: mapIdentifier(raw.id_workout_program, 'id_workout_program'),
+    idTrainerCreator: mapIdentifier(raw.id_trainer_creator, 'id_trainer_creator'),
     creationDate: raw.creation_date,
     status: mapStatus(raw.status),
     parameters: {
@@ -176,10 +205,12 @@ function mapRoutine(raw: RawRoutine): Routine {
       strengthRatio: Number(raw.parameters.strength_ratio),
       cardioRatio: Number(raw.parameters.cardio_ratio),
       flexibilityRatio: Number(raw.parameters.flexibility_ratio),
-      coveredMuscleGroupIds: raw.parameters.covered_muscle_group_ids,
+      coveredMuscleGroupIds: raw.parameters.covered_muscle_group_ids.map((id) =>
+        mapIdentifier(id, 'covered_muscle_group_ids'),
+      ),
     },
     composition: raw.composition.map((entry) => ({
-      idExercise: entry.id_exercise,
+      idExercise: mapIdentifier(entry.id_exercise, 'id_exercise'),
       executionOrder: entry.execution_order,
       sets: entry.sets,
       repetitions: entry.repetitions,
@@ -237,6 +268,23 @@ function mapValidation(raw: RawValidation): RoutineValidation {
 
 /** Real HTTP implementation backed by the FastAPI endpoints of E6-03 and E7-03. */
 export const routineApi: RoutineApi = {
+  /** Retrieves programs authorized for the authenticated trainer. */
+  async listAuthorizedPrograms(): Promise<AuthorizedRoutineProgram[]> {
+    const records = await httpClient.get<RawAuthorizedProgram[]>('/training-programs/authorized');
+    return records.map((record) => ({
+      id: mapIdentifier(record.id_workout_program, 'id_workout_program'),
+      name: record.name,
+    }));
+  },
+
+  /** Retrieves routines associated with the selected training program. */
+  async listByProgram(programId: number): Promise<RoutineSummary[]> {
+    const records = await httpClient.get<RawRoutineSummary[]>(
+      `/training-programs/${encodeURIComponent(String(programId))}/routines`,
+    );
+    return records.map(mapSummary);
+  },
+
   /** Retrieves routines pending review for the authorised reviewer. */
   async listPending(): Promise<RoutineSummary[]> {
     const records = await httpClient.get<RawRoutineSummary[]>(

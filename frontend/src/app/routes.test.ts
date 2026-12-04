@@ -7,8 +7,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { MenuEntry } from './routes';
-import { isMenuEntryVisible, menuEntries } from './routes';
+import { isMenuEntryVisible, menuEntries, routes } from './routes';
 import type { UserRole, UserCapabilities } from '../shared/types/roles';
+import { RoutineListContainer } from '../features/routines/RoutineListContainer';
+import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
 
 function sessionWith(
   role: UserRole,
@@ -58,7 +60,7 @@ describe('isMenuEntryVisible', () => {
     expect(isMenuEntryVisible(reports, hasRole, hasCapability)).toBe(true);
   });
 
-  it('jefe de sala ve Ejercicios e Informes, pero no Rutinas sin can_generate', () => {
+  it('jefe de sala ve Ejercicios, Informes y Rutinas con can_validate', () => {
     const { hasRole, hasCapability } = sessionWith('trainer', {
       can_generate: false,
       can_validate: true,
@@ -68,7 +70,7 @@ describe('isMenuEntryVisible', () => {
     const routines = entryFor('/routines');
 
     expect(isMenuEntryVisible(exercises, hasRole, hasCapability)).toBe(true);
-    expect(isMenuEntryVisible(routines, hasRole, hasCapability)).toBe(false);
+    expect(isMenuEntryVisible(routines, hasRole, hasCapability)).toBe(true);
   });
 
   it('cliente solo ve Inicio e Informes', () => {
@@ -134,5 +136,49 @@ describe('menuEntries', () => {
     const paths = menuEntries.map((entry) => entry.path);
     expect(paths).not.toContain('/reports/:id');
     expect(paths).toContain('/reports');
+  });
+});
+
+describe('rutas de rutinas', () => {
+  function routeFor(path: string) {
+    const route = routes.find((candidate) => candidate.path === path);
+    if (route === undefined) throw new Error(`No route registered for ${path}`);
+    return route;
+  }
+
+  it('registra el listado para entrenadores con generación o validación', () => {
+    const listRoute = routeFor('/routines');
+    const validator = sessionWith('trainer', {
+      can_generate: false,
+      can_validate: true,
+    });
+
+    expect(listRoute.element).toBe(RoutineListContainer);
+    expect(listRoute.roles).toEqual(['trainer']);
+    expect(listRoute.capabilities).toEqual(['can_generate', 'can_validate']);
+    expect(isMenuEntryVisible(listRoute, validator.hasRole, validator.hasCapability)).toBe(true);
+
+    const administrator = sessionWith('administrator', {
+      can_generate: true,
+      can_validate: true,
+    });
+    expect(isMenuEntryVisible(listRoute, administrator.hasRole, administrator.hasCapability)).toBe(
+      false,
+    );
+  });
+
+  it('registra el detalle oculto del menú y exige generación', () => {
+    const detailRoute = routeFor('/routines/:id');
+    const validator = sessionWith('trainer', {
+      can_generate: false,
+      can_validate: true,
+    });
+
+    expect(detailRoute.element).toBe(RoutineDetailContainer);
+    expect(detailRoute.roles).toEqual(['trainer']);
+    expect(detailRoute.capabilities).toEqual(['can_generate']);
+    expect(detailRoute.hideInMenu).toBe(true);
+    expect(menuEntries.some((entry) => entry.path === detailRoute.path)).toBe(false);
+    expect(isMenuEntryVisible(detailRoute, validator.hasRole, validator.hasCapability)).toBe(false);
   });
 });
