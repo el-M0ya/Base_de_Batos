@@ -11,6 +11,7 @@ import { isMenuEntryVisible, menuEntries, routes } from './routes';
 import type { UserRole, UserCapabilities } from '../shared/types/roles';
 import { RoutineListContainer } from '../features/routines/RoutineListContainer';
 import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
+import { RoutineGenerationPage } from '../features/routine-generation/RoutineGenerationPage';
 
 function sessionWith(
   role: UserRole,
@@ -131,6 +132,21 @@ describe('adjustment entries (E8-08)', () => {
   );
 });
 
+describe('program access entries (E5-05)', () => {
+  const noCapabilities = { can_generate: false, can_validate: false };
+
+  it.each([
+    ['administrator', noCapabilities, true],
+    ['trainer', { can_generate: true, can_validate: true }, false],
+    ['client', noCapabilities, false],
+  ] as const)('%s %o sees authorizations and enrollments: %s', (role, capabilities, expected) => {
+    const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
+    expect(isMenuEntryVisible(entryFor('/authorizations'), hasRole, hasCapability)).toBe(expected);
+    expect(isMenuEntryVisible(entryFor('/enrollments'), hasRole, hasCapability)).toBe(expected);
+  });
+});
+
 describe('menuEntries', () => {
   it('keeps detail routes such as /reports/:id out of the menu', () => {
     const paths = menuEntries.map((entry) => entry.path);
@@ -180,5 +196,23 @@ describe('rutas de rutinas', () => {
     expect(detailRoute.hideInMenu).toBe(true);
     expect(menuEntries.some((entry) => entry.path === detailRoute.path)).toBe(false);
     expect(isMenuEntryVisible(detailRoute, validator.hasRole, validator.hasCapability)).toBe(false);
+  });
+});
+
+describe('routine generation route', () => {
+  it.each([
+    ['trainer', { can_generate: true, can_validate: false }, true],
+    ['trainer', { can_generate: false, can_validate: true }, false],
+    ['administrator', { can_generate: true, can_validate: true }, false],
+    ['client', { can_generate: false, can_validate: false }, false],
+  ] as const)('%s %o sees the generation form: %s', (role, capabilities, expected) => {
+    const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
+    expect(routes.find((route) => route.path === '/generate-routine')?.element).toBe(
+      RoutineGenerationPage,
+    );
+    expect(isMenuEntryVisible(entryFor('/generate-routine'), hasRole, hasCapability)).toBe(
+      expected,
+    );
   });
 });

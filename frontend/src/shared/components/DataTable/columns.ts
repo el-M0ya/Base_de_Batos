@@ -32,5 +32,10 @@ export interface ColumnDef<T> {
   render?: (row: T) => ReactNode;
   /** Set to `false` to leave the column out of exported files (e.g. the PDF). */
   exportable?: boolean;
+  /**
+   * Hides the header text on screen but keeps it for screen readers. For
+   * non-sortable columns whose content explains itself, such as a "⋯" menu.
+   */
+  hideHeader?: boolean;
 }
 import type { ReactNode } from 'react';

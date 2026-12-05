@@ -29,8 +29,11 @@ import { RoutineListContainer } from '../features/routines/RoutineListContainer'
 import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
 import { RoutineCreatorPage } from '../features/routines/RoutineCreatorPage';
 import { RoutineReviewPage } from '../features/routines-review/RoutineReviewPage';
+import { RoutineGenerationPage } from '../features/routine-generation/RoutineGenerationPage';
 import { ClientAdjustmentsPage } from '../features/adjustments/client/ClientAdjustmentsPage';
 import { AssignedAdjustmentsPage } from '../features/adjustments/trainer/AssignedAdjustmentsPage';
+import { AuthorizationsPage } from '../features/program-access/authorizations/AuthorizationsPage';
+import { EnrollmentsPage } from '../features/program-access/enrollments/EnrollmentsPage';
 
 /**
  * Entrada de una ruta registrada.
@@ -112,6 +115,15 @@ export const routes: RouteDefinition[] = [
     capabilities: ['can_generate'],
   },
   {
+    // Trainers generate routines for their programs (RF-20, RF-21). A top-level
+    // path keeps "Rutinas" from being highlighted at the same time.
+    path: '/generate-routine',
+    element: RoutineGenerationPage,
+    label: messages.nav.generateRoutine,
+    roles: ['trainer'],
+    capabilities: ['can_generate'],
+  },
+  {
     // Clients request adjustments of their assigned routines (RF-32, RF-33).
     path: '/adjustments',
     element: ClientAdjustmentsPage,
@@ -160,6 +172,21 @@ export const routes: RouteDefinition[] = [
     path: '/muscle-groups',
     element: MuscleGroupsPage,
     label: messages.nav.muscleGroups,
+    roles: ['administrator'],
+  },
+  {
+    // Trainer authorizations per program (RF-16). Administrator-only pending
+    // confirmation with the instructors (see docs/frontend/program-access.md).
+    path: '/authorizations',
+    element: AuthorizationsPage,
+    label: messages.nav.authorizations,
+    roles: ['administrator'],
+  },
+  {
+    // Client enrollments per program (RF-17). Same pending confirmation as above.
+    path: '/enrollments',
+    element: EnrollmentsPage,
+    label: messages.nav.enrollments,
     roles: ['administrator'],
   },
   {

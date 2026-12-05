@@ -264,6 +264,9 @@ export const messages = {
     muscleGroups: 'Grupos musculares',
     adjustments: 'Ajustes de rutina',
     assignedAdjustments: 'Ajustes asignados',
+    generateRoutine: 'Generar rutina',
+    authorizations: 'Autorizaciones',
+    enrollments: 'Inscripciones',
     logout: 'Cerrar sesión',
   },
   comingSoon: {
@@ -715,6 +718,236 @@ export const messages = {
       invalidInput: 'Revisa los datos del formulario.',
       createFailed: 'No se pudo enviar la solicitud. Inténtalo de nuevo.',
       resolveFailed: 'No se pudo registrar el ajuste. Inténtalo de nuevo.',
+    },
+  },
+  // Trainer authorizations and client enrollments (E5-05, RF-16 to RF-18).
+  programAccess: {
+    // Admin screen of trainer authorizations (RF-16); texts from frontend_models/authorizations.
+    authorizations: {
+      title: 'Autorizaciones',
+      subtitle: 'Gestiona qué entrenadores pueden generar o validar rutinas en cada programa.',
+      createButton: 'Nueva autorización',
+      listLabel: 'Listado de autorizaciones',
+      tableLabel: 'Tabla de autorizaciones',
+      loading: 'Cargando autorizaciones…',
+      loadErrorTitle: 'No se pudieron cargar las autorizaciones',
+      loadErrorDescription: 'Ocurrió un problema de conexión con el servidor. Inténtalo de nuevo.',
+      emptyTitle: 'Aún no hay autorizaciones',
+      emptyDescription: 'Crea la primera con «Nueva autorización».',
+      emptyFilteredTitle: 'No hay autorizaciones para los filtros seleccionados.',
+      emptyFilteredDescription:
+        'Prueba ajustando el entrenador o programa, o crea una nueva autorización.',
+      created: 'Autorización creada.',
+      updated: 'Autorización actualizada.',
+      deleted: 'Autorización eliminada.',
+      filters: {
+        trainerLabel: 'Entrenador',
+        allTrainers: 'Todos los entrenadores',
+        programLabel: 'Programa',
+        allPrograms: 'Todos los programas',
+      },
+      columns: {
+        trainer: 'Entrenador',
+        program: 'Programa',
+        permissions: 'Permisos',
+        validity: 'Vigencia',
+      },
+      // Phone layout (frontend_models/authorizations/movil_view): one card per authorization.
+      cards: {
+        listLabel: 'Lista de autorizaciones',
+        count: (count: number) =>
+          `${count} ${plural(count, { one: 'autorización', other: 'autorizaciones' })}`,
+        start: 'Inicio',
+        end: 'Fin',
+        noEnd: 'Sin definir',
+      },
+      // Accessible name of each row's "⋯" menu.
+      actionsLabel: (trainer: string, program: string) =>
+        `Acciones de la autorización de ${trainer} en ${program}`,
+      // Chips of the Permisos column: only the allowed operations are shown.
+      permission: {
+        generate: 'Generar',
+        validate: 'Validar',
+      },
+      // Vigencia column; the dates arrive already formatted.
+      validity: {
+        range: (start: string, end: string) => `${start} – ${end}`,
+        openEnded: (start: string) => `Desde ${start}`,
+      },
+      form: {
+        createTitle: 'Nueva autorización',
+        editTitle: 'Editar autorización',
+        trainerLabel: 'Entrenador',
+        trainerPlaceholder: 'Seleccionar entrenador',
+        programLabel: 'Programa',
+        programPlaceholder: 'Seleccionar programa',
+        permissionsLegend: 'Permisos',
+        generateLabel: 'Generar',
+        generateHint: 'Crear y proponer nuevas rutinas en el programa',
+        validateLabel: 'Validar',
+        validateHint: 'Aprobar rutinas antes de su publicación',
+        startDateLabel: 'Fecha de inicio',
+        endDateLabel: 'Fecha de fin',
+        endDateHint: 'Déjala vacía si la autorización no caduca.',
+        trainerRequired: 'Elige un entrenador.',
+        programRequired: 'Elige un programa.',
+        permissionRequired: 'Elige al menos un permiso.',
+        startDateRequired: 'Indica una fecha de inicio válida.',
+        optionsLoading: 'Cargando entrenadores y programas…',
+        optionsError:
+          'No se pudieron cargar los entrenadores y programas. Cierra y vuelve a intentarlo.',
+        noOptions:
+          'Para crear una autorización necesitas al menos un entrenador activo y un programa.',
+        save: 'Guardar',
+      },
+      delete: {
+        title: 'Eliminar autorización',
+        question: (trainer: string, program: string) =>
+          `¿Seguro que deseas eliminar la autorización de ${trainer} en ${program}?`,
+        consequence:
+          'El entrenador dejará de poder generar o validar rutinas en este programa. Esta acción no se puede deshacer.',
+      },
+    },
+    // Admin screen of client enrollments (RF-17); texts from frontend_models/enrollments.
+    enrollments: {
+      title: 'Inscripciones',
+      subtitle:
+        'Consulta los programas en los que está inscrito cada cliente y registra nuevas inscripciones.',
+      createButton: 'Inscribir en programa',
+      clientLabel: 'Cliente',
+      clientsLoading: 'Cargando clientes…',
+      clientsErrorTitle: 'No se pudieron cargar los clientes',
+      noClientsTitle: 'Aún no hay clientes activos',
+      noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder inscribirla.',
+      listLabel: 'Inscripciones del cliente',
+      tableLabel: 'Tabla de inscripciones',
+      loading: 'Cargando inscripciones…',
+      loadErrorTitle: 'No se pudieron cargar las inscripciones',
+      loadErrorDescription:
+        'Ocurrió un problema de conexión al consultar los programas del cliente. Intenta nuevamente.',
+      emptyTitle: 'Este cliente aún no tiene inscripciones registradas.',
+      emptyDescription: 'Inscríbelo con «Inscribir en programa».',
+      created: 'Inscripción registrada.',
+      columns: {
+        program: 'Programa',
+        enrollmentDate: 'Fecha de inscripción',
+      },
+      // Phone layout (frontend_models/enrollments mobile_view): one card per enrollment.
+      cards: {
+        listLabel: 'Lista de inscripciones',
+        count: (count: number) =>
+          `${count} ${plural(count, { one: 'inscripción', other: 'inscripciones' })}`,
+        programLabel: 'Programa',
+        dateLabel: 'Fecha de inscripción',
+      },
+      form: {
+        title: 'Inscribir en programa',
+        clientLabel: 'Cliente',
+        programLabel: 'Programa',
+        programPlaceholder: 'Selecciona un programa',
+        programRequired: 'Elige un programa.',
+        dateLabel: 'Fecha de inscripción',
+        dateRequired: 'Indica una fecha de inscripción válida.',
+        submit: 'Inscribir',
+        optionsLoading: 'Cargando programas…',
+        optionsError: 'No se pudieron cargar los programas. Cierra y vuelve a intentarlo.',
+        allEnrolled: 'Este cliente ya está inscrito en todos los programas.',
+      },
+    },
+    // See `programAccessErrorMessage.ts` for how codes and statuses map here.
+    errors: {
+      duplicateAuthorization:
+        'Este entrenador ya tiene una autorización para este programa. Edítala en lugar de crear otra.',
+      duplicateEnrollment: 'Este cliente ya está inscrito en este programa.',
+      authorizationReferenceNotFound:
+        'El entrenador o el programa elegido ya no existe. Recarga la página y vuelve a elegir.',
+      enrollmentReferenceNotFound:
+        'El cliente o el programa elegido ya no existe. Recarga la página y vuelve a elegir.',
+      authorizationNotFound: 'Esta autorización ya no existe. Recarga la página.',
+      invalidDate: 'Introduce una fecha válida.',
+      invalidDateRange: 'La fecha de fin no puede ser anterior a la fecha de inicio.',
+      invalidAuthorization:
+        'Revisa los datos: comprueba las fechas y que el entrenador y el programa sigan existiendo.',
+      invalidEnrollment: 'Revisa los datos: comprueba la fecha de inscripción.',
+      forbidden: 'Solo un administrador puede gestionar autorizaciones e inscripciones.',
+      createAuthorizationFailed: 'No se pudo crear la autorización. Inténtalo de nuevo.',
+      updateAuthorizationFailed: 'No se pudo guardar la autorización. Inténtalo de nuevo.',
+      deleteAuthorizationFailed: 'No se pudo eliminar la autorización. Inténtalo de nuevo.',
+      createEnrollmentFailed: 'No se pudo registrar la inscripción. Inténtalo de nuevo.',
+    },
+  },
+  routineGeneration: {
+    // Trainer form that generates a routine (RF-20, RF-21); texts from frontend_models/routine-generation.
+    eyebrow: 'Entrenamiento',
+    title: 'Generar rutina',
+    subtitle: 'Configura los parámetros y genera una rutina para uno de tus programas autorizados.',
+    loadingPrograms: 'Cargando tus programas…',
+    programsErrorTitle: 'No se pudieron cargar tus programas',
+    programsErrorDescription: 'Comprueba tu conexión e inténtalo de nuevo.',
+    noProgramsTitle: 'No tienes programas autorizados para generar rutinas.',
+    noProgramsDescription: 'Pide a un administrador que te autorice en un programa.',
+    result: {
+      title: 'Rutina generada',
+      status: 'La rutina quedó pendiente de validación.',
+      summaryLabel: 'Resumen de la rutina',
+      program: 'Programa',
+      intensity: 'Intensidad',
+      exercises: 'Ejercicios',
+      exerciseList: 'Ejercicios incluidos',
+      prescription: (sets: number, repetitions: number, restSeconds: number) =>
+        `${sets} series × ${repetitions} repeticiones · ${restSeconds} s de descanso`,
+      sharedPrescription: (prescription: string) => `Todos: ${prescription}`,
+      exerciseFallback: (id: number) => `Ejercicio #${id}`,
+      programFallback: (id: number) => `Programa #${id}`,
+      generateAnother: 'Generar otra',
+      viewRoutine: 'Ver rutina',
+    },
+    form: {
+      program: 'Programa',
+      programPlaceholder: 'Selecciona un programa',
+      programUnverifiedHint:
+        'Si en alguno de estos programas solo puedes validar rutinas, se te avisará al generar.',
+      muscleGroups: 'Grupos musculares del programa',
+      muscleGroupsLoading: 'Cargando grupos musculares…',
+      muscleGroupsError: 'No se pudieron cargar los grupos musculares del programa.',
+      noMuscleGroups:
+        'Este programa no tiene grupos musculares asignados, así que todavía no se pueden generar rutinas para él.',
+      intensity: 'Intensidad objetivo',
+      totalExercises: 'Total de ejercicios',
+      totalExercisesHint: (min: number, max: number) => `Entre ${min} y ${max}.`,
+      proportions: 'Proporción por tipo de ejercicio',
+      percentage: (value: number) => `${value} %`,
+      total: (value: number) => `Total: ${value} %`,
+      totalInvalid: (value: number) => `Total: ${value} % · debe sumar 100 %`,
+      reset: 'Limpiar',
+      submit: 'Generar rutina',
+      submitting: 'Generando…',
+    },
+    intensities: {
+      bajo: 'Baja',
+      medio: 'Media',
+      alto: 'Alta',
+    },
+    validation: {
+      programRequired: 'Elige un programa.',
+      totalExercisesInvalid: (min: number, max: number) =>
+        `Introduce un número entero entre ${min} y ${max}.`,
+    },
+    exerciseTypes: {
+      fuerza: 'Fuerza',
+      cardio: 'Cardio',
+      flexibilidad: 'Flexibilidad',
+    },
+    errors: {
+      forbidden: 'No tienes autorización para generar rutinas en este programa.',
+      programNotFound: 'Este programa ya no existe. Recarga la página y elige otro.',
+      noExercises:
+        'El programa no tiene ejercicios para sus grupos musculares. Pide a un administrador que lo complete.',
+      notEnoughExercises: (type: string) =>
+        `No hay suficientes ejercicios de ${type} en los grupos musculares del programa. Baja su proporción o el total de ejercicios.`,
+      invalidParameters:
+        'Revisa los parámetros: las proporciones deben sumar 100 % y el total de ejercicios debe ser mayor que 0.',
+      generateFailed: 'No se pudo generar la rutina. Inténtalo de nuevo.',
     },
   },
 } as const;

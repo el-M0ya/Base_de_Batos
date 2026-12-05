@@ -1,0 +1,19 @@
+/* Round avatar: a violet person icon on a raised background until accounts have pictures. */
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-info);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
