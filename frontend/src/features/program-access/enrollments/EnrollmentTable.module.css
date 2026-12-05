@@ -1,0 +1,12 @@
+/* Dates are secondary: subtle gray, like the authorization validity. */
+.date {
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
+/* Program icon and name on one line. */
+.program {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}

@@ -131,6 +131,21 @@ describe('adjustment entries (E8-08)', () => {
   );
 });
 
+describe('program access entries (E5-05)', () => {
+  const noCapabilities = { can_generate: false, can_validate: false };
+
+  it.each([
+    ['administrator', noCapabilities, true],
+    ['trainer', { can_generate: true, can_validate: true }, false],
+    ['client', noCapabilities, false],
+  ] as const)('%s %o sees authorizations and enrollments: %s', (role, capabilities, expected) => {
+    const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
+    expect(isMenuEntryVisible(entryFor('/authorizations'), hasRole, hasCapability)).toBe(expected);
+    expect(isMenuEntryVisible(entryFor('/enrollments'), hasRole, hasCapability)).toBe(expected);
+  });
+});
+
 describe('menuEntries', () => {
   it('keeps detail routes such as /reports/:id out of the menu', () => {
     const paths = menuEntries.map((entry) => entry.path);
