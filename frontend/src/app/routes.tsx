@@ -29,6 +29,7 @@ import { RoutineListContainer } from '../features/routines/RoutineListContainer'
 import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
 import { RoutineCreatorPage } from '../features/routines/RoutineCreatorPage';
 import { RoutineReviewPage } from '../features/routines-review/RoutineReviewPage';
+import { RoutineGenerationPage } from '../features/routine-generation/RoutineGenerationPage';
 import { ClientAdjustmentsPage } from '../features/adjustments/client/ClientAdjustmentsPage';
 import { AssignedAdjustmentsPage } from '../features/adjustments/trainer/AssignedAdjustmentsPage';
 import { AuthorizationsPage } from '../features/program-access/authorizations/AuthorizationsPage';
@@ -110,6 +111,15 @@ export const routes: RouteDefinition[] = [
     path: '/routines/creator',
     element: RoutineCreatorPage,
     label: messages.nav.myRoutines,
+    roles: ['trainer'],
+    capabilities: ['can_generate'],
+  },
+  {
+    // Trainers generate routines for their programs (RF-20, RF-21). A top-level
+    // path keeps "Rutinas" from being highlighted at the same time.
+    path: '/generate-routine',
+    element: RoutineGenerationPage,
+    label: messages.nav.generateRoutine,
     roles: ['trainer'],
     capabilities: ['can_generate'],
   },

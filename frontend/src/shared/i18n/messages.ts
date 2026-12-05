@@ -264,6 +264,7 @@ export const messages = {
     muscleGroups: 'Grupos musculares',
     adjustments: 'Ajustes de rutina',
     assignedAdjustments: 'Ajustes asignados',
+    generateRoutine: 'Generar rutina',
     authorizations: 'Autorizaciones',
     enrollments: 'Inscripciones',
     logout: 'Cerrar sesión',
@@ -877,6 +878,30 @@ export const messages = {
   },
   routineGeneration: {
     // Trainer form that generates a routine (RF-20, RF-21); texts from frontend_models/routine-generation.
+    eyebrow: 'Entrenamiento',
+    title: 'Generar rutina',
+    subtitle: 'Configura los parámetros y genera una rutina para uno de tus programas autorizados.',
+    loadingPrograms: 'Cargando tus programas…',
+    programsErrorTitle: 'No se pudieron cargar tus programas',
+    programsErrorDescription: 'Comprueba tu conexión e inténtalo de nuevo.',
+    noProgramsTitle: 'No tienes programas autorizados para generar rutinas.',
+    noProgramsDescription: 'Pide a un administrador que te autorice en un programa.',
+    result: {
+      title: 'Rutina generada',
+      status: 'La rutina quedó pendiente de validación.',
+      summaryLabel: 'Resumen de la rutina',
+      program: 'Programa',
+      intensity: 'Intensidad',
+      exercises: 'Ejercicios',
+      exerciseList: 'Ejercicios incluidos',
+      prescription: (sets: number, repetitions: number, restSeconds: number) =>
+        `${sets} series × ${repetitions} repeticiones · ${restSeconds} s de descanso`,
+      sharedPrescription: (prescription: string) => `Todos: ${prescription}`,
+      exerciseFallback: (id: number) => `Ejercicio #${id}`,
+      programFallback: (id: number) => `Programa #${id}`,
+      generateAnother: 'Generar otra',
+      viewRoutine: 'Ver rutina',
+    },
     form: {
       program: 'Programa',
       programPlaceholder: 'Selecciona un programa',

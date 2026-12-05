@@ -97,12 +97,17 @@ export function useProgramMuscleGroups(
 /**
  * Loads exercise names to show the exercises of a generated routine.
  *
+ * @param enabled - Whether there is a routine to name; the catalog is not
+ * fetched until then.
  * @returns TanStack Query state with the names indexed by exercise id.
  */
-export function useExerciseNames(): UseQueryResult<ReadonlyMap<number, string>, Error> {
+export function useExerciseNames(
+  enabled: boolean,
+): UseQueryResult<ReadonlyMap<number, string>, Error> {
   return useQuery({
     queryKey: routineGenerationKeys.exerciseNames,
     queryFn: () => getRoutineGenerationApi().getExerciseNames(),
+    enabled,
   });
 }
 
