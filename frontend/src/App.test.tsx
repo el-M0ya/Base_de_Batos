@@ -1,6 +1,24 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { renderWithProviders, screen } from './test/test-utils';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from './shared/auth/AuthContext';
+import { authApi } from './shared/auth/authApi';
+import { useAuth } from './shared/auth/useAuth';
+import { queryClient } from './shared/api/queryClient';
+import type { AuthenticatedUser } from './shared/types/roles';
+import { renderWithProviders } from './test/test-utils';
 import { App } from './App';
+
+function SessionProbe() {
+  const { isLoading, user, logout } = useAuth();
+  return (
+    <>
+      <div>{isLoading ? 'Restaurando sesión' : user?.id}</div>
+      <button onClick={() => void logout()}>Cerrar sesión</button>
+    </>
+  );
+}
 
 /** Stores an administrator session, as the login would after a successful sign-in. */
 function signInAsAdmin() {
@@ -17,6 +35,8 @@ function signInAsAdmin() {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
+  queryClient.clear();
   sessionStorage.clear();
   window.history.pushState({}, '', '/');
 });
@@ -40,6 +60,67 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Ejercicios' }, { timeout: 3000 }),
     ).toBeInTheDocument();
+  });
+
+  it('clears cached routine data when restoring a different user session', async () => {
+    const previousUser: AuthenticatedUser = {
+      id: 'trainer-previous',
+      email: 'previous@example.test',
+      role: 'trainer',
+      capabilities: { can_generate: true, can_validate: false },
+    };
+    const currentUser: AuthenticatedUser = {
+      id: 'trainer-current',
+      email: 'current@example.test',
+      role: 'trainer',
+      capabilities: { can_generate: true, can_validate: false },
+    };
+    sessionStorage.setItem('forjafit:token', 'previous-token');
+    sessionStorage.setItem('forjafit:user', JSON.stringify(previousUser));
+    const detailKey = ['routines', 'detail', '41'];
+    queryClient.setQueryData(detailKey, { routineId: '41', trainerCreatorId: '7' });
+    vi.spyOn(authApi, 'me').mockResolvedValue(currentUser);
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <SessionProbe />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText(currentUser.id)).toBeInTheDocument();
+    expect(queryClient.getQueryData(detailKey)).toBeUndefined();
+  });
+
+  it('clears cached routine data when the authenticated user logs out', async () => {
+    const user: AuthenticatedUser = {
+      id: 'trainer-current',
+      email: 'current@example.test',
+      role: 'trainer',
+      capabilities: { can_generate: true, can_validate: false },
+    };
+    sessionStorage.setItem('forjafit:token', 'current-token');
+    sessionStorage.setItem('forjafit:user', JSON.stringify(user));
+    vi.spyOn(authApi, 'me').mockResolvedValue(user);
+    vi.spyOn(authApi, 'logout').mockResolvedValue();
+    const detailKey = ['routines', 'detail', '41'];
+    const currentUser = userEvent.setup();
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <SessionProbe />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText(user.id)).toBeInTheDocument();
+    queryClient.setQueryData(detailKey, { routineId: '41', trainerCreatorId: '7' });
+
+    await currentUser.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    await waitFor(() => expect(queryClient.getQueryData(detailKey)).toBeUndefined());
   });
 
   // Regression: a failed login used to unmount the login page (the router showed

@@ -7,15 +7,18 @@
  * correctamente. Los clics en enlaces (`<a>`) no se prueban aquí porque jsdom
  * no implementa la navegación a otro documento.
  */
-import { describe, expect, it, beforeEach, afterEach } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../shared/auth/AuthContext';
+import { authApi } from '../shared/auth/authApi';
+import { useAuth } from '../shared/auth/useAuth';
 import { DashboardView } from './DashboardView';
 import { ComingSoonView } from './ComingSoonView';
 import { NotFoundView } from './NotFoundView';
 import { RouteGuard } from './RouteGuard';
-import type { UserRole, UserCapabilities } from '../shared/types/roles';
+import { routes } from './routes';
+import type { AuthenticatedUser, UserRole, UserCapabilities } from '../shared/types/roles';
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -23,7 +26,47 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
+
+function SessionReady() {
+  const { isLoading, user } = useAuth();
+  return <span>{isLoading ? 'Restaurando sesión' : user?.id}</span>;
+}
+
+function renderRegisteredRoutineRoute(path: string, user: AuthenticatedUser) {
+  sessionStorage.setItem('forjafit:token', 'test-session');
+  sessionStorage.setItem('forjafit:user', JSON.stringify(user));
+  vi.spyOn(authApi, 'me').mockResolvedValue(user);
+  const routineRoutes = routes.filter((route) => route.path.startsWith('/routines'));
+
+  return render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <SessionReady />
+        <Routes>
+          {routineRoutes.map((route) => (
+            <Route
+              key={route.path}
+              path={route.path}
+              element={
+                <RouteGuard
+                  roles={route.roles}
+                  capabilities={route.capabilities}
+                  element={
+                    <p>
+                      {route.path === '/routines' ? 'Listado autorizado' : 'Detalle autorizado'}
+                    </p>
+                  }
+                />
+              }
+            />
+          ))}
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>,
+  );
+}
 
 function renderRoute(element: React.ReactNode, roles?: string[], capabilities?: string[]) {
   return render(
@@ -52,6 +95,62 @@ describe('Router - RouteGuard protege las rutas', () => {
 
     expect(screen.queryByText(/Bienvenido/)).not.toBeInTheDocument();
   });
+
+  it('allows a trainer with only can_validate to open the routine list', async () => {
+    const trainer: AuthenticatedUser = {
+      id: 'trainer-1',
+      email: 'trainer@example.test',
+      role: 'trainer',
+      capabilities: { can_generate: false, can_validate: true },
+    };
+
+    renderRegisteredRoutineRoute('/routines', trainer);
+
+    expect(await screen.findByText(trainer.id)).toBeInTheDocument();
+    expect(screen.getByText('Listado autorizado')).toBeInTheDocument();
+  });
+
+  it('blocks a trainer with only can_validate from opening routine details', async () => {
+    const trainer: AuthenticatedUser = {
+      id: 'validator-1',
+      email: 'validator@example.test',
+      role: 'trainer',
+      capabilities: { can_generate: false, can_validate: true },
+    };
+
+    renderRegisteredRoutineRoute('/routines/41', trainer);
+
+    expect(await screen.findByText(trainer.id)).toBeInTheDocument();
+    expect(screen.queryByText('Detalle autorizado')).not.toBeInTheDocument();
+  });
+
+  it('allows a trainer with can_generate to open routine details', async () => {
+    const trainer: AuthenticatedUser = {
+      id: 'generator-1',
+      email: 'generator@example.test',
+      role: 'trainer',
+      capabilities: { can_generate: true, can_validate: false },
+    };
+
+    renderRegisteredRoutineRoute('/routines/41', trainer);
+
+    expect(await screen.findByText(trainer.id)).toBeInTheDocument();
+    expect(screen.getByText('Detalle autorizado')).toBeInTheDocument();
+  });
+
+  it('blocks non-trainers even when a global routine capability is true', async () => {
+    const administrator: AuthenticatedUser = {
+      id: 'admin-1',
+      email: 'admin@example.test',
+      role: 'administrator',
+      capabilities: { can_generate: true, can_validate: true },
+    };
+
+    renderRegisteredRoutineRoute('/routines', administrator);
+
+    expect(await screen.findByText(administrator.id)).toBeInTheDocument();
+    expect(screen.queryByText('Listado autorizado')).not.toBeInTheDocument();
+  });
 });
 
 describe('Componentes de ruta', () => {
@@ -76,5 +175,21 @@ describe('NotFoundView', () => {
       screen.getByRole('heading', { level: 1, name: 'Página no encontrada' }),
     ).toBeInTheDocument();
     expect(screen.getByText('La ruta solicitada no existe.')).toBeInTheDocument();
+  });
+
+  it('resolves unmatched paths through the central wildcard route', () => {
+    render(
+      <MemoryRouter initialEntries={['/unregistered-page']}>
+        <Routes>
+          {routes.map(({ path, element: Element }) => (
+            <Route key={path} path={path} element={<Element />} />
+          ))}
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Página no encontrada' }),
+    ).toBeInTheDocument();
   });
 });

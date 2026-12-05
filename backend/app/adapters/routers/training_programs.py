@@ -8,13 +8,19 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.adapters.dependencies import (
     _admin_actor,
     get_create_training_program_use_case,
+    get_current_actor,
     get_delete_training_program_use_case,
     get_get_training_program_use_case,
+    get_list_authorized_training_programs_use_case,
     get_list_training_programs_use_case,
     get_set_training_program_muscle_groups_use_case,
     get_update_training_program_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
+from app.application.dto.actor import ActorDTO
+from app.application.dto.authorized_training_program_dto import (
+    AuthorizedTrainingProgramDTO,
+)
 from app.application.dto.muscle_group_dto import MuscleGroupOutputDTO
 from app.application.dto.training_program_dto import (
     CreateTrainingProgramInputDTO,
@@ -24,6 +30,9 @@ from app.application.dto.training_program_dto import (
     UpdateTrainingProgramInputDTO,
 )
 from app.application.exceptions import ApplicationError
+from app.application.use_cases.list_authorized_training_programs import (
+    ListAuthorizedTrainingProgramsUseCase,
+)
 from app.domain.exceptions.domain_exceptions import DomainException
 
 router = APIRouter(prefix="/training-programs", tags=["training programs"])
@@ -57,6 +66,24 @@ async def list_training_programs(
 ) -> list[TrainingProgramOutputDTO]:
     """Return every training program with its covered muscle groups."""
     return await use_case.execute()
+
+
+@router.get(
+    "/authorized",
+    response_model=list[AuthorizedTrainingProgramDTO],
+    summary="List programs currently authorized for the authenticated trainer",
+)
+async def list_authorized_training_programs(
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: ListAuthorizedTrainingProgramsUseCase = Depends(
+        get_list_authorized_training_programs_use_case
+    ),
+) -> list[AuthorizedTrainingProgramDTO]:
+    """Return only active program authorizations owned by the current trainer."""
+    try:
+        return await use_case.execute(actor)
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
 
 
 @router.post(

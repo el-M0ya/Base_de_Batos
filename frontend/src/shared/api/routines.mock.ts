@@ -6,6 +6,7 @@ import type {
   ResubmitRoutineOutput,
   ReviewRoutineInput,
   ReviewRoutineOutput,
+  AuthorizedRoutineProgram,
   Routine,
   RoutineSummary,
   RoutineValidation,
@@ -149,11 +150,18 @@ const validations1004: RoutineValidation[] = [
   },
 ];
 
+const authorizedPrograms: AuthorizedRoutineProgram[] = [
+  { id: 1, name: 'Fuerza' },
+  { id: 2, name: 'Movilidad' },
+];
+
 /** Mutable replacement counter so the mock behaves statefully. */
 let replacementCounter = 0;
 
 /** In-memory implementation used for local development and tests. */
 export const routineApiMock: {
+  listAuthorizedPrograms(): Promise<AuthorizedRoutineProgram[]>;
+  listByProgram(programId: number): Promise<RoutineSummary[]>;
   listPending(): Promise<RoutineSummary[]>;
   getRoutine(id: number): Promise<Routine>;
   reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput>;
@@ -161,6 +169,26 @@ export const routineApiMock: {
   listValidations(id: number): Promise<RoutineValidation[]>;
   resubmitRoutine(id: number, input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput>;
 } = {
+  /** Returns the programs authorized for the demo trainer. */
+  async listAuthorizedPrograms(): Promise<AuthorizedRoutineProgram[]> {
+    return resolve(authorizedPrograms);
+  },
+
+  /** Returns demo routines associated with the selected program. */
+  async listByProgram(programId: number): Promise<RoutineSummary[]> {
+    return resolve(
+      [routine1001, routine1004]
+        .filter((routine) => routine.idWorkoutProgram === programId)
+        .map((routine) => ({
+          id: routine.id,
+          idWorkoutProgram: routine.idWorkoutProgram,
+          idTrainerCreator: routine.idTrainerCreator,
+          creationDate: routine.creationDate,
+          status: routine.status,
+        })),
+    );
+  },
+
   /** Returns the deterministic pending-review list. */
   async listPending(): Promise<RoutineSummary[]> {
     return resolve(pendingSummaries);

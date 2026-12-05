@@ -1,9 +1,9 @@
-import { useRoutines } from './useRoutines';
+import { usePendingRoutines } from './useRoutines';
 import { RoutineCreatorView } from './RoutineCreatorView';
 
 /** Page entry point for the trainer creator to view and resubmit their own routines. */
 export function RoutineCreatorPage() {
-  const routinesQuery = useRoutines();
+  const routinesQuery = usePendingRoutines();
 
   return (
     <RoutineCreatorView

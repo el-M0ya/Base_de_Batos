@@ -1,156 +1,95 @@
-.view {
+.page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--space-5);
+  min-width: 0;
+  width: 100%;
 }
 
 .header {
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
-.grid {
+.header h1 {
+  font-size: var(--text-3xl);
+}
+
+.eyebrow {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.panel {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.panel h2 {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-xl);
+}
+
+.fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1rem;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid #3a2f57;
-  border-radius: 0.5rem;
-  background: #130e1f;
-}
-
-.card h2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
   margin: 0;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #a9a3bf;
 }
 
-.paramList {
+.field {
+  min-width: 0;
+}
+
+.field dt {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.field dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tagList {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.paramRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.paramLabel {
-  font-size: 0.875rem;
-  color: #6f6889;
-}
-
-.paramValue {
-  font-size: 1rem;
-  color: #f4f1fb;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.table th,
-.table td {
-  text-align: left;
-  padding: 0.5rem;
-  border-bottom: 1px solid #3a2f57;
-}
-
-.table th {
-  color: #a9a3bf;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-}
-
-.blocks {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.block {
-  padding: 0.75rem;
-  border: 1px solid #3a2f57;
-  border-radius: 0.5rem;
-  background: #1c1530;
-  font-size: 0.875rem;
-}
-
-.block ul {
-  margin: 0.5rem 0 0 1.25rem;
-  padding: 0;
-  color: #a9a3bf;
-}
-
-.block li {
-  margin-bottom: 0.25rem;
-}
-
-.badge {
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  background: #513490;
-  color: #e9ddff;
-}
-
-.provenanceCard {
-  padding: 1rem;
-  border: 1px solid #3a2f57;
-  border-radius: 0.5rem;
-  background: #1c1530;
-  margin-bottom: 1rem;
-}
-
-.provenanceCard h2 {
-  margin: 0 0 0.75rem 0;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #a9a3bf;
-}
-
-.provenanceRow {
-  display: flex;
-  gap: 1rem;
   flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.provenanceItem {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #3a2f57;
-  border-radius: 0.5rem;
-  background: #130e1f;
+.tagList li {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  font-size: var(--text-sm);
 }
 
-.provenanceLabel {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #a9a3bf;
+.tableScroller {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  overscroll-behavior-inline: contain;
 }
 
-.provenanceValue {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #f4f1fb;
+@media (max-width: 40rem) {
+  .header h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .panel {
+    padding: var(--space-4);
+  }
 }

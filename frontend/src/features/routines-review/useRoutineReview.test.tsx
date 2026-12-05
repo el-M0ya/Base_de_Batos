@@ -23,6 +23,8 @@ vi.mock('../../shared/api/routinesApiSelector', () => ({
 }));
 
 const createMockApi = (overrides: Partial<RoutineApi>): RoutineApi => ({
+  listAuthorizedPrograms: vi.fn(),
+  listByProgram: vi.fn(),
   listPending: vi.fn(),
   getRoutine: vi.fn(),
   reviewRoutine: vi.fn(),
