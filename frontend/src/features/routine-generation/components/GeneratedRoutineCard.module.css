@@ -145,8 +145,10 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* Phones (mobile prototype): the two actions side by side in equal columns. */
 @media (max-width: 39.99rem) {
   .actions {
-    flex-direction: column-reverse;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }
