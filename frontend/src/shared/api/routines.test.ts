@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from './apiError';
 
-const { get } = vi.hoisted(() => ({
+const { get, post } = vi.hoisted(() => ({
   get: vi.fn(),
+  post: vi.fn(),
 }));
 
 vi.mock('./httpClient', () => ({
-  httpClient: { get },
+  httpClient: { get, post },
 }));
 
 import { routineApi } from './routines';
@@ -14,6 +15,7 @@ import { routineApi } from './routines';
 describe('shared routine API', () => {
   beforeEach(() => {
     get.mockReset();
+    post.mockReset();
   });
 
   it('loads authorized programs and routines by program using shared identifiers', async () => {
@@ -141,5 +143,59 @@ describe('shared routine API', () => {
     await expect(routineApi.listByProgram(12)).rejects.toThrow(
       'La respuesta de rutinas contiene un identificador inválido: id_routine.',
     );
+  });
+
+  it('keeps the generation flag of authorized programs when the backend sends it', async () => {
+    get.mockResolvedValueOnce([
+      { id_workout_program: 12, name: 'Fuerza', can_generate: true },
+      { id_workout_program: 13, name: 'Movilidad', can_generate: false },
+    ]);
+
+    await expect(routineApi.listAuthorizedPrograms()).resolves.toEqual([
+      { id: 12, name: 'Fuerza', canGenerate: true },
+      { id: 13, name: 'Movilidad', canGenerate: false },
+    ]);
+  });
+
+  it('generates a routine sending the proportions as exact fractions', async () => {
+    post.mockResolvedValueOnce({
+      id_routine: 50,
+      id_workout_program: 12,
+      id_trainer_creator: 7,
+      creation_date: '2026-12-05',
+      status: 'PENDING_REVIEW',
+      parameters: {
+        total_exercises: 1,
+        intensity_level: 'MEDIUM',
+        cardio_ratio: '35.00',
+        strength_ratio: '50.00',
+        flexibility_ratio: '15.00',
+        covered_muscle_group_ids: [3],
+      },
+      composition: [
+        { id_exercise: 99, execution_order: 1, sets: 3, repetitions: 10, rest_seconds: 60 },
+      ],
+      structure: { blocks: [] },
+    });
+
+    const routine = await routineApi.generateRoutine({
+      programId: 12,
+      totalExercises: 1,
+      targetIntensity: 'medio',
+      proportions: { fuerza: 50, cardio: 35, flexibilidad: 15 },
+    });
+
+    expect(post).toHaveBeenCalledWith('/routines/', {
+      id_workout_program: 12,
+      total_exercises: 1,
+      target_intensity: 'medio',
+      exercise_type_proportions: { fuerza: '0.50', cardio: '0.35', flexibilidad: '0.15' },
+    });
+    expect(routine).toMatchObject({
+      id: 50,
+      status: 'PENDING_REVIEW',
+      parameters: { strengthRatio: 50, cardioRatio: 35, flexibilityRatio: 15 },
+      composition: [{ idExercise: 99, sets: 3, repetitions: 10, restSeconds: 60 }],
+    });
   });
 });

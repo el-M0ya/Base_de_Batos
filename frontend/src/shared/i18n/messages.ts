@@ -875,4 +875,23 @@ export const messages = {
       createEnrollmentFailed: 'No se pudo registrar la inscripción. Inténtalo de nuevo.',
     },
   },
+  routineGeneration: {
+    // Trainer form that generates a routine (RF-20, RF-21); texts from frontend_models/routine-generation.
+    exerciseTypes: {
+      fuerza: 'Fuerza',
+      cardio: 'Cardio',
+      flexibilidad: 'Flexibilidad',
+    },
+    errors: {
+      forbidden: 'No tienes autorización para generar rutinas en este programa.',
+      programNotFound: 'Este programa ya no existe. Recarga la página y elige otro.',
+      noExercises:
+        'El programa no tiene ejercicios para sus grupos musculares. Pide a un administrador que lo complete.',
+      notEnoughExercises: (type: string) =>
+        `No hay suficientes ejercicios de ${type} en los grupos musculares del programa. Baja su proporción o el total de ejercicios.`,
+      invalidParameters:
+        'Revisa los parámetros: las proporciones deben sumar 100 % y el total de ejercicios debe ser mayor que 0.',
+      generateFailed: 'No se pudo generar la rutina. Inténtalo de nuevo.',
+    },
+  },
 } as const;

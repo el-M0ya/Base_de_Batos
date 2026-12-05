@@ -11,6 +11,8 @@ import type {
   RoutineValidation,
   RoutineStructureBlock,
   AuthorizedRoutineProgram,
+  GenerateRoutineInput,
+  RoutineExerciseType,
 } from '../types/routine';
 
 /** Base path for all routine endpoints (E6-03, E7-03). */
@@ -35,6 +37,8 @@ export interface RoutineApi {
   listPending(): Promise<RoutineSummary[]>;
   /** Retrieves a complete routine by identifier (header, parameters, composition, JSONB structure). */
   getRoutine(id: number): Promise<Routine>;
+  /** Generates a routine automatically for a program; it starts pending review (E6-03). */
+  generateRoutine(input: GenerateRoutineInput): Promise<Routine>;
   /** Registers an approval or rejection decision for a pending routine. */
   reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput>;
   /** Requests a successor routine and marks the reviewed one as replaced. */
@@ -57,6 +61,8 @@ interface RawRoutineSummary {
 interface RawAuthorizedProgram {
   id_workout_program: number | string;
   name: string;
+  /** Not sent yet; requested from the backend so the generator lists only its programs. */
+  can_generate?: boolean;
 }
 
 /** Raw shape returned by the get-routine endpoint. */
@@ -222,6 +228,20 @@ function mapRoutine(raw: RawRoutine): Routine {
   };
 }
 
+/**
+ * Converts whole percentages to the fractions of `exercise_type_proportions`.
+ *
+ * @remarks
+ * The fractions travel as strings ("0.35") so the backend's `Decimal` gets
+ * the exact value without a binary float in between: it rejects proportions
+ * whose sum is not exactly 1.
+ */
+function toFractions(proportions: Record<RoutineExerciseType, number>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(proportions).map(([type, percentage]) => [type, (percentage / 100).toFixed(2)]),
+  );
+}
+
 function mapReviewOutput(raw: RawReviewOutput): ReviewRoutineOutput {
   const result: ReviewRoutineOutput = {
     idValidation: raw.id_validation,
@@ -274,6 +294,7 @@ export const routineApi: RoutineApi = {
     return records.map((record) => ({
       id: mapIdentifier(record.id_workout_program, 'id_workout_program'),
       name: record.name,
+      ...(typeof record.can_generate === 'boolean' ? { canGenerate: record.can_generate } : {}),
     }));
   },
 
@@ -296,6 +317,18 @@ export const routineApi: RoutineApi = {
   /** Retrieves a complete routine by its identifier. */
   async getRoutine(id: number): Promise<Routine> {
     return httpClient.get<RawRoutine>(`${ROUTINES_ENDPOINT}/${id}`).then(mapRoutine);
+  },
+
+  /** Generates a routine; the backend answers with the same shape as `getRoutine`. */
+  async generateRoutine(input: GenerateRoutineInput): Promise<Routine> {
+    // The trailing slash matches the FastAPI route and avoids a redirect.
+    const raw = await httpClient.post<RawRoutine>(`${ROUTINES_ENDPOINT}/`, {
+      id_workout_program: input.programId,
+      total_exercises: input.totalExercises,
+      target_intensity: input.targetIntensity,
+      exercise_type_proportions: toFractions(input.proportions),
+    });
+    return mapRoutine(raw);
   },
 
   /** Registers an approval or rejection decision for a routine. */
