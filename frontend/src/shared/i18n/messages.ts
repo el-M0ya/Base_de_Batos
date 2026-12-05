@@ -877,6 +877,37 @@ export const messages = {
   },
   routineGeneration: {
     // Trainer form that generates a routine (RF-20, RF-21); texts from frontend_models/routine-generation.
+    form: {
+      program: 'Programa',
+      programPlaceholder: 'Selecciona un programa',
+      programUnverifiedHint:
+        'Si en alguno de estos programas solo puedes validar rutinas, se te avisará al generar.',
+      muscleGroups: 'Grupos musculares del programa',
+      muscleGroupsLoading: 'Cargando grupos musculares…',
+      muscleGroupsError: 'No se pudieron cargar los grupos musculares del programa.',
+      noMuscleGroups:
+        'Este programa no tiene grupos musculares asignados, así que todavía no se pueden generar rutinas para él.',
+      intensity: 'Intensidad objetivo',
+      totalExercises: 'Total de ejercicios',
+      totalExercisesHint: (min: number, max: number) => `Entre ${min} y ${max}.`,
+      proportions: 'Proporción por tipo de ejercicio',
+      percentage: (value: number) => `${value} %`,
+      total: (value: number) => `Total: ${value} %`,
+      totalInvalid: (value: number) => `Total: ${value} % · debe sumar 100 %`,
+      reset: 'Limpiar',
+      submit: 'Generar rutina',
+      submitting: 'Generando…',
+    },
+    intensities: {
+      bajo: 'Baja',
+      medio: 'Media',
+      alto: 'Alta',
+    },
+    validation: {
+      programRequired: 'Elige un programa.',
+      totalExercisesInvalid: (min: number, max: number) =>
+        `Introduce un número entero entre ${min} y ${max}.`,
+    },
     exerciseTypes: {
       fuerza: 'Fuerza',
       cardio: 'Cardio',
