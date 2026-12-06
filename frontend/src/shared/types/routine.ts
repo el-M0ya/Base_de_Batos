@@ -238,6 +238,45 @@ export interface RoutineSummary {
 export interface AuthorizedRoutineProgram {
   id: number;
   name: string;
+  /**
+   * Whether the authorization lets the trainer generate routines in the program.
+   *
+   * @remarks
+   * `undefined` when the backend does not report it: today
+   * `/training-programs/authorized` lists the programs the trainer may
+   * generate **or** validate in, without saying which.
+   */
+  canGenerate?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Routine generation (E6-03 backend, E6-04 form)
+// ---------------------------------------------------------------------------
+
+/** Exercise type the generator distributes (backend `ExerciseType`). */
+export type RoutineExerciseType = 'fuerza' | 'cardio' | 'flexibilidad';
+
+/** Target intensity accepted by the generator (backend `IntensityLevel`). */
+export type RoutineTargetIntensity = 'bajo' | 'medio' | 'alto';
+
+/**
+ * Parameters to generate a routine automatically.
+ *
+ * @remarks
+ * Sent in `POST /routines/`. Proportions are whole percentages (0 to 100)
+ * that must add up to 100; the adapter converts them to the fractions the
+ * backend expects. The backend offers a single strategy (`balanced`), so the
+ * input does not choose one.
+ */
+export interface GenerateRoutineInput {
+  /** Program the routine is generated for. */
+  programId: number;
+  /** Number of exercises in the routine (integer > 0). */
+  totalExercises: number;
+  /** Intensity the generator prefers when picking exercises. */
+  targetIntensity: RoutineTargetIntensity;
+  /** Percentage of exercises of each type; the three add up to 100. */
+  proportions: Record<RoutineExerciseType, number>;
 }
 
 // ---------------------------------------------------------------------------

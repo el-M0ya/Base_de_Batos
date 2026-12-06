@@ -1,4 +1,9 @@
 import { ApiError } from './apiError';
+import {
+  DEMO_EXERCISES,
+  DEMO_PROGRAM_MUSCLE_GROUPS,
+  type DemoExercise,
+} from './routineCatalog.mock';
 import type {
   ReplaceRoutineInput,
   ReplaceRoutineOutput,
@@ -7,8 +12,11 @@ import type {
   ReviewRoutineInput,
   ReviewRoutineOutput,
   AuthorizedRoutineProgram,
+  GenerateRoutineInput,
   Routine,
+  RoutineExerciseType,
   RoutineSummary,
+  RoutineTargetIntensity,
   RoutineValidation,
 } from '../types/routine';
 
@@ -150,13 +158,162 @@ const validations1004: RoutineValidation[] = [
   },
 ];
 
+/**
+ * Programs of the demo trainer.
+ *
+ * @remarks
+ * The mock already sends `canGenerate`, the flag requested from the backend:
+ * "Movilidad" is validate-only, so the generation form does not offer it.
+ */
 const authorizedPrograms: AuthorizedRoutineProgram[] = [
-  { id: 1, name: 'Fuerza' },
-  { id: 2, name: 'Movilidad' },
+  { id: 1, name: 'Fuerza', canGenerate: true },
+  { id: 2, name: 'Movilidad', canGenerate: false },
+  { id: 3, name: 'Acondicionamiento general', canGenerate: true },
 ];
 
 /** Mutable replacement counter so the mock behaves statefully. */
 let replacementCounter = 0;
+
+/** Routines created by `generateRoutine`, so `getRoutine` finds them afterwards. */
+const generatedRoutines = new Map<number, Routine>();
+
+/** First id given to a generated routine. */
+const FIRST_GENERATED_ID = 3001;
+
+/** Prescription the balanced strategy gives every exercise. */
+const DEFAULT_PRESCRIPTION = { sets: 3, repetitions: 10, restSeconds: 60 } as const;
+
+/** Intensity names stored with the routine parameters (backend `RoutineIntensityLevel`). */
+const STORED_INTENSITY: Readonly<Record<RoutineTargetIntensity, string>> = {
+  bajo: 'LOW',
+  medio: 'MEDIUM',
+  alto: 'HIGH',
+};
+
+/**
+ * Splits `total` exercises across types by the largest-remainder method.
+ *
+ * @remarks
+ * Same rule as the backend's balanced strategy: each type gets the whole part
+ * of its share, and the leftover slots go to the largest fractional parts
+ * (ties to the type name that sorts last). Shares are kept in hundredths, as
+ * integers, so ties are exact like the backend's `Decimal`.
+ */
+function distributeByLargestRemainder(
+  total: number,
+  proportions: Record<RoutineExerciseType, number>,
+): Array<[RoutineExerciseType, number]> {
+  const shares = (Object.entries(proportions) as Array<[RoutineExerciseType, number]>).map(
+    ([type, percentage]) => ({ type, hundredths: total * percentage }),
+  );
+  const counts = new Map(
+    shares.map(({ type, hundredths }) => [type, Math.floor(hundredths / 100)]),
+  );
+  const assigned = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  const byRemainder = [...shares].sort(
+    (a, b) => (b.hundredths % 100) - (a.hundredths % 100) || b.type.localeCompare(a.type),
+  );
+  for (const { type } of byRemainder.slice(0, total - assigned)) {
+    counts.set(type, (counts.get(type) ?? 0) + 1);
+  }
+  return shares.map(({ type }) => [type, counts.get(type) ?? 0]);
+}
+
+/**
+ * Picks the exercises of a routine like the backend's balanced strategy.
+ *
+ * @throws ApiError 422 naming the type without enough exercises (CA-06),
+ * with the backend's own message.
+ */
+function pickExercises(input: GenerateRoutineInput, muscleGroupIds: number[]): DemoExercise[] {
+  const candidates = DEMO_EXERCISES.filter((exercise) =>
+    muscleGroupIds.includes(exercise.muscleGroupId),
+  );
+  return distributeByLargestRemainder(input.totalExercises, input.proportions).flatMap(
+    ([type, needed]) => {
+      const byType = candidates.filter((exercise) => exercise.type === type);
+      if (byType.length < needed) {
+        throw new ApiError(
+          422,
+          `Not enough ${type} exercises: ${needed} required by the proportions, ` +
+            `${byType.length} available in the covered muscle groups.`,
+          'INVALID_INPUT',
+        );
+      }
+      const preferred = byType.filter((exercise) => exercise.intensity === input.targetIntensity);
+      const fallback = byType.filter((exercise) => exercise.intensity !== input.targetIntensity);
+      return [...preferred, ...fallback].slice(0, needed);
+    },
+  );
+}
+
+/**
+ * Builds the routine the backend would return for a valid request.
+ *
+ * @throws ApiError with the backend's status and code for each rule it checks,
+ * in the same order: parameters, program, authorization, coverage, catalog.
+ */
+function buildGeneratedRoutine(input: GenerateRoutineInput, id: number): Routine {
+  const sum = Object.values(input.proportions).reduce((total, value) => total + value, 0);
+  if (!Number.isInteger(input.totalExercises) || input.totalExercises < 1) {
+    throw new ApiError(422, 'total_exercises must be greater than 0.', 'INVALID_INPUT');
+  }
+  if (sum !== 100) {
+    throw new ApiError(422, 'exercise type proportions must sum to 1.', 'INVALID_INPUT');
+  }
+  const program = authorizedPrograms.find((candidate) => candidate.id === input.programId);
+  const muscleGroups = DEMO_PROGRAM_MUSCLE_GROUPS[input.programId];
+  if (program === undefined || muscleGroups === undefined) {
+    throw new ApiError(404, 'workout program not found.', 'RESOURCE_NOT_FOUND');
+  }
+  if (program.canGenerate !== true) {
+    throw new ApiError(
+      403,
+      'the trainer does not have an active generation authorization for this program.',
+      'PERMISSION_DENIED',
+    );
+  }
+  if (muscleGroups.length === 0) {
+    throw new ApiError(
+      409,
+      'the workout program does not cover any muscle group.',
+      'BUSINESS_RULE_VIOLATION',
+    );
+  }
+
+  const muscleGroupIds = muscleGroups.map((group) => group.id);
+  const exercises = pickExercises(input, muscleGroupIds);
+  return {
+    id,
+    idWorkoutProgram: input.programId,
+    idTrainerCreator: 10,
+    creationDate: today(),
+    status: 'PENDING_REVIEW',
+    parameters: {
+      totalExercises: input.totalExercises,
+      intensityLevel: STORED_INTENSITY[input.targetIntensity],
+      strengthRatio: input.proportions.fuerza,
+      cardioRatio: input.proportions.cardio,
+      flexibilityRatio: input.proportions.flexibilidad,
+      coveredMuscleGroupIds: muscleGroupIds,
+    },
+    composition: exercises.map((exercise, index) => ({
+      idExercise: exercise.id,
+      executionOrder: index + 1,
+      ...DEFAULT_PRESCRIPTION,
+    })),
+    structure: {
+      blocks: exercises.map((exercise, index) => ({
+        type: 'SET',
+        order: index + 1,
+        exerciseId: exercise.id,
+        sets: DEFAULT_PRESCRIPTION.sets,
+        reps: DEFAULT_PRESCRIPTION.repetitions,
+        restSec: DEFAULT_PRESCRIPTION.restSeconds,
+      })),
+    },
+  };
+}
 
 /** In-memory implementation used for local development and tests. */
 export const routineApiMock: {
@@ -164,6 +321,7 @@ export const routineApiMock: {
   listByProgram(programId: number): Promise<RoutineSummary[]>;
   listPending(): Promise<RoutineSummary[]>;
   getRoutine(id: number): Promise<Routine>;
+  generateRoutine(input: GenerateRoutineInput): Promise<Routine>;
   reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput>;
   replaceRoutine(id: number, input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput>;
   listValidations(id: number): Promise<RoutineValidation[]>;
@@ -198,7 +356,16 @@ export const routineApiMock: {
   async getRoutine(id: number): Promise<Routine> {
     if (id === 1001) return resolve(routine1001);
     if (id === 1004) return resolve(routine1004);
+    const generated = generatedRoutines.get(id);
+    if (generated !== undefined) return resolve(generated);
     throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+  },
+
+  /** Generates a demo routine with the backend's rules and keeps it for `getRoutine`. */
+  async generateRoutine(input: GenerateRoutineInput): Promise<Routine> {
+    const routine = buildGeneratedRoutine(input, FIRST_GENERATED_ID + generatedRoutines.size);
+    generatedRoutines.set(routine.id, routine);
+    return resolve(routine);
   },
 
   /** Records a demo review decision; rejection requires observations. */
@@ -268,3 +435,9 @@ export const routineApiMock: {
     };
   },
 };
+
+/** Forgets the routines generated so far; tests call it to start from a clean demo. */
+export function resetRoutineApiMock(): void {
+  generatedRoutines.clear();
+  replacementCounter = 0;
+}

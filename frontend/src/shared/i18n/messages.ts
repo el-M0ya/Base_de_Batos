@@ -264,6 +264,7 @@ export const messages = {
     muscleGroups: 'Grupos musculares',
     adjustments: 'Ajustes de rutina',
     assignedAdjustments: 'Ajustes asignados',
+    generateRoutine: 'Generar rutina',
     authorizations: 'Autorizaciones',
     enrollments: 'Inscripciones',
     logout: 'Cerrar sesión',
@@ -873,6 +874,80 @@ export const messages = {
       updateAuthorizationFailed: 'No se pudo guardar la autorización. Inténtalo de nuevo.',
       deleteAuthorizationFailed: 'No se pudo eliminar la autorización. Inténtalo de nuevo.',
       createEnrollmentFailed: 'No se pudo registrar la inscripción. Inténtalo de nuevo.',
+    },
+  },
+  routineGeneration: {
+    // Trainer form that generates a routine (RF-20, RF-21); texts from frontend_models/routine-generation.
+    eyebrow: 'Entrenamiento',
+    title: 'Generar rutina',
+    subtitle: 'Configura los parámetros y genera una rutina para uno de tus programas autorizados.',
+    loadingPrograms: 'Cargando tus programas…',
+    programsErrorTitle: 'No se pudieron cargar tus programas',
+    programsErrorDescription: 'Comprueba tu conexión e inténtalo de nuevo.',
+    noProgramsTitle: 'No tienes programas autorizados para generar rutinas.',
+    noProgramsDescription: 'Pide a un administrador que te autorice en un programa.',
+    result: {
+      title: 'Rutina generada',
+      status: 'La rutina quedó pendiente de validación.',
+      summaryLabel: 'Resumen de la rutina',
+      program: 'Programa',
+      intensity: 'Intensidad',
+      exercises: 'Ejercicios',
+      exerciseList: 'Ejercicios incluidos',
+      prescription: (sets: number, repetitions: number, restSeconds: number) =>
+        `${sets} series × ${repetitions} repeticiones · ${restSeconds} s de descanso`,
+      sharedPrescription: (prescription: string) => `Todos: ${prescription}`,
+      exerciseFallback: (id: number) => `Ejercicio #${id}`,
+      programFallback: (id: number) => `Programa #${id}`,
+      generateAnother: 'Generar otra',
+      viewRoutine: 'Ver rutina',
+    },
+    form: {
+      program: 'Programa',
+      programPlaceholder: 'Selecciona un programa',
+      programUnverifiedHint:
+        'Si en alguno de estos programas solo puedes validar rutinas, se te avisará al generar.',
+      muscleGroups: 'Grupos musculares del programa',
+      muscleGroupsLoading: 'Cargando grupos musculares…',
+      muscleGroupsError: 'No se pudieron cargar los grupos musculares del programa.',
+      noMuscleGroups:
+        'Este programa no tiene grupos musculares asignados, así que todavía no se pueden generar rutinas para él.',
+      intensity: 'Intensidad objetivo',
+      totalExercises: 'Total de ejercicios',
+      totalExercisesHint: (min: number, max: number) => `Entre ${min} y ${max}.`,
+      proportions: 'Proporción por tipo de ejercicio',
+      percentage: (value: number) => `${value} %`,
+      total: (value: number) => `Total: ${value} %`,
+      totalInvalid: (value: number) => `Total: ${value} % · debe sumar 100 %`,
+      reset: 'Limpiar',
+      submit: 'Generar rutina',
+      submitting: 'Generando…',
+    },
+    intensities: {
+      bajo: 'Baja',
+      medio: 'Media',
+      alto: 'Alta',
+    },
+    validation: {
+      programRequired: 'Elige un programa.',
+      totalExercisesInvalid: (min: number, max: number) =>
+        `Introduce un número entero entre ${min} y ${max}.`,
+    },
+    exerciseTypes: {
+      fuerza: 'Fuerza',
+      cardio: 'Cardio',
+      flexibilidad: 'Flexibilidad',
+    },
+    errors: {
+      forbidden: 'No tienes autorización para generar rutinas en este programa.',
+      programNotFound: 'Este programa ya no existe. Recarga la página y elige otro.',
+      noExercises:
+        'El programa no tiene ejercicios para sus grupos musculares. Pide a un administrador que lo complete.',
+      notEnoughExercises: (type: string) =>
+        `No hay suficientes ejercicios de ${type} en los grupos musculares del programa. Baja su proporción o el total de ejercicios.`,
+      invalidParameters:
+        'Revisa los parámetros: las proporciones deben sumar 100 % y el total de ejercicios debe ser mayor que 0.',
+      generateFailed: 'No se pudo generar la rutina. Inténtalo de nuevo.',
     },
   },
 } as const;

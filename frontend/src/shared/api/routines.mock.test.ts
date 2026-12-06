@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { GenerateRoutineInput } from '../types/routine';
+import { ApiError } from './apiError';
+import { resetRoutineApiMock, routineApiMock } from './routines.mock';
+
+/** Valid request for the demo program "Fuerza" (id 1). */
+const validInput: GenerateRoutineInput = {
+  programId: 1,
+  totalExercises: 8,
+  targetIntensity: 'medio',
+  proportions: { fuerza: 50, cardio: 30, flexibilidad: 20 },
+};
+
+/** Runs a generation that must fail and returns its `ApiError`. */
+async function generationError(input: GenerateRoutineInput): Promise<ApiError> {
+  const error: unknown = await routineApiMock.generateRoutine(input).catch((caught) => caught);
+  if (!(error instanceof ApiError)) throw new Error('Expected an ApiError');
+  return error;
+}
+
+describe('routine API mock: generation', () => {
+  beforeEach(() => {
+    resetRoutineApiMock();
+  });
+
+  it('reports which programs allow generation', async () => {
+    const programs = await routineApiMock.listAuthorizedPrograms();
+
+    expect(programs.map(({ name, canGenerate }) => [name, canGenerate])).toEqual([
+      ['Fuerza', true],
+      ['Movilidad', false],
+      ['Acondicionamiento general', true],
+    ]);
+  });
+
+  it('splits the exercises by type like the balanced strategy and starts pending review', async () => {
+    const routine = await routineApiMock.generateRoutine(validInput);
+
+    // 8 × 50/30/20 % = 4 / 2.4 / 1.6 → the leftover slot goes to flexibility (0.6 > 0.4).
+    expect(routine.composition.map((entry) => entry.idExercise)).toEqual([
+      102, 103, 106, 101, 107, 108, 110, 111,
+    ]);
+    expect(routine.status).toBe('PENDING_REVIEW');
+    expect(routine.parameters).toMatchObject({
+      totalExercises: 8,
+      intensityLevel: 'MEDIUM',
+      strengthRatio: 50,
+      cardioRatio: 30,
+      flexibilityRatio: 20,
+      coveredMuscleGroupIds: [1, 2, 3],
+    });
+    expect(routine.composition[0]).toEqual({
+      idExercise: 102,
+      executionOrder: 1,
+      sets: 3,
+      repetitions: 10,
+      restSeconds: 60,
+    });
+  });
+
+  it('keeps generated routines so the detail screen can open them', async () => {
+    const first = await routineApiMock.generateRoutine(validInput);
+    const second = await routineApiMock.generateRoutine(validInput);
+
+    expect(second.id).toBe(first.id + 1);
+    await expect(routineApiMock.getRoutine(first.id)).resolves.toEqual(first);
+  });
+
+  it('names the exercise type it cannot fill (CA-06)', async () => {
+    const error = await generationError({
+      ...validInput,
+      proportions: { fuerza: 30, cardio: 30, flexibilidad: 40 },
+    });
+
+    expect(error.status).toBe(422);
+    expect(error.code).toBe('INVALID_INPUT');
+    expect(error.message).toMatch(/^Not enough flexibilidad exercises/);
+  });
+
+  it.each([
+    [
+      'proportions that do not add up to 100',
+      { proportions: { fuerza: 50, cardio: 30, flexibilidad: 10 } },
+      422,
+      'INVALID_INPUT',
+    ],
+    ['zero exercises', { totalExercises: 0 }, 422, 'INVALID_INPUT'],
+    ['an unknown program', { programId: 99 }, 404, 'RESOURCE_NOT_FOUND'],
+    ['a validate-only program', { programId: 2 }, 403, 'PERMISSION_DENIED'],
+    ['a program without muscle groups', { programId: 3 }, 409, 'BUSINESS_RULE_VIOLATION'],
+  ] as const)('rejects %s', async (_case, override, status, code) => {
+    const error = await generationError({ ...validInput, ...override });
+
+    expect(error.status).toBe(status);
+    expect(error.code).toBe(code);
+  });
+});
