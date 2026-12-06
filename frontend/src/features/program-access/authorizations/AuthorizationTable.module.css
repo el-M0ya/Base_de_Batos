@@ -1,0 +1,5 @@
+/* The validity period is secondary: subtle gray, like the dates of the adjustment tables. */
+.validity {
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}

@@ -136,6 +136,8 @@ export function DataTable<T extends object>({
                       {isActive ? (sortDirection === 'asc' ? '▲' : '▼') : ''}
                     </span>
                   </button>
+                ) : column.hideHeader === true ? (
+                  <span className={styles.visuallyHidden}>{column.header}</span>
                 ) : (
                   column.header
                 )}
