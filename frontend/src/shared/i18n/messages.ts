@@ -394,7 +394,6 @@ export const messages = {
     },
     createButton: 'Crear cuenta',
     deactivateButton: 'Desactivar',
-    activateButton: 'Activar',
     status: {
       active: 'Activa',
       inactive: 'Inactiva',

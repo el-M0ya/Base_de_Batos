@@ -1,0 +1,63 @@
+import { describe, expect, it, vi } from 'vitest';
+import { renderWithProviders, screen, within } from '../../test/test-utils';
+import type { UserAccount } from '../../shared/types/users';
+import { UsersView, type UsersViewProps } from './UsersView';
+
+const users: UserAccount[] = [
+  { id: 1, email: 'ana@x.demo', role: 'trainer', status: 'active' },
+  { id: 2, email: 'luis@x.demo', role: 'client', status: 'inactive' },
+];
+
+/** Renders the view with the two accounts and spies for the actions. */
+function renderView(props: Partial<UsersViewProps> = {}) {
+  const onEdit = vi.fn();
+  const onDeactivate = vi.fn();
+  const result = renderWithProviders(
+    <UsersView
+      users={users}
+      loading={false}
+      error={null}
+      onReload={vi.fn()}
+      onEdit={onEdit}
+      onDeactivate={onDeactivate}
+      {...props}
+    />,
+  );
+  return { onEdit, onDeactivate, ...result };
+}
+
+describe('UsersView: row actions', () => {
+  it('lists each account once, with its actions inside the table', () => {
+    renderView();
+
+    expect(screen.getAllByText('ana@x.demo')).toHaveLength(1);
+    const table = screen.getByRole('table');
+    expect(
+      within(table).getByRole('button', { name: 'Acciones de ana@x.demo' }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByRole('button', { name: 'Acciones de luis@x.demo' }),
+    ).toBeInTheDocument();
+  });
+
+  it('edits and deactivates an active account from its "⋯" menu', async () => {
+    const { user, onEdit, onDeactivate } = renderView();
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de ana@x.demo' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
+    expect(onEdit).toHaveBeenCalledWith(users[0]);
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de ana@x.demo' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Desactivar' }));
+    expect(onDeactivate).toHaveBeenCalledWith(1);
+  });
+
+  it('only offers Editar for an inactive account', async () => {
+    const { user } = renderView();
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de luis@x.demo' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Editar' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Desactivar' })).not.toBeInTheDocument();
+  });
+});
