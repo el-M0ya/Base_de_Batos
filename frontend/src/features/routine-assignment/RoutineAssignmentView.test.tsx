@@ -121,6 +121,83 @@ describe('RoutineAssignmentView: assignments', () => {
   });
 });
 
+/**
+ * Shows Rodrigo's assignments, opens the dialog and picks a routine.
+ *
+ * @param user - Session from `renderWithQueryClient`.
+ * @param routineId - Routine to pick.
+ * @returns The open dialog.
+ */
+async function openDialogForRodrigo(
+  user: ReturnType<typeof renderWithQueryClient>['user'],
+  routineId: string,
+): Promise<HTMLElement> {
+  await dataRows();
+  await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
+  await waitFor(async () => expect(await dataRows()).toHaveLength(2));
+  await user.click(screen.getByRole('button', { name: 'Asignar rutina' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Asignar rutina' });
+  await user.selectOptions(await within(dialog).findByLabelText('Rutina'), routineId);
+  return dialog;
+}
+
+describe('RoutineAssignmentView: assigning', () => {
+  it('assigns the routine, confirms it and refreshes the list', async () => {
+    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const dialog = await openDialogForRodrigo(user, '1007');
+    expect(within(dialog).getByText('Rodrigo Ramos · client@forjafit.demo')).toBeInTheDocument();
+    expect(within(dialog).getByRole('status')).toHaveTextContent(
+      'Inscripción activa en Fuerza de tren superior.',
+    );
+
+    await user.click(within(dialog).getByRole('button', { name: 'Asignar' }));
+
+    expect(await screen.findByText('Rutina asignada correctamente.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(async () => expect(await dataRows()).toHaveLength(3));
+  });
+
+  it('explains that a future assignment appears once it starts', async () => {
+    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const dialog = await openDialogForRodrigo(user, '1007');
+    const start = within(dialog).getByLabelText('Fecha de asignación');
+    await user.clear(start);
+    await user.type(start, '2099-01-01');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Asignar' }));
+
+    expect(
+      await screen.findByText(/aparecerá en la lista a partir de ese día/),
+    ).toBeInTheDocument();
+    expect(await dataRows()).toHaveLength(2);
+  });
+
+  it("shows the server's rejection when the client is not enrolled", async () => {
+    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    // Routine 1009 belongs to Hipertrofia general, where Rodrigo is not enrolled.
+    const dialog = await openDialogForRodrigo(user, '1009');
+    expect(within(dialog).getByRole('status')).toHaveTextContent(/Sin inscripción/);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Asignar' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      /El cliente no está inscrito en el programa de esta rutina/,
+    );
+  });
+
+  it('leaves duplicates to the server, even for an ended assignment', async () => {
+    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    // Routine 998's assignment ended, so it is not listed, yet it cannot be assigned again.
+    const dialog = await openDialogForRodrigo(user, '998');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Asignar' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      /Esta rutina ya se asignó a este cliente/,
+    );
+  });
+});
+
 describe('RoutineAssignmentView: phone layout', () => {
   let restoreMatchMedia: () => void = () => undefined;
 

@@ -1093,6 +1093,52 @@ export const messages = {
     cards: {
       listLabel: 'Lista de asignaciones',
     },
+    assignButton: 'Asignar rutina',
+    created: 'Rutina asignada correctamente.',
+    // The backend only lists assignments that already started.
+    createdScheduled: (date: string) =>
+      `Rutina asignada. Empieza el ${date}, así que aparecerá en la lista a partir de ese día.`,
+    form: {
+      title: 'Asignar rutina',
+      clientLabel: 'Cliente',
+      programLabel: 'Programa',
+      allPrograms: 'Todos los programas',
+      routineLabel: 'Rutina',
+      routinePlaceholder: 'Selecciona una rutina',
+      routineOption: (id: string, program: string, date: string) =>
+        `Rutina #${id} · ${program} · ${date}`,
+      routineRequired: 'Elige una rutina.',
+      noRoutinesInProgram: 'No hay rutinas en este programa.',
+      startDateLabel: 'Fecha de asignación',
+      startDateRequired: 'Indica una fecha de asignación válida.',
+      endDateLabel: 'Fecha de fin (opcional)',
+      endDateInvalid: 'Indica una fecha de fin válida o déjala vacía.',
+      endBeforeStart: 'La fecha de fin no puede ser anterior a la fecha de asignación.',
+      submit: 'Asignar',
+      loading: 'Cargando rutinas…',
+      loadError: 'No se pudieron cargar las rutinas. Cierra el diálogo e inténtalo de nuevo.',
+      noRoutines: 'Aún no hay rutinas para asignar.',
+    },
+    // Panel shown once a routine is picked; the status badge sits next to the title.
+    details: {
+      title: 'Detalle de la rutina',
+      program: 'Programa',
+      creator: 'Creada por',
+      creationDate: 'Fecha de creación',
+      exercises: 'Ejercicios',
+      intensity: 'Intensidad',
+      distribution: 'Distribución',
+      intensityLevels: { LOW: 'Baja', MEDIUM: 'Media', HIGH: 'Alta' },
+      types: { strength: 'Fuerza', cardio: 'Cardio', flexibility: 'Flexibilidad' },
+      share: (type: string, percent: string) => `${type} ${percent} %`,
+    },
+    // Enrollment indicator under the panel; neutral wording (no "inscrito/inscrita").
+    enrollment: {
+      enrolled: (program: string) => `Inscripción activa en ${program}.`,
+      notEnrolled: (program: string) =>
+        `Sin inscripción en ${program}: el servidor rechazará esta asignación.`,
+      unknown: 'No se pudo comprobar la inscripción; el servidor la verificará al asignar.',
+    },
     errors: {
       notEnrolled:
         'El cliente no está inscrito en el programa de esta rutina. Inscríbelo en «Inscripciones» antes de asignarla.',

@@ -66,4 +66,13 @@ describe('Modal', () => {
 
     expect(screen.getByRole('button', { name: 'Eliminar' })).toBeInTheDocument();
   });
+
+  it('only becomes a full-screen sheet on phones when asked to', () => {
+    const { unmount } = renderModal();
+    expect(screen.getByRole('dialog')).not.toHaveClass('fullScreenOnPhone');
+    unmount();
+
+    renderModal({ fullScreenOnPhone: true });
+    expect(screen.getByRole('dialog')).toHaveClass('dialog', 'fullScreenOnPhone');
+  });
 });
