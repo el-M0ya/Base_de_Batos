@@ -34,6 +34,7 @@ import { ClientAdjustmentsPage } from '../features/adjustments/client/ClientAdju
 import { AssignedAdjustmentsPage } from '../features/adjustments/trainer/AssignedAdjustmentsPage';
 import { AuthorizationsPage } from '../features/program-access/authorizations/AuthorizationsPage';
 import { EnrollmentsPage } from '../features/program-access/enrollments/EnrollmentsPage';
+import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
 
 /**
  * Entrada de una ruta registrada.
@@ -187,6 +188,13 @@ export const routes: RouteDefinition[] = [
     path: '/enrollments',
     element: EnrollmentsPage,
     label: messages.nav.enrollments,
+    roles: ['administrator'],
+  },
+  {
+    // Routine assignments per client (RF-28); `POST /assignments` requires an administrator.
+    path: '/routine-assignments',
+    element: RoutineAssignmentPage,
+    label: messages.nav.routineAssignment,
     roles: ['administrator'],
   },
   {

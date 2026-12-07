@@ -369,6 +369,7 @@ export const messages = {
     generateRoutine: 'Generar rutina',
     authorizations: 'Autorizaciones',
     enrollments: 'Inscripciones',
+    routineAssignment: 'Asignación de rutinas',
     logout: 'Cerrar sesión',
   },
   comingSoon: {
