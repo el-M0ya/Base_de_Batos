@@ -64,6 +64,12 @@ describe('ExerciseTable', () => {
     expect(screen.getByText('2026-01-15')).toBeInTheDocument();
   });
 
+  it('shows the registration date in subtle gray', () => {
+    renderTable();
+
+    expect(screen.getByText('2026-01-15')).toHaveClass('date');
+  });
+
   it('writes the type with its colored dot', () => {
     renderTable();
 

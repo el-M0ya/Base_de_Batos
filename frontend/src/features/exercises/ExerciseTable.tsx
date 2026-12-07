@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { DataTable } from '../../shared/components/DataTable/DataTable';
 import type { ColumnDef, SortDirection } from '../../shared/components/DataTable/columns';
 import { ExerciseTypeLabel } from '../../shared/components/ExerciseTypeLabel';
@@ -5,18 +6,25 @@ import { useAuth } from '../../shared/auth/useAuth';
 import { messages } from '../../shared/i18n/messages';
 import { exerciseColumns } from './exerciseColumns';
 import type { Exercise } from './types';
+import styles from './ExerciseTable.module.css';
 
 const t = messages.exercises;
 
-/**
- * Columns on screen: the shared ones, with the type drawn as a colored dot
- * and its name. The PDF export keeps the plain name from `exerciseColumns`.
- */
-const screenColumns: ColumnDef<Exercise>[] = exerciseColumns.map((column) =>
-  column.accessor === 'exerciseType'
-    ? { ...column, render: (exercise) => <ExerciseTypeLabel type={exercise.exerciseType} /> }
-    : column,
-);
+/** Screen-only drawing of some cells; the PDF export keeps the plain text of `exerciseColumns`. */
+const SCREEN_CELLS: Partial<Record<keyof Exercise, (exercise: Exercise) => ReactNode>> = {
+  // Colored dot and name, as in Generar rutina.
+  exerciseType: (exercise) => <ExerciseTypeLabel type={exercise.exerciseType} />,
+  // Secondary information in subtle gray, like the dates of the other tables.
+  registrationDate: (exercise) => (
+    <span className={styles.date}>{exercise.registrationDate ?? messages.common.emptyValue}</span>
+  ),
+};
+
+/** Columns on screen: the shared ones, with the cells above drawn their own way. */
+const screenColumns: ColumnDef<Exercise>[] = exerciseColumns.map((column) => {
+  const render = SCREEN_CELLS[column.accessor];
+  return render === undefined ? column : { ...column, render };
+});
 
 /** Props for the exercise catalog table. */
 export interface ExerciseTableProps {
