@@ -27,6 +27,7 @@ const createMockApi = (overrides: Partial<RoutineApi>): RoutineApi => ({
   listByProgram: vi.fn(),
   listPending: vi.fn(),
   getRoutine: vi.fn(),
+  getActiveRoutineForClient: vi.fn(),
   generateRoutine: vi.fn(),
   reviewRoutine: vi.fn(),
   replaceRoutine: vi.fn(),

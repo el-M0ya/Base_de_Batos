@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import type { NavLinkRenderProps } from 'react-router-dom';
 import { useAuth } from '../shared/auth/useAuth';
 import { messages } from '../shared/i18n/messages';
@@ -28,9 +28,12 @@ const linkClass = (props: NavLinkRenderProps): string | undefined =>
  */
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
+  const layoutClass =
+    pathname === '/my-routine' ? `${styles.layout} ${styles.clientRoutineLayout}` : styles.layout;
 
   return (
-    <div className={styles.layout}>
+    <div className={layoutClass}>
       <nav className={styles.sidebar}>
         <div className={styles.brand}>
           <NavLink to="/" className={linkClass} end>

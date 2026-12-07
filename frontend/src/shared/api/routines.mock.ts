@@ -147,6 +147,45 @@ const routine1004: Routine = {
   },
 };
 
+/** The only demo client with an active assigned routine. */
+const DEMO_ACTIVE_CLIENT_ID = 'user-client@forjafit.demo';
+
+/** Complete routine returned only to the client above in the static demo. */
+const activeClientRoutine: Routine = {
+  id: 2001,
+  idWorkoutProgram: 1,
+  idTrainerCreator: 10,
+  creationDate: '2026-06-01',
+  status: 'APPROVED',
+  parameters: {
+    totalExercises: 2,
+    intensityLevel: 'HIGH',
+    strengthRatio: 100,
+    cardioRatio: 0,
+    flexibilityRatio: 0,
+    coveredMuscleGroupIds: [1, 2],
+  },
+  composition: [
+    { idExercise: 1, executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 60 },
+    { idExercise: 2, executionOrder: 2, sets: 3, repetitions: 10, restSeconds: 60 },
+  ],
+  structure: {
+    blocks: [
+      { type: 'warmup', order: 1, durationMin: 6 },
+      {
+        type: 'circuit',
+        order: 2,
+        rounds: 3,
+        restBetweenRoundsSec: 75,
+        blocks: [
+          { type: 'set', order: 1, exerciseId: 1, sets: 3, reps: 8, restSec: 60 },
+          { type: 'set', order: 2, exerciseId: 2, sets: 3, reps: 10, restSec: 60 },
+        ],
+      },
+    ],
+  },
+};
+
 const validations1004: RoutineValidation[] = [
   {
     id: 5004,
@@ -321,6 +360,7 @@ export const routineApiMock: {
   listByProgram(programId: number): Promise<RoutineSummary[]>;
   listPending(): Promise<RoutineSummary[]>;
   getRoutine(id: number): Promise<Routine>;
+  getActiveRoutineForClient(clientId: string): Promise<Routine>;
   generateRoutine(input: GenerateRoutineInput): Promise<Routine>;
   reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput>;
   replaceRoutine(id: number, input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput>;
@@ -359,6 +399,12 @@ export const routineApiMock: {
     const generated = generatedRoutines.get(id);
     if (generated !== undefined) return resolve(generated);
     throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+  },
+
+  /** Returns the assigned routine only for the demo client that owns it. */
+  async getActiveRoutineForClient(clientId: string): Promise<Routine> {
+    if (clientId === DEMO_ACTIVE_CLIENT_ID) return resolve(activeClientRoutine);
+    throw new ApiError(404, 'El cliente no tiene una rutina activa.', 'RESOURCE_NOT_FOUND');
   },
 
   /** Generates a demo routine with the backend's rules and keeps it for `getRoutine`. */

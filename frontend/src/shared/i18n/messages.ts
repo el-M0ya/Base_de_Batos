@@ -190,6 +190,8 @@ export const messages = {
       repetitions: 'Repeticiones',
       rest: 'Descanso',
       duration: 'Duración',
+      rounds: 'Rondas',
+      restBetweenRounds: 'Descanso entre rondas',
       notes: 'Notas',
     },
     intensity: {
@@ -216,9 +218,21 @@ export const messages = {
     unknownBlock: 'Bloque no reconocido',
     unknownOrder: 'Orden no disponible',
     seconds: (value: number) => `${value} s`,
+    roundsValue: (value: number) => `${value} ${plural(value, { one: 'ronda', other: 'rondas' })}`,
     repetitionsValue: (value: number) =>
       `${value} ${plural(value, { one: 'repetición', other: 'repeticiones' })}`,
     setsValue: (value: number) => `${value} ${plural(value, { one: 'serie', other: 'series' })}`,
+  },
+  clientAssignedRoutine: {
+    title: 'Tu rutina activa',
+    loading: 'Cargando rutina activa',
+    emptyTitle: 'Todavía no tienes una rutina activa',
+    emptyDescription: 'Cuando tu entrenador te asigne una rutina, aparecerá aquí.',
+    identityErrorTitle: 'No se pudo identificar tu cuenta',
+    identityErrorDescription: 'Inicia sesión con tu cuenta de cliente para consultar tu rutina.',
+    assignedRoutine: 'Rutina asignada',
+    distribution: 'Distribución de ejercicios',
+    noGroups: 'No hay grupos musculares identificados.',
   },
   dashboard: {
     title: 'Inicio',
@@ -288,6 +302,7 @@ export const messages = {
     exercises: 'Ejercicios',
     routines: 'Rutinas',
     myRoutines: 'Mis Rutinas',
+    myRoutine: 'Mi rutina',
     reports: 'Informes',
     users: 'Usuarios',
     sites: 'Sedes',

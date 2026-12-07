@@ -37,6 +37,8 @@ const structure: RoutineStructure = {
     {
       type: 'CIRCUIT',
       order: 1,
+      rounds: 3,
+      restBetweenRoundsSec: 60,
       blocks: [
         {
           type: 'SET',
@@ -82,6 +84,9 @@ describe('RoutineStructureTree', () => {
     expect(within(root).getByRole('heading', { name: '1. Serie', level: 4 })).toBeInTheDocument();
     expect(within(root).getByText('Calentamiento')).toBeInTheDocument();
     expect(within(root).getByText('Circuito')).toBeInTheDocument();
+    expect(within(root).getByText('3 rondas')).toBeInTheDocument();
+    expect(within(root).getByText('Descanso entre rondas')).toBeInTheDocument();
+    expect(within(root).getByText('60 s')).toBeInTheDocument();
     expect(
       within(root).getByRole('heading', { name: '1. Descanso', level: 5 }),
     ).toBeInTheDocument();
@@ -105,5 +110,18 @@ describe('RoutineStructureTree', () => {
 
     rerender(<RoutineStructureTree structure={{ blocks: [] }} exercises={[]} />);
     expect(screen.getByText('No hay bloques definidos en la estructura')).toBeInTheDocument();
+  });
+
+  it('resolves numeric routine exercise ids against the prefixed demo catalog ids', () => {
+    render(
+      <RoutineStructureTree
+        structure={{
+          blocks: [{ type: 'SET', order: 1, exerciseId: 1 }],
+        }}
+        exercises={exercises.map((exercise) => ({ ...exercise, id: 'exercise-1' }))}
+      />,
+    );
+
+    expect(screen.getByText('Press de banca')).toBeInTheDocument();
   });
 });

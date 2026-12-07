@@ -37,6 +37,8 @@ export interface RoutineApi {
   listPending(): Promise<RoutineSummary[]>;
   /** Retrieves a complete routine by identifier (header, parameters, composition, JSONB structure). */
   getRoutine(id: number): Promise<Routine>;
+  /** Retrieves the active routine assigned to the identified client. */
+  getActiveRoutineForClient(clientId: string): Promise<Routine>;
   /** Generates a routine automatically for a program; it starts pending review (E6-03). */
   generateRoutine(input: GenerateRoutineInput): Promise<Routine>;
   /** Registers an approval or rejection decision for a pending routine. */
@@ -317,6 +319,14 @@ export const routineApi: RoutineApi = {
   /** Retrieves a complete routine by its identifier. */
   async getRoutine(id: number): Promise<Routine> {
     return httpClient.get<RawRoutine>(`${ROUTINES_ENDPOINT}/${id}`).then(mapRoutine);
+  },
+
+  /** Retrieves the authenticated client's active assigned routine. */
+  async getActiveRoutineForClient(clientId: string): Promise<Routine> {
+    const raw = await httpClient.get<RawRoutine>(
+      `/assignments/clients/${encodeURIComponent(clientId)}/active-routine`,
+    );
+    return mapRoutine(raw);
   },
 
   /** Generates a routine; the backend answers with the same shape as `getRoutine`. */

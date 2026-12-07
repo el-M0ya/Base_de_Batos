@@ -197,6 +197,27 @@ describe('rutas de rutinas', () => {
     expect(menuEntries.some((entry) => entry.path === detailRoute.path)).toBe(false);
     expect(isMenuEntryVisible(detailRoute, validator.hasRole, validator.hasCapability)).toBe(false);
   });
+
+  it('registra la consulta de rutina activa solo para clientes', () => {
+    const clientRoutineRoute = routes.find((route) => route.path === '/my-routine');
+    expect(clientRoutineRoute).toBeDefined();
+    if (clientRoutineRoute === undefined) throw new Error('Missing client routine route');
+    expect(clientRoutineRoute.roles).toEqual(['client']);
+
+    expect(
+      isMenuEntryVisible(
+        clientRoutineRoute,
+        sessionWith('client', { can_generate: false, can_validate: false }).hasRole,
+        sessionWith('client', { can_generate: false, can_validate: false }).hasCapability,
+      ),
+    ).toBe(true);
+    for (const role of ['trainer', 'administrator'] as const) {
+      const session = sessionWith(role, { can_generate: true, can_validate: true });
+      expect(isMenuEntryVisible(clientRoutineRoute, session.hasRole, session.hasCapability)).toBe(
+        false,
+      );
+    }
+  });
 });
 
 describe('routine generation route', () => {
