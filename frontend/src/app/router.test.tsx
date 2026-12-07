@@ -93,7 +93,7 @@ describe('Router - RouteGuard protege las rutas', () => {
   it('no muestra el contenido sin sesión autenticada', () => {
     renderRoute(<DashboardView />);
 
-    expect(screen.queryByText(/Bienvenido/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hola,/)).not.toBeInTheDocument();
   });
 
   it('allows a trainer with only can_validate to open the routine list', async () => {
@@ -154,12 +154,6 @@ describe('Router - RouteGuard protege las rutas', () => {
 });
 
 describe('Componentes de ruta', () => {
-  it('muestra el dashboard', () => {
-    render(<DashboardView />);
-
-    expect(screen.getByText(/Bienvenido al sistema de generación automática/)).toBeInTheDocument();
-  });
-
   it('muestra ComingSoonView con la sección indicada', () => {
     render(<ComingSoonView section="Ejercicios" />);
 

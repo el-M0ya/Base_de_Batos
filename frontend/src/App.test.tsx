@@ -88,7 +88,11 @@ describe('App', () => {
     renderWithProviders(<App />);
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Inicio' }, { timeout: 3000 }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Hola, admin@forjafit.demo' },
+        { timeout: 3000 },
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Base de Batos' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
@@ -103,7 +107,11 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Inicio' }, { timeout: 3000 }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Hola, admin@forjafit.demo' },
+        { timeout: 3000 },
+      ),
     ).toBeInTheDocument();
     expect(window.location.pathname).toBe('/');
   });

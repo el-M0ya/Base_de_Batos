@@ -1,0 +1,82 @@
+/* Home page ("Inicio"), from frontend_models/dashboard. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 75rem;
+  margin-inline: auto;
+}
+
+/* Centered greeting: email, role chip and subtitle */
+.greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere; /* long emails wrap instead of overflowing */
+}
+
+.roleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-pill);
+  background: var(--color-band);
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.roleChip span {
+  display: inline-flex;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+/* Two columns from tablet width, as in the staff prototypes; one on phones */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+@media (max-width: 47.99rem) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Client: the routine takes two of three columns and the adjustment card the
+ * third (pc_client); below 64rem they stack. Each card keeps its own height.
+ */
+.clientCards {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .clientCards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .title {
+    font-size: var(--text-2xl);
+  }
+}

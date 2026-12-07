@@ -221,8 +221,76 @@ export const messages = {
     setsValue: (value: number) => `${value} ${plural(value, { one: 'serie', other: 'series' })}`,
   },
   dashboard: {
-    title: 'Inicio',
-    welcome: 'Bienvenido al sistema de generación automática de planes de entrenamiento.',
+    greeting: (email: string) => `Hola, ${email}`,
+    subtitle: 'Esto es lo que tienes pendiente hoy.',
+    // A trainer with `can_validate` is shown as room chief ("Jefe de sala").
+    roles: {
+      administrator: 'Administrador',
+      trainer: 'Entrenador',
+      roomChief: 'Jefe de sala',
+      client: 'Cliente',
+    },
+    card: {
+      loadError: 'No se pudo cargar esta información.',
+    },
+    pendingReviews: {
+      title: 'Rutinas por revisar',
+      count: (value: number) =>
+        plural(value, { one: 'rutina espera tu revisión', other: 'rutinas esperan tu revisión' }),
+      empty: 'No hay rutinas pendientes de revisión.',
+      link: 'Ir a Revisión de rutinas',
+    },
+    assignedAdjustments: {
+      title: 'Ajustes asignados',
+      count: (value: number) =>
+        plural(value, {
+          one: 'solicitud pendiente de resolver',
+          other: 'solicitudes pendientes de resolver',
+        }),
+      empty: 'No tienes ajustes pendientes.',
+      link: 'Ir a Ajustes asignados',
+    },
+    userTotals: {
+      title: 'Usuarios activos',
+      count: (value: number) => plural(value, { one: 'cuenta activa', other: 'cuentas activas' }),
+      administrators: (value: number) => `Administradores ${value}`,
+      trainers: (value: number) => `Entrenadores ${value}`,
+      clients: (value: number) => `Clientes ${value}`,
+      inactive: (value: number) =>
+        `${value} ${plural(value, { one: 'cuenta desactivada', other: 'cuentas desactivadas' })}`,
+      link: 'Ir a Usuarios',
+    },
+    uncoveredPrograms: {
+      title: 'Programas sin cobertura',
+      noGenerator: 'Sin entrenador que genere',
+      noValidator: 'Sin jefe de sala que valide',
+      empty: 'Todos los programas tienen entrenadores autorizados.',
+      link: 'Ir a Autorizaciones',
+    },
+    activeRoutine: {
+      title: 'Mi rutina actual',
+      routine: (routineId: string) => `Rutina #${routineId}`,
+      intensity: { LOW: 'baja', MEDIUM: 'media', HIGH: 'alta' },
+      summary: (intensity: string, exercises: number) =>
+        `Intensidad ${intensity} · ${exercises} ${plural(exercises, { one: 'ejercicio', other: 'ejercicios' })}`,
+      exercisesLabel: 'Ejercicios de la rutina',
+      setsAndRepetitions: (sets: number, repetitions: number) =>
+        `${sets} ${plural(sets, { one: 'serie', other: 'series' })} × ${repetitions} ${plural(repetitions, { one: 'repetición', other: 'repeticiones' })}`,
+      rest: (seconds: number) => `${seconds} s de descanso`,
+      since: (date: string) => `Desde el ${date}`,
+      until: (date: string) => `hasta el ${date}`,
+      noEnd: 'Sin fecha de fin',
+      emptyTitle: 'Aún no tienes una rutina asignada.',
+      emptyDescription: 'Tu entrenador te la asignará cuando esté lista.',
+    },
+    latestAdjustment: {
+      title: 'Mi última solicitud de ajuste',
+      sent: (date: string) => `Enviada el ${date}`,
+      handledBy: 'Atendida por',
+      link: 'Ver mis ajustes',
+      empty: 'No has solicitado ajustes.',
+      request: 'Solicitar un ajuste',
+    },
   },
   landing: {
     brand: 'FORJA',
