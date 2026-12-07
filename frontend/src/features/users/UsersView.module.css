@@ -41,6 +41,30 @@
   min-width: 0;
 }
 
+/* Role: colored icon, then the name in the normal text color. */
+.role {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.roleIcon {
+  flex-shrink: 0;
+}
+
+.administrator {
+  color: var(--color-role-administrator);
+}
+
+.trainer {
+  color: var(--color-role-trainer);
+}
+
+.client {
+  color: var(--color-role-client);
+}
+
 @media (max-width: 40rem) {
   .page {
     padding: var(--space-4);

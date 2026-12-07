@@ -75,3 +75,16 @@ describe('UsersView: row actions', () => {
     expect(screen.queryByRole('menuitem', { name: 'Desactivar' })).not.toBeInTheDocument();
   });
 });
+
+describe('UsersView: role column', () => {
+  it('writes each role after its colored icon, like the dashboard', () => {
+    renderView();
+
+    const table = screen.getByRole('table');
+    const trainer = within(table).getByText('Entrenador');
+    expect(trainer).toHaveClass('role');
+    expect(trainer.querySelector('svg')).toHaveClass('roleIcon', 'trainer');
+    expect(trainer.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(table).getByText('Cliente').querySelector('svg')).toHaveClass('client');
+  });
+});

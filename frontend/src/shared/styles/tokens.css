@@ -43,6 +43,10 @@
   --color-exercise-fuerza: var(--color-primary);
   --color-exercise-cardio: var(--color-link);
   --color-exercise-flexibilidad: var(--color-success);
+  /* User roles (icon of the Usuarios table): one color each. */
+  --color-role-administrator: var(--color-primary);
+  --color-role-trainer: var(--color-link);
+  --color-role-client: var(--color-success);
 
   /* Colores — estados */
   --color-success: #3ddc97; /* Verde: operación correcta */

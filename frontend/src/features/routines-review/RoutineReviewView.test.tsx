@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import type { AuthenticatedUser } from '../../shared/types/roles';
@@ -119,6 +119,27 @@ describe('RoutineReviewView', () => {
     renderView();
     expect(screen.getByText('Revisión de rutinas')).toBeInTheDocument();
     expect(screen.getAllByText(/#1001/)[0]).toBeInTheDocument();
+  });
+
+  it('shows the Entrenamiento label, the status badge and the date in gray', () => {
+    renderView();
+
+    expect(screen.getByText('Entrenamiento')).toBeInTheDocument();
+    const status = screen.getByText('Pendiente de revisión');
+    expect(status.parentElement?.querySelector('.square')).toHaveClass('info');
+    expect(screen.getByText('2026-11-25')).toHaveClass('date');
+  });
+
+  it('shows the summary cards with the colors of the status badges', () => {
+    renderView();
+
+    const summary = within(screen.getByLabelText('Resumen de revisiones'));
+    const card = (label: string) => summary.getByText(label).parentElement;
+    expect(summary.getByText('Pendientes').nextElementSibling?.textContent).toBe('1');
+    expect(card('Pendientes')).toHaveClass('info');
+    expect(card('Aprobadas')).toHaveClass('success');
+    expect(card('Observadas')).toHaveClass('error');
+    expect(card('Nueva generación')).toHaveClass('neutral');
   });
 
   it('shows forbidden when user cannot validate', () => {

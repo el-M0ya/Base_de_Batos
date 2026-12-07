@@ -629,14 +629,11 @@ export const messages = {
     loadError: 'No se pudieron cargar las rutinas pendientes.',
     pdfFileName: 'revisiones-rutinas',
     kpi: {
+      label: 'Resumen de revisiones',
       pending: 'Pendientes',
-      pendingSub: 'rutinas',
       approved: 'Aprobadas',
-      approvedSub: 'validadas',
       rejected: 'Observadas',
-      rejectedSub: 'en cola',
       replacement: 'Nueva generación',
-      replacementSub: 'órdenes',
     },
     tabs: {
       pending: 'Bandeja de Revisiones Pendientes',
@@ -657,13 +654,6 @@ export const messages = {
         decision: 'Dictamen Técnico',
         date: 'Fecha y Hora',
         reviewer: 'Revisor Oficial',
-      },
-      decision: {
-        approved: 'Aprobada',
-        rejected: 'Observada',
-        pending: 'Pendiente de Revisión',
-        resubmitted: 'Reenviada tras corrección',
-        received: 'Recién recibida',
       },
     },
     decision: {

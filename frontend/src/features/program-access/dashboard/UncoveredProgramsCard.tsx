@@ -1,5 +1,4 @@
 import { ShieldAlert, TriangleAlert } from 'lucide-react';
-import { Badge } from '../../../shared/components/Badge';
 import { DashboardCard } from '../../../shared/components/DashboardCard';
 import { dashboardCardStatus } from '../../../shared/components/dashboardCardStatus';
 import { messages } from '../../../shared/i18n/messages';
@@ -60,11 +59,18 @@ export function UncoveredProgramsCard() {
   );
 }
 
-/** Amber warning chip with what the program is missing. */
+/**
+ * Chip with what the program is missing.
+ *
+ * @remarks
+ * As frontend_models/dashboard draws it: a quiet pill in the normal text
+ * color where only the warning icon is red, so a list of gaps does not shout.
+ */
 function GapChip({ label }: { label: string }) {
   return (
-    <Badge tone="warning" icon={<TriangleAlert size={14} aria-hidden="true" />}>
+    <span className={styles.chip}>
+      <TriangleAlert size={14} className={styles.chipIcon} aria-hidden="true" />
       {label}
-    </Badge>
+    </span>
   );
 }

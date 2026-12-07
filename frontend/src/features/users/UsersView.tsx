@@ -8,12 +8,13 @@
  * manejadores.
  */
 import { Pencil, Plus, UserX } from 'lucide-react';
-import type { UserAccount } from '../../shared/types/users';
+import type { UserAccount, UserRole } from '../../shared/types/users';
 import { ActionsMenu, type ActionsMenuItem } from '../../shared/components/ActionsMenu';
 import { Alert } from '../../shared/components/Alert';
 import { Button } from '../../shared/components/Button';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { DataTable } from '../../shared/components/DataTable/DataTable';
+import { ROLE_ICON } from '../../shared/components/roleIcon';
 import { messages } from '../../shared/i18n/messages';
 import styles from './UsersView.module.css';
 
@@ -47,6 +48,25 @@ function formatRole(value: string | number | undefined): string {
     client: messages.users.form.roleClient,
   };
   return labels[String(value)] ?? String(value ?? '');
+}
+
+/**
+ * Role with its colored icon, the same icons as the dashboard role chip.
+ *
+ * @remarks
+ * The text keeps the normal color; only the icon carries the role color.
+ * An unknown role is written as it comes, without an icon.
+ */
+function RoleLabel({ role }: { role: string }) {
+  const Icon = role in ROLE_ICON ? ROLE_ICON[role as UserRole] : undefined;
+  return (
+    <span className={styles.role}>
+      {Icon !== undefined && (
+        <Icon size={16} className={`${styles.roleIcon} ${styles[role] ?? ''}`} aria-hidden="true" />
+      )}
+      {formatRole(role)}
+    </span>
+  );
 }
 
 /**
@@ -116,6 +136,7 @@ export function UsersView({
       header: messages.users.table.role,
       sortable: true,
       format: (value: unknown) => formatRole(value as string | number | undefined),
+      render: (user) => <RoleLabel role={user.role} />,
     },
     {
       accessor: 'status',
