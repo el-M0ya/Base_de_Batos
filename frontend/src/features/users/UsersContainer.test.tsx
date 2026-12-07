@@ -23,6 +23,23 @@ describe('UsersContainer: creating an account', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('keeps the dialog open and shows the server error for a duplicate email', async () => {
+    const { user } = renderWithProviders(<UsersContainer />);
+    await screen.findAllByRole('button', { name: /^Acciones de / }, SLOW);
+
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva cuenta' });
+    await user.type(within(dialog).getByLabelText('Correo electrónico'), 'admin@forjafit.demo');
+    await user.type(within(dialog).getByLabelText('Contraseña'), 'clave-segura-2026');
+    await user.selectOptions(within(dialog).getByLabelText('Rol'), 'trainer');
+    await user.click(within(dialog).getByRole('button', { name: 'Crear cuenta' }));
+
+    expect(
+      await within(dialog).findByText(/Ya existe una cuenta con el correo/, {}, SLOW),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Nueva cuenta' })).toBeInTheDocument();
+  });
+
   it('closes the dialog without creating anything on Cancelar', async () => {
     const { user } = renderWithProviders(<UsersContainer />);
     await screen.findAllByRole('button', { name: /^Acciones de / }, SLOW);
