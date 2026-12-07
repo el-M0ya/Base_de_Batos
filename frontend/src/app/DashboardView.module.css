@@ -60,6 +60,21 @@
   }
 }
 
+/*
+ * Client: the routine takes two of three columns and the adjustment card the
+ * third (pc_client); below 64rem they stack. Each card keeps its own height.
+ */
+.clientCards {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .clientCards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 39.99rem) {
   .title {
     font-size: var(--text-2xl);

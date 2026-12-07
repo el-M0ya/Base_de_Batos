@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Dumbbell, ShieldUser, User } from 'lucide-react';
+import { ActiveRoutineCard } from '../features/active-routine/dashboard/ActiveRoutineCard';
+import { LatestAdjustmentCard } from '../features/adjustments/client/LatestAdjustmentCard';
 import { AssignedAdjustmentsCard } from '../features/adjustments/trainer/AssignedAdjustmentsCard';
 import { UncoveredProgramsCard } from '../features/program-access/dashboard/UncoveredProgramsCard';
 import { PendingReviewsCard } from '../features/routines-review/PendingReviewsCard';
@@ -54,7 +56,12 @@ function roleCards(user: AuthenticatedUser): ReactNode {
         </>
       );
     case 'client':
-      return null;
+      return (
+        <>
+          <ActiveRoutineCard clientId={user.id} />
+          <LatestAdjustmentCard clientId={user.id} />
+        </>
+      );
   }
 }
 
@@ -83,7 +90,11 @@ export function DashboardView() {
         </span>
         <p className={styles.subtitle}>{t.subtitle}</p>
       </header>
-      <section className={styles.cards}>{roleCards(user)}</section>
+      <section
+        className={user.role === 'client' ? `${styles.cards} ${styles.clientCards}` : styles.cards}
+      >
+        {roleCards(user)}
+      </section>
     </div>
   );
 }

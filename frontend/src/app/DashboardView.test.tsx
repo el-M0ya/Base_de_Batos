@@ -62,6 +62,7 @@ describe('DashboardView', () => {
 
   it.each([
     ['administrator', {}, ['Usuarios activos', 'Programas sin cobertura']],
+    ['client', {}, ['Mi rutina actual', 'Mi última solicitud de ajuste']],
     ['trainer', { can_generate: true }, ['Ajustes asignados']],
     [
       'trainer',

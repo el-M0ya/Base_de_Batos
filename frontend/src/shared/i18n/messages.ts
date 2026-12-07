@@ -267,6 +267,30 @@ export const messages = {
       empty: 'Todos los programas tienen entrenadores autorizados.',
       link: 'Ir a Autorizaciones',
     },
+    activeRoutine: {
+      title: 'Mi rutina actual',
+      routine: (routineId: string) => `Rutina #${routineId}`,
+      intensity: { LOW: 'baja', MEDIUM: 'media', HIGH: 'alta' },
+      summary: (intensity: string, exercises: number) =>
+        `Intensidad ${intensity} · ${exercises} ${plural(exercises, { one: 'ejercicio', other: 'ejercicios' })}`,
+      exercisesLabel: 'Ejercicios de la rutina',
+      setsAndRepetitions: (sets: number, repetitions: number) =>
+        `${sets} ${plural(sets, { one: 'serie', other: 'series' })} × ${repetitions} ${plural(repetitions, { one: 'repetición', other: 'repeticiones' })}`,
+      rest: (seconds: number) => `${seconds} s de descanso`,
+      since: (date: string) => `Desde el ${date}`,
+      until: (date: string) => `hasta el ${date}`,
+      noEnd: 'Sin fecha de fin',
+      emptyTitle: 'Aún no tienes una rutina asignada.',
+      emptyDescription: 'Tu entrenador te la asignará cuando esté lista.',
+    },
+    latestAdjustment: {
+      title: 'Mi última solicitud de ajuste',
+      sent: (date: string) => `Enviada el ${date}`,
+      handledBy: 'Atendida por',
+      link: 'Ver mis ajustes',
+      empty: 'No has solicitado ajustes.',
+      request: 'Solicitar un ajuste',
+    },
   },
   landing: {
     brand: 'FORJA',
