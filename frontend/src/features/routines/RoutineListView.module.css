@@ -70,6 +70,12 @@
   overscroll-behavior-inline: contain;
 }
 
+/* Dates are secondary: subtle gray, like the other tables. */
+.date {
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
 .routineCell {
   display: flex;
   align-items: center;

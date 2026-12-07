@@ -85,7 +85,10 @@ export function RoutineListView({
       {
         accessor: 'creationDate',
         header: t.columns.creationDate,
-        render: (routine) => formatCreationDate(routine.creationDate),
+        // Secondary information in subtle gray, like the dates of the other tables.
+        render: (routine) => (
+          <span className={styles.date}>{formatCreationDate(routine.creationDate)}</span>
+        ),
       },
       {
         accessor: 'status',

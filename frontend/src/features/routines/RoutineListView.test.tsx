@@ -44,7 +44,7 @@ describe('RoutineListView', () => {
     expect(screen.getByRole('table', { name: 'Tabla de rutinas' })).toBeInTheDocument();
     expect(screen.getByText('31')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
-    expect(screen.getByText('12/11/2025')).toBeInTheDocument();
+    expect(screen.getByText('12/11/2025')).toHaveClass('date');
     expect(screen.getByText('Aprobada')).toBeInTheDocument();
   });
 
