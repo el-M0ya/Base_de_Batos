@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Dumbbell, ShieldUser, User } from 'lucide-react';
 import { ActiveRoutineCard } from '../features/active-routine/dashboard/ActiveRoutineCard';
 import { LatestAdjustmentCard } from '../features/adjustments/client/LatestAdjustmentCard';
 import { AssignedAdjustmentsCard } from '../features/adjustments/trainer/AssignedAdjustmentsCard';
@@ -7,6 +6,7 @@ import { UncoveredProgramsCard } from '../features/program-access/dashboard/Unco
 import { PendingReviewsCard } from '../features/routines-review/PendingReviewsCard';
 import { UserTotalsCard } from '../features/users/UserTotalsCard';
 import { useAuth } from '../shared/auth/useAuth';
+import { ROLE_ICON } from '../shared/components/roleIcon';
 import { messages } from '../shared/i18n/messages';
 import type { AuthenticatedUser } from '../shared/types/roles';
 import styles from './DashboardView.module.css';
@@ -20,16 +20,18 @@ const t = messages.dashboard;
  * @param user - Authenticated user.
  */
 function roleChip(user: AuthenticatedUser): { label: string; icon: ReactNode } {
+  const Icon = ROLE_ICON[user.role];
+  const icon = <Icon size={16} />;
   switch (user.role) {
     case 'administrator':
-      return { label: t.roles.administrator, icon: <ShieldUser size={16} /> };
+      return { label: t.roles.administrator, icon };
     case 'trainer':
       return {
         label: user.capabilities.can_validate ? t.roles.roomChief : t.roles.trainer,
-        icon: <Dumbbell size={16} />,
+        icon,
       };
     case 'client':
-      return { label: t.roles.client, icon: <User size={16} /> };
+      return { label: t.roles.client, icon };
   }
 }
 

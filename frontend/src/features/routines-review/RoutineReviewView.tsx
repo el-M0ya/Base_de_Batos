@@ -3,6 +3,9 @@ import { useAuth } from '../../shared/auth/useAuth';
 import { Alert } from '../../shared/components/Alert';
 import { Button } from '../../shared/components/Button';
 import { Modal } from '../../shared/components/Modal';
+import { RoutineStatusBadge } from '../../shared/components/RoutineStatusBadge';
+import { ROUTINE_STATUS_LOOK } from '../../shared/components/routineStatusLook';
+import { SummaryCard, SummaryCards } from '../../shared/components/SummaryCards';
 import { TextArea } from '../../shared/components/TextArea';
 import { messages } from '../../shared/i18n/messages';
 import type { RoutineDecision } from '../../shared/types/routine';
@@ -146,8 +149,11 @@ export function RoutineReviewView() {
     <section className={styles.view} aria-labelledby="routine-review-title">
       <div className={styles.header}>
         <div>
-          <h1 id="routine-review-title">{t.title}</h1>
-          <p>{t.subtitle}</p>
+          <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
+          <h1 id="routine-review-title" className={styles.title}>
+            {t.title}
+          </h1>
+          <p className={styles.subtitle}>{t.subtitle}</p>
         </div>
       </div>
 
@@ -157,28 +163,29 @@ export function RoutineReviewView() {
 
       {!canValidate && <Alert>{t.errors.forbidden}</Alert>}
 
-      <div className={styles.kpiGrid}>
-        <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>{t.kpi.pending}</span>
-          <span className={styles.kpiValue}>{pending.length}</span>
-          <span className={styles.kpiSub}>{t.kpi.pendingSub}</span>
-        </div>
-        <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>{t.kpi.approved}</span>
-          <span className={styles.kpiValue}>&mdash;</span>
-          <span className={styles.kpiSub}>{t.kpi.approvedSub}</span>
-        </div>
-        <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>{t.kpi.rejected}</span>
-          <span className={styles.kpiValue}>&mdash;</span>
-          <span className={styles.kpiSub}>{t.kpi.rejectedSub}</span>
-        </div>
-        <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>{t.kpi.replacement}</span>
-          <span className={styles.kpiValue}>&mdash;</span>
-          <span className={styles.kpiSub}>{t.kpi.replacementSub}</span>
-        </div>
-      </div>
+      {/* Same cards as Ajustes, colored and iconed like the status badges of this screen. */}
+      <SummaryCards label={t.kpi.label}>
+        <SummaryCard
+          label={t.kpi.pending}
+          value={pending.length}
+          {...ROUTINE_STATUS_LOOK.PENDING_REVIEW}
+        />
+        <SummaryCard
+          label={t.kpi.approved}
+          value={messages.common.emptyValue}
+          {...ROUTINE_STATUS_LOOK.APPROVED}
+        />
+        <SummaryCard
+          label={t.kpi.rejected}
+          value={messages.common.emptyValue}
+          {...ROUTINE_STATUS_LOOK.REJECTED}
+        />
+        <SummaryCard
+          label={t.kpi.replacement}
+          value={messages.common.emptyValue}
+          {...ROUTINE_STATUS_LOOK.REPLACED}
+        />
+      </SummaryCards>
 
       <h2 className={styles.sectionTitle}>{t.list.title}</h2>
       <p className={styles.sectionSubtitle}>{t.list.subtitle}</p>
@@ -201,8 +208,13 @@ export function RoutineReviewView() {
               <td>#{routine.id}</td>
               <td>Rutina #{routine.id}</td>
               <td>Entrenador #{routine.idTrainerCreator}</td>
-              <td>{t.list.decision.pending}</td>
-              <td>{routine.creationDate}</td>
+              <td>
+                {/* Same status look as Rutinas and the assignment screen. */}
+                <RoutineStatusBadge status={routine.status} />
+              </td>
+              <td>
+                <span className={styles.date}>{routine.creationDate}</span>
+              </td>
               <td>&mdash;</td>
               <td className={styles.actionsTd}>
                 <Button

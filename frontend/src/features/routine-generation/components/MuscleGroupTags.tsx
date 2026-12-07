@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { BadgeList } from '../../../shared/components/BadgeList';
 import { messages } from '../../../shared/i18n/messages';
 import type { ProgramMuscleGroup } from '../api/types';
 import styles from './MuscleGroupTags.module.css';
@@ -22,15 +23,7 @@ function TagsContent({ groups, isLoading, isError }: MuscleGroupTagsProps) {
     return <p className={styles.error}>{t.muscleGroupsError}</p>;
   }
   if (groups.length === 0) return <p className={styles.warning}>{t.noMuscleGroups}</p>;
-  return (
-    <ul className={styles.tags}>
-      {groups.map((group) => (
-        <li key={group.id} className={styles.tag}>
-          {group.name}
-        </li>
-      ))}
-    </ul>
-  );
+  return <BadgeList label={t.muscleGroups} items={groups} />;
 }
 
 /**

@@ -59,11 +59,17 @@ export function UncoveredProgramsCard() {
   );
 }
 
-/** Amber warning chip with what the program is missing. */
+/**
+ * Chip with what the program is missing.
+ *
+ * @remarks
+ * As frontend_models/dashboard draws it: a quiet pill in the normal text
+ * color where only the warning icon is red, so a list of gaps does not shout.
+ */
 function GapChip({ label }: { label: string }) {
   return (
     <span className={styles.chip}>
-      <TriangleAlert size={14} aria-hidden="true" />
+      <TriangleAlert size={14} className={styles.chipIcon} aria-hidden="true" />
       {label}
     </span>
   );

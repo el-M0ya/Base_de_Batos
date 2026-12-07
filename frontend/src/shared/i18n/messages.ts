@@ -25,6 +25,12 @@ export const messages = {
   clientPicker: {
     label: 'Cliente',
   },
+  // Exercise types (backend `ExerciseType`), shared by Ejercicios and Generar rutina.
+  exerciseTypes: {
+    fuerza: 'Fuerza',
+    cardio: 'Cardio',
+    flexibilidad: 'Flexibilidad',
+  },
   states: {
     loading: 'Cargando…',
     errorTitle: 'No se pudieron cargar los datos',
@@ -33,6 +39,8 @@ export const messages = {
   },
   common: {
     adminEyebrow: 'Administración',
+    // Label above the title of training screens shared by trainers and administrators.
+    trainingEyebrow: 'Entrenamiento',
     cancel: 'Cancelar',
     edit: 'Editar',
     delete: 'Eliminar',
@@ -41,6 +49,8 @@ export const messages = {
     requestFailed: 'La solicitud al servidor falló.',
     emptyValue: '—',
     nameRequired: 'El nombre es obligatorio.',
+    // Accessible name of a row's "⋯" menu (RowActions).
+    rowActions: (name: string) => `Acciones de ${name}`,
     // Table column headers shared by several tables.
     columns: {
       name: 'Nombre',
@@ -383,7 +393,8 @@ export const messages = {
     backHome: 'Volver a inicio',
   },
   users: {
-    title: 'Administración de usuarios',
+    title: 'Usuarios',
+    subtitle: 'Crea cuentas y gestiona el acceso de administradores, entrenadores y clientes.',
     table: {
       email: 'Correo',
       role: 'Rol',
@@ -392,7 +403,6 @@ export const messages = {
     },
     createButton: 'Crear cuenta',
     deactivateButton: 'Desactivar',
-    activateButton: 'Activar',
     status: {
       active: 'Activa',
       inactive: 'Inactiva',
@@ -418,7 +428,6 @@ export const messages = {
     },
     form: {
       createTitle: 'Nueva cuenta',
-      editTitle: 'Editar cuenta',
       createHint: 'Completa los datos para registrar una cuenta nueva.',
       emailLabel: 'Correo electrónico',
       emailPlaceholder: 'correo@ejemplo.com',
@@ -620,14 +629,11 @@ export const messages = {
     loadError: 'No se pudieron cargar las rutinas pendientes.',
     pdfFileName: 'revisiones-rutinas',
     kpi: {
+      label: 'Resumen de revisiones',
       pending: 'Pendientes',
-      pendingSub: 'rutinas',
       approved: 'Aprobadas',
-      approvedSub: 'validadas',
       rejected: 'Observadas',
-      rejectedSub: 'en cola',
       replacement: 'Nueva generación',
-      replacementSub: 'órdenes',
     },
     tabs: {
       pending: 'Bandeja de Revisiones Pendientes',
@@ -648,13 +654,6 @@ export const messages = {
         decision: 'Dictamen Técnico',
         date: 'Fecha y Hora',
         reviewer: 'Revisor Oficial',
-      },
-      decision: {
-        approved: 'Aprobada',
-        rejected: 'Observada',
-        pending: 'Pendiente de Revisión',
-        resubmitted: 'Reenviada tras corrección',
-        received: 'Recién recibida',
       },
     },
     decision: {
@@ -1034,11 +1033,6 @@ export const messages = {
       programRequired: 'Elige un programa.',
       totalExercisesInvalid: (min: number, max: number) =>
         `Introduce un número entero entre ${min} y ${max}.`,
-    },
-    exerciseTypes: {
-      fuerza: 'Fuerza',
-      cardio: 'Cardio',
-      flexibilidad: 'Flexibilidad',
     },
     errors: {
       forbidden: 'No tienes autorización para generar rutinas en este programa.',

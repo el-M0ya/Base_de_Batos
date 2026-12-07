@@ -12,15 +12,26 @@ const groups = [
 ];
 
 describe('MuscleGroupTable', () => {
-  it('renders catalog data and row actions', () => {
-    renderWithProviders(<MuscleGroupTable data={groups} onEdit={vi.fn()} onDelete={vi.fn()} />);
+  it('renders catalog data and a "⋯" menu per row', async () => {
+    const onEdit = vi.fn();
+    const { user } = renderWithProviders(
+      <MuscleGroupTable data={groups} onEdit={onEdit} onDelete={vi.fn()} />,
+    );
 
     expect(
       screen.getByRole('table', { name: 'Catálogo de grupos musculares' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Pecho')).toBeInTheDocument();
     expect(screen.getByText('Músculos pectorales.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Editar registro 1' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Eliminar registro 1' })).toBeInTheDocument();
+    const created = new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(
+      new Date('2026-01-01T00:00:00.000Z'),
+    );
+    expect(screen.getByText(created)).toHaveClass('date');
+    expect(screen.queryByRole('button', { name: 'Editar registro 1' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de Pecho' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
+
+    expect(onEdit).toHaveBeenCalledWith(groups[0]);
   });
 });

@@ -62,6 +62,16 @@ describe('UncoveredProgramsCard', () => {
     );
   });
 
+  it('pinta los avisos como en el prototipo: icono rojo y texto normal', async () => {
+    mockData([authorization('p1', 'both'), authorization('p3', 'generate')]);
+    renderCard();
+
+    const chip = (await screen.findAllByText('Sin jefe de sala que valide'))[0];
+    expect(chip).toHaveClass('chip');
+    expect(chip?.querySelector('svg')).toHaveClass('chipIcon');
+    expect(chip?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('cuando todo está cubierto muestra el mensaje vacío', async () => {
     mockData(programs.map((program) => authorization(program.id, 'both')));
     renderCard();
