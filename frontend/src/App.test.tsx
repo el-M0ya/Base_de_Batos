@@ -42,11 +42,54 @@ afterEach(() => {
 });
 
 describe('App', () => {
-  it('renderiza el application shell con encabezado y botón de cierre de sesión', () => {
+  // Regression: the shell (menu and "Cerrar sesión") used to render for visitors
+  // without a session before the guard sent them to the login page.
+  it('sin sesión lleva al login y no muestra el application shell', async () => {
     renderWithProviders(<App />);
 
+    expect(await screen.findByRole('heading', { name: 'Inicia sesión' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/login');
+    expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument();
+  });
+
+  it('con sesión muestra el application shell y la página de inicio', async () => {
+    signInAsAdmin();
+
+    renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Inicio' }, { timeout: 3000 }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Base de Batos' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
+  });
+
+  it('tras iniciar sesión sale de /login y abre la página de inicio', async () => {
+    window.history.pushState({}, '', '/login');
+    const { user } = renderWithProviders(<App />);
+
+    await user.type(screen.getByLabelText('Correo electrónico'), 'admin@forjafit.demo');
+    await user.type(screen.getByLabelText('Contraseña'), 'admin2026');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Inicio' }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it('al cerrar sesión vuelve al login', async () => {
+    signInAsAdmin();
+    const { user } = renderWithProviders(<App />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Cerrar sesión' }, { timeout: 3000 }),
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Inicia sesión' }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/login');
   });
 
   // Regression: pages that use TanStack Query need the global QueryClientProvider.
