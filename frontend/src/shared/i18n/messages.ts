@@ -33,6 +33,8 @@ export const messages = {
   },
   common: {
     adminEyebrow: 'Administración',
+    // Label above the title of training screens shared by trainers and administrators.
+    trainingEyebrow: 'Entrenamiento',
     cancel: 'Cancelar',
     edit: 'Editar',
     delete: 'Eliminar',
