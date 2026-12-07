@@ -1,8 +1,8 @@
+import { BadgeList } from '../../../shared/components/BadgeList';
 import { messages } from '../../../shared/i18n/messages';
 import { scopeAllows, type AuthorizationOperation, type AuthorizationScope } from '../api/types';
-import styles from './PermissionChips.module.css';
 
-const t = messages.programAccess.authorizations.permission;
+const t = messages.programAccess.authorizations;
 
 /** Operations in display order. */
 const OPERATIONS: readonly AuthorizationOperation[] = ['generate', 'validate'];
@@ -23,13 +23,8 @@ export interface PermissionChipsProps {
  * @param props - Chip properties.
  */
 export function PermissionChips({ scope }: PermissionChipsProps) {
-  return (
-    <ul className={styles.chips}>
-      {OPERATIONS.filter((operation) => scopeAllows(scope, operation)).map((operation) => (
-        <li key={operation} className={styles.chip}>
-          {t[operation]}
-        </li>
-      ))}
-    </ul>
+  const items = OPERATIONS.filter((operation) => scopeAllows(scope, operation)).map(
+    (operation) => ({ id: operation, name: t.permission[operation] }),
   );
+  return <BadgeList label={t.columns.permissions} items={items} />;
 }

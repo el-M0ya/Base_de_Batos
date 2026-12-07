@@ -1,4 +1,5 @@
 import { ShieldAlert, TriangleAlert } from 'lucide-react';
+import { Badge } from '../../../shared/components/Badge';
 import { DashboardCard } from '../../../shared/components/DashboardCard';
 import { dashboardCardStatus } from '../../../shared/components/dashboardCardStatus';
 import { messages } from '../../../shared/i18n/messages';
@@ -62,9 +63,8 @@ export function UncoveredProgramsCard() {
 /** Amber warning chip with what the program is missing. */
 function GapChip({ label }: { label: string }) {
   return (
-    <span className={styles.chip}>
-      <TriangleAlert size={14} aria-hidden="true" />
+    <Badge tone="warning" icon={<TriangleAlert size={14} aria-hidden="true" />}>
       {label}
-    </span>
+    </Badge>
   );
 }
