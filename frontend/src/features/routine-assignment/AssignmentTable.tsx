@@ -1,10 +1,10 @@
 import { DataTable } from '../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { ProgramIcon } from '../../shared/components/ProgramIcon';
+import { RoutineStatusBadge } from '../../shared/components/RoutineStatusBadge';
 import { messages } from '../../shared/i18n/messages';
 import type { RoutineStatus } from '../../shared/types/routine';
 import type { AssignmentRow } from './api/types';
-import { RoutineStatusBadge } from './components/RoutineStatusBadge';
 import { validityText } from './components/validityText';
 import styles from './AssignmentTable.module.css';
 

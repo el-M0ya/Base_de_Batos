@@ -1,3 +1,4 @@
+import { BadgeList } from '../../shared/components/BadgeList';
 import { messages } from '../../shared/i18n/messages';
 import type { ProgramOption } from './api/types';
 import styles from './EnrolledPrograms.module.css';
@@ -28,15 +29,7 @@ export function EnrolledPrograms({ programs, isError }: EnrolledProgramsProps) {
     if (isError) return <p className={styles.note}>{t.loadError}</p>;
     if (programs === undefined) return <p className={styles.note}>{t.loading}</p>;
     if (programs.length === 0) return <p className={styles.note}>{t.none}</p>;
-    return (
-      <ul className={styles.chips} aria-label={t.label}>
-        {programs.map((program) => (
-          <li key={program.id} className={styles.chip}>
-            {program.name}
-          </li>
-        ))}
-      </ul>
-    );
+    return <BadgeList label={t.label} items={programs} />;
   }
 
   return (
