@@ -1051,4 +1051,20 @@ export const messages = {
       generateFailed: 'No se pudo generar la rutina. Inténtalo de nuevo.',
     },
   },
+  // Admin screen to assign routines to clients (RF-28); texts from frontend_models/routine-assignment.
+  routineAssignment: {
+    errors: {
+      notEnrolled:
+        'El cliente no está inscrito en el programa de esta rutina. Inscríbelo en «Inscripciones» antes de asignarla.',
+      duplicate:
+        'Esta rutina ya se asignó a este cliente, aunque esa asignación haya terminado. Elige otra rutina.',
+      routineNotFound: 'La rutina elegida ya no existe. Recarga la página y vuelve a elegir.',
+      clientNotFound: 'Este cliente ya no existe. Recarga la página.',
+      invalidDateRange: 'La fecha de fin no puede ser anterior a la fecha de asignación.',
+      invalidDate: 'Introduce fechas válidas.',
+      invalidAssignment: 'Revisa los datos: comprueba las fechas y la rutina elegida.',
+      forbidden: 'Solo un administrador puede asignar rutinas.',
+      createFailed: 'No se pudo asignar la rutina. Inténtalo de nuevo.',
+    },
+  },
 } as const;
