@@ -1,0 +1,217 @@
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { Alert } from '../../shared/components/Alert';
+import { Button } from '../../shared/components/Button';
+import { ClientPicker } from '../../shared/components/ClientPicker';
+import { EmptyState } from '../../shared/components/EmptyState';
+import { ErrorState } from '../../shared/components/ErrorState';
+import { LoadingState } from '../../shared/components/LoadingState';
+import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../shared/hooks/useMediaQuery';
+import { formatDate } from '../../shared/i18n/formatDate';
+import { messages } from '../../shared/i18n/messages';
+import type { PersonOption } from '../../shared/types/users';
+import { todayIsoDate } from '../../shared/utils/isoDate';
+import { withRoutines, type AssignmentInput } from './api/types';
+import {
+  useAssignableRoutines,
+  useAssignmentOptions,
+  useClientAssignments,
+  useClientPrograms,
+} from './api/useRoutineAssignment';
+import { AssignmentCardList } from './AssignmentCardList';
+import { AssignmentTable } from './AssignmentTable';
+import { AssignRoutineDialog } from './AssignRoutineDialog';
+import { EnrolledPrograms } from './EnrolledPrograms';
+import styles from './RoutineAssignmentView.module.css';
+
+const t = messages.routineAssignment;
+
+/** Props of the client card. */
+interface ClientCardProps {
+  /** Active clients to choose from. */
+  clients: readonly PersonOption[];
+  /** Client the screen shows. */
+  client: PersonOption;
+  /** Called with the newly chosen client. */
+  onChange: (clientId: string) => void;
+  /** Opens the assign routine dialog. */
+  onAssign: () => void;
+}
+
+/**
+ * Client picker with the "Asignar rutina" button and the client's enrolled programs.
+ *
+ * @remarks
+ * A separate component so the programs query only runs once a client exists.
+ * The button sits in the card, next to the client it acts on (prototype).
+ *
+ * @param props - Card properties.
+ */
+function ClientCard({ clients, client, onChange, onAssign }: ClientCardProps) {
+  const programsQuery = useClientPrograms(client.id);
+  return (
+    <ClientPicker
+      clients={clients}
+      clientId={client.id}
+      onChange={onChange}
+      action={
+        <Button icon={<Plus size={18} aria-hidden="true" />} onClick={onAssign}>
+          {t.assignButton}
+        </Button>
+      }
+    >
+      <EnrolledPrograms programs={programsQuery.data} isError={programsQuery.isError} />
+    </ClientPicker>
+  );
+}
+
+/** Props of the assignment list of one client. */
+interface ClientAssignmentsProps {
+  /** Client whose assignments are listed. */
+  clientId: string;
+}
+
+/**
+ * Active assignments of the selected client: error, loading, empty state, or
+ * the table (cards on phones).
+ *
+ * @remarks
+ * Rows show the program and status of their routine, joined from the routine
+ * list. If only that list fails (in real mode `GET /routines` does not exist
+ * yet), the assignments are still shown, without those two values.
+ *
+ * @param props - List properties.
+ */
+function ClientAssignments({ clientId }: ClientAssignmentsProps) {
+  const assignmentsQuery = useClientAssignments(clientId);
+  const routinesQuery = useAssignableRoutines();
+  const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
+
+  if (assignmentsQuery.isError) {
+    return (
+      <ErrorState
+        title={t.loadErrorTitle}
+        description={t.loadErrorDescription}
+        onRetry={() => void assignmentsQuery.refetch()}
+        isRetrying={assignmentsQuery.isFetching}
+      />
+    );
+  }
+  if (assignmentsQuery.data === undefined || routinesQuery.isPending) {
+    return <LoadingState message={t.loading} />;
+  }
+  if (assignmentsQuery.data.length === 0) {
+    return <EmptyState title={t.emptyTitle} description={t.emptyDescription} />;
+  }
+
+  const rows = withRoutines(assignmentsQuery.data, routinesQuery.data ?? []);
+  return (
+    <section className={styles.content} aria-label={t.listLabel}>
+      {routinesQuery.isError && <Alert variant="info">{t.routinesLoadError}</Alert>}
+      {isPhone ? <AssignmentCardList assignments={rows} /> : <AssignmentTable assignments={rows} />}
+    </section>
+  );
+}
+
+/**
+ * Confirmation after assigning.
+ *
+ * @remarks
+ * The backend only lists assignments that already started, so a future start
+ * date gets its own message: otherwise the new row would seem to be missing.
+ *
+ * @param input - Request that was saved.
+ */
+function createdMessage(input: AssignmentInput): string {
+  return input.startDate > todayIsoDate()
+    ? t.createdScheduled(formatDate(input.startDate))
+    : t.created;
+}
+
+/**
+ * Administrator screen to assign routines to clients (RF-28, E8-03).
+ *
+ * @remarks
+ * The backend only lists assignments per client, so the screen works around
+ * one client at a time, like the enrollment screen: the first client is
+ * selected on arrival and the picker changes it. Assigning refreshes the list
+ * through the hooks' cache invalidation.
+ */
+export function RoutineAssignmentView() {
+  const optionsQuery = useAssignmentOptions();
+  const [chosenClientId, setChosenClientId] = useState<string>();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string>();
+
+  const clients = optionsQuery.data?.clients ?? [];
+  const client = clients.find((option) => option.id === chosenClientId) ?? clients[0];
+
+  /** Shows another client's assignments and clears the previous confirmation. */
+  function changeClient(clientId: string) {
+    setSuccessMessage(undefined);
+    setChosenClientId(clientId);
+  }
+
+  /** Opens the dialog and clears the previous confirmation. */
+  function openDialog() {
+    setSuccessMessage(undefined);
+    setIsDialogOpen(true);
+  }
+
+  /** Closes the dialog and confirms the assignment. */
+  function handleSaved(input: AssignmentInput) {
+    setIsDialogOpen(false);
+    setSuccessMessage(createdMessage(input));
+  }
+
+  /** Chooses what the client area shows: error, loading, no clients, or card and list. */
+  function renderClientArea() {
+    if (optionsQuery.isError) {
+      return (
+        <ErrorState
+          title={t.clientsErrorTitle}
+          onRetry={() => void optionsQuery.refetch()}
+          isRetrying={optionsQuery.isFetching}
+        />
+      );
+    }
+    if (optionsQuery.data === undefined) return <LoadingState message={t.clientsLoading} />;
+    if (client === undefined) {
+      return <EmptyState title={t.noClientsTitle} description={t.noClientsDescription} />;
+    }
+    return (
+      <>
+        <ClientCard
+          clients={clients}
+          client={client}
+          onChange={changeClient}
+          onAssign={openDialog}
+        />
+        {successMessage !== undefined && (
+          <Alert variant="success" onDismiss={() => setSuccessMessage(undefined)}>
+            {successMessage}
+          </Alert>
+        )}
+        <ClientAssignments clientId={client.id} />
+        <AssignRoutineDialog
+          isOpen={isDialogOpen}
+          client={client}
+          onClose={() => setIsDialogOpen(false)}
+          onSaved={handleSaved}
+        />
+      </>
+    );
+  }
+
+  return (
+    <main className={styles.page}>
+      <header>
+        <p className={styles.eyebrow}>{messages.common.adminEyebrow}</p>
+        <h1 className={styles.title}>{t.title}</h1>
+        <p className={styles.subtitle}>{t.subtitle}</p>
+      </header>
+
+      {renderClientArea()}
+    </main>
+  );
+}

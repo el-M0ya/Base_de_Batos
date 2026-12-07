@@ -4,13 +4,14 @@ import { AdjustmentStatusBadge } from './AdjustmentStatusBadge';
 
 describe('AdjustmentStatusBadge', () => {
   it.each([
-    ['PENDING', 'Pendiente', 'pending'],
-    ['IN_PROGRESS', 'En curso', 'inProgress'],
-    ['RESOLVED', 'Resuelta', 'resolved'],
-    ['CANCELLED', 'Cancelada', 'cancelled'],
-  ] as const)('writes %s as «%s» with its color', (status, label, className) => {
-    renderWithProviders(<AdjustmentStatusBadge status={status} />);
+    ['PENDING', 'Pendiente', 'warning'],
+    ['IN_PROGRESS', 'En curso', 'info'],
+    ['RESOLVED', 'Resuelta', 'success'],
+    ['CANCELLED', 'Cancelada', 'neutral'],
+  ] as const)('writes %s as «%s» with the %s tone', (status, label, tone) => {
+    const { container } = renderWithProviders(<AdjustmentStatusBadge status={status} />);
 
-    expect(screen.getByText(label)).toHaveClass('badge', className);
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(container.querySelector('.square')).toHaveClass(tone);
   });
 });

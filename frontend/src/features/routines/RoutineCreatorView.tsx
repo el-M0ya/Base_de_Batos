@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useAuth } from '../../shared/auth/useAuth';
 import { Alert } from '../../shared/components/Alert';
 import { Button } from '../../shared/components/Button';
+import { RoutineStatusBadge } from '../../shared/components/RoutineStatusBadge';
 import { messages } from '../../shared/i18n/messages';
 import type { RoutineSummary } from '../../shared/types/routine';
-import { ROUTINE_STATUS_LABEL } from '../../shared/types/routine';
 import { useResubmitRoutine } from '../routines-review/useRoutineReview';
 import styles from './RoutineCreatorView.module.css';
 
@@ -90,17 +90,7 @@ export function RoutineCreatorView({ routines, loading, error }: RoutineCreatorV
               <td>Rutina #{routine.id}</td>
               <td>{routine.creationDate}</td>
               <td>
-                <span
-                  className={
-                    routine.status === 'REJECTED'
-                      ? styles.badgeRejected
-                      : routine.status === 'PENDING_REVIEW'
-                        ? styles.badgePending
-                        : styles.badgeApproved
-                  }
-                >
-                  {ROUTINE_STATUS_LABEL[routine.status]}
-                </span>
+                <RoutineStatusBadge status={routine.status} />
               </td>
               <td className={styles.actionsTd}>
                 {routine.status === 'REJECTED' && selectedForResubmit === null && (

@@ -22,6 +22,9 @@ export const messages = {
   modal: {
     close: 'Cerrar',
   },
+  clientPicker: {
+    label: 'Cliente',
+  },
   states: {
     loading: 'Cargando…',
     errorTitle: 'No se pudieron cargar los datos',
@@ -366,6 +369,7 @@ export const messages = {
     generateRoutine: 'Generar rutina',
     authorizations: 'Autorizaciones',
     enrollments: 'Inscripciones',
+    routineAssignment: 'Asignación de rutinas',
     logout: 'Cerrar sesión',
   },
   comingSoon: {
@@ -913,7 +917,6 @@ export const messages = {
       subtitle:
         'Consulta los programas en los que está inscrito cada cliente y registra nuevas inscripciones.',
       createButton: 'Inscribir en programa',
-      clientLabel: 'Cliente',
       clientsLoading: 'Cargando clientes…',
       clientsErrorTitle: 'No se pudieron cargar los clientes',
       noClientsTitle: 'Aún no hay clientes activos',
@@ -1047,6 +1050,108 @@ export const messages = {
       invalidParameters:
         'Revisa los parámetros: las proporciones deben sumar 100 % y el total de ejercicios debe ser mayor que 0.',
       generateFailed: 'No se pudo generar la rutina. Inténtalo de nuevo.',
+    },
+  },
+  // Admin screen to assign routines to clients (RF-28); texts from frontend_models/routine-assignment.
+  routineAssignment: {
+    title: 'Asignaciones',
+    subtitle: 'Asigna rutinas a los clientes y consulta sus asignaciones vigentes.',
+    clientsLoading: 'Cargando clientes…',
+    clientsErrorTitle: 'No se pudieron cargar los clientes',
+    noClientsTitle: 'Aún no hay clientes activos',
+    noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder asignarle rutinas.',
+    // Enrolled programs inside the client card.
+    programs: {
+      label: 'Programas inscritos',
+      loading: 'Cargando programas…',
+      loadError: 'No se pudieron cargar los programas del cliente.',
+      none: 'Este cliente no está inscrito en ningún programa.',
+    },
+    listLabel: 'Asignaciones del cliente',
+    tableLabel: 'Tabla de asignaciones',
+    heading: (count: number) => `Asignaciones vigentes (${count})`,
+    loading: 'Cargando asignaciones…',
+    loadErrorTitle: 'No se pudieron cargar las asignaciones',
+    loadErrorDescription:
+      'Ocurrió un problema de conexión al consultar las asignaciones del cliente. Intenta nuevamente.',
+    emptyTitle: 'Este cliente no tiene asignaciones vigentes.',
+    emptyDescription: 'Asígnale su primera rutina con «Asignar rutina».',
+    routinesLoadError:
+      'No se pudieron cargar las rutinas, así que no se muestran su programa ni su estado.',
+    routineLabel: (id: string) => `Rutina #${id}`,
+    columns: {
+      routine: 'Rutina',
+      program: 'Programa',
+      status: 'Estado de la rutina',
+      validity: 'Vigencia',
+    },
+    // Vigencia column and cards; the dates arrive already formatted.
+    validity: {
+      range: (start: string, end: string) => `${start} – ${end}`,
+      openEnded: (start: string) => `Desde ${start}`,
+    },
+    // Phone layout (frontend_models/routine-assignment mobile_view): one card per assignment.
+    cards: {
+      listLabel: 'Lista de asignaciones',
+    },
+    assignButton: 'Asignar rutina',
+    created: 'Rutina asignada correctamente.',
+    // The backend only lists assignments that already started.
+    createdScheduled: (date: string) =>
+      `Rutina asignada. Empieza el ${date}, así que aparecerá en la lista a partir de ese día.`,
+    form: {
+      title: 'Asignar rutina',
+      clientLabel: 'Cliente',
+      programLabel: 'Programa',
+      allPrograms: 'Todos los programas',
+      routineLabel: 'Rutina',
+      routinePlaceholder: 'Selecciona una rutina',
+      routineOption: (id: string, program: string, date: string) =>
+        `Rutina #${id} · ${program} · ${date}`,
+      routineRequired: 'Elige una rutina.',
+      noRoutinesInProgram: 'No hay rutinas en este programa.',
+      startDateLabel: 'Fecha de asignación',
+      startDateRequired: 'Indica una fecha de asignación válida.',
+      endDateLabel: 'Fecha de fin (opcional)',
+      endDateInvalid: 'Indica una fecha de fin válida o déjala vacía.',
+      endBeforeStart: 'La fecha de fin no puede ser anterior a la fecha de asignación.',
+      submit: 'Asignar',
+      loading: 'Cargando rutinas…',
+      loadError: 'No se pudieron cargar las rutinas. Cierra el diálogo e inténtalo de nuevo.',
+      noRoutines: 'Aún no hay rutinas para asignar.',
+    },
+    // Panel shown once a routine is picked; the status badge sits next to the title.
+    details: {
+      title: 'Detalle de la rutina',
+      program: 'Programa',
+      creator: 'Creada por',
+      creationDate: 'Fecha de creación',
+      exercises: 'Ejercicios',
+      intensity: 'Intensidad',
+      distribution: 'Distribución',
+      intensityLevels: { LOW: 'Baja', MEDIUM: 'Media', HIGH: 'Alta' },
+      types: { strength: 'Fuerza', cardio: 'Cardio', flexibility: 'Flexibilidad' },
+      share: (type: string, percent: string) => `${type} ${percent} %`,
+    },
+    // Enrollment indicator under the panel; neutral wording (no "inscrito/inscrita").
+    enrollment: {
+      enrolled: (program: string) => `Inscripción activa en ${program}.`,
+      notEnrolled: (program: string) =>
+        `Sin inscripción en ${program}: el servidor rechazará esta asignación.`,
+      unknown: 'No se pudo comprobar la inscripción; el servidor la verificará al asignar.',
+    },
+    errors: {
+      notEnrolled:
+        'El cliente no está inscrito en el programa de esta rutina. Inscríbelo en «Inscripciones» antes de asignarla.',
+      duplicate:
+        'Esta rutina ya se asignó a este cliente, aunque esa asignación haya terminado. Elige otra rutina.',
+      routineNotFound: 'La rutina elegida ya no existe. Recarga la página y vuelve a elegir.',
+      clientNotFound: 'Este cliente ya no existe. Recarga la página.',
+      invalidDateRange: 'La fecha de fin no puede ser anterior a la fecha de asignación.',
+      invalidDate: 'Introduce fechas válidas.',
+      invalidAssignment: 'Revisa los datos: comprueba las fechas y la rutina elegida.',
+      forbidden: 'Solo un administrador puede asignar rutinas.',
+      createFailed: 'No se pudo asignar la rutina. Inténtalo de nuevo.',
     },
   },
 } as const;

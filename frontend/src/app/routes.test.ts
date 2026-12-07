@@ -12,6 +12,7 @@ import type { UserRole, UserCapabilities } from '../shared/types/roles';
 import { RoutineListContainer } from '../features/routines/RoutineListContainer';
 import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
 import { RoutineGenerationPage } from '../features/routine-generation/RoutineGenerationPage';
+import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
 
 function sessionWith(
   role: UserRole,
@@ -212,6 +213,23 @@ describe('routine generation route', () => {
       RoutineGenerationPage,
     );
     expect(isMenuEntryVisible(entryFor('/generate-routine'), hasRole, hasCapability)).toBe(
+      expected,
+    );
+  });
+});
+
+describe('routine assignment route (E8-03)', () => {
+  it.each([
+    ['administrator', { can_generate: false, can_validate: false }, true],
+    ['trainer', { can_generate: true, can_validate: true }, false],
+    ['client', { can_generate: false, can_validate: false }, false],
+  ] as const)('%s %o sees the assignment screen: %s', (role, capabilities, expected) => {
+    const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
+    expect(routes.find((route) => route.path === '/routine-assignments')?.element).toBe(
+      RoutineAssignmentPage,
+    );
+    expect(isMenuEntryVisible(entryFor('/routine-assignments'), hasRole, hasCapability)).toBe(
       expected,
     );
   });

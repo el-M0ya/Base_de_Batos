@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isIsoDate, todayIsoDate } from './dates';
+import { isIsoDate, todayIsoDate } from './isoDate';
 
 describe('isIsoDate', () => {
   it.each(['2026-12-04', '2028-02-29'])('accepts the calendar date %s', (value) => {

@@ -1,0 +1,161 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { httpClient } from '../../../shared/api/httpClient';
+import { routineAssignmentApi } from './routineAssignmentApi';
+
+/** `/users` as the backend sends it. */
+const rawUsers = [
+  { id_user: 1, name: 'Admin', email: 'admin@x.demo', role: 'ADMINISTRATOR', active: true },
+  { id_user: 2, name: 'Marcos García', email: 'marcos@x.demo', role: 'TRAINER', active: true },
+  { id_user: 5, name: 'Rodrigo Ramos', email: 'rodrigo@x.demo', role: 'CLIENT', active: true },
+  { id_user: 6, name: 'Elena Valdés', email: 'elena@x.demo', role: 'CLIENT', active: true },
+  { id_user: 7, name: 'Sofía Herrera', email: 'sofia@x.demo', role: 'CLIENT', active: false },
+];
+
+/** `/training-programs` as the backend sends it. */
+const rawPrograms = [
+  { id_workout_program: 10, name: 'Movilidad' },
+  { id_workout_program: 11, name: 'Fuerza' },
+];
+
+/** One routine of the proposed `GET /routines`. */
+function rawRoutine(id: number, creationDate: string) {
+  return {
+    id_routine: id,
+    id_workout_program: 11,
+    id_trainer_creator: 2,
+    creation_date: creationDate,
+    status: 'APPROVED',
+    parameters: {
+      total_exercises: 8,
+      intensity_level: 'MEDIUM',
+      cardio_ratio: '30.00',
+      strength_ratio: '50.00',
+      flexibility_ratio: '20.00',
+      covered_muscle_group_ids: [1, 2],
+    },
+  };
+}
+
+/**
+ * Answers GET requests by path, as the backend would.
+ *
+ * @param extra - Responses for the paths under test.
+ */
+function stubGet(extra: Record<string, unknown>) {
+  const responses: Record<string, unknown> = {
+    '/users': rawUsers,
+    '/training-programs': rawPrograms,
+    ...extra,
+  };
+  return vi.spyOn(httpClient, 'get').mockImplementation((path: string) => {
+    if (!(path in responses)) throw new Error(`Unexpected GET ${path}`);
+    return Promise.resolve(responses[path]);
+  });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('routineAssignmentApi: queries', () => {
+  it('offers only active clients and every program, sorted by name', async () => {
+    stubGet({});
+
+    const options = await routineAssignmentApi.getOptions();
+
+    expect(options.clients).toEqual([
+      { id: '6', name: 'Elena Valdés', email: 'elena@x.demo' },
+      { id: '5', name: 'Rodrigo Ramos', email: 'rodrigo@x.demo' },
+    ]);
+    expect(options.programs).toEqual([
+      { id: '11', name: 'Fuerza' },
+      { id: '10', name: 'Movilidad' },
+    ]);
+  });
+
+  it('maps the proposed routine summaries with names, percentages and newest first', async () => {
+    stubGet({
+      '/routines': [rawRoutine(1001, '2026-11-25'), rawRoutine(1007, '2026-11-29')],
+    });
+
+    const routines = await routineAssignmentApi.listRoutines();
+
+    expect(routines.map((routine) => routine.id)).toEqual(['1007', '1001']);
+    expect(routines[1]).toEqual({
+      id: '1001',
+      programId: '11',
+      programName: 'Fuerza',
+      creatorName: 'Marcos García',
+      creationDate: '2026-11-25',
+      status: 'APPROVED',
+      totalExercises: 8,
+      intensity: 'MEDIUM',
+      distribution: { strength: 50, cardio: 30, flexibility: 20 },
+    });
+  });
+
+  it("names the client's enrolled programs and sorts them", async () => {
+    const get = stubGet({
+      '/enrolments/client/5': [
+        { id_client: 5, id_workout_program: 10, enrollment_date: '2026-09-01' },
+        { id_client: 5, id_workout_program: 11, enrollment_date: '2026-10-01' },
+      ],
+    });
+
+    const programs = await routineAssignmentApi.listClientPrograms('5');
+
+    expect(get).toHaveBeenCalledWith('/enrolments/client/5');
+    expect(programs).toEqual([
+      { id: '11', name: 'Fuerza' },
+      { id: '10', name: 'Movilidad' },
+    ]);
+  });
+
+  it("maps the client's active assignments in the backend's order", async () => {
+    stubGet({
+      '/assignments/client/5': [
+        {
+          id_assignment: 4,
+          id_routine: 1007,
+          id_client: 5,
+          assignment_date: '2026-12-01',
+          end_date: null,
+        },
+        {
+          id_assignment: 2,
+          id_routine: 1001,
+          id_client: 5,
+          assignment_date: '2026-11-25',
+          end_date: '2027-01-31',
+        },
+      ],
+    });
+
+    const assignments = await routineAssignmentApi.listClientAssignments('5');
+
+    expect(assignments).toEqual([
+      { id: '4', routineId: '1007', startDate: '2026-12-01', endDate: null },
+      { id: '2', routineId: '1001', startDate: '2026-11-25', endDate: '2027-01-31' },
+    ]);
+  });
+});
+
+describe('routineAssignmentApi: mutations', () => {
+  it('posts the assignment with numeric ids and both dates', async () => {
+    const post = vi.spyOn(httpClient, 'post').mockResolvedValue({});
+
+    await routineAssignmentApi.createAssignment({
+      clientId: '5',
+      routineId: '1001',
+      startDate: '2026-12-07',
+      endDate: null,
+    });
+
+    expect(post).toHaveBeenCalledWith('/assignments', {
+      id_routine: 1001,
+      id_client: 5,
+      assignment_date: '2026-12-07',
+      end_date: null,
+    });
+  });
+});

@@ -77,6 +77,23 @@
   gap: var(--space-3);
 }
 
+/* Phones: a long form fills the screen like a sheet (routine assignment mobile prototype). */
+@media (max-width: 39.99rem) {
+  .fullScreenOnPhone {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  .fullScreenOnPhone .panel {
+    padding: var(--space-4);
+  }
+}
+
 @keyframes appear {
   from {
     opacity: 0;

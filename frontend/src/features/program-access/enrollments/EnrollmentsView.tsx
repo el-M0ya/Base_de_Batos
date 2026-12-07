@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Alert } from '../../../shared/components/Alert';
 import { Button } from '../../../shared/components/Button';
+import { ClientPicker } from '../../../shared/components/ClientPicker';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { LoadingState } from '../../../shared/components/LoadingState';
@@ -9,7 +10,6 @@ import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../../shared/hooks/useMedia
 import { messages } from '../../../shared/i18n/messages';
 import { useClientEnrollments, useProgramAccessOptions } from '../api/useProgramAccess';
 import styles from '../components/ProgramAccessView.module.css';
-import { ClientPicker } from './ClientPicker';
 import { EnrollmentCardList } from './EnrollmentCardList';
 import { EnrollmentDialog } from './EnrollmentDialog';
 import { EnrollmentTable } from './EnrollmentTable';

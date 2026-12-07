@@ -1,0 +1,41 @@
+/* Client card (frontend_models/enrollments): violet-tinted so the current client stands out. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 32rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-info-bg);
+}
+
+/* With an action or extra content the card spans the page (routine assignment prototype). */
+.wide {
+  max-width: none;
+}
+
+/* Select and action side by side, aligned on the field's bottom edge. */
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  max-width: 32rem;
+}
+
+/* Phones: the action goes full width below the select (mobile prototype). */
+@media (max-width: 39.99rem) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .field {
+    max-width: none;
+  }
+}
