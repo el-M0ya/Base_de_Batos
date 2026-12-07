@@ -1,4 +1,5 @@
 import { DataTable } from '../../shared/components/DataTable/DataTable';
+import { actionsColumn } from '../../shared/components/DataTable/actionsColumn';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { messages } from '../../shared/i18n/messages';
 import type { Site } from './types';
@@ -35,16 +36,10 @@ export function SiteTable({ data, isLoading = false, onEdit, onDelete }: SiteTab
           ? messages.common.emptyValue
           : new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(new Date(String(value))),
     },
+    actionsColumn({ onEdit, onDelete }),
   ];
 
   return (
-    <DataTable
-      columns={columns}
-      data={[...data]}
-      loading={isLoading}
-      onEdit={onEdit}
-      onDelete={onDelete}
-      ariaLabel={t.tableLabel}
-    />
+    <DataTable columns={columns} data={[...data]} loading={isLoading} ariaLabel={t.tableLabel} />
   );
 }

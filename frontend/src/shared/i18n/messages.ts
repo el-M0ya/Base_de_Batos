@@ -41,6 +41,8 @@ export const messages = {
     requestFailed: 'La solicitud al servidor falló.',
     emptyValue: '—',
     nameRequired: 'El nombre es obligatorio.',
+    // Accessible name of a row's "⋯" menu (RowActions).
+    rowActions: (name: string) => `Acciones de ${name}`,
     // Table column headers shared by several tables.
     columns: {
       name: 'Nombre',
