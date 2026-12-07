@@ -36,7 +36,7 @@ export function routineGenerationErrorMessage(error: unknown): string {
 
   const missingType = missingExerciseType(error);
   if (missingType !== undefined) {
-    return t.errors.notEnoughExercises(t.exerciseTypes[missingType].toLocaleLowerCase('es'));
+    return t.errors.notEnoughExercises(messages.exerciseTypes[missingType].toLocaleLowerCase('es'));
   }
 
   if (error.code === CODES.permissionDenied || error.status === 403) return t.errors.forbidden;

@@ -1,11 +1,22 @@
 import { DataTable } from '../../shared/components/DataTable/DataTable';
-import type { SortDirection } from '../../shared/components/DataTable/columns';
+import type { ColumnDef, SortDirection } from '../../shared/components/DataTable/columns';
+import { ExerciseTypeLabel } from '../../shared/components/ExerciseTypeLabel';
 import { useAuth } from '../../shared/auth/useAuth';
 import { messages } from '../../shared/i18n/messages';
 import { exerciseColumns } from './exerciseColumns';
 import type { Exercise } from './types';
 
 const t = messages.exercises;
+
+/**
+ * Columns on screen: the shared ones, with the type drawn as a colored dot
+ * and its name. The PDF export keeps the plain name from `exerciseColumns`.
+ */
+const screenColumns: ColumnDef<Exercise>[] = exerciseColumns.map((column) =>
+  column.accessor === 'exerciseType'
+    ? { ...column, render: (exercise) => <ExerciseTypeLabel type={exercise.exerciseType} /> }
+    : column,
+);
 
 /** Props for the exercise catalog table. */
 export interface ExerciseTableProps {
@@ -35,7 +46,7 @@ export function ExerciseTable({
 
   return (
     <DataTable
-      columns={exerciseColumns}
+      columns={screenColumns}
       data={exercises}
       loading={loading}
       onSortChange={onSortChange}

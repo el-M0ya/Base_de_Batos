@@ -25,6 +25,12 @@ export const messages = {
   clientPicker: {
     label: 'Cliente',
   },
+  // Exercise types (backend `ExerciseType`), shared by Ejercicios and Generar rutina.
+  exerciseTypes: {
+    fuerza: 'Fuerza',
+    cardio: 'Cardio',
+    flexibilidad: 'Flexibilidad',
+  },
   states: {
     loading: 'Cargando…',
     errorTitle: 'No se pudieron cargar los datos',
@@ -1037,11 +1043,6 @@ export const messages = {
       programRequired: 'Elige un programa.',
       totalExercisesInvalid: (min: number, max: number) =>
         `Introduce un número entero entre ${min} y ${max}.`,
-    },
-    exerciseTypes: {
-      fuerza: 'Fuerza',
-      cardio: 'Cardio',
-      flexibilidad: 'Flexibilidad',
     },
     errors: {
       forbidden: 'No tienes autorización para generar rutinas en este programa.',

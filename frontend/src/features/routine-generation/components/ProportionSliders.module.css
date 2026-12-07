@@ -36,15 +36,15 @@
 
 /* One color per exercise type, shared by its dot, value, slider and bar segment. */
 .fuerza {
-  --type-color: var(--color-primary);
+  --type-color: var(--color-exercise-fuerza);
 }
 
 .cardio {
-  --type-color: var(--color-link);
+  --type-color: var(--color-exercise-cardio);
 }
 
 .flexibilidad {
-  --type-color: var(--color-success);
+  --type-color: var(--color-exercise-flexibilidad);
 }
 
 .slider {
