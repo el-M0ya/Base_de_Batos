@@ -1,9 +1,14 @@
+/* Page layout, same as the Sedes and Ejercicios screens. */
 .view {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   min-width: 0;
   width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: var(--space-6);
+  color: var(--color-text);
 }
 
 .header {
@@ -12,13 +17,25 @@
   gap: var(--space-4);
 }
 
-.header h1 {
-  margin-bottom: var(--space-2);
+/* Purple "ENTRENAMIENTO" above the title. */
+.eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary-hover);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-3xl);
 }
 
-.header p {
+.subtitle {
   max-width: 42rem;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
 }
 
@@ -74,7 +91,11 @@
 }
 
 @media (max-width: 40rem) {
-  .header h1 {
+  .view {
+    padding: var(--space-4);
+  }
+
+  .title {
     font-size: var(--text-2xl);
   }
 

@@ -40,6 +40,7 @@ describe('RoutineListView', () => {
     renderView();
 
     expect(screen.getByRole('heading', { name: 'Rutinas' })).toBeInTheDocument();
+    expect(screen.getByText('Entrenamiento')).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Tabla de rutinas' })).toBeInTheDocument();
     expect(screen.getByText('31')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();

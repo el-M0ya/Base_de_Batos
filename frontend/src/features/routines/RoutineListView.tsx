@@ -103,8 +103,11 @@ export function RoutineListView({
     <section className={styles.view} aria-labelledby="routine-list-title">
       <header className={styles.header}>
         <div>
-          <h1 id="routine-list-title">{t.title}</h1>
-          <p>{t.subtitle}</p>
+          <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
+          <h1 id="routine-list-title" className={styles.title}>
+            {t.title}
+          </h1>
+          <p className={styles.subtitle}>{t.subtitle}</p>
         </div>
 
         {hasMultiplePrograms && (
