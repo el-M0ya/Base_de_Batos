@@ -30,7 +30,7 @@ const data: Row[] = [
   { name: '', age: 0, createdAt: '' },
 ];
 
-function renderTable(overrides: Partial<{ data: Row[]; loading: boolean }> = {}) {
+function renderTable(overrides: Partial<{ data: Row[]; loading: boolean; caption: string }> = {}) {
   const props = {
     columns,
     data,
@@ -76,6 +76,16 @@ describe('DataTable - renderizado', () => {
     renderTable({ data: [] });
 
     expect(screen.queryByText('Zoe')).not.toBeInTheDocument();
+  });
+
+  it('shows the row count as the default caption, or the given caption', () => {
+    const { unmount } = renderTable();
+    expect(screen.getByText('Datos (4)')).toBeInTheDocument();
+    unmount();
+
+    renderTable({ caption: 'Asignaciones vigentes (4)' });
+    expect(screen.getByText('Asignaciones vigentes (4)')).toBeInTheDocument();
+    expect(screen.queryByText('Datos (4)')).not.toBeInTheDocument();
   });
 });
 

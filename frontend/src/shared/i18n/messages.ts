@@ -1053,6 +1053,46 @@ export const messages = {
   },
   // Admin screen to assign routines to clients (RF-28); texts from frontend_models/routine-assignment.
   routineAssignment: {
+    title: 'Asignaciones',
+    subtitle: 'Asigna rutinas a los clientes y consulta sus asignaciones vigentes.',
+    clientsLoading: 'Cargando clientes…',
+    clientsErrorTitle: 'No se pudieron cargar los clientes',
+    noClientsTitle: 'Aún no hay clientes activos',
+    noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder asignarle rutinas.',
+    // Enrolled programs inside the client card.
+    programs: {
+      label: 'Programas inscritos',
+      loading: 'Cargando programas…',
+      loadError: 'No se pudieron cargar los programas del cliente.',
+      none: 'Este cliente no está inscrito en ningún programa.',
+    },
+    listLabel: 'Asignaciones del cliente',
+    tableLabel: 'Tabla de asignaciones',
+    heading: (count: number) => `Asignaciones vigentes (${count})`,
+    loading: 'Cargando asignaciones…',
+    loadErrorTitle: 'No se pudieron cargar las asignaciones',
+    loadErrorDescription:
+      'Ocurrió un problema de conexión al consultar las asignaciones del cliente. Intenta nuevamente.',
+    emptyTitle: 'Este cliente no tiene asignaciones vigentes.',
+    emptyDescription: 'Asígnale su primera rutina con «Asignar rutina».',
+    routinesLoadError:
+      'No se pudieron cargar las rutinas, así que no se muestran su programa ni su estado.',
+    routineLabel: (id: string) => `Rutina #${id}`,
+    columns: {
+      routine: 'Rutina',
+      program: 'Programa',
+      status: 'Estado de la rutina',
+      validity: 'Vigencia',
+    },
+    // Vigencia column and cards; the dates arrive already formatted.
+    validity: {
+      range: (start: string, end: string) => `${start} – ${end}`,
+      openEnded: (start: string) => `Desde ${start}`,
+    },
+    // Phone layout (frontend_models/routine-assignment mobile_view): one card per assignment.
+    cards: {
+      listLabel: 'Lista de asignaciones',
+    },
     errors: {
       notEnrolled:
         'El cliente no está inscrito en el programa de esta rutina. Inscríbelo en «Inscripciones» antes de asignarla.',
