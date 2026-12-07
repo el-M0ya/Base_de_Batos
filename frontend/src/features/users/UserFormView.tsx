@@ -11,7 +11,9 @@ import type { UserRole, UserFormFieldErrors } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
 import { TextField } from '../../shared/components/TextField';
 import { SelectField } from '../../shared/components/SelectField';
+import { Alert } from '../../shared/components/Alert';
 import { Button } from '../../shared/components/Button';
+import styles from './UserFormView.module.css';
 
 /**
  * Props de `UserFormView`.
@@ -64,6 +66,11 @@ const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
 
 /**
  * Vista del formulario de usuario.
+ *
+ * @remarks
+ * Se muestra dentro de un `Modal`, que ya lleva el título ("Nueva cuenta"),
+ * así que el formulario no repite el encabezado. Botones a la derecha, como
+ * en el formulario de sedes: Cancelar y luego la acción principal.
  */
 export function UserFormView({
   creating,
@@ -86,18 +93,11 @@ export function UserFormView({
   onCancel,
 }: UserFormViewProps) {
   return (
-    <section className="user-form">
-      <h1 className="user-form__title">
-        {creating ? messages.users.form.createTitle : messages.users.form.editTitle}
-      </h1>
-
-      {backendError && (
-        <div className="user-form__backend-error" role="alert">
-          {backendError}
-        </div>
-      )}
+    <>
+      {backendError && <Alert>{backendError}</Alert>}
 
       <form
+        className={styles.form}
         onSubmit={(event: React.FormEvent) => {
           event.preventDefault();
           void onSubmit();
@@ -163,15 +163,15 @@ export function UserFormView({
           </>
         )}
 
-        <div className="user-form__actions">
-          <Button variant="primary" type="submit" disabled={submitting}>
-            {creating ? messages.users.form.createButton : messages.common.saveChanges}
-          </Button>
+        <div className={styles.actions}>
           <Button variant="secondary" type="button" onClick={onCancel}>
             {messages.common.cancel}
           </Button>
+          <Button variant="primary" type="submit" disabled={submitting}>
+            {creating ? messages.users.form.createButton : messages.common.saveChanges}
+          </Button>
         </div>
       </form>
-    </section>
+    </>
   );
 }

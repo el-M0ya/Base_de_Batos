@@ -12,6 +12,7 @@ const users: UserAccount[] = [
 function renderView(props: Partial<UsersViewProps> = {}) {
   const onEdit = vi.fn();
   const onDeactivate = vi.fn();
+  const onCreate = vi.fn();
   const result = renderWithProviders(
     <UsersView
       users={users}
@@ -20,11 +21,24 @@ function renderView(props: Partial<UsersViewProps> = {}) {
       onReload={vi.fn()}
       onEdit={onEdit}
       onDeactivate={onDeactivate}
+      onCreate={onCreate}
       {...props}
     />,
   );
-  return { onEdit, onDeactivate, ...result };
+  return { onEdit, onDeactivate, onCreate, ...result };
 }
+
+describe('UsersView: header', () => {
+  it('shows the admin header and opens the create form from "Crear cuenta"', async () => {
+    const { user, onCreate } = renderView();
+
+    expect(screen.getByText('Administración')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Usuarios' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    expect(onCreate).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('UsersView: row actions', () => {
   it('lists each account once, with its actions inside the table', () => {

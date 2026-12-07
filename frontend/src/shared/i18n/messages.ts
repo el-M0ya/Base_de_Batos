@@ -385,7 +385,8 @@ export const messages = {
     backHome: 'Volver a inicio',
   },
   users: {
-    title: 'Administración de usuarios',
+    title: 'Usuarios',
+    subtitle: 'Crea cuentas y gestiona el acceso de administradores, entrenadores y clientes.',
     table: {
       email: 'Correo',
       role: 'Rol',
@@ -419,7 +420,6 @@ export const messages = {
     },
     form: {
       createTitle: 'Nueva cuenta',
-      editTitle: 'Editar cuenta',
       createHint: 'Completa los datos para registrar una cuenta nueva.',
       emailLabel: 'Correo electrónico',
       emailPlaceholder: 'correo@ejemplo.com',

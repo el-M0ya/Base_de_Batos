@@ -22,9 +22,12 @@ import { messages } from '../../shared/i18n/messages';
  */
 export function UserFormContainer({
   onCancel,
+  onCreated,
 }: {
   /** Manejador para cerrar el formulario. */
   onCancel: () => void;
+  /** Called once the account exists, so the list can refresh. */
+  onCreated: () => void;
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [values, setValues] = useState<CreateUserInput>({
@@ -73,7 +76,7 @@ export function UserFormContainer({
           password: '',
           role: 'client',
         } as CreateUserInput);
-        onCancel();
+        onCreated();
       }
     } catch {
       setBackendError(messages.users.errors.createFailed);

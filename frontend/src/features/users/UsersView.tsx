@@ -7,12 +7,15 @@
  * con Editar y Desactivar. El contenedor (`UsersContainer`) provee los datos y
  * manejadores.
  */
-import { Pencil, UserX } from 'lucide-react';
+import { Pencil, Plus, UserX } from 'lucide-react';
 import type { UserAccount } from '../../shared/types/users';
 import { ActionsMenu, type ActionsMenuItem } from '../../shared/components/ActionsMenu';
+import { Alert } from '../../shared/components/Alert';
+import { Button } from '../../shared/components/Button';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { DataTable } from '../../shared/components/DataTable/DataTable';
 import { messages } from '../../shared/i18n/messages';
+import styles from './UsersView.module.css';
 
 /**
  * Props de `UsersView`.
@@ -30,6 +33,8 @@ export interface UsersViewProps {
   onDeactivate: (id: number) => void;
   /** Manejador para abrir el formulario de edición. */
   onEdit: (user: UserAccount) => void;
+  /** Opens the create account dialog. */
+  onCreate: () => void;
 }
 
 /**
@@ -98,6 +103,7 @@ export function UsersView({
   onReload,
   onDeactivate,
   onEdit,
+  onCreate,
 }: UsersViewProps) {
   const columns: ColumnDef<UserAccount>[] = [
     {
@@ -129,25 +135,27 @@ export function UsersView({
   ];
 
   return (
-    <section className="users-view">
-      <header className="users-view__header">
-        <h1 className="users-view__title">{messages.users.title}</h1>
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>{messages.common.adminEyebrow}</p>
+          <h1 className={styles.title}>{messages.users.title}</h1>
+          <p className={styles.subtitle}>{messages.users.subtitle}</p>
+        </div>
+        <Button icon={<Plus size={18} aria-hidden="true" />} onClick={onCreate}>
+          {messages.users.createButton}
+        </Button>
       </header>
 
-      {error && (
-        <div className="users-view__error" role="alert">
-          {error}
-          <button type="button" className="users-view__error-dismiss" onClick={onReload}>
-            {messages.alert.dismiss}
-          </button>
-        </div>
-      )}
+      {error && <Alert onDismiss={onReload}>{error}</Alert>}
 
-      <DataTable
-        columns={columns as unknown as ColumnDef<Record<string, unknown>>[]}
-        data={users as unknown as Record<string, unknown>[]}
-        loading={loading}
-      />
-    </section>
+      <section className={styles.content}>
+        <DataTable
+          columns={columns as unknown as ColumnDef<Record<string, unknown>>[]}
+          data={users as unknown as Record<string, unknown>[]}
+          loading={loading}
+        />
+      </section>
+    </main>
   );
 }

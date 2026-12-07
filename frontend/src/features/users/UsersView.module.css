@@ -1,0 +1,52 @@
+/* Page layout and header, same as the Sedes screen (SitesView). */
+.page {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: var(--space-6);
+  color: var(--color-text);
+}
+
+/* Title block on the left, "Crear cuenta" on the right. */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* Purple "ADMINISTRACIÓN" above the title. */
+.eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary-hover);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+}
+
+.subtitle {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+.content {
+  min-width: 0;
+}
+
+@media (max-width: 40rem) {
+  .page {
+    padding: var(--space-4);
+  }
+
+  .header {
+    flex-direction: column;
+  }
+}
