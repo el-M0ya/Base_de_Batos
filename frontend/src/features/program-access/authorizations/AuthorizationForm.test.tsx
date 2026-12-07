@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../shared/api/apiError';
 import { fireEvent, renderWithProviders, screen } from '../../../test/test-utils';
-import { todayIsoDate } from '../api/dates';
+import { todayIsoDate } from '../../../shared/utils/isoDate';
 import type { ProgramAccessOptions, TrainerAuthorization } from '../api/types';
 import { AuthorizationForm } from './AuthorizationForm';
 

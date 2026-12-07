@@ -3,7 +3,7 @@ import { DashboardCard } from '../../../shared/components/DashboardCard';
 import { dashboardCardStatus } from '../../../shared/components/dashboardCardStatus';
 import { messages } from '../../../shared/i18n/messages';
 import { findCoverageGaps } from '../api/coverage';
-import { todayIsoDate } from '../api/dates';
+import { todayIsoDate } from '../../../shared/utils/isoDate';
 import { useAuthorizations, useProgramAccessOptions } from '../api/useProgramAccess';
 import styles from './UncoveredProgramsCard.module.css';
 

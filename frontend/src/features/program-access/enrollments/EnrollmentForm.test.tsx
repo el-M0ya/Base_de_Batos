@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, renderWithProviders, screen } from '../../../test/test-utils';
-import { todayIsoDate } from '../api/dates';
+import { todayIsoDate } from '../../../shared/utils/isoDate';
 import { EnrollmentForm } from './EnrollmentForm';
 
 const client = { id: '5', name: 'Rodrigo Ramos', email: 'rodrigo@x.demo' };

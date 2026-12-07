@@ -22,6 +22,9 @@ export const messages = {
   modal: {
     close: 'Cerrar',
   },
+  clientPicker: {
+    label: 'Cliente',
+  },
   states: {
     loading: 'Cargando…',
     errorTitle: 'No se pudieron cargar los datos',
@@ -913,7 +916,6 @@ export const messages = {
       subtitle:
         'Consulta los programas en los que está inscrito cada cliente y registra nuevas inscripciones.',
       createButton: 'Inscribir en programa',
-      clientLabel: 'Cliente',
       clientsLoading: 'Cargando clientes…',
       clientsErrorTitle: 'No se pudieron cargar los clientes',
       noClientsTitle: 'Aún no hay clientes activos',
