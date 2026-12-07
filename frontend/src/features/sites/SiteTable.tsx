@@ -3,8 +3,16 @@ import { actionsColumn } from '../../shared/components/DataTable/actionsColumn';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { messages } from '../../shared/i18n/messages';
 import type { Site } from './types';
+import styles from './SiteTable.module.css';
 
 const t = messages.sites;
+
+/** Writes a stored date as "15 ene 2026", or "—" when there is none. */
+function dateText(value: string | undefined): string {
+  return value === undefined
+    ? messages.common.emptyValue
+    : new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(new Date(value));
+}
 
 /** Props for the gym-site table. */
 export interface SiteTableProps {
@@ -31,10 +39,8 @@ export function SiteTable({ data, isLoading = false, onEdit, onDelete }: SiteTab
     {
       accessor: 'registrationDate',
       header: t.table.registered,
-      format: (value) =>
-        value === undefined
-          ? messages.common.emptyValue
-          : new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(new Date(String(value))),
+      // Secondary information in subtle gray, like the dates of the other tables.
+      render: (site) => <span className={styles.date}>{dateText(site.registrationDate)}</span>,
     },
     actionsColumn({ onEdit, onDelete }),
   ];

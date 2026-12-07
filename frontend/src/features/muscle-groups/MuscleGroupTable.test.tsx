@@ -23,6 +23,10 @@ describe('MuscleGroupTable', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Pecho')).toBeInTheDocument();
     expect(screen.getByText('Músculos pectorales.')).toBeInTheDocument();
+    const created = new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(
+      new Date('2026-01-01T00:00:00.000Z'),
+    );
+    expect(screen.getByText(created)).toHaveClass('date');
     expect(screen.queryByRole('button', { name: 'Editar registro 1' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Acciones de Pecho' }));
