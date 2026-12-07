@@ -233,6 +233,40 @@ export const messages = {
     card: {
       loadError: 'No se pudo cargar esta información.',
     },
+    pendingReviews: {
+      title: 'Rutinas por revisar',
+      count: (value: number) =>
+        plural(value, { one: 'rutina espera tu revisión', other: 'rutinas esperan tu revisión' }),
+      empty: 'No hay rutinas pendientes de revisión.',
+      link: 'Ir a Revisión de rutinas',
+    },
+    assignedAdjustments: {
+      title: 'Ajustes asignados',
+      count: (value: number) =>
+        plural(value, {
+          one: 'solicitud pendiente de resolver',
+          other: 'solicitudes pendientes de resolver',
+        }),
+      empty: 'No tienes ajustes pendientes.',
+      link: 'Ir a Ajustes asignados',
+    },
+    userTotals: {
+      title: 'Usuarios activos',
+      count: (value: number) => plural(value, { one: 'cuenta activa', other: 'cuentas activas' }),
+      administrators: (value: number) => `Administradores ${value}`,
+      trainers: (value: number) => `Entrenadores ${value}`,
+      clients: (value: number) => `Clientes ${value}`,
+      inactive: (value: number) =>
+        `${value} ${plural(value, { one: 'cuenta desactivada', other: 'cuentas desactivadas' })}`,
+      link: 'Ir a Usuarios',
+    },
+    uncoveredPrograms: {
+      title: 'Programas sin cobertura',
+      noGenerator: 'Sin entrenador que genere',
+      noValidator: 'Sin jefe de sala que valide',
+      empty: 'Todos los programas tienen entrenadores autorizados.',
+      link: 'Ir a Autorizaciones',
+    },
   },
   landing: {
     brand: 'FORJA',

@@ -47,6 +47,19 @@
   font-size: var(--text-md);
 }
 
+/* Two columns from tablet width, as in the staff prototypes; one on phones */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+@media (max-width: 47.99rem) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 39.99rem) {
   .title {
     font-size: var(--text-2xl);

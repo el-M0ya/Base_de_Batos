@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
 import { Dumbbell, ShieldUser, User } from 'lucide-react';
+import { AssignedAdjustmentsCard } from '../features/adjustments/trainer/AssignedAdjustmentsCard';
+import { UncoveredProgramsCard } from '../features/program-access/dashboard/UncoveredProgramsCard';
+import { PendingReviewsCard } from '../features/routines-review/PendingReviewsCard';
+import { UserTotalsCard } from '../features/users/UserTotalsCard';
 import { useAuth } from '../shared/auth/useAuth';
 import { messages } from '../shared/i18n/messages';
 import type { AuthenticatedUser } from '../shared/types/roles';
@@ -28,12 +32,40 @@ function roleChip(user: AuthenticatedUser): { label: string; icon: ReactNode } {
 }
 
 /**
+ * Cards of what is pending for the user's role. Each card belongs to its
+ * feature and loads its own data; this page only decides which ones to show.
+ *
+ * @param user - Authenticated user.
+ */
+function roleCards(user: AuthenticatedUser): ReactNode {
+  switch (user.role) {
+    case 'administrator':
+      return (
+        <>
+          <UserTotalsCard />
+          <UncoveredProgramsCard />
+        </>
+      );
+    case 'trainer':
+      return (
+        <>
+          {user.capabilities.can_validate && <PendingReviewsCard />}
+          <AssignedAdjustmentsCard trainerId={user.id} />
+        </>
+      );
+    case 'client':
+      return null;
+  }
+}
+
+/**
  * Home page of an authenticated user (`/`), from frontend_models/dashboard.
  *
  * @remarks
- * Shows a greeting with the user's role. The cards with what is pending for
- * that role are added below the greeting. The router only renders this page
- * with a session, so `user` is never `null` here.
+ * Shows a greeting with the user's role and, below it, the cards with what is
+ * pending for that role (`roleCards`). The page lives in `app/` because it puts
+ * together pieces of several features, like `routes.tsx`. The router only
+ * renders it with a session, so `user` is never `null` here.
  */
 export function DashboardView() {
   const { user } = useAuth();
@@ -51,6 +83,7 @@ export function DashboardView() {
         </span>
         <p className={styles.subtitle}>{t.subtitle}</p>
       </header>
+      <section className={styles.cards}>{roleCards(user)}</section>
     </div>
   );
 }
