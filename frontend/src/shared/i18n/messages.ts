@@ -221,8 +221,18 @@ export const messages = {
     setsValue: (value: number) => `${value} ${plural(value, { one: 'serie', other: 'series' })}`,
   },
   dashboard: {
-    title: 'Inicio',
-    welcome: 'Bienvenido al sistema de generación automática de planes de entrenamiento.',
+    greeting: (email: string) => `Hola, ${email}`,
+    subtitle: 'Esto es lo que tienes pendiente hoy.',
+    // A trainer with `can_validate` is shown as room chief ("Jefe de sala").
+    roles: {
+      administrator: 'Administrador',
+      trainer: 'Entrenador',
+      roomChief: 'Jefe de sala',
+      client: 'Cliente',
+    },
+    card: {
+      loadError: 'No se pudo cargar esta información.',
+    },
   },
   landing: {
     brand: 'FORJA',
