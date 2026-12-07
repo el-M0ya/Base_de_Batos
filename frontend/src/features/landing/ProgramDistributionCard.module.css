@@ -1,0 +1,75 @@
+/*
+ * Floating "Distribución del programa" card, from frontend_models/main page.
+ * Each segment class sets `--segment-color`; the bar uses it as background
+ * and the legend percentage as text color.
+ */
+
+.card {
+  position: absolute;
+  bottom: calc(-1 * var(--space-4));
+  left: calc(-1 * var(--space-4));
+  z-index: 1;
+  max-width: 17rem;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: rgb(19 14 31 / 90%); /* --color-surface at 90% */
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.625rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.bars {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--segment-color);
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.percent {
+  color: var(--segment-color);
+  font-weight: var(--weight-bold);
+}
+
+.strength {
+  --segment-color: var(--color-primary);
+}
+
+.cardio {
+  --segment-color: var(--color-success);
+}
+
+.flexibility {
+  --segment-color: var(--color-text);
+}
+
+@media (max-width: 39.99rem) {
+  .card {
+    left: 0;
+  }
+}
