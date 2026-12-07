@@ -224,6 +224,36 @@ export const messages = {
     title: 'Inicio',
     welcome: 'Bienvenido al sistema de generación automática de planes de entrenamiento.',
   },
+  landing: {
+    brand: 'FORJA',
+    signIn: 'Iniciar sesión',
+    // The title is split so the middle word can be highlighted.
+    titleStart: 'Tu rutina, ',
+    titleHighlight: 'forjada',
+    titleEnd: ' con precisión.',
+    subtitle:
+      'Rutinas generadas automáticamente según tu programa, revisadas por nuestros jefes de sala y adaptadas a tu progreso, sesión a sesión.',
+    carousel: {
+      label: 'Imágenes de entrenamiento',
+      pullUp: 'Atleta haciendo dominadas en la barra',
+      kettlebell: 'Atleta entrenando con una pesa rusa',
+      deadlift: 'Atleta levantando una barra en peso muerto',
+      goTo: (position: number, total: number) => `Ver imagen ${position} de ${total}`,
+    },
+    distribution: {
+      title: 'Distribución del programa',
+      strength: 'Fuerza',
+      cardio: 'Cardio',
+      flexibility: 'Flex',
+      percent: (value: number) => `${value}%`,
+    },
+    cta: {
+      title: '¿Listo para tu próxima sesión?',
+      description:
+        'Accede a tu cuenta para consultar la rutina validada de hoy, revisar tus cargas y registrar tu avance.',
+    },
+    footer: '© 2026 FORJA · Proyecto Base de Datos · Universidad de La Habana',
+  },
   login: {
     brand: 'FORJA',
     backToHome: 'Volver a inicio',

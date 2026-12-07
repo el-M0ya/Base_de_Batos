@@ -12,6 +12,7 @@ import { BrowserRouter, HashRouter, Navigate, Routes, Route } from 'react-router
 import { useAuth } from '../shared/auth/useAuth';
 import { AppLayout } from './AppLayout';
 import { LoginPage } from '../features/auth/LoginPage';
+import { LandingPage } from '../features/landing/LandingPage';
 import { routes } from './routes';
 import { RouteGuard } from './RouteGuard';
 import { messages } from '../shared/i18n/messages';
@@ -26,7 +27,8 @@ const useHashRouter = import.meta.env.VITE_API_MODE === 'mock';
  * While the session is being restored (`isLoading`) it shows a loading text.
  * Once ready, it renders one of two route sets, so the application shell
  * (menu and "Cerrar sesión") only exists for an authenticated user:
- * - without a session (`GuestRoutes`), only `/login` is available;
+ * - without a session (`GuestRoutes`), only the public home page (`/`) and
+ *   `/login` are available;
  * - with a session (`AuthenticatedRoutes`), every route renders inside
  *   `AppLayout` and is guarded by role or capability.
  *
@@ -47,12 +49,13 @@ export function AppRouter() {
 }
 
 /**
- * Routes for a visitor without a session: the login page, and a redirect to it
- * from any other path.
+ * Routes for a visitor without a session: the public home page, the login page,
+ * and a redirect to the login from any other path.
  */
 function GuestRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>

@@ -44,7 +44,24 @@ afterEach(() => {
 describe('App', () => {
   // Regression: the shell (menu and "Cerrar sesión") used to render for visitors
   // without a session before the guard sent them to the login page.
-  it('sin sesión lleva al login y no muestra el application shell', async () => {
+  it('sin sesión muestra la página pública de inicio y no el application shell', async () => {
+    const { user } = renderWithProviders(<App />);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tu rutina, forjada con precisión.' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument();
+
+    const [headerSignIn] = screen.getAllByRole('link', { name: 'Iniciar sesión' });
+    if (headerSignIn === undefined) throw new Error('Missing sign-in link');
+    await user.click(headerSignIn);
+
+    expect(await screen.findByRole('heading', { name: 'Inicia sesión' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/login');
+  });
+
+  it('sin sesión una ruta protegida lleva al login', async () => {
+    window.history.pushState({}, '', '/exercises');
     renderWithProviders(<App />);
 
     expect(await screen.findByRole('heading', { name: 'Inicia sesión' })).toBeInTheDocument();
@@ -78,8 +95,9 @@ describe('App', () => {
     expect(window.location.pathname).toBe('/');
   });
 
-  it('al cerrar sesión vuelve al login', async () => {
+  it('al cerrar sesión en una página protegida vuelve al login', async () => {
     signInAsAdmin();
+    window.history.pushState({}, '', '/exercises');
     const { user } = renderWithProviders(<App />);
 
     await user.click(
