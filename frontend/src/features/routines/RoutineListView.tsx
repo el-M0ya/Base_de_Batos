@@ -6,12 +6,9 @@ import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { LoadingState } from '../../shared/components/LoadingState';
+import { RoutineStatusBadge } from '../../shared/components/RoutineStatusBadge';
 import { messages } from '../../shared/i18n/messages';
-import type {
-  AuthorizedRoutineProgram,
-  RoutineStatus,
-  RoutineSummary,
-} from '../../shared/types/routine';
+import type { AuthorizedRoutineProgram, RoutineSummary } from '../../shared/types/routine';
 import styles from './RoutineListView.module.css';
 
 const t = messages.routineList;
@@ -40,10 +37,6 @@ function formatCreationDate(value: string): string {
     month: '2-digit',
     year: 'numeric',
   }).format(date);
-}
-
-function formatStatus(status: RoutineStatus): string {
-  return t.status[status];
 }
 
 /**
@@ -93,7 +86,8 @@ export function RoutineListView({
       {
         accessor: 'status',
         header: t.columns.status,
-        render: (routine) => formatStatus(routine.status),
+        // Same status look as the routine assignment screen.
+        render: (routine) => <RoutineStatusBadge status={routine.status} />,
       },
     ],
     [onOpenDetail],
