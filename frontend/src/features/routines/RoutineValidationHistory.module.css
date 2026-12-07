@@ -35,25 +35,6 @@
   background: #1c1530;
 }
 
-.badge {
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.badgeRejected {
-  background: #93000a;
-  color: #ffdad6;
-}
-
-.badgeApproved {
-  background: #008657;
-  color: #f9fff8;
-}
-
 .none {
   color: #6f6889;
   font-style: italic;
