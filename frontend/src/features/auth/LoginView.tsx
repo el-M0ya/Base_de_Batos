@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Lock, Mail } from 'lucide-react';
 import { Alert } from '../../shared/components/Alert';
 import { Button } from '../../shared/components/Button';
@@ -75,11 +76,10 @@ export function LoginView({
           {t.brand}
           <span className={styles.brandDot} aria-hidden="true" />
         </span>
-        {/* TODO(E3-05): turn into a router link to the landing page. */}
-        <a className={styles.backLink} href="#">
+        <Link className={styles.backLink} to="/">
           <ArrowLeft size={16} aria-hidden="true" />
           {t.backToHome}
-        </a>
+        </Link>
       </header>
 
       <main className={styles.main}>
@@ -147,8 +147,7 @@ export function LoginView({
           </form>
 
           <footer className={styles.cardFooter}>
-            {t.noAccount} {/* TODO(E3-05): router link to the sign-up page. */}
-            <a href="#">{t.createAccount}</a>
+            {t.noAccount} {t.askAdministrator}
           </footer>
         </section>
       </main>

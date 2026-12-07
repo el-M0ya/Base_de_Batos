@@ -1,6 +1,16 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { renderWithProviders, screen, cleanup } from '../../test/test-utils';
 import { LoginPage } from './LoginPage';
+
+/** The page has router links ("Volver a inicio"), so it needs a router around it. */
+function renderLoginPage() {
+  return renderWithProviders(
+    <MemoryRouter>
+      <LoginPage />
+    </MemoryRouter>,
+  );
+}
 
 // The container is tested as a user would use it: typing and clicking.
 describe('LoginPage', () => {
@@ -13,7 +23,7 @@ describe('LoginPage', () => {
   });
 
   it('shows validation errors and does not submit when the fields are empty', async () => {
-    const { user } = renderWithProviders(<LoginPage />);
+    const { user } = renderLoginPage();
 
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
@@ -30,7 +40,7 @@ describe('LoginPage', () => {
   });
 
   it('rejects an email with an invalid format', async () => {
-    const { user } = renderWithProviders(<LoginPage />);
+    const { user } = renderLoginPage();
 
     // Wait for session restore to complete so the button is enabled.
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -45,7 +55,7 @@ describe('LoginPage', () => {
   });
 
   it('shows the credentials error for invalid credentials, and lets the user dismiss it', async () => {
-    const { user } = renderWithProviders(<LoginPage />);
+    const { user } = renderLoginPage();
 
     await new Promise((resolve) => setTimeout(resolve, 100));
 
@@ -62,7 +72,7 @@ describe('LoginPage', () => {
   });
 
   it('accepts valid demo credentials and starts a session', async () => {
-    const { user } = renderWithProviders(<LoginPage />);
+    const { user } = renderLoginPage();
 
     await new Promise((resolve) => setTimeout(resolve, 100));
 
@@ -79,7 +89,7 @@ describe('LoginPage', () => {
   });
 
   it('accepts client demo credentials', async () => {
-    const { user } = renderWithProviders(<LoginPage />);
+    const { user } = renderLoginPage();
 
     await new Promise((resolve) => setTimeout(resolve, 100));
 
@@ -92,7 +102,7 @@ describe('LoginPage', () => {
   });
 
   it('shows a specific message for a deactivated account', async () => {
-    const { user } = renderWithProviders(<LoginPage />);
+    const { user } = renderLoginPage();
 
     await user.type(screen.getByLabelText('Correo electrónico'), 'inactive@forjafit.demo');
     await user.type(screen.getByLabelText('Contraseña'), 'inactive2026');
@@ -107,13 +117,13 @@ describe('LoginPage', () => {
   it('shows the expiry notice once after the session was rejected', () => {
     sessionStorage.setItem('forjafit:sessionExpired', '1');
 
-    renderWithProviders(<LoginPage />);
+    renderLoginPage();
 
     expect(screen.getByText('Tu sesión ha expirado. Inicia sesión de nuevo.')).toBeInTheDocument();
     expect(sessionStorage.getItem('forjafit:sessionExpired')).toBeNull();
 
     cleanup();
-    renderWithProviders(<LoginPage />);
+    renderLoginPage();
 
     expect(
       screen.queryByText('Tu sesión ha expirado. Inicia sesión de nuevo.'),
@@ -121,7 +131,7 @@ describe('LoginPage', () => {
   });
 
   it('accepts administrator demo credentials', async () => {
-    const { user } = renderWithProviders(<LoginPage />);
+    const { user } = renderLoginPage();
 
     await new Promise((resolve) => setTimeout(resolve, 100));
 

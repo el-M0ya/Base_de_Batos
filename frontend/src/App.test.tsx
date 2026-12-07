@@ -69,6 +69,19 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument();
   });
 
+  // Regression: "Volver a inicio" was a `href="#"` placeholder that stayed on the login page.
+  it('desde el login, "Volver a inicio" abre la página pública de inicio', async () => {
+    window.history.pushState({}, '', '/login');
+    const { user } = renderWithProviders(<App />);
+
+    await user.click(await screen.findByRole('link', { name: 'Volver a inicio' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tu rutina, forjada con precisión.' }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
   it('con sesión muestra el application shell y la página de inicio', async () => {
     signInAsAdmin();
 

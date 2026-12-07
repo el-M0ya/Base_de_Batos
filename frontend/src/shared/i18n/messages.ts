@@ -265,7 +265,8 @@ export const messages = {
     forgotPassword: '¿Has olvidado tu contraseña?',
     submit: 'Entrar',
     noAccount: '¿Aún no tienes cuenta?',
-    createAccount: 'Crear cuenta',
+    // Only the administrator creates accounts (RF-03); there is no sign-up page.
+    askAdministrator: 'Pídesela al administrador del gimnasio.',
     errors: {
       emailRequired: 'Introduce tu correo electrónico.',
       emailInvalid: 'El correo no tiene un formato válido.',
