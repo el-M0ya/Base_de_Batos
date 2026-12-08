@@ -25,5 +25,9 @@ class AdjustmentRepository(ABC):
         """Return a client's pending request for a routine, or ``None``."""
 
     @abstractmethod
+    async def find_by_id(self, id_request: int) -> Optional[AdjustmentRequest]:
+        """Return an adjustment request by its identifier, or ``None``."""
+
+    @abstractmethod
     async def save_result(self, result: AdjustmentResult) -> AdjustmentResult:
         """Persist an adjustment result and return it."""

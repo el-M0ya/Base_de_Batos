@@ -1,0 +1,148 @@
+"""Unit tests for AdjustmentRepositorySql using mocked connections."""
+
+from __future__ import annotations
+
+import unittest
+from datetime import date
+
+from app.application.dto.adjustment_dto import CreateAdjustmentRequestInputDTO
+from app.application.dto.actor import ActorDTO
+from app.domain.entities.adjustment_request import AdjustmentRequest, RequestStatus
+from app.domain.entities.adjustment_result import AdjustmentResult
+from app.domain.value_objects.user_role import UserRole
+from app.infrastructure.persistence.repositories.adjustment_repository_sql import (
+    AdjustmentRepositorySql,
+)
+
+
+class FakeCursor:
+    def __init__(self, row) -> None:
+        self._row = row
+
+    async def fetchone(self):
+        return self._row
+
+
+class FakeConnection:
+    def __init__(self, *responses) -> None:
+        self._responses = list(responses)
+        self.calls: list[tuple[str, tuple]] = []
+
+    async def execute(self, sql, params):
+        self.calls.append((sql, params))
+        return FakeCursor(self._responses.pop(0))
+
+
+class FakeTransactionManager:
+    def __init__(self, connection) -> None:
+        self._connection = connection
+
+    def connection(self):
+        return self._connection
+
+
+class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        self.connection = FakeConnection()
+        self.repository = AdjustmentRepositorySql(
+            FakeTransactionManager(self.connection)
+        )
+        self.actor = ActorDTO(id_user=301, role=UserRole.CLIENT)
+
+    def _request_dto(self) -> CreateAdjustmentRequestInputDTO:
+        return CreateAdjustmentRequestInputDTO(
+            actor=self.actor,
+            id_routine=201,
+            id_trainer=401,
+            reason="Ajustar volumen de press",
+            request_date=date(2026, 3, 10),
+        )
+
+    async def test_save_request_persists_and_returns_generated_id(self) -> None:
+        dto = self._request_dto()
+        request = AdjustmentRequest(
+            id_client=dto.actor.id_user,
+            id_routine=dto.id_routine,
+            id_trainer=dto.id_trainer,
+            reason=dto.reason,
+            request_date=dto.request_date,
+        )
+        self.connection._responses.append(
+            {
+                "id_request": 7,
+                "id_client": 301,
+                "id_routine": 201,
+                "id_trainer": 401,
+                "request_date": date(2026, 3, 10),
+                "reason": "Ajustar volumen de press",
+                "status": "PENDING",
+            }
+        )
+
+        saved = await self.repository.save_request(request)
+
+        self.assertEqual(7, saved.id_request)
+        self.assertEqual(301, saved.id_client)
+        self.assertEqual(RequestStatus.PENDING, saved.status)
+        self.assertEqual(1, len(self.connection.calls))
+        self.assertIn("RETURNING", self.connection.calls[0][0])
+
+    async def test_find_pending_for_client_and_routine_returns_none_when_missing(self) -> None:
+        self.connection._responses.append(None)
+
+        found = await self.repository.find_pending_for_client_and_routine(301, 201)
+
+        self.assertIsNone(found)
+        self.assertEqual(1, len(self.connection.calls))
+        self.assertIn("estado = %s", self.connection.calls[0][0])
+        self.assertEqual((301, 201, "PENDING"), self.connection.calls[0][1])
+
+    async def test_find_pending_for_client_and_routine_returns_request_when_exists(self) -> None:
+        self.connection._responses.append(
+            {
+                "id_request": 3,
+                "id_client": 301,
+                "id_routine": 201,
+                "id_trainer": 401,
+                "request_date": date(2026, 3, 10),
+                "reason": "Ajustar volumen de press",
+                "status": "PENDING",
+            }
+        )
+
+        found = await self.repository.find_pending_for_client_and_routine(301, 201)
+
+        self.assertIsNotNone(found)
+        self.assertEqual(3, found.id_request)
+        self.assertEqual(RequestStatus.PENDING, found.status)
+        self.assertEqual("PENDING", self.connection.calls[0][1][2])
+
+    async def test_save_result_persists_and_returns(self) -> None:
+        result = AdjustmentResult(
+            id_request=7,
+            id_trainer_resolver=401,
+            adjustment_description="Press militar en lugar de press banca",
+            response_date=date(2026, 3, 15),
+            id_routine_resulting=202,
+        )
+        self.connection._responses.append(
+            {
+                "id_request": 7,
+                "response_date": date(2026, 3, 15),
+                "adjustment_description": "Press militar en lugar de press banca",
+                "id_routine_resulting": 202,
+                "id_trainer_resolver": 401,
+            }
+        )
+
+        saved = await self.repository.save_result(result)
+
+        self.assertEqual(7, saved.id_request)
+        self.assertEqual(401, saved.id_trainer_resolver)
+        self.assertEqual(202, saved.id_routine_resulting)
+        self.assertEqual(1, len(self.connection.calls))
+        self.assertIn("adjustment_result", self.connection.calls[0][0])
+
+
+if __name__ == "__main__":
+    unittest.main()
