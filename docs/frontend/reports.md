@@ -2,7 +2,7 @@
 
 How the reporting foundation is organized (E3-09, #71), how to connect a real report once its backend query exists, and the known limitations.
 
-**Status:** all six reports (REP-01 to REP-06) are registered and shown as **Próximamente**. Real queries are delivered by the functional reporting epic. PDF export works today and is used by the exercise list.
+**Status:** REP-05 is connected to its real/mock data query and available from the catalog. REP-01 to REP-04 and REP-06 remain **Próximamente** until their detail views are connected. PDF export works today and is used by the exercise list and REP-05.
 
 ## 1. Pieces
 
@@ -11,7 +11,7 @@ How the reporting foundation is organized (E3-09, #71), how to connect a real re
 | Registry         | `features/reports/reportsRegistry.ts`                    | Single source of every report: id, code, title, requirements, roles, status, icon, sections.     |
 | Catalog page     | `features/reports/ReportsIndexPage.tsx` (+ `ReportCard`) | `/reports`: cards for the reports the user's role may see, search and status tabs.               |
 | Catalog search   | `features/reports/filterReports.ts`                      | Pure filter by text (accent- and case-insensitive; code, RF and section titles too) and status.  |
-| Detail container | `features/reports/components/ReportContainer.tsx`        | `/reports/:id`: finds the report, checks the role, loads data (future) and renders `ReportView`. |
+| Detail container | `features/reports/components/ReportContainer.tsx`        | `/reports/:id`: finds the report, checks the role, dispatches connected report views and renders `ReportView`. |
 | Detail view      | `features/reports/components/ReportView.tsx`             | Presentational skeleton: header, filters slot, export button and the body for each state.        |
 | Result block     | `features/reports/components/ReportSectionPanel.tsx`     | One "chart + sortable table" block (RF-43). REP-06 renders three.                                |
 | Chart wrapper    | `features/reports/components/ChartPanel.tsx`             | Thin wrapper over Recharts; reports pass `{ label, value }[]` and never import Recharts.         |
@@ -56,6 +56,14 @@ REP-06 has three sections (intensity/performance correlation, highest abandonmen
 4. Pass `getExport` returning `{ title, fileName, subtitle, table }`, where `table = buildPdfTable(columns, sortRows(rows, sort.accessor, sort.direction))` and `subtitle` describes the active filters.
 5. Set `status: 'available'` in the registry. The card then links to `/reports/<id>`.
 6. Add tests for the hook and for the container states.
+
+REP-05 follows this pattern in `components/ProgramDistributionReport.tsx`: it
+loads all program distribution rows, groups exercise counts by program and
+muscle group for the chart, uses the shared sortable table for the detailed
+intensity rows, and exports that same table order to PDF. The backend currently
+returns `balance_criteria_met = NULL` because the project's balance criteria
+are unspecified; the screen labels this as pending instead of claiming a pass
+or failure.
 
 ## 5. Using the PDF export elsewhere
 

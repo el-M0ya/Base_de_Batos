@@ -21,12 +21,15 @@ const cardTitles = () =>
   screen.queryAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
 
 describe('ReportsIndexPage', () => {
-  it('shows the six reports to a trainer, all as coming soon', () => {
+  it('shows the six reports to a trainer, with REP-05 available', () => {
     renderPage('trainer');
 
     expect(screen.getAllByRole('article')).toHaveLength(6);
-    expect(screen.getAllByText('Próximamente')).toHaveLength(6);
-    expect(screen.queryByRole('link', { name: /ver informe/i })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Próximamente')).toHaveLength(5);
+    expect(screen.getByRole('link', { name: /ver informe/i })).toHaveAttribute(
+      'href',
+      '/reports/rep-05',
+    );
     expect(screen.getByText('6 informes para tu perfil')).toBeInTheDocument();
   });
 
@@ -59,11 +62,10 @@ describe('ReportsIndexPage', () => {
     const user = userEvent.setup();
     renderPage('trainer');
 
-    const available = screen.getByRole('button', { name: 'Disponibles (0)' });
+    const available = screen.getByRole('button', { name: 'Disponibles (1)' });
     await user.click(available);
 
     expect(available).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.queryAllByRole('article')).toHaveLength(0);
-    expect(screen.getByText('No hay informes que coincidan')).toBeInTheDocument();
+    expect(cardTitles()).toEqual(['Comparación de rutinas entre programas']);
   });
 });

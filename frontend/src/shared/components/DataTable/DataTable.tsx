@@ -48,7 +48,7 @@ export interface DataTableProps<T> {
   onDelete?: (row: T) => void;
   /** Accessible label for the table. */
   ariaLabel?: string;
-  /** Visible caption above the rows; defaults to "Datos (n)". Include the count if wanted. */
+  /** Optional visible caption above the rows; the default count stays accessible to screen readers. */
   caption?: string | undefined;
 }
 
@@ -104,98 +104,102 @@ export function DataTable<T extends object>({
   }
 
   return (
-    <table className={styles.table} aria-label={ariaLabel}>
-      <caption className={styles.caption}>{caption ?? t.caption(sorted.length)}</caption>
-      <thead className={styles.thead}>
-        <tr>
-          {columns.map((column) => {
-            const isActive = sortAccessor === column.accessor;
-            return (
-              <th
-                key={String(column.accessor)}
-                className={[
-                  styles.th,
-                  column.sortable !== false ? styles.sortable : '',
-                  isActive ? styles.active : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                scope="col"
-              >
-                {column.sortable !== false ? (
-                  <button
-                    onClick={() => handleHeaderClick(column.accessor)}
-                    aria-sort={
-                      isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined
-                    }
-                    aria-label={
-                      isActive
-                        ? t.sortBy(column.header, sortDirection === 'asc' ? 'desc' : 'asc')
-                        : t.sortBy(column.header, 'asc')
-                    }
-                  >
-                    {column.header}
-                    <span className={styles.sortIndicator}>
-                      {isActive ? (sortDirection === 'asc' ? '▲' : '▼') : ''}
-                    </span>
-                  </button>
-                ) : column.hideHeader === true ? (
-                  <span className={styles.visuallyHidden}>{column.header}</span>
-                ) : (
-                  column.header
-                )}
-              </th>
-            );
-          })}
-          {hasActions && (
-            <th className={styles.th} scope="col">
-              {t.actions}
-            </th>
-          )}
-        </tr>
-      </thead>
-      <tbody className={styles.tbody}>
-        {sorted.map((row, rowIndex) => (
-          <tr key={String(rowIndex)}>
+    <div className={styles.frame}>
+      <table className={styles.table} aria-label={ariaLabel}>
+        <caption className={caption === undefined ? styles.visuallyHidden : styles.caption}>
+          {caption ?? t.caption(sorted.length)}
+        </caption>
+        <thead className={styles.thead}>
+          <tr>
             {columns.map((column) => {
-              const value = row[column.accessor];
-              const text =
-                column.render !== undefined
-                  ? column.render(row)
-                  : column.format !== undefined
-                    ? column.format(value)
-                    : String(value ?? '');
-              return <td key={String(column.accessor)}>{text}</td>;
+              const isActive = sortAccessor === column.accessor;
+              return (
+                <th
+                  key={String(column.accessor)}
+                  className={[
+                    styles.th,
+                    column.sortable !== false ? styles.sortable : '',
+                    isActive ? styles.active : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  scope="col"
+                >
+                  {column.sortable !== false ? (
+                    <button
+                      onClick={() => handleHeaderClick(column.accessor)}
+                      aria-sort={
+                        isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined
+                      }
+                      aria-label={
+                        isActive
+                          ? t.sortBy(column.header, sortDirection === 'asc' ? 'desc' : 'asc')
+                          : t.sortBy(column.header, 'asc')
+                      }
+                    >
+                      {column.header}
+                      <span className={styles.sortIndicator} aria-hidden="true">
+                        {isActive ? (sortDirection === 'asc' ? '↑' : '↓') : '↕'}
+                      </span>
+                    </button>
+                  ) : column.hideHeader === true ? (
+                    <span className={styles.visuallyHidden}>{column.header}</span>
+                  ) : (
+                    column.header
+                  )}
+                </th>
+              );
             })}
             {hasActions && (
-              <td>
-                {onEdit !== undefined && canEdit?.(row) !== false && (
-                  <Button
-                    variant="ghost"
-                    onClick={() => onEdit(row)}
-                    aria-label={t.editRow(rowIndex + 1)}
-                    title={messages.common.edit}
-                    icon={<Pencil size={16} aria-hidden="true" />}
-                  >
-                    {messages.common.edit}
-                  </Button>
-                )}
-                {onDelete !== undefined && (
-                  <Button
-                    variant="ghost"
-                    onClick={() => onDelete(row)}
-                    aria-label={t.deleteRow(rowIndex + 1)}
-                    title={messages.common.delete}
-                    icon={<Trash2 size={16} aria-hidden="true" />}
-                  >
-                    {messages.common.delete}
-                  </Button>
-                )}
-              </td>
+              <th className={styles.th} scope="col">
+                {t.actions}
+              </th>
             )}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className={styles.tbody}>
+          {sorted.map((row, rowIndex) => (
+            <tr key={String(rowIndex)}>
+              {columns.map((column) => {
+                const value = row[column.accessor];
+                const text =
+                  column.render !== undefined
+                    ? column.render(row)
+                    : column.format !== undefined
+                      ? column.format(value)
+                      : String(value ?? '');
+                return <td key={String(column.accessor)}>{text}</td>;
+              })}
+              {hasActions && (
+                <td>
+                  {onEdit !== undefined && canEdit?.(row) !== false && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => onEdit(row)}
+                      aria-label={t.editRow(rowIndex + 1)}
+                      title={messages.common.edit}
+                      icon={<Pencil size={16} aria-hidden="true" />}
+                    >
+                      {messages.common.edit}
+                    </Button>
+                  )}
+                  {onDelete !== undefined && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => onDelete(row)}
+                      aria-label={t.deleteRow(rowIndex + 1)}
+                      title={messages.common.delete}
+                      icon={<Trash2 size={16} aria-hidden="true" />}
+                    >
+                      {messages.common.delete}
+                    </Button>
+                  )}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

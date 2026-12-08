@@ -21,6 +21,10 @@ export interface BadgeProps {
   children: ReactNode;
   /** Icon shown instead of the leading dot (mark it `aria-hidden`). */
   icon?: ReactNode;
+  /** Whether to show the tone-colored leading dot. Defaults to true. */
+  dot?: boolean;
+  /** Compact spacing for small table/status badges. */
+  compact?: boolean;
 }
 
 /**
@@ -37,8 +41,13 @@ export interface BadgeProps {
  *
  * @param props - Badge properties.
  */
-export function Badge({ tone, children, icon }: BadgeProps) {
-  const className = [styles.badge, styles[tone], icon === undefined ? styles.dot : undefined]
+export function Badge({ tone, children, icon, dot = true, compact = false }: BadgeProps) {
+  const className = [
+    styles.badge,
+    styles[tone],
+    dot && icon === undefined ? styles.dot : undefined,
+    compact ? styles.compact : undefined,
+  ]
     .filter(Boolean)
     .join(' ');
   return (

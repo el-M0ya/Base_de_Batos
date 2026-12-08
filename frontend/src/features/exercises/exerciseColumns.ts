@@ -1,4 +1,5 @@
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
+import { formatIntensityLabel } from '../../shared/components/IntensityLabel';
 import { exerciseTypeName } from '../../shared/i18n/exerciseTypeName';
 import { messages } from '../../shared/i18n/messages';
 import type { Exercise } from './types';
@@ -18,7 +19,11 @@ export const exerciseColumns: ColumnDef<Exercise>[] = [
     header: t.table.type,
     format: (value) => exerciseTypeName(String(value ?? '')),
   },
-  { accessor: 'intensity', header: t.table.intensity },
+  {
+    accessor: 'intensity',
+    header: t.table.intensity,
+    format: (value) => formatIntensityLabel(typeof value === 'string' ? value : null),
+  },
   { accessor: 'trainerId', header: t.table.creator },
   {
     accessor: 'registrationDate',

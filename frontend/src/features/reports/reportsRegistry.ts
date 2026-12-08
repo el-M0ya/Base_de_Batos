@@ -3,9 +3,8 @@
  *
  * @remarks
  * Single source for every report's identifier, title, route, allowed roles and
- * covered requirements: the reports page, the routes and future navigation all
- * read from here. While the backend queries do not exist, every report is
- * `coming-soon`; switching one to `available` enables its link.
+ * covered requirements: the reports page, the routes and navigation all read
+ * from here. Switching a report to `available` enables its catalog link.
  *
  * Allowed roles are not defined by the requirements; the current split is a
  * documented assumption (see `docs/frontend/reports.md`).
@@ -105,7 +104,7 @@ export const reports: ReportDefinition[] = [
     ...t.rep05,
     requirements: ['RF-39'],
     roles: STAFF,
-    status: 'coming-soon',
+    status: 'available',
     icon: ArrowLeftRight,
   },
   {

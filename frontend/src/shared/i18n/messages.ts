@@ -31,6 +31,11 @@ export const messages = {
     cardio: 'Cardio',
     flexibilidad: 'Flexibilidad',
   },
+  intensityLevels: {
+    LOW: 'Bajo',
+    MEDIUM: 'Medio',
+    HIGH: 'Alto',
+  },
   states: {
     loading: 'Cargando…',
     errorTitle: 'No se pudieron cargar los datos',
@@ -106,6 +111,29 @@ export const messages = {
       notFoundTitle: 'Informe no encontrado',
       notFoundDescription: 'El informe solicitado no existe.',
       chartLoading: 'Cargando gráfica…',
+    },
+    programDistribution: {
+      chartTitle: 'Ejercicios por programa y grupo muscular',
+      chartValueLabel: 'Ejercicios utilizados',
+      tableLabel: 'Distribución de rutinas por programa',
+      columns: {
+        program: 'Programa',
+        muscleGroup: 'Grupo muscular',
+        intensity: 'Intensidad',
+        exerciseCount: 'Ejercicios',
+        routineCount: 'Rutinas',
+        balance: 'Criterio de equilibrio',
+      },
+      missingMuscleGroup: 'Sin grupo muscular',
+      balanceMet: 'Cumple',
+      balanceNotMet: 'No cumple',
+      balancePending: 'Criterios pendientes',
+      pdfSubtitle: 'Distribución de ejercicios por programa, grupo muscular e intensidad',
+      pdfFileName: 'distribucion-programas',
+      exerciseCountValue: (count: number) =>
+        `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
+      routineCountValue: (count: number) =>
+        `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
     },
     sectionsLabel: 'Secciones del informe',
     noResults: 'No hay informes que coincidan',

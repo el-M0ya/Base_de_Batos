@@ -4,6 +4,9 @@ import styles from './Button.module.css';
 /** Estilos visuales disponibles para el botón. */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
+/** Position of an optional button icon. */
+export type ButtonIconPosition = 'start' | 'end';
+
 /**
  * Props del botón.
  *
@@ -18,8 +21,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   isLoading?: boolean;
   /** Ocupa todo el ancho de su contenedor (como "Entrar" en el login). */
   fullWidth?: boolean;
-  /** Icono opcional que aparece a la derecha del texto. */
+  /** Optional icon shown beside the label. */
   icon?: ReactNode;
+  /** Position of the optional icon; defaults to the end of the label. */
+  iconPosition?: ButtonIconPosition;
   /** Texto del botón. */
   children: ReactNode;
 }
@@ -38,6 +43,7 @@ export function Button({
   isLoading = false,
   fullWidth = false,
   icon,
+  iconPosition = 'end',
   type = 'button',
   disabled,
   className,
@@ -53,6 +59,17 @@ export function Button({
   ]
     .filter(Boolean)
     .join(' ');
+  const iconElement =
+    icon !== undefined && !isLoading ? (
+      <span
+        className={[styles.icon, iconPosition === 'start' ? styles.iconStart : '']
+          .filter(Boolean)
+          .join(' ')}
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
+    ) : null;
 
   return (
     <button
@@ -65,12 +82,9 @@ export function Button({
       aria-busy={isLoading || undefined}
     >
       {isLoading && <span className={styles.spinner} aria-hidden="true" />}
+      {iconPosition === 'start' && iconElement}
       <span>{children}</span>
-      {icon !== undefined && !isLoading && (
-        <span className={styles.icon} aria-hidden="true">
-          {icon}
-        </span>
-      )}
+      {iconPosition === 'end' && iconElement}
     </button>
   );
 }
