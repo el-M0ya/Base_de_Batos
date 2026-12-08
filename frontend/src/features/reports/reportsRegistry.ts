@@ -114,7 +114,7 @@ export const reports: ReportDefinition[] = [
     description: t.rep06.description,
     requirements: ['RF-40', 'RF-41', 'RF-42'],
     roles: STAFF,
-    status: 'coming-soon',
+    status: 'available',
     icon: ChartColumnStacked,
     sections: [
       { requirement: 'RF-40', title: t.rep06.sections.correlation },

@@ -11,6 +11,8 @@ export interface ChartDatum {
   label: string;
   /** Measured value. */
   value: number;
+  /** Optional comparison value drawn as a second grouped bar. */
+  comparisonValue?: number;
 }
 
 /** Props of the chart panel. */
@@ -21,6 +23,18 @@ export interface ChartPanelProps {
   data: ChartDatum[];
   /** Name of the measured value, shown in the tooltip (e.g. "Veces utilizado"). */
   valueLabel: string;
+  /** Optional second series label for comparison charts. */
+  comparisonSeriesLabel?: string;
+  /** Optional color for the comparison series. */
+  comparisonSeriesColor?: string;
+  /** Fixed vertical axis domain, e.g. [-1, 1] for correlation. */
+  yDomain?: [number, number];
+  /** Explicit vertical axis ticks. */
+  yTicks?: number[];
+  /** Optional horizontal reference line, e.g. zero correlation. */
+  referenceLine?: number;
+  /** Formats axis, tooltip, and bar labels. */
+  valueFormatter?: (value: number) => string;
 }
 
 /**
@@ -31,15 +45,33 @@ export interface ChartPanelProps {
  * directly, so the library could be replaced in one place. The same data is
  * always shown in the report table, which is the accessible alternative.
  */
-export function ChartPanel({ title, data, valueLabel }: ChartPanelProps) {
+export function ChartPanel({
+  title,
+  data,
+  valueLabel,
+  comparisonSeriesLabel,
+  comparisonSeriesColor,
+  yDomain,
+  yTicks,
+  referenceLine,
+  valueFormatter,
+}: ChartPanelProps) {
   const titleId = useId();
+  const chartOptions = {
+    ...(comparisonSeriesLabel === undefined ? {} : { comparisonSeriesLabel }),
+    ...(comparisonSeriesColor === undefined ? {} : { comparisonSeriesColor }),
+    ...(yDomain === undefined ? {} : { yDomain }),
+    ...(yTicks === undefined ? {} : { yTicks }),
+    ...(referenceLine === undefined ? {} : { referenceLine }),
+    ...(valueFormatter === undefined ? {} : { valueFormatter }),
+  };
   return (
     <figure className={styles.panel} aria-labelledby={titleId}>
       <figcaption id={titleId} className={styles.title}>
         {title}
       </figcaption>
       <Suspense fallback={<p className={styles.loading}>{messages.reports.detail.chartLoading}</p>}>
-        <BarChartCanvas data={data} valueLabel={valueLabel} />
+        <BarChartCanvas data={data} valueLabel={valueLabel} {...chartOptions} />
       </Suspense>
     </figure>
   );

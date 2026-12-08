@@ -2,7 +2,7 @@
 
 How the reporting foundation is organized (E3-09, #71), how to connect a real report once its backend query exists, and the known limitations.
 
-**Status:** REP-05 is connected to its real/mock data query and available from the catalog. REP-01 to REP-04 and REP-06 remain **Próximamente** until their detail views are connected. PDF export works today and is used by the exercise list and REP-05.
+**Status:** REP-05 and REP-06 are connected to their real/mock data queries and available from the catalog. REP-01 to REP-04 remain **Próximamente**. REP-06b still displays its documented pending-definition state because exercise-level abandonment is not defined by the session data. PDF export works today and is used by the exercise list and reports.
 
 ## 1. Pieces
 
@@ -14,7 +14,7 @@ How the reporting foundation is organized (E3-09, #71), how to connect a real re
 | Detail container | `features/reports/components/ReportContainer.tsx`        | `/reports/:id`: finds the report, checks the role, dispatches connected report views and renders `ReportView`. |
 | Detail view      | `features/reports/components/ReportView.tsx`             | Presentational skeleton: header, filters slot, export button and the body for each state.        |
 | Result block     | `features/reports/components/ReportSectionPanel.tsx`     | One "chart + sortable table" block (RF-43). REP-06 renders three.                                |
-| Chart wrapper    | `features/reports/components/ChartPanel.tsx`             | Thin wrapper over Recharts; reports pass `{ label, value }[]` and never import Recharts.         |
+| Chart wrapper    | `features/reports/components/ChartPanel.tsx`             | Thin wrapper over Recharts; supports a single or comparison series, fixed domains and reference lines. |
 | PDF table        | `shared/export/buildPdfTable.ts`                         | Pure: columns + visible rows → plain-text `{ head, body }`, formatted like the screen.           |
 | PDF document     | `shared/export/exportToPdf.ts`                           | Draws title, optional subtitle, generation date and table with jsPDF, then downloads it.         |
 | Export button    | `shared/components/ExportPdfButton.tsx`                  | Reusable button: busy state, no double clicks, error alert.                                      |
@@ -31,7 +31,7 @@ How the reporting foundation is organized (E3-09, #71), how to connect a real re
 | REP-05 | RF-39                 | Comparación de rutinas entre programas | administrator, trainer             |
 | REP-06 | RF-40 + RF-41 + RF-42 | Análisis de rendimiento y abandono     | administrator, trainer             |
 
-REP-06 has three sections (intensity/performance correlation, highest abandonment, adjustments vs. site average) because the original item groups three queries.
+REP-06 has three independently loaded sections (intensity/performance correlation, highest abandonment, adjustments vs. site average) because the original item groups three queries. REP-06a charts calculated Pearson correlations only and keeps unavailable calculation statuses in its table. REP-06b shows a localized pending-definition state without fabricating ranking rows. REP-06c compares adjustment-client completion with the same program's site average. Each data section has its own table export, matching the sort order shown on screen.
 
 > **To confirm with the team:** the requirements do not say which role may see each report. The split above is an assumption: reports about routines, programs and validations are for staff; REP-04 also includes clients because the functional requirements let clients consult their progress reports. Changing it only means editing `roles` in the registry.
 
@@ -65,6 +65,11 @@ returns `balance_criteria_met = NULL` because the project's balance criteria
 are unspecified; the screen labels this as pending instead of claiming a pass
 or failure.
 
+REP-06 follows the same pattern in `components/ProgramPerformanceReport.tsx`.
+Its three query states are independent, so an unavailable REP-06b ranking does
+not hide the correlation or adjustment results. Exports are per section because
+the PDF helper accepts one table per file.
+
 ## 5. Using the PDF export elsewhere
 
 ```tsx
@@ -89,6 +94,6 @@ or failure.
 ## 6. Known limitations
 
 - **The PDF does not include the chart.** The issue makes it optional; only the table, title, subtitle and generation date are exported. The same data is always in the table.
-- **One table per export.** `exportToPdf` draws one table. REP-06 will need either one export per section or an extension that accepts several tables.
-- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). Recharts is also lazy-loaded through `ChartPanel`, but no screen uses a chart yet, so its separate chunk will appear in the build with the first real report.
+- **One table per export.** `exportToPdf` draws one table. REP-06 exports each data section separately.
+- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). Recharts is lazy-loaded through `ChartPanel` and is used by REP-05 and REP-06.
 - **Standard PDF font.** jsPDF's built-in Helvetica covers Spanish characters (accents, ñ, —, …), which was checked with a generated file; characters outside Latin-1 would need an embedded font.

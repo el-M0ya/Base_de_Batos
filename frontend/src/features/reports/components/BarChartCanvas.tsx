@@ -11,7 +11,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   LabelList,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -25,6 +27,12 @@ export interface BarChartCanvasProps {
   data: ChartDatum[];
   /** Name of the measured value, shown in the tooltip. */
   valueLabel: string;
+  comparisonSeriesLabel?: string;
+  comparisonSeriesColor?: string;
+  yDomain?: [number, number];
+  yTicks?: number[];
+  referenceLine?: number;
+  valueFormatter?: (value: number) => string;
 }
 
 interface CategoryTickProps {
@@ -58,11 +66,22 @@ function CategoryTick({ x = 0, y = 0, payload }: CategoryTickProps) {
 }
 
 /** Draws the bars. Default export so React.lazy can load it. */
-export default function BarChartCanvas({ data, valueLabel }: BarChartCanvasProps) {
+export default function BarChartCanvas({
+  data,
+  valueLabel,
+  comparisonSeriesLabel,
+  comparisonSeriesColor = 'var(--color-info)',
+  yDomain,
+  yTicks,
+  referenceLine,
+  valueFormatter = (value) => String(value),
+}: BarChartCanvasProps) {
   const gradientId = 'report-bar-' + useId().replace(/:/g, '');
   const largestValue = Math.max(0, ...data.map((item) => item.value));
   const axisMaximum = Math.max(5, Math.ceil(largestValue / 5) * 5);
   const axisTicks = Array.from({ length: axisMaximum / 5 + 1 }, (_, index) => index * 5);
+  const chartDomain: [number, number] = yDomain ?? [0, axisMaximum];
+  const chartTicks: number[] = yTicks ?? axisTicks;
 
   return (
     <ResponsiveContainer width="100%" height={360}>
@@ -84,9 +103,10 @@ export default function BarChartCanvas({ data, valueLabel }: BarChartCanvasProps
           tickMargin={8}
         />
         <YAxis
-          allowDecimals={false}
-          domain={[0, axisMaximum]}
-          ticks={axisTicks}
+          allowDecimals={yDomain !== undefined}
+          domain={chartDomain}
+          ticks={chartTicks}
+          tickFormatter={(value: number) => valueFormatter(value)}
           tick={{ fill: AXIS_TEXT, fontFamily: 'var(--font-body)', fontSize: 12 }}
           tickLine={false}
           axisLine={{ stroke: GRID }}
@@ -102,7 +122,12 @@ export default function BarChartCanvas({ data, valueLabel }: BarChartCanvasProps
           }}
           labelStyle={{ color: 'var(--color-text)' }}
           itemStyle={{ color: 'var(--color-text)' }}
+          formatter={(value) => valueFormatter(Number(value))}
         />
+        {referenceLine !== undefined && (
+          <ReferenceLine y={referenceLine} stroke="var(--color-text-subtle)" strokeDasharray="4 4" />
+        )}
+        {comparisonSeriesLabel !== undefined && <Legend />}
         <Bar
           dataKey="value"
           name={valueLabel}
@@ -118,8 +143,29 @@ export default function BarChartCanvas({ data, valueLabel }: BarChartCanvasProps
             fontFamily="var(--font-body)"
             fontSize={12}
             fontWeight={600}
+            formatter={(value) => valueFormatter(Number(value))}
           />
         </Bar>
+        {comparisonSeriesLabel !== undefined && (
+          <Bar
+            dataKey="comparisonValue"
+            name={comparisonSeriesLabel}
+            fill={comparisonSeriesColor}
+            radius={[12, 12, 0, 0]}
+            maxBarSize={72}
+            isAnimationActive={false}
+          >
+            <LabelList
+              dataKey="comparisonValue"
+              position="top"
+              fill="var(--color-text-muted)"
+              fontFamily="var(--font-body)"
+              fontSize={12}
+              fontWeight={600}
+              formatter={(value) => value == null ? '' : valueFormatter(Number(value))}
+            />
+          </Bar>
+        )}
       </BarChart>
     </ResponsiveContainer>
   );

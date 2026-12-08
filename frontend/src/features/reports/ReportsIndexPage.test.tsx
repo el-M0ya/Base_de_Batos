@@ -21,11 +21,11 @@ const cardTitles = () =>
   screen.queryAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
 
 describe('ReportsIndexPage', () => {
-  it('shows the six reports to a trainer, with REP-05 available', () => {
+  it('shows the six reports to a trainer, with REP-05 and REP-06 available', () => {
     renderPage('trainer');
 
     expect(screen.getAllByRole('article')).toHaveLength(6);
-    expect(screen.getAllByText('Próximamente')).toHaveLength(5);
+    expect(screen.getAllByText('Próximamente')).toHaveLength(4);
     expect(screen.getByRole('link', { name: /ver informe/i })).toHaveAttribute(
       'href',
       '/reports/rep-05',
@@ -62,10 +62,13 @@ describe('ReportsIndexPage', () => {
     const user = userEvent.setup();
     renderPage('trainer');
 
-    const available = screen.getByRole('button', { name: 'Disponibles (1)' });
+    const available = screen.getByRole('button', { name: 'Disponibles (2)' });
     await user.click(available);
 
     expect(available).toHaveAttribute('aria-pressed', 'true');
-    expect(cardTitles()).toEqual(['Comparación de rutinas entre programas']);
+    expect(cardTitles()).toEqual([
+      'Comparación de rutinas entre programas',
+      'Análisis de rendimiento y abandono',
+    ]);
   });
 });

@@ -6,6 +6,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
 import { findReport } from '../reportsRegistry';
 import { ProgramDistributionReport } from './ProgramDistributionReport';
+import { ProgramPerformanceReport } from './ProgramPerformanceReport';
 import { ReportView } from './ReportView';
 import styles from './ReportView.module.css';
 
@@ -43,6 +44,7 @@ export function ReportContainer() {
   }
 
   if (report.id === 'rep-05') return <ProgramDistributionReport report={report} />;
+  if (report.id === 'rep-06') return <ProgramPerformanceReport report={report} />;
 
   return <ReportView report={report} state="coming-soon" />;
 }

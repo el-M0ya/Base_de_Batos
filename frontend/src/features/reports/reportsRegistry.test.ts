@@ -21,9 +21,10 @@ describe('reportsRegistry', () => {
     ]);
   });
 
-  it('marks REP-05 as available once its query is connected', () => {
+  it('marks REP-05 and REP-06 as available once their queries are connected', () => {
     expect(findReport('rep-05')?.status).toBe('available');
-    expect(reports.filter((report) => report.status === 'coming-soon')).toHaveLength(5);
+    expect(findReport('rep-06')?.status).toBe('available');
+    expect(reports.filter((report) => report.status === 'coming-soon')).toHaveLength(4);
   });
 
   it('filters reports by role', () => {

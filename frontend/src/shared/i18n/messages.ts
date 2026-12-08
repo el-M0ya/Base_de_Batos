@@ -135,6 +135,59 @@ export const messages = {
       routineCountValue: (count: number) =>
         `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
     },
+    programPerformance: {
+      correlation: {
+        chartTitle: 'Correlación entre intensidad y finalización de sesiones',
+        chartValueLabel: 'Coeficiente de correlación',
+        tableLabel: 'Correlación entre intensidad y rendimiento por programa',
+        emptyTitle: 'No hay programas para mostrar',
+        emptyDescription: 'El servidor no devolvió resultados de correlación.',
+        chartEmptyTitle: 'No hay correlaciones calculadas',
+        chartEmptyDescription:
+          'La tabla muestra por qué no se pudo calcular la correlación de algunos programas.',
+        columns: {
+          program: 'Programa',
+          correlation: 'Correlación',
+          observations: 'Observaciones',
+          status: 'Estado del cálculo',
+        },
+        statuses: {
+          CALCULATED: 'Calculada',
+          INSUFFICIENT_DATA: 'Datos insuficientes',
+          NO_VARIANCE: 'Sin variación',
+        },
+        unknownStatus: 'Estado no disponible',
+        pdfFileName: 'correlacion-intensidad-rendimiento',
+        pdfSubtitle: 'Correlación de intensidad y rendimiento por programa',
+      },
+      abandonment: {
+        pendingStatus: 'Definición pendiente',
+        pendingDescription:
+          'El ranking se mostrará cuando se defina cómo calcular el abandono por ejercicio.',
+        unsupportedStatus: 'Ranking no disponible',
+        unsupportedDescription: 'El servidor todavía no proporciona filas que se puedan mostrar.',
+      },
+      adjustments: {
+        chartTitle: 'Cumplimiento de clientes con ajustes y promedio de la sede',
+        cohortSeries: 'Clientes que solicitaron ajustes',
+        siteSeries: 'Promedio general de la sede',
+        tableLabel: 'Comparación de clientes con ajustes y promedio de la sede',
+        emptyTitle: 'No hay comparaciones para mostrar',
+        emptyDescription: 'El servidor no devolvió comparaciones entre clientes y sedes.',
+        chartEmptyTitle: 'No hay tasas comparables para la gráfica',
+        chartEmptyDescription:
+          'La tabla conserva las comparaciones aunque falte una de las tasas.',
+        columns: {
+          program: 'Programa',
+          site: 'Sede',
+          cohortSize: 'Clientes con ajustes',
+          cohortRate: 'Cumplimiento del grupo',
+          siteRate: 'Promedio de la sede',
+        },
+        pdfFileName: 'comparacion-clientes-con-ajustes',
+        pdfSubtitle: 'Cumplimiento de clientes con ajustes frente al promedio de su sede',
+      },
+    },
     sectionsLabel: 'Secciones del informe',
     noResults: 'No hay informes que coincidan',
     noResultsHint: 'Prueba con otra búsqueda u otra pestaña.',
