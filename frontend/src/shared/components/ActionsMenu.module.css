@@ -11,6 +11,24 @@
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+/* A small press, so the click feels physical. */
+.trigger:active {
+  transform: scale(0.9);
+}
+
+/* The dots turn upright (⋯ → ⋮) while the menu is open. */
+.trigger svg {
+  transition: transform 200ms ease;
+}
+
+.trigger[aria-expanded='true'] svg {
+  transform: rotate(90deg);
 }
 
 .trigger:hover,
@@ -36,6 +54,26 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
   box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  /* Opens below the trigger, right-aligned: it grows out of that corner. */
+  transform-origin: top right;
+  animation: menu-in 140ms ease-out;
+}
+
+/* Options appear one after the other. */
+.menu > li {
+  animation: item-in 160ms ease-out both;
+}
+
+.menu > li:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.menu > li:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.menu > li:nth-child(n + 4) {
+  animation-delay: 120ms;
 }
 
 .item {
@@ -52,6 +90,7 @@
   font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--transition-fast);
 }
 
 .item:hover,
@@ -69,4 +108,19 @@
 .danger,
 .danger .icon {
   color: var(--color-error);
+}
+
+/* Global reduced-motion rule (global.css) turns all of these off. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+  }
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
 }

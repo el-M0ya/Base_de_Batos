@@ -40,11 +40,16 @@ describe('RoutineListView', () => {
     renderView();
 
     expect(screen.getByRole('heading', { name: 'Rutinas' })).toBeInTheDocument();
+    expect(screen.getByText('Entrenamiento')).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Tabla de rutinas' })).toBeInTheDocument();
     expect(screen.getByText('31')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
-    expect(screen.getByText('12/11/2025')).toBeInTheDocument();
+    expect(screen.getByText('12/11/2025')).toHaveClass('date');
     expect(screen.getByText('Aprobada')).toBeInTheDocument();
+    // Shared status badge: the icon square carries the color.
+    expect(screen.getByText('Aprobada').parentElement?.querySelector('.square')).toHaveClass(
+      'success',
+    );
   });
 
   it('displays routines created by different trainers in the same program', () => {

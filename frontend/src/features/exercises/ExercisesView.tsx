@@ -86,8 +86,11 @@ export function ExercisesView() {
     <section className={styles.view} aria-labelledby="exercises-title">
       <div className={styles.header}>
         <div>
-          <h1 id="exercises-title">{t.title}</h1>
-          <p>{t.subtitle}</p>
+          <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
+          <h1 id="exercises-title" className={styles.title}>
+            {t.title}
+          </h1>
+          <p className={styles.subtitle}>{t.subtitle}</p>
         </div>
         <ExportPdfButton
           getExport={getExport}

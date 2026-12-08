@@ -146,3 +146,19 @@ export interface UserApiError {
  * Un resultado es exitoso (`ok`) o fallido (`error`). Nunca ambos.
  */
 export type UserApiResult<T> = { ok: true; data: T } | { ok: false; error: UserApiError };
+
+/**
+ * Trainer or client offered in a select.
+ *
+ * @remarks
+ * Shared by the admin screens that pick a person (program access, routine
+ * assignment). The email tells apart people with the same name.
+ */
+export interface PersonOption {
+  /** User identifier (also the trainer or client id). */
+  id: string;
+  /** Display name. */
+  name: string;
+  /** Email, to tell apart people with the same name. */
+  email: string;
+}

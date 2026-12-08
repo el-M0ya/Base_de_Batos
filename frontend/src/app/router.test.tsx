@@ -93,7 +93,7 @@ describe('Router - RouteGuard protege las rutas', () => {
   it('no muestra el contenido sin sesión autenticada', () => {
     renderRoute(<DashboardView />);
 
-    expect(screen.queryByText(/Bienvenido/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hola,/)).not.toBeInTheDocument();
   });
 
   it('allows a trainer with only can_validate to open the routine list', async () => {
@@ -153,13 +153,72 @@ describe('Router - RouteGuard protege las rutas', () => {
   });
 });
 
-describe('Componentes de ruta', () => {
-  it('muestra el dashboard', () => {
-    render(<DashboardView />);
+/**
+ * Renders the registered `/routine-assignments` route behind its real guard,
+ * with a placeholder instead of the screen (no API calls).
+ */
+function renderAssignmentRoute(user: AuthenticatedUser) {
+  sessionStorage.setItem('forjafit:token', 'test-session');
+  sessionStorage.setItem('forjafit:user', JSON.stringify(user));
+  vi.spyOn(authApi, 'me').mockResolvedValue(user);
+  const route = routes.find((candidate) => candidate.path === '/routine-assignments');
+  if (route === undefined) throw new Error('Route /routine-assignments is not registered');
 
-    expect(screen.getByText(/Bienvenido al sistema de generación automática/)).toBeInTheDocument();
+  return render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={[route.path]}>
+        <SessionReady />
+        <Routes>
+          <Route
+            path={route.path}
+            element={
+              <RouteGuard
+                roles={route.roles}
+                capabilities={route.capabilities}
+                element={<p>Asignaciones autorizadas</p>}
+              />
+            }
+          />
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>,
+  );
+}
+
+describe('Router - routine assignment access (E8-03)', () => {
+  it('lets an administrator open the assignment screen', async () => {
+    const administrator: AuthenticatedUser = {
+      id: 'admin-1',
+      email: 'admin@example.test',
+      role: 'administrator',
+      capabilities: { can_generate: false, can_validate: false },
+    };
+
+    renderAssignmentRoute(administrator);
+
+    expect(await screen.findByText(administrator.id)).toBeInTheDocument();
+    expect(screen.getByText('Asignaciones autorizadas')).toBeInTheDocument();
   });
 
+  it.each([
+    ['trainer', { can_generate: true, can_validate: true }],
+    ['client', { can_generate: false, can_validate: false }],
+  ] as const)('blocks a %s from the assignment screen', async (role, capabilities) => {
+    const user: AuthenticatedUser = {
+      id: `${role}-1`,
+      email: `${role}@example.test`,
+      role,
+      capabilities,
+    };
+
+    renderAssignmentRoute(user);
+
+    expect(await screen.findByText(user.id)).toBeInTheDocument();
+    expect(screen.queryByText('Asignaciones autorizadas')).not.toBeInTheDocument();
+  });
+});
+
+describe('Componentes de ruta', () => {
   it('muestra ComingSoonView con la sección indicada', () => {
     render(<ComingSoonView section="Ejercicios" />);
 

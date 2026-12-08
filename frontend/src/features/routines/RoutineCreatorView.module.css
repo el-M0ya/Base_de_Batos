@@ -44,30 +44,6 @@
   text-align: center;
 }
 
-.badge {
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.badgeRejected {
-  background: #93000a;
-  color: #ffdad6;
-}
-
-.badgePending {
-  background: #513490;
-  color: #e9ddff;
-}
-
-.badgeApproved {
-  background: #008657;
-  color: #f9fff8;
-}
-
 .actionsTd {
   display: flex;
   flex-direction: column;

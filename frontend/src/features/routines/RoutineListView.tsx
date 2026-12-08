@@ -6,12 +6,9 @@ import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { LoadingState } from '../../shared/components/LoadingState';
+import { RoutineStatusBadge } from '../../shared/components/RoutineStatusBadge';
 import { messages } from '../../shared/i18n/messages';
-import type {
-  AuthorizedRoutineProgram,
-  RoutineStatus,
-  RoutineSummary,
-} from '../../shared/types/routine';
+import type { AuthorizedRoutineProgram, RoutineSummary } from '../../shared/types/routine';
 import styles from './RoutineListView.module.css';
 
 const t = messages.routineList;
@@ -40,10 +37,6 @@ function formatCreationDate(value: string): string {
     month: '2-digit',
     year: 'numeric',
   }).format(date);
-}
-
-function formatStatus(status: RoutineStatus): string {
-  return t.status[status];
 }
 
 /**
@@ -85,12 +78,16 @@ export function RoutineListView({
       {
         accessor: 'creationDate',
         header: t.columns.creationDate,
-        render: (routine) => formatCreationDate(routine.creationDate),
+        // Secondary information in subtle gray, like the dates of the other tables.
+        render: (routine) => (
+          <span className={styles.date}>{formatCreationDate(routine.creationDate)}</span>
+        ),
       },
       {
         accessor: 'status',
         header: t.columns.status,
-        render: (routine) => formatStatus(routine.status),
+        // Same status look as the routine assignment screen.
+        render: (routine) => <RoutineStatusBadge status={routine.status} />,
       },
     ],
     [onOpenDetail],
@@ -103,8 +100,11 @@ export function RoutineListView({
     <section className={styles.view} aria-labelledby="routine-list-title">
       <header className={styles.header}>
         <div>
-          <h1 id="routine-list-title">{t.title}</h1>
-          <p>{t.subtitle}</p>
+          <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
+          <h1 id="routine-list-title" className={styles.title}>
+            {t.title}
+          </h1>
+          <p className={styles.subtitle}>{t.subtitle}</p>
         </div>
 
         {hasMultiplePrograms && (

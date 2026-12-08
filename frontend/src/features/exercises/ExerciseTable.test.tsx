@@ -64,6 +64,20 @@ describe('ExerciseTable', () => {
     expect(screen.getByText('2026-01-15')).toBeInTheDocument();
   });
 
+  it('shows the registration date in subtle gray', () => {
+    renderTable();
+
+    expect(screen.getByText('2026-01-15')).toHaveClass('date');
+  });
+
+  it('writes the type with its colored dot', () => {
+    renderTable();
+
+    const [strength] = screen.getAllByText('Fuerza');
+    expect(strength?.querySelector('.dot')).toHaveClass('fuerza');
+    expect(screen.queryByText('fuerza')).not.toBeInTheDocument();
+  });
+
   it('shows the reclassify action to the creating trainer', () => {
     renderTable(trainer('trainer-1'));
 

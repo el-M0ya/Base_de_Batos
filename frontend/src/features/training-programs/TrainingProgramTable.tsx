@@ -1,4 +1,5 @@
 import { DataTable } from '../../shared/components/DataTable/DataTable';
+import { actionsColumn } from '../../shared/components/DataTable/actionsColumn';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { messages } from '../../shared/i18n/messages';
 import type { TrainingProgram } from './types';
@@ -38,16 +39,10 @@ export function TrainingProgramTable({
       header: t.table.muscleGroups,
       format: (value) => t.table.configuredCount(Array.isArray(value) ? value.length : 0),
     },
+    actionsColumn({ onEdit, onDelete }),
   ];
 
   return (
-    <DataTable
-      columns={columns}
-      data={[...data]}
-      loading={isLoading}
-      onEdit={onEdit}
-      onDelete={onDelete}
-      ariaLabel={t.tableLabel}
-    />
+    <DataTable columns={columns} data={[...data]} loading={isLoading} ariaLabel={t.tableLabel} />
   );
 }

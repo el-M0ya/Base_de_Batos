@@ -7,6 +7,7 @@ import { TextArea } from '../../shared/components/TextArea';
 import { TextField } from '../../shared/components/TextField';
 import { useExerciseCatalogs } from './useExercises';
 import type { Exercise, ExerciseClassificationInput } from './types';
+import { exerciseTypeName } from '../../shared/i18n/exerciseTypeName';
 import { messages } from '../../shared/i18n/messages';
 import styles from './ExerciseForm.module.css';
 
@@ -91,7 +92,7 @@ export function ExerciseForm({
   );
   const typeOptions: SelectOption[] = (catalogsQuery.data?.exerciseTypes ?? []).map((type) => ({
     value: type,
-    label: type,
+    label: exerciseTypeName(type),
   }));
   const intensityOptions: SelectOption[] = (catalogsQuery.data?.intensityLevels ?? []).map(
     (level) => ({ value: level, label: level }),

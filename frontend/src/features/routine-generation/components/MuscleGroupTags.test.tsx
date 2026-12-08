@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { messages } from '../../../shared/i18n/messages';
-import { renderWithProviders, screen } from '../../../test/test-utils';
+import { renderWithProviders, screen, within } from '../../../test/test-utils';
 import { MuscleGroupTags } from './MuscleGroupTags';
 
 const t = messages.routineGeneration.form;
@@ -19,7 +19,7 @@ describe('MuscleGroupTags', () => {
     );
 
     const block = screen.getByRole('region', { name: t.muscleGroups });
-    expect(block).toBeInTheDocument();
+    expect(within(block).getByRole('list', { name: t.muscleGroups })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Pecho',
       'Piernas',

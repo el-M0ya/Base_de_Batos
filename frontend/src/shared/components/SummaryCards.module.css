@@ -53,12 +53,28 @@
   color: var(--accent);
 }
 
-.pending {
+/* Status tones, the same colors as the badges. */
+.success {
+  --accent: var(--color-success);
+  --accent-bg: var(--color-success-bg);
+}
+
+.warning {
   --accent: var(--color-warning);
   --accent-bg: var(--color-warning-bg);
 }
 
-.resolved {
-  --accent: var(--color-success);
-  --accent-bg: var(--color-success-bg);
+.info {
+  --accent: var(--color-info);
+  --accent-bg: var(--color-info-bg);
+}
+
+.error {
+  --accent: var(--color-error);
+  --accent-bg: var(--color-error-bg);
+}
+
+.neutral {
+  --accent: var(--color-text-subtle);
+  --accent-bg: var(--color-surface-raised);
 }

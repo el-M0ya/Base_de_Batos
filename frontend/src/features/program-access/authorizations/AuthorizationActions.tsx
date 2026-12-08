@@ -1,5 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react';
-import { ActionsMenu } from '../../../shared/components/ActionsMenu';
+import { RowActions } from '../../../shared/components/RowActions';
 import { messages } from '../../../shared/i18n/messages';
 import type { TrainerAuthorization } from '../api/types';
 
@@ -20,8 +19,8 @@ export interface AuthorizationActionsProps {
  *
  * @remarks
  * Shared by the desktop table and the phone cards, so both offer exactly the
- * same actions. The menu is named after the row, so screen readers can tell
- * the menus apart.
+ * same actions. An authorization has no single name, so it names the menu
+ * after the trainer and the program instead of using `actionsColumn`.
  *
  * @param props - Menu properties.
  */
@@ -31,21 +30,10 @@ export function AuthorizationActions({
   onDelete,
 }: AuthorizationActionsProps) {
   return (
-    <ActionsMenu
+    <RowActions
       label={t.actionsLabel(authorization.trainerName, authorization.programName)}
-      items={[
-        {
-          label: messages.common.edit,
-          icon: <Pencil size={16} />,
-          onSelect: () => onEdit(authorization),
-        },
-        {
-          label: messages.common.delete,
-          icon: <Trash2 size={16} />,
-          onSelect: () => onDelete(authorization),
-          tone: 'danger',
-        },
-      ]}
+      onEdit={() => onEdit(authorization)}
+      onDelete={() => onDelete(authorization)}
     />
   );
 }
