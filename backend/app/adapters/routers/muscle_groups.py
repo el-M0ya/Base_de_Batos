@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.dependencies import (
-    _admin_actor,
+    require_admin,
     get_create_muscle_group_use_case,
     get_delete_muscle_group_use_case,
     get_get_muscle_group_use_case,
@@ -14,6 +14,7 @@ from app.adapters.dependencies import (
     get_update_muscle_group_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
+from app.application.dto.actor import ActorDTO
 from app.application.dto.muscle_group_dto import (
     CreateMuscleGroupInputDTO,
     DeleteMuscleGroupInputDTO,
@@ -54,12 +55,13 @@ async def list_muscle_groups(
 )
 async def create_muscle_group(
     body: MuscleGroupRequest,
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_create_muscle_group_use_case),
 ) -> MuscleGroupOutputDTO:
     """Register a new muscle group. Only administrators may create them."""
     try:
         input_dto = CreateMuscleGroupInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             name=body.name,
         )
         return await use_case.execute(input_dto)
@@ -91,12 +93,13 @@ async def get_muscle_group(
 async def update_muscle_group(
     body: MuscleGroupRequest,
     id_muscle_group: int = Path(..., ge=1),
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_update_muscle_group_use_case),
 ) -> MuscleGroupOutputDTO:
     """Update the name of an existing muscle group."""
     try:
         input_dto = UpdateMuscleGroupInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             id_muscle_group=id_muscle_group,
             name=body.name,
         )
@@ -112,12 +115,13 @@ async def update_muscle_group(
 )
 async def delete_muscle_group(
     id_muscle_group: int = Path(..., ge=1),
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_delete_muscle_group_use_case),
 ) -> None:
     """Delete a muscle group when no exercise or program references it."""
     try:
         input_dto = DeleteMuscleGroupInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             id_muscle_group=id_muscle_group,
         )
         await use_case.execute(input_dto)

@@ -19,9 +19,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.application.exceptions import (
+    AuthenticationFailed,
     BusinessRuleViolation,
     DuplicateResource,
     InvalidInput,
+    InvalidToken,
     PermissionDenied,
     ResourceNotFound,
 )
@@ -106,6 +108,18 @@ def _existing_summary(existing: Optional[object]) -> Optional[dict]:
 
 def to_http_exception(error: Exception) -> HTTPException:
     """Return the HTTP error that represents an application or domain error."""
+    if isinstance(error, AuthenticationFailed):
+        return HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=_payload(str(error), INVALID_INPUT),
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    if isinstance(error, InvalidToken):
+        return HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=_payload(str(error), INVALID_INPUT),
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     if isinstance(error, ResourceNotFound):
         return HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

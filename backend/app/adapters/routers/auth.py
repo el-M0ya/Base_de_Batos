@@ -9,6 +9,7 @@ from app.adapters.dependencies import (
     get_authenticate_user_use_case,
     get_current_session,
 )
+from app.adapters.routers._errors import to_http_exception
 from app.application.dto.auth_dto import LoginInputDTO, UserSessionDTO
 from app.application.exceptions import AuthenticationFailed
 from app.application.use_cases.authenticate_user import AuthenticateUserUseCase
@@ -76,11 +77,7 @@ async def login(
             LoginInputDTO(email=request.email, password=request.password)
         )
     except AuthenticationFailed as error:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=error.detail,
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from error
+        raise to_http_exception(error) from error
 
     return LoginResponse(
         access_token=result.access_token,

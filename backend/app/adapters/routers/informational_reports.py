@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
-from typing import Any, NoReturn
+from typing import Any, Never
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
@@ -131,7 +131,7 @@ class AdjustmentCohortComparisonResponse(BaseModel):
     site_average_completion_rate: Decimal | None
 
 
-def _raise_api_error(error: ApplicationError | DomainException) -> NoReturn:
+def _raise_api_error(error: ApplicationError | DomainException) -> Never:
     raise to_http_exception(error) from error
 
 

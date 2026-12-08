@@ -36,14 +36,6 @@ from app.domain.value_objects.exercise_type import ExerciseType
 from app.domain.value_objects.intensity_level import IntensityLevel
 from app.application.ports.transaction_manager import TransactionManager
 
-# Ensure the ``intensity`` column exists on the exercise table. The original
-# schema (script 003) predates this epic; the column is added idempotently so
-# the repository can persist and read the exercise intensity.
-ENSURE_INTENSITY_COLUMN = """
-    ALTER TABLE exercise
-    ADD COLUMN IF NOT EXISTS intensity VARCHAR(20) NOT NULL DEFAULT 'medio'
-"""
-
 # ``user`` is a reserved word in PostgreSQL; quote it when referenced.
 _QUOTED_USER = '"user"'
 
@@ -147,7 +139,6 @@ class ExerciseRepositorySql(ExerciseRepository):
     async def save(self, exercise: Exercise) -> Exercise:
         """Insert the exercise when it has no identifier, update it otherwise."""
         try:
-            await self._conn.execute(ENSURE_INTENSITY_COLUMN)
             if exercise.id_exercise is None:
                 cursor = await self._conn.execute(
                     _INSERT_SQL,
