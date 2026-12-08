@@ -125,7 +125,7 @@ class RoutineRepositorySql(RoutineRepository):
             routine_id = row["id_routine"]
 
             # 2. Generation parameters (one row per routine, U-8)
-            params = getattr(routine, "_parameters", None)
+            params = routine.parameters
             if params is None:
                 raise InvalidInput("routine is missing generation parameters")
             await self._conn.execute(
@@ -152,7 +152,7 @@ class RoutineRepositorySql(RoutineRepository):
             )
 
             # 3. Ordered exercise composition (CONTAINS)
-            contains_rows = getattr(routine, "_contains", None)
+            contains_rows = routine.contains
             if not contains_rows:
                 raise InvalidInput("a routine must contain at least one exercise")
             seen_orders: set[int] = set()

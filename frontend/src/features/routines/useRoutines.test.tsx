@@ -1,0 +1,142 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { RoutineApi } from '../../shared/api/routines';
+import type { Routine, RoutineSummary } from '../../shared/types/routine';
+
+const mocks = vi.hoisted(() => ({
+  getRoutineApi: vi.fn(),
+  listByProgram: vi.fn(),
+  getRoutine: vi.fn(),
+  listAuthorizedPrograms: vi.fn(),
+  listPending: vi.fn(),
+}));
+
+vi.mock('../../shared/api/routinesApiSelector', () => ({
+  getRoutineApi: mocks.getRoutineApi,
+}));
+
+import {
+  routineQueryKeys,
+  useAuthorizedRoutinePrograms,
+  usePendingRoutines,
+  useRoutineDetail,
+  useRoutines,
+} from './useRoutines';
+
+const summary: RoutineSummary = {
+  id: 23,
+  idWorkoutProgram: 12,
+  idTrainerCreator: 7,
+  creationDate: '2026-03-01',
+  status: 'APPROVED',
+};
+
+const detail: Routine = {
+  ...summary,
+  parameters: {
+    totalExercises: 1,
+    intensityLevel: 'HIGH',
+    cardioRatio: 25.5,
+    strengthRatio: 74.5,
+    flexibilityRatio: 0,
+    coveredMuscleGroupIds: [3],
+  },
+  composition: [{ idExercise: 99, executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 45 }],
+  structure: { blocks: [] },
+};
+
+function createWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
+  });
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  };
+}
+
+function createMockApi(): RoutineApi {
+  return {
+    listAuthorizedPrograms: mocks.listAuthorizedPrograms,
+    listByProgram: mocks.listByProgram,
+    listPending: mocks.listPending,
+    getRoutine: mocks.getRoutine,
+    generateRoutine: vi.fn(),
+    reviewRoutine: vi.fn(),
+    replaceRoutine: vi.fn(),
+    listValidations: vi.fn(),
+    resubmitRoutine: vi.fn(),
+  };
+}
+
+afterEach(cleanup);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.listAuthorizedPrograms.mockResolvedValue([{ id: 12, name: 'Fuerza' }]);
+  mocks.listByProgram.mockResolvedValue([summary]);
+  mocks.listPending.mockResolvedValue([summary]);
+  mocks.getRoutine.mockResolvedValue(detail);
+  mocks.getRoutineApi.mockReturnValue(createMockApi());
+});
+
+describe('routine query hooks', () => {
+  it('loads authorized programs and routines for the selected program', async () => {
+    const wrapper = createWrapper();
+    const programs = renderHook(() => useAuthorizedRoutinePrograms(), { wrapper });
+    await waitFor(() => expect(programs.result.current.isSuccess).toBe(true));
+
+    const routines = renderHook(() => useRoutines(12), { wrapper });
+    await waitFor(() => expect(routines.result.current.isSuccess).toBe(true));
+
+    expect(programs.result.current.data).toEqual([{ id: 12, name: 'Fuerza' }]);
+    expect(routines.result.current.data).toEqual([summary]);
+    expect(mocks.listByProgram).toHaveBeenCalledWith(12);
+    expect(routineQueryKeys.listByProgram('12')).toEqual(['routines', 'list', 12]);
+  });
+
+  it('loads routine detail and pending routines through the shared API', async () => {
+    const wrapper = createWrapper();
+    const routine = renderHook(() => useRoutineDetail('23'), { wrapper });
+    const pending = renderHook(() => usePendingRoutines(), { wrapper });
+
+    await waitFor(() => expect(routine.result.current.isSuccess).toBe(true));
+    await waitFor(() => expect(pending.result.current.isSuccess).toBe(true));
+
+    expect(routine.result.current.data).toEqual(detail);
+    expect(pending.result.current.data).toEqual([summary]);
+    expect(mocks.getRoutine).toHaveBeenCalledWith(23);
+    expect(mocks.listPending).toHaveBeenCalledOnce();
+  });
+
+  it('preserves API errors for the program list and detail queries', async () => {
+    const listError = new Error('El servidor no está disponible.');
+    const detailError = new Error('No tienes permiso para consultar esta rutina.');
+    mocks.listByProgram.mockRejectedValueOnce(listError);
+    mocks.getRoutine.mockRejectedValueOnce(detailError);
+    const wrapper = createWrapper();
+    const list = renderHook(() => useRoutines(12), { wrapper });
+    const routine = renderHook(() => useRoutineDetail(23), { wrapper });
+
+    await waitFor(() => expect(list.result.current.isError).toBe(true));
+    await waitFor(() => expect(routine.result.current.isError).toBe(true));
+
+    expect(list.result.current.error).toBe(listError);
+    expect(routine.result.current.error).toBe(detailError);
+  });
+
+  it.each([undefined, null, '', 'abc', '1.2', '0', 0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+    'does not query for invalid identifiers: %s',
+    async (identifier) => {
+      const wrapper = createWrapper();
+      const list = renderHook(() => useRoutines(identifier), { wrapper });
+      const routine = renderHook(() => useRoutineDetail(identifier), { wrapper });
+
+      expect(list.result.current.fetchStatus).toBe('idle');
+      expect(routine.result.current.fetchStatus).toBe('idle');
+      expect(mocks.listByProgram).not.toHaveBeenCalled();
+      expect(mocks.getRoutine).not.toHaveBeenCalled();
+    },
+  );
+});

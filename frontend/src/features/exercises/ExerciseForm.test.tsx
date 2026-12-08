@@ -58,7 +58,7 @@ describe('ExerciseForm', () => {
     renderForm();
 
     expect(screen.getByRole('option', { name: 'Espalda' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'cardio' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Cardio' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'alto' })).toBeInTheDocument();
   });
 

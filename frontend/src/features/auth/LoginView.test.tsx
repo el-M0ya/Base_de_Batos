@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { renderWithProviders, screen } from '../../test/test-utils';
 import { LoginView, type LoginViewProps } from './LoginView';
 
@@ -17,7 +18,14 @@ function renderView(overrides: Partial<LoginViewProps> = {}) {
     onDismissMessage: vi.fn(),
     ...overrides,
   };
-  return { props, ...renderWithProviders(<LoginView {...props} />) };
+  return {
+    props,
+    ...renderWithProviders(
+      <MemoryRouter>
+        <LoginView {...props} />
+      </MemoryRouter>,
+    ),
+  };
 }
 
 describe('LoginView', () => {
@@ -64,5 +72,21 @@ describe('LoginView', () => {
     renderView({ isSubmitting: true });
 
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeDisabled();
+  });
+
+  it('links "Volver a inicio" to the home page', () => {
+    renderView();
+
+    expect(screen.getByRole('link', { name: 'Volver a inicio' })).toHaveAttribute('href', '/');
+  });
+
+  // Only the administrator creates accounts (RF-03), so there is no sign-up link.
+  it('tells visitors without an account to ask the administrator', () => {
+    renderView();
+
+    expect(
+      screen.getByText('¿Aún no tienes cuenta? Pídesela al administrador del gimnasio.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /crear cuenta/i })).not.toBeInTheDocument();
   });
 });

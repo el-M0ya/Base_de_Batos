@@ -39,6 +39,14 @@
   --color-on-primary: #ffffff; /* Texto encima de un fondo primario */
   --color-link: #60a5fa; /* Links (blue, as in frontend_models/login) */
   --color-link-hover: #93c5fd; /* Links on hover */
+  /* Exercise types (frontend_models/routine-generation): one color each. */
+  --color-exercise-fuerza: var(--color-primary);
+  --color-exercise-cardio: var(--color-link);
+  --color-exercise-flexibilidad: var(--color-success);
+  /* User roles (icon of the Usuarios table): one color each. */
+  --color-role-administrator: var(--color-primary);
+  --color-role-trainer: var(--color-link);
+  --color-role-client: var(--color-success);
 
   /* Colores — estados */
   --color-success: #3ddc97; /* Verde: operación correcta */
@@ -47,6 +55,8 @@
   --color-success-bg: rgb(61 220 151 / 10%); /* Soft background of a success alert */
   --color-info: #b99cff; /* Lavender: informative messages */
   --color-info-bg: rgb(138 75 255 / 12%); /* Soft background of an info alert */
+  --color-warning: #ffb547; /* Amber: waiting states (from frontend_models/adjustment request) */
+  --color-warning-bg: rgb(255 181 71 / 12%); /* Soft background of a waiting state */
 
   /* ---------------------------------------------------------------------
    * Tipografía

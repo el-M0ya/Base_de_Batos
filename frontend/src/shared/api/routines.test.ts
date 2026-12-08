@@ -1,0 +1,201 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from './apiError';
+
+const { get, post } = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
+}));
+
+vi.mock('./httpClient', () => ({
+  httpClient: { get, post },
+}));
+
+import { routineApi } from './routines';
+
+describe('shared routine API', () => {
+  beforeEach(() => {
+    get.mockReset();
+    post.mockReset();
+  });
+
+  it('loads authorized programs and routines by program using shared identifiers', async () => {
+    get
+      .mockResolvedValueOnce([{ id_workout_program: '12', name: 'Fuerza' }])
+      .mockResolvedValueOnce([
+        {
+          id_routine: '41',
+          id_workout_program: '12',
+          id_trainer_creator: '7',
+          creation_date: '2026-03-01',
+          status: 'APPROVED',
+        },
+      ]);
+
+    await expect(routineApi.listAuthorizedPrograms()).resolves.toEqual([
+      { id: 12, name: 'Fuerza' },
+    ]);
+    await expect(routineApi.listByProgram(12)).resolves.toEqual([
+      {
+        id: 41,
+        idWorkoutProgram: 12,
+        idTrainerCreator: 7,
+        creationDate: '2026-03-01',
+        status: 'APPROVED',
+      },
+    ]);
+    expect(get).toHaveBeenNthCalledWith(1, '/training-programs/authorized');
+    expect(get).toHaveBeenNthCalledWith(2, '/training-programs/12/routines');
+  });
+
+  it('maps E6-05 detail responses to the shared routine model', async () => {
+    get.mockResolvedValueOnce({
+      id_routine: '41',
+      id_workout_program: '12',
+      id_trainer_creator: '7',
+      creation_date: '2026-03-01',
+      status: 'APPROVED',
+      parameters: {
+        total_exercises: 1,
+        intensity_level: 'HIGH',
+        cardio_ratio: '25.50',
+        strength_ratio: '74.50',
+        flexibility_ratio: '0',
+        covered_muscle_group_ids: ['3'],
+      },
+      composition: [
+        {
+          id_exercise: '99',
+          execution_order: 1,
+          sets: 3,
+          repetitions: 8,
+          rest_seconds: 45,
+        },
+      ],
+      structure: {
+        blocks: [
+          {
+            block_type: 'WARM_UP',
+            order: 1,
+            children: [
+              {
+                block_type: 'SET',
+                order: 1,
+                id_exercise: '99',
+                sets: 3,
+                repetitions: 8,
+                rest_seconds: 45,
+                notes: 'Mantener la técnica.',
+                children: [],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    await expect(routineApi.getRoutine(41)).resolves.toMatchObject({
+      id: 41,
+      idWorkoutProgram: 12,
+      idTrainerCreator: 7,
+      parameters: {
+        cardioRatio: 25.5,
+        strengthRatio: 74.5,
+        coveredMuscleGroupIds: [3],
+      },
+      composition: [{ idExercise: 99 }],
+      structure: {
+        blocks: [
+          {
+            type: 'WARM_UP',
+            blocks: [
+              {
+                type: 'SET',
+                exerciseId: 99,
+                restSec: 45,
+                notes: 'Mantener la técnica.',
+              },
+            ],
+          },
+        ],
+      },
+    });
+    expect(get).toHaveBeenCalledWith('/routines/41');
+  });
+
+  it('preserves HTTP errors from the shared endpoints', async () => {
+    const error = new ApiError(403, 'No autorizado.', 'FORBIDDEN');
+    get.mockRejectedValueOnce(error);
+
+    await expect(routineApi.listByProgram(12)).rejects.toBe(error);
+  });
+
+  it('rejects invalid identifiers in routine summaries', async () => {
+    get.mockResolvedValueOnce([
+      {
+        id_routine: 'invalid',
+        id_workout_program: 12,
+        id_trainer_creator: 7,
+        creation_date: '2026-03-01',
+        status: 'APPROVED',
+      },
+    ]);
+
+    await expect(routineApi.listByProgram(12)).rejects.toThrow(
+      'La respuesta de rutinas contiene un identificador inválido: id_routine.',
+    );
+  });
+
+  it('keeps the generation flag of authorized programs when the backend sends it', async () => {
+    get.mockResolvedValueOnce([
+      { id_workout_program: 12, name: 'Fuerza', can_generate: true },
+      { id_workout_program: 13, name: 'Movilidad', can_generate: false },
+    ]);
+
+    await expect(routineApi.listAuthorizedPrograms()).resolves.toEqual([
+      { id: 12, name: 'Fuerza', canGenerate: true },
+      { id: 13, name: 'Movilidad', canGenerate: false },
+    ]);
+  });
+
+  it('generates a routine sending the proportions as exact fractions', async () => {
+    post.mockResolvedValueOnce({
+      id_routine: 50,
+      id_workout_program: 12,
+      id_trainer_creator: 7,
+      creation_date: '2026-12-05',
+      status: 'PENDING_REVIEW',
+      parameters: {
+        total_exercises: 1,
+        intensity_level: 'MEDIUM',
+        cardio_ratio: '35.00',
+        strength_ratio: '50.00',
+        flexibility_ratio: '15.00',
+        covered_muscle_group_ids: [3],
+      },
+      composition: [
+        { id_exercise: 99, execution_order: 1, sets: 3, repetitions: 10, rest_seconds: 60 },
+      ],
+      structure: { blocks: [] },
+    });
+
+    const routine = await routineApi.generateRoutine({
+      programId: 12,
+      totalExercises: 1,
+      targetIntensity: 'medio',
+      proportions: { fuerza: 50, cardio: 35, flexibilidad: 15 },
+    });
+
+    expect(post).toHaveBeenCalledWith('/routines/', {
+      id_workout_program: 12,
+      total_exercises: 1,
+      target_intensity: 'medio',
+      exercise_type_proportions: { fuerza: '0.50', cardio: '0.35', flexibilidad: '0.15' },
+    });
+    expect(routine).toMatchObject({
+      id: 50,
+      status: 'PENDING_REVIEW',
+      parameters: { strengthRatio: 50, cardioRatio: 35, flexibilityRatio: 15 },
+      composition: [{ idExercise: 99, sets: 3, repetitions: 10, restSeconds: 60 }],
+    });
+  });
+});

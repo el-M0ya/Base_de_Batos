@@ -1,4 +1,4 @@
-# Base de Batos 🕵🏻‍♂️ — Management System for the Automatic Generation of Workout Plans
+﻿# Base de Batos 🕵🏻‍♂️ — Management System for the Automatic Generation of Workout Plans
 
 > Capstone Project for **Databases II** and **Software Engineering**  
 > Academic Year 2026–2027 | Major: Computer Science | University of Havana  
@@ -12,17 +12,17 @@
 - [Team](#-team)
 - [Objectives](#-objectives)
 - [Key Features](#-key-features)
-- [Preliminary Data Model](#-preliminary-data-model)
+- [Current Implementation Status](#-current-implementation-status)
+- [Project Architecture](#-project-architecture)
 - [Architecture & Technologies](#-architecture--technologies)
 - [Requirements](#-requirements)
 - [Installation and Execution](#-installation-and-execution)
 - [Testing](#-testing)
 - [Repository Structure](#-repository-structure)
-- [Best Practices and Git](#-best-practices-and-git)
 - [Documentation](#-documentation)
-- [Evaluation](#-evaluation)
 - [Bibliography](#-bibliography)
 - [License](#-license)
+- [Contact](#-contact)
 
 ---
 
@@ -37,7 +37,7 @@ This project consists of a **web application** for the **management and automati
 - Clients who execute these routines.
 - Workout sessions and progress tracking reports.
 
-Routines must dynamically adapt to parameters such as intensity levels, exercise types, and muscle group distribution throughout the training cycle. Furthermore, the system must support automatic routine generation, review and validation by the floor manager, assignment to clients, and logging of each completed workout session.
+Routines must dynamically adapt to parameters such as intensity levels, exercise types, and muscle group distribution throughout the training cycle. Furthermore, the system must support automatic routine generation, review and validation by the room chief, assignment to clients, and logging of each completed workout session.
 
 This project is developed jointly for **Databases II** and **Software Engineering**, maintaining the logical coherence required by each subject while preventing duplicated effort.
 
@@ -56,7 +56,7 @@ This project is developed jointly for **Databases II** and **Software Engineerin
 | Alex Leonardo Cuervo Grillo | C311 | [@cuervogrillo](https://t.me/cuervogrillo) | [AlexCuervo](https://github.com/AlexCuervo) |
 | Alejandro Lopez Castro | C312 | [@AlejandroL04](https://t.me/AlejandroL04) | [Kaik0405](https://github.com/Kaik0405) |
 
-**Repository:** `https://github.com/el-M0ya/Base_de_Batos`  
+**Repository:** `https://github.com/el-M0ya/Base_de_Batos`
 
 ---
 
@@ -112,27 +112,89 @@ This project is developed jointly for **Databases II** and **Software Engineerin
 
 ---
 
-## 🗄️ Preliminary Data Model
+## ✅ Current Implementation Status
 
-Identified core entities:
+The repository already contains the main project baseline and a significant part of the application.
 
-- **User** (Administrator, Trainer, Room Chief, Client)
-- **TrainingProgram**
-- **Trainer**
-- **Client**
-- **Exercise**
-- **MuscleGroup**
-- **ExerciseType**
-- **IntensityLevel**
-- **Routine**
-- **RoutineBlock** / **RoutineStructure**
-- **WorkoutSession**
-- **AdjustmentRequest**
-- **RoutineValidation**
-- **RoutineParameter**
-- **Branch** (Gym location)
+### Database
+- Versioned PostgreSQL SQL scripts in `backend/database/scripts/` for identity/sites, catalogs/programs, exercises/authorisations/enrolments, routines/structure, validations/assignments/sessions/adjustments, integrity constraints, consistency triggers, seeds, and incremental schema updates.
+- Physical schema documented in `docs/database/`, including the 21-relation design plus `routine_structure` (JSONB) and PostgreSQL as the system of record.
+- Docker Compose configuration for PostgreSQL 17 and Redis 8.
 
-> The complete Enhanced Entity-Relationship (EER) conceptual model will be documented in the **Database Design** report corresponding to Week 5.
+### Backend
+- FastAPI application with Clean Architecture layers (`domain`, `application`, `adapters`, `infrastructure`).
+- Direct PostgreSQL access with `psycopg` and request-scoped transaction management (no ORM, no migration framework).
+- JWT-based authentication and role/capability authorization dependencies.
+- Implemented use cases and API routes for:
+  - Authentication and user management.
+  - Sites, muscle groups, exercise types/catalogs, and exercises.
+  - Training programs, program-muscle-group coverage, and trainer authorisations.
+  - Client enrolments.
+  - Routine generation, consultation, review/validation history, replacement, and assignment.
+  - Client active-routine consultation.
+  - Training session registration, listing, and resolution.
+  - Informational and performance reports.
+- Unit and integration test suites under `backend/tests/`.
+
+### Frontend
+- React + TypeScript + Vite SPA with feature-based modules.
+- Authenticated application shell, route guards, and API integration through a shared HTTP client.
+- Feature areas for auth/landing, users, sites, muscle groups, training programs, exercises, routine generation/review/assignment/consultation, active routine, adjustments, and reports.
+- Mock/demo support (`VITE_API_MODE=mock`) and automated tests with Vitest + Testing Library.
+
+---
+
+## 🏛️ Project Architecture
+
+The project is a monorepo that separates frontend, backend, database scripts, and documentation.
+
+```text
+React SPA (frontend)
+    -> HTTP/JSON (/api/v1)
+FastAPI adapters (backend)
+    -> Application use cases
+    -> Domain rules and contracts
+    -> Infrastructure SQL repositories
+PostgreSQL (system of record) + Redis (planned active-routine cache)
+```
+
+### Backend architecture (Clean Architecture)
+
+The backend follows the Clean Architecture baseline documented in `docs/architecture/overview.md` and `docs/architecture/decisions/ADR-001-clean-architecture.md`.
+
+1. **Domain** (`backend/app/domain/`)
+   - Entities, value objects, domain exceptions, repository contracts, states, and strategies.
+   - Contains business rules and does not depend on FastAPI, psycopg, or React.
+2. **Application** (`backend/app/application/`)
+   - Use cases, DTOs, ports, and application services.
+   - Coordinates domain behavior through repository/service contracts.
+3. **Adapters** (`backend/app/adapters/`)
+   - FastAPI routers, dependency wiring, request/response mapping, and API error translation.
+   - Converts HTTP input/output to application calls.
+4. **Infrastructure** (`backend/app/infrastructure/`)
+   - PostgreSQL connection pool, transaction manager, SQL repositories/query adapters, and concrete technical integrations.
+
+Dependencies point inward. Concrete implementations are wired at the composition boundary (`app.main` / adapter dependencies).
+
+### Persistence architecture
+
+- **PostgreSQL** is the authoritative data store.
+- Relational tables store structured entities and relationships.
+- `routine_structure` stores variable routine block hierarchies as JSONB, persisted with the routine.
+- SQL is parameterized and executed directly with `psycopg`; the project does not use an ORM or migration framework.
+- Schema changes are managed through versioned SQL scripts.
+- **Redis** is provisioned in Docker Compose as a non-authoritative cache for active-routine reads, according to the database design decision.
+
+### Frontend architecture
+
+The frontend is a React + TypeScript SPA organized by application composition, features, and shared modules:
+
+- `src/app/`: app shell, router, layouts, route guards, and navigation.
+- `src/features/`: feature-oriented UI and API integration (auth, exercises, routines, reports, etc.).
+- `src/shared/`: reusable API client, auth helpers, UI components, hooks, i18n, styles, types, and utilities.
+- `src/test/`: automated frontend tests.
+
+The frontend communicates with the backend only through HTTP API contracts.
 
 ---
 
@@ -140,99 +202,121 @@ Identified core entities:
 
 | Layer | Technology |
 |---|---|
-| Frontend | **React 19** + **TypeScript 6** (strict mode) + **Vite 8** |
-| Styling | **Tailwind CSS v4** + **shadcn/ui** built on Radix UI |
-| State Management | **TanStack Query 5** (server state) + React Context (auth session & theme) |
-| Backend | To be defined — scheduled for the next iteration |
-| Database | **PostgreSQL 17** (relational core, 21 relations + `routine_structure` JSONB) + **Redis 8** (active routine cache) |
-| Containerization | Docker + Docker Compose (multi-stage frontend build with Nginx) |
-| Testing | **Vitest 5** + Testing Library + **MSW 2** |
-| Quality & Tooling | ESLint 10 (with `eslint-plugin-jsdoc`) + Prettier 3 |
-| Version Control | Git + GitHub (with CI pipelines in `.github/workflows/`) |
-
-**Architectural Highlights:**
-
-- Layered **hexagonal architecture**: `app → features → domain`, keeping domain logic pure with zero dependencies on React or network layers.
-- **Nine design patterns** implemented: Repository, Adapter, Strategy, Factory, Chain of Responsibility, Facade, Provider, Compound Components, and Guard (detailed in [`frontend/README.md`](frontend/README.md)).
-- Unit, component, and integration tests for the frontend, with **strict coverage thresholds** enforced by CI.
-- Mandatory JSDoc across code, verified by ESLint.
-- Runtime environment variable validation using Zod during application boot.
-- Zero secrets committed to the repository: configuration managed purely via environment variables and `.env.example`.
-
-> **Database Design Note:** Project requirements state that each routine's block hierarchy has a variable schema and *must not be modeled together with the rest of the relational tables*. Furthermore, the active routine must be available with near-zero latency regardless of concurrent load. According to the updated MERX and issue #23, the routine structure is stored as **JSONB** in PostgreSQL in a `routine_structure` table (one-to-one with `routine`), saved in the same transaction as the routine (no external store). **Intensity is an attribute of the routine**. The **Room Chief** is a specific type of Trainer who **validates routines and guides their creation but does not create routines directly**. Redis provides a non-authoritative cache of the active routine with short TTL and invalidation from the relational triggers. The design is documented in [`docs/database/local-environment.md`](docs/database/local-environment.md).
+| Frontend | **React 19** + **TypeScript 6** + **Vite 8** |
+| Frontend state/data | **TanStack Query 5** + React context/hooks |
+| Frontend UI | Custom shared components, CSS modules/global styles, Lucide icons, Recharts, jsPDF |
+| Backend | **FastAPI** + **Pydantic** + **Uvicorn** |
+| Backend architecture | Clean Architecture (Domain / Application / Adapters / Infrastructure) |
+| Database | **PostgreSQL 17** (relational core + `routine_structure` JSONB) |
+| Cache | **Redis 8** (provisioned; active-routine cache design) |
+| DB access | **psycopg** (direct SQL, parameterized queries, transaction manager) |
+| Auth | JWT (`python-jose`) + password hashing (`passlib[bcrypt]`) |
+| Containerization | Docker + Docker Compose |
+| Frontend testing | **Vitest 5** + Testing Library |
+| Backend testing | `unittest` / `pytest` test suites (unit + integration) |
+| Version control | Git + GitHub |
 
 ---
 
 ## 📋 Requirements
 
-- **Node.js 20.19+** (tested on 24.x) and npm 10+.
+- **Node.js 22+** and npm.
+- **Python 3.11+** (recommended for the backend virtual environment).
 - Docker Engine 24+ and Docker Compose v2.
 - Git.
-- PostgreSQL 17 (provided as a container; the `psql` client is optional for
-  inspecting the database).
+- PostgreSQL 17 (provided as a container; a local `psql` client is optional).
 
 ---
 
 ## 🚀 Installation and Execution
 
-### Frontend only, with mock data
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/el-M0ya/Proyecto_Conjunto_de_Bases_de_Datos_II_e_Ingenier-a_de_Software
-cd Proyecto_Conjunto_de_Bases_de_Datos_II_e_Ingenier-a_de_Software/frontend
-npm install
-npm run mock        # Runs http://localhost:5173 with MSW mock handlers
+git clone https://github.com/el-M0ya/Base_de_Batos
+cd Base_de_Batos
 ```
 
-Test credentials for each user role are documented in [`frontend/README.md`](frontend/README.md).
+### 2. Start infrastructure services
 
-### Frontend connected to the backend
+```bash
+cp .env.example .env
+docker compose up -d --wait
+```
+
+This starts PostgreSQL and Redis. PostgreSQL is available on `localhost:5432` by default.
+
+### 3. Run the backend
+
+```bash
+cd backend
+python -m venv .venv
+```
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+$env:PYTHONPATH='.'
+python -m uvicorn app.main:app --reload
+```
+
+The API will be available at `http://localhost:8000`, with docs at `http://localhost:8000/docs`.
+
+### 4. Run the frontend
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local     # configure VITE_API_PROXY_TARGET
-npm run dev                    # Runs http://localhost:5173
+cp .env.example .env.local
+npm run dev
 ```
 
-### Infrastructure services
+The frontend will be available at `http://localhost:5173`.
+
+For mock/demo mode without a real backend:
 
 ```bash
-cp .env.example .env           # local configuration; never committed
-docker compose up -d --wait    # Starts PostgreSQL and Redis
+cd frontend
+npm install
+npm run dev -- --mode mock
 ```
 
-The database is then available on `localhost:5432`. The full procedure —
-environment variables, persistent volumes, initialization scripts, backups and
-troubleshooting — is documented in
-[`docs/database/local-environment.md`](docs/database/local-environment.md).
-
-### Containerized production build
+### 5. Containerized frontend build (optional)
 
 ```bash
 docker compose --profile full up --build
-```
-
-### Quality checks
-
-```bash
-cd frontend
-npm run verify                 # Typecheck + lint + tests
-npm run test:coverage          # Run tests with coverage output
 ```
 
 ---
 
 ## 🧪 Testing
 
-| Scope | Location | Tools |
-|---|---|---|
-| Unit | `frontend/src/tests/unit` | Vitest, repository test doubles |
-| Component | `frontend/src/tests/components` | Testing Library, `user-event` |
-| Integration | `frontend/src/tests/integration` | MSW running against real HTTP repository adapters |
-| Backend | `tests/` | To be defined during server implementation |
+### Frontend
 
-The frontend test suite enforces a minimum coverage threshold of 60% across statements, branches, functions, and lines, validated on every push by GitHub Actions.
+```bash
+cd frontend
+npm run test
+npm run typecheck
+npm run lint
+```
+
+### Backend
+
+From the repository root, using the project Python environment:
+
+```powershell
+$env:PYTHONPATH='backend;.'
+python -m unittest discover -s backend/tests/unit -p 'test_*.py' -v
+```
+
+Integration tests require a reachable PostgreSQL test database configured by the integration support helpers:
+
+```powershell
+$env:PYTHONPATH='backend;.'
+python -m unittest discover -s backend/tests/integration -p 'test_*.py' -v
+```
 
 ---
 
@@ -240,35 +324,49 @@ The frontend test suite enforces a minimum coverage threshold of 60% across stat
 
 ```text
 .
-├── backend/                # Server-side source code
-│   └── database/scripts/   # Numbered SQL scripts: schema, constraints, and fixtures
-├── frontend/               # Web client application source code
+├── backend/                    # FastAPI backend (Clean Architecture)
+│   ├── app/
+│   │   ├── adapters/           # FastAPI routers, dependencies, API presentation
+│   │   ├── application/        # Use cases, DTOs, ports, application services
+│   │   ├── core/               # Configuration
+│   │   ├── domain/             # Entities, value objects, rules, contracts
+│   │   ├── infrastructure/     # PostgreSQL pool, transactions, SQL repositories
+│   │   └── main.py             # FastAPI app composition
+│   ├── database/
+│   │   └── scripts/            # Versioned SQL scripts (schema, constraints, seeds)
+│   ├── tests/                  # Unit and integration tests
+│   └── requirements.txt
+├── frontend/                   # React + TypeScript + Vite SPA
 │   ├── src/
-│   │   ├── app/            # Composition root: providers, router, route guards, layouts
-│   │   ├── core/           # Cross-cutting infrastructure: config, HTTP client, RBAC, DI, storage
-│   │   ├── domain/         # Pure business domain: entities and interface contracts (ports)
-│   │   ├── features/       # Vertical slices organized by business feature
-│   │   ├── infrastructure/ # Adapters: HTTP implementations of domain ports
-│   │   ├── shared/         # Reusable UI components, custom hooks, and shared utilities
-│   │   ├── mocks/          # Mock data and MSW service worker handlers
-│   │   └── tests/          # Unit, component, and integration test suites
-│   ├── Dockerfile          # Multi-stage container build published on Nginx
-│   └── nginx.conf          # Client-side SPA routing and HTTP security headers
-├── docs/                   # Reports, technical documentation, diagrams
-│   └── database/           # PostgreSQL environment and physical schema documentation
-├── docker/                 # Container configuration files and Dockerfiles
-├── tests/                  # Backend test suites
-├── .github/workflows/      # Continuous Integration (CI) configuration
-├── .env.example            # Sample environment variables template
-├── .gitignore              # Files ignored by Git
-├── compose.yaml            # Multi-container service orchestration (Docker Compose)
-├── README.md               # Main repository documentation
-└── ...
+│   │   ├── app/                # App shell, router, layouts, guards
+│   │   ├── features/           # Feature-oriented UI modules
+│   │   ├── shared/             # API client, auth, UI, hooks, i18n, utils
+│   │   └── test/               # Frontend tests
+│   └── package.json
+├── docs/                       # Project documentation
+│   ├── architecture/           # Architecture overview and ADRs
+│   ├── database/               # Schema, mapping, dictionary, local environment
+│   ├── requirements/           # Functional/informational requirements
+│   └── project/                # Workflow and project management docs
+├── .env.example                # Environment variable template
+├── compose.yaml                # Docker Compose services
+└── README.md
 ```
 
 ---
 
-## 📖 Bibliography
+## 📖 Documentation
+
+- [Architecture overview](docs/architecture/overview.md)
+- [ADR-001: Clean Architecture](docs/architecture/decisions/ADR-001-clean-architecture.md)
+- [ADR-002: PostgreSQL + JSONB + direct SQL](docs/architecture/decisions/ADR-002-postgresql-jsonb-direct-sql.md)
+- [Database schema](docs/database/schema.md)
+- [Database local environment](docs/database/local-environment.md)
+- [Database requirements traceability](docs/database/requirements-traceability.md)
+
+---
+
+## 📚 Bibliography
 
 - García Hernández, L.; Montes de Oca Richardson, M. *Sistemas de Bases de Datos: Modelación y Diseño*. Editorial Félix Varela. Cuba, 2005.
 - Date, C. J. *An Introduction to Database Systems*. 7th Edition. Addison-Wesley. USA, 2000.

@@ -6,15 +6,21 @@ from fastapi import APIRouter, Depends, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.dependencies import (
-    _admin_actor,
+    get_current_actor,
     get_create_training_program_use_case,
     get_delete_training_program_use_case,
     get_get_training_program_use_case,
+    get_list_authorized_training_programs_use_case,
     get_list_training_programs_use_case,
     get_set_training_program_muscle_groups_use_case,
     get_update_training_program_use_case,
+    require_admin,
 )
 from app.adapters.routers._errors import to_http_exception
+from app.application.dto.actor import ActorDTO
+from app.application.dto.authorized_training_program_dto import (
+    AuthorizedTrainingProgramDTO,
+)
 from app.application.dto.muscle_group_dto import MuscleGroupOutputDTO
 from app.application.dto.training_program_dto import (
     CreateTrainingProgramInputDTO,
@@ -24,6 +30,9 @@ from app.application.dto.training_program_dto import (
     UpdateTrainingProgramInputDTO,
 )
 from app.application.exceptions import ApplicationError
+from app.application.use_cases.list_authorized_training_programs import (
+    ListAuthorizedTrainingProgramsUseCase,
+)
 from app.domain.exceptions.domain_exceptions import DomainException
 
 router = APIRouter(prefix="/training-programs", tags=["training programs"])
@@ -59,6 +68,24 @@ async def list_training_programs(
     return await use_case.execute()
 
 
+@router.get(
+    "/authorized",
+    response_model=list[AuthorizedTrainingProgramDTO],
+    summary="List programs currently authorized for the authenticated trainer",
+)
+async def list_authorized_training_programs(
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: ListAuthorizedTrainingProgramsUseCase = Depends(
+        get_list_authorized_training_programs_use_case
+    ),
+) -> list[AuthorizedTrainingProgramDTO]:
+    """Return only active program authorizations owned by the current trainer."""
+    try:
+        return await use_case.execute(actor)
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
+
+
 @router.post(
     "",
     response_model=TrainingProgramOutputDTO,
@@ -67,12 +94,13 @@ async def list_training_programs(
 )
 async def create_training_program(
     body: TrainingProgramRequest,
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_create_training_program_use_case),
 ) -> TrainingProgramOutputDTO:
     """Register a program and assign the muscle groups it must cover."""
     try:
         input_dto = CreateTrainingProgramInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             name=body.name,
             objective=body.objective,
             muscle_group_ids=tuple(body.muscle_group_ids),
@@ -106,12 +134,13 @@ async def get_training_program(
 async def update_training_program(
     body: TrainingProgramRequest,
     id_workout_program: int = Path(..., ge=1),
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_update_training_program_use_case),
 ) -> TrainingProgramOutputDTO:
     """Update a program and replace its covered muscle groups."""
     try:
         input_dto = UpdateTrainingProgramInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             id_workout_program=id_workout_program,
             name=body.name,
             objective=body.objective,
@@ -129,12 +158,13 @@ async def update_training_program(
 )
 async def delete_training_program(
     id_workout_program: int = Path(..., ge=1),
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_delete_training_program_use_case),
 ) -> None:
     """Delete a program and its coverage when no other relation references it."""
     try:
         input_dto = DeleteTrainingProgramInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             id_workout_program=id_workout_program,
         )
         await use_case.execute(input_dto)
@@ -167,12 +197,13 @@ async def get_program_coverage(
 async def set_program_coverage(
     body: ProgramCoverageRequest,
     id_workout_program: int = Path(..., ge=1),
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_set_training_program_muscle_groups_use_case),
 ) -> TrainingProgramOutputDTO:
     """Replace the coverage of a program atomically."""
     try:
         input_dto = SetTrainingProgramMuscleGroupsInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             id_workout_program=id_workout_program,
             muscle_group_ids=tuple(body.muscle_group_ids),
         )

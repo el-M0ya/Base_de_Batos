@@ -1,0 +1,177 @@
+/*
+ * Public home page layout, from frontend_models/main page.
+ * Every value comes from the design tokens.
+ */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Header that stays on top while scrolling, with the page blurred behind it */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(11 8 18 / 80%); /* --color-bg at 80% */
+  backdrop-filter: blur(12px);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 75rem;
+  height: 4.5rem;
+  margin-inline: auto;
+  padding: 0 var(--space-5);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+}
+
+.brand:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.brandDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+/* "Iniciar sesión": a link that looks like the primary button */
+.signIn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  transition: background-color var(--transition-fast);
+}
+
+.signIn:hover {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+
+.signInLarge {
+  height: var(--control-height);
+  padding: 0 var(--space-6);
+  font-size: var(--text-md);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+  padding: 0 var(--space-5);
+}
+
+/* Text on the left, carousel on the right; one column on small screens */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 13fr) minmax(0, 12fr); /* about 52% / 48%, as in the model */
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-8) 0;
+}
+
+.title {
+  margin-bottom: var(--space-5);
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 4.75rem);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.titleHighlight {
+  color: var(--color-primary);
+}
+
+.subtitle {
+  max-width: 32rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+}
+
+/* "¿Listo para tu próxima sesión?" card */
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.ctaTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-extrabold);
+}
+
+.ctaText {
+  max-width: 32rem;
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  line-height: var(--leading-normal);
+}
+
+.footer {
+  padding: var(--space-6) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-band);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+@media (max-width: 63.99rem) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-7);
+    padding: var(--space-7) 0 var(--space-8);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .headerInner,
+  .main {
+    padding-inline: var(--space-4);
+  }
+
+  .ctaTitle {
+    font-size: var(--text-2xl);
+  }
+
+  .cta {
+    padding: var(--space-7) var(--space-4);
+  }
+}

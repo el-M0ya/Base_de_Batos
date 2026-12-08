@@ -1,0 +1,5 @@
+/* Dates are secondary: subtle gray, like the other administration tables. */
+.date {
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}

@@ -1,4 +1,5 @@
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
+import { exerciseTypeName } from '../../shared/i18n/exerciseTypeName';
 import { messages } from '../../shared/i18n/messages';
 import type { Exercise } from './types';
 
@@ -11,7 +12,12 @@ const t = messages.exercises;
 export const exerciseColumns: ColumnDef<Exercise>[] = [
   { accessor: 'name', header: messages.common.columns.name },
   { accessor: 'muscleGroupName', header: t.table.muscleGroup },
-  { accessor: 'exerciseType', header: t.table.type },
+  // "Fuerza" instead of "fuerza"; the table adds the colored dot (ExerciseTable).
+  {
+    accessor: 'exerciseType',
+    header: t.table.type,
+    format: (value) => exerciseTypeName(String(value ?? '')),
+  },
   { accessor: 'intensity', header: t.table.intensity },
   { accessor: 'trainerId', header: t.table.creator },
   {

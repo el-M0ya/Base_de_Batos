@@ -48,6 +48,8 @@ export interface DataTableProps<T> {
   onDelete?: (row: T) => void;
   /** Accessible label for the table. */
   ariaLabel?: string;
+  /** Visible caption above the rows; defaults to "Datos (n)". Include the count if wanted. */
+  caption?: string | undefined;
 }
 
 /**
@@ -71,6 +73,7 @@ export function DataTable<T extends object>({
   canEdit,
   onDelete,
   ariaLabel = t.defaultLabel,
+  caption,
 }: DataTableProps<T>) {
   const firstSortable =
     columns.find((c) => c.sortable !== false)?.accessor ?? (columns[0]?.accessor as keyof T);
@@ -102,7 +105,7 @@ export function DataTable<T extends object>({
 
   return (
     <table className={styles.table} aria-label={ariaLabel}>
-      <caption className={styles.caption}>{t.caption(sorted.length)}</caption>
+      <caption className={styles.caption}>{caption ?? t.caption(sorted.length)}</caption>
       <thead className={styles.thead}>
         <tr>
           {columns.map((column) => {
@@ -136,6 +139,8 @@ export function DataTable<T extends object>({
                       {isActive ? (sortDirection === 'asc' ? '▲' : '▼') : ''}
                     </span>
                   </button>
+                ) : column.hideHeader === true ? (
+                  <span className={styles.visuallyHidden}>{column.header}</span>
                 ) : (
                   column.header
                 )}

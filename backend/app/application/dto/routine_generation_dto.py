@@ -66,6 +66,10 @@ class GenerateRoutineInputDTO:
             raise InvalidDomainValue(
                 "total_exercises", self.total_exercises, "an integer"
             )
+        if self.total_exercises <= 0:
+            raise InvalidDomainValue(
+                "total_exercises", self.total_exercises, "an integer greater than 0"
+            )
         if not isinstance(self.exercise_type_proportions, Mapping):
             raise InvalidDomainValue(
                 "exercise_type_proportions",

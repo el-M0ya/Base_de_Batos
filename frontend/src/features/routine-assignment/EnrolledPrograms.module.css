@@ -1,0 +1,19 @@
+/* "Programas inscritos" (frontend_models/routine-assignment): small label, then green chips. */
+.programs {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.label {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

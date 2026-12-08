@@ -1,0 +1,50 @@
+/* Assign routine form (frontend_models/routine-assignment modal). */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Read-only client, like the enrollment form. */
+.locked {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.locked dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.locked dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+/* Two fields side by side on PC (program + routine, start + end); stacked on phones. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 39.99rem) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+
+  /* Full-width buttons at the bottom of the sheet (mobile prototype). */
+  .actions > * {
+    flex: 1;
+  }
+}

@@ -20,6 +20,9 @@ class InMemoryAssignmentRepository(AssignmentRepository):
         self.fail_on_save: Optional[Exception] = None
         self._next_id = 1
 
+    async def get_by_id(self, id_assignment: int) -> Optional[Assignment]:
+        return self.assignments.get(id_assignment)
+
     async def find_by_routine_and_client(
         self, id_routine: int, id_client: int
     ) -> Optional[Assignment]:

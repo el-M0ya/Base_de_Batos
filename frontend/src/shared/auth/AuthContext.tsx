@@ -25,6 +25,7 @@ import {
   type ReactNode,
 } from 'react';
 import { httpClient } from '../api/httpClient';
+import { queryClient } from '../api/queryClient';
 import type { AuthenticatedUser, UserCapabilities, UserRole } from '../types/roles';
 import { authApi } from './authApi';
 import { sessionStore } from './sessionStore';
@@ -91,6 +92,8 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
 
   /** Stores the token and user in memory and in `sessionStorage`. */
   const persistSession = useCallback((authToken: string, authUser: AuthenticatedUser) => {
+    // Prevent cached data from crossing authenticated account boundaries.
+    queryClient.clear();
     tokenRef.current = authToken;
     setToken(authToken);
     setUser(authUser);
@@ -99,6 +102,8 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
 
   /** Clears the session from memory and `sessionStorage`. */
   const clearSession = useCallback(() => {
+    // Keep protected data out of the cache after a session ends.
+    queryClient.clear();
     tokenRef.current = null;
     setToken(null);
     setUser(null);

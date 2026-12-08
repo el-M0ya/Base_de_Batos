@@ -7,8 +7,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { MenuEntry } from './routes';
-import { isMenuEntryVisible, menuEntries } from './routes';
+import { isMenuEntryVisible, menuEntries, routes } from './routes';
 import type { UserRole, UserCapabilities } from '../shared/types/roles';
+import { RoutineListContainer } from '../features/routines/RoutineListContainer';
+import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
+import { RoutineGenerationPage } from '../features/routine-generation/RoutineGenerationPage';
+import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
 
 function sessionWith(
   role: UserRole,
@@ -58,7 +62,7 @@ describe('isMenuEntryVisible', () => {
     expect(isMenuEntryVisible(reports, hasRole, hasCapability)).toBe(true);
   });
 
-  it('jefe de sala ve Ejercicios e Informes, pero no Rutinas sin can_generate', () => {
+  it('jefe de sala ve Ejercicios, Informes y Rutinas con can_validate', () => {
     const { hasRole, hasCapability } = sessionWith('trainer', {
       can_generate: false,
       can_validate: true,
@@ -68,7 +72,7 @@ describe('isMenuEntryVisible', () => {
     const routines = entryFor('/routines');
 
     expect(isMenuEntryVisible(exercises, hasRole, hasCapability)).toBe(true);
-    expect(isMenuEntryVisible(routines, hasRole, hasCapability)).toBe(false);
+    expect(isMenuEntryVisible(routines, hasRole, hasCapability)).toBe(true);
   });
 
   it('cliente solo ve Inicio e Informes', () => {
@@ -106,10 +110,127 @@ describe('isMenuEntryVisible', () => {
   });
 });
 
+describe('adjustment entries (E8-08)', () => {
+  const noCapabilities = { can_generate: false, can_validate: false };
+
+  it.each([
+    ['client', noCapabilities, true, false],
+    ['trainer', { can_generate: true, can_validate: false }, false, true],
+    ['trainer', { can_generate: false, can_validate: true }, false, true],
+    ['administrator', noCapabilities, false, false],
+  ] as const)(
+    '%s %o: requests %s, assigned %s',
+    (role, capabilities, seesRequests, seesAssigned) => {
+      const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
+      expect(isMenuEntryVisible(entryFor('/adjustments'), hasRole, hasCapability)).toBe(
+        seesRequests,
+      );
+      expect(isMenuEntryVisible(entryFor('/assigned-adjustments'), hasRole, hasCapability)).toBe(
+        seesAssigned,
+      );
+    },
+  );
+});
+
+describe('program access entries (E5-05)', () => {
+  const noCapabilities = { can_generate: false, can_validate: false };
+
+  it.each([
+    ['administrator', noCapabilities, true],
+    ['trainer', { can_generate: true, can_validate: true }, false],
+    ['client', noCapabilities, false],
+  ] as const)('%s %o sees authorizations and enrollments: %s', (role, capabilities, expected) => {
+    const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
+    expect(isMenuEntryVisible(entryFor('/authorizations'), hasRole, hasCapability)).toBe(expected);
+    expect(isMenuEntryVisible(entryFor('/enrollments'), hasRole, hasCapability)).toBe(expected);
+  });
+});
+
 describe('menuEntries', () => {
   it('keeps detail routes such as /reports/:id out of the menu', () => {
     const paths = menuEntries.map((entry) => entry.path);
     expect(paths).not.toContain('/reports/:id');
     expect(paths).toContain('/reports');
+  });
+});
+
+describe('rutas de rutinas', () => {
+  function routeFor(path: string) {
+    const route = routes.find((candidate) => candidate.path === path);
+    if (route === undefined) throw new Error(`No route registered for ${path}`);
+    return route;
+  }
+
+  it('registra el listado para entrenadores con generación o validación', () => {
+    const listRoute = routeFor('/routines');
+    const validator = sessionWith('trainer', {
+      can_generate: false,
+      can_validate: true,
+    });
+
+    expect(listRoute.element).toBe(RoutineListContainer);
+    expect(listRoute.roles).toEqual(['trainer']);
+    expect(listRoute.capabilities).toEqual(['can_generate', 'can_validate']);
+    expect(isMenuEntryVisible(listRoute, validator.hasRole, validator.hasCapability)).toBe(true);
+
+    const administrator = sessionWith('administrator', {
+      can_generate: true,
+      can_validate: true,
+    });
+    expect(isMenuEntryVisible(listRoute, administrator.hasRole, administrator.hasCapability)).toBe(
+      false,
+    );
+  });
+
+  it('registra el detalle oculto del menú y exige generación', () => {
+    const detailRoute = routeFor('/routines/:id');
+    const validator = sessionWith('trainer', {
+      can_generate: false,
+      can_validate: true,
+    });
+
+    expect(detailRoute.element).toBe(RoutineDetailContainer);
+    expect(detailRoute.roles).toEqual(['trainer']);
+    expect(detailRoute.capabilities).toEqual(['can_generate']);
+    expect(detailRoute.hideInMenu).toBe(true);
+    expect(menuEntries.some((entry) => entry.path === detailRoute.path)).toBe(false);
+    expect(isMenuEntryVisible(detailRoute, validator.hasRole, validator.hasCapability)).toBe(false);
+  });
+});
+
+describe('routine generation route', () => {
+  it.each([
+    ['trainer', { can_generate: true, can_validate: false }, true],
+    ['trainer', { can_generate: false, can_validate: true }, false],
+    ['administrator', { can_generate: true, can_validate: true }, false],
+    ['client', { can_generate: false, can_validate: false }, false],
+  ] as const)('%s %o sees the generation form: %s', (role, capabilities, expected) => {
+    const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
+    expect(routes.find((route) => route.path === '/generate-routine')?.element).toBe(
+      RoutineGenerationPage,
+    );
+    expect(isMenuEntryVisible(entryFor('/generate-routine'), hasRole, hasCapability)).toBe(
+      expected,
+    );
+  });
+});
+
+describe('routine assignment route (E8-03)', () => {
+  it.each([
+    ['administrator', { can_generate: false, can_validate: false }, true],
+    ['trainer', { can_generate: true, can_validate: true }, false],
+    ['client', { can_generate: false, can_validate: false }, false],
+  ] as const)('%s %o sees the assignment screen: %s', (role, capabilities, expected) => {
+    const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
+    expect(routes.find((route) => route.path === '/routine-assignments')?.element).toBe(
+      RoutineAssignmentPage,
+    );
+    expect(isMenuEntryVisible(entryFor('/routine-assignments'), hasRole, hasCapability)).toBe(
+      expected,
+    );
   });
 });

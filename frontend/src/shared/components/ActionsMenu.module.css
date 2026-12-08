@@ -1,0 +1,126 @@
+/* "⋯" trigger: a quiet round icon button that only stands out on hover or focus. */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+/* A small press, so the click feels physical. */
+.trigger:active {
+  transform: scale(0.9);
+}
+
+/* The dots turn upright (⋯ → ⋮) while the menu is open. */
+.trigger svg {
+  transition: transform 200ms ease;
+}
+
+.trigger[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Floating list drawn in <body>, above the page content. */
+.menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 10rem;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  /* Opens below the trigger, right-aligned: it grows out of that corner. */
+  transform-origin: top right;
+  animation: menu-in 140ms ease-out;
+}
+
+/* Options appear one after the other. */
+.menu > li {
+  animation: item-in 160ms ease-out both;
+}
+
+.menu > li:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.menu > li:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.menu > li:nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--color-surface);
+  outline: none;
+}
+
+.icon {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+/* Destructive option (e.g. delete). */
+.danger,
+.danger .icon {
+  color: var(--color-error);
+}
+
+/* Global reduced-motion rule (global.css) turns all of these off. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+  }
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}

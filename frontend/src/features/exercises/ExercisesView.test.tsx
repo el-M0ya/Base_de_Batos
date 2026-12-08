@@ -130,6 +130,13 @@ describe('ExercisesView', () => {
     expect(screen.getByTestId('exercise-table')).toHaveTextContent('Press de banca');
   });
 
+  it('shows the "Entrenamiento" label above the title', () => {
+    renderView();
+
+    expect(screen.getByText('Entrenamiento')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ejercicios' })).toBeInTheDocument();
+  });
+
   it('opens the form only for the creating trainer', async () => {
     const user = userEvent.setup();
     const firstRender = renderView(trainer('trainer-1'));
