@@ -46,6 +46,10 @@ def _translate_error(error: Exception) -> Exception:
         constraint = getattr(error.diag, "constraint_name", None) or ""
 
     if isinstance(error, UniqueViolation):
+        if constraint == "uq_request_pending_client_routine":
+            return BusinessRuleViolation(
+                "a pending adjustment request already exists for this routine."
+            )
         if "adjustment_result" in constraint or "adjustment_result" in detail:
             return DuplicateResource(
                 "adjustment result",
@@ -88,27 +92,46 @@ class AdjustmentRepositorySql(AdjustmentRepository):
     async def save_request(
         self, request: AdjustmentRequest
     ) -> AdjustmentRequest:
-        """Persist an adjustment request and return it with its identifier."""
+        """Insert a request or update its persisted state."""
         try:
-            cursor = await self._conn.execute(
-                f"""
-                INSERT INTO request (
-                    id_client, id_routine, id_trainer,
-                    fecha_solicitud, motivo, estado
-                ) VALUES (%s, %s, %s, %s, %s, %s)
-                RETURNING {_REQUEST_COLUMNS}
-                """,
-                (
-                    request.id_client,
-                    request.id_routine,
-                    request.id_trainer,
-                    request.request_date,
-                    request.reason,
-                    request.status.value,
-                ),
+            values = (
+                request.id_client,
+                request.id_routine,
+                request.id_trainer,
+                request.request_date,
+                request.reason,
+                request.status.value,
             )
+            if request.id_request is None:
+                cursor = await self._conn.execute(
+                    f"""
+                    INSERT INTO request (
+                        id_client, id_routine, id_trainer,
+                        fecha_solicitud, motivo, estado
+                    ) VALUES (%s, %s, %s, %s, %s, %s)
+                    RETURNING {_REQUEST_COLUMNS}
+                    """,
+                    values,
+                )
+            else:
+                cursor = await self._conn.execute(
+                    f"""
+                    UPDATE request
+                    SET id_client = %s,
+                        id_routine = %s,
+                        id_trainer = %s,
+                        fecha_solicitud = %s,
+                        motivo = %s,
+                        estado = %s
+                    WHERE id_request = %s
+                    RETURNING {_REQUEST_COLUMNS}
+                    """,
+                    (*values, request.id_request),
+                )
             row = await cursor.fetchone()
             if row is None:
+                if request.id_request is not None:
+                    raise ResourceNotFound("adjustment request", request.id_request)
                 raise InvalidInput("the request insert returned no row.")
             saved = AdjustmentRequest(
                 id_client=row["id_client"],

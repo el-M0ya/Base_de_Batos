@@ -4,14 +4,20 @@ from __future__ import annotations
 
 import unittest
 from datetime import date
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+from psycopg.errors import UniqueViolation
 
 from app.application.dto.adjustment_dto import CreateAdjustmentRequestInputDTO
 from app.application.dto.actor import ActorDTO
+from app.application.exceptions import BusinessRuleViolation
 from app.domain.entities.adjustment_request import AdjustmentRequest, RequestStatus
 from app.domain.entities.adjustment_result import AdjustmentResult
 from app.domain.value_objects.user_role import UserRole
 from app.infrastructure.persistence.repositories.adjustment_repository_sql import (
     AdjustmentRepositorySql,
+    _translate_error,
 )
 
 
@@ -86,6 +92,53 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(RequestStatus.PENDING, saved.status)
         self.assertEqual(1, len(self.connection.calls))
         self.assertIn("RETURNING", self.connection.calls[0][0])
+
+    async def test_save_request_updates_existing_request(self) -> None:
+        request = AdjustmentRequest(
+            id_client=301,
+            id_routine=201,
+            id_trainer=401,
+            reason="Ajustar volumen de press",
+            id_request=7,
+            request_date=date(2026, 3, 10),
+            status=RequestStatus.RESOLVED,
+        )
+        self.connection._responses.append(
+            {
+                "id_request": 7,
+                "id_client": 301,
+                "id_routine": 201,
+                "id_trainer": 401,
+                "request_date": date(2026, 3, 10),
+                "reason": "Ajustar volumen de press",
+                "status": "RESOLVED",
+            }
+        )
+
+        saved = await self.repository.save_request(request)
+
+        self.assertEqual(7, saved.id_request)
+        self.assertEqual(RequestStatus.RESOLVED, saved.status)
+        sql, params = self.connection.calls[0]
+        self.assertIn("UPDATE request", sql)
+        self.assertIn("WHERE id_request = %s", sql)
+        self.assertEqual(7, params[-1])
+
+    def test_pending_request_unique_violation_maps_to_business_rule(self) -> None:
+        error = Mock(spec=UniqueViolation)
+        error.args = ("duplicate key",)
+        error.diag = SimpleNamespace(
+            constraint_name="uq_request_pending_client_routine"
+        )
+
+        translated = _translate_error(error)
+
+        self.assertIsInstance(translated, BusinessRuleViolation)
+        self.assertEqual(
+            "Business rule violation: a pending adjustment request already exists "
+            "for this routine.",
+            str(translated),
+        )
 
     async def test_find_pending_for_client_and_routine_returns_none_when_missing(self) -> None:
         self.connection._responses.append(None)
