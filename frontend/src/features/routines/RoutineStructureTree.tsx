@@ -20,6 +20,8 @@ interface BlockViewModel {
   repetitions: number | undefined;
   restSeconds: number | undefined;
   durationSeconds: number | undefined;
+  rounds: number | undefined;
+  restBetweenRoundsSeconds: number | undefined;
   notes: string | undefined;
   children: unknown[];
 }
@@ -34,6 +36,8 @@ function toBlockViewModel(value: unknown): BlockViewModel {
       repetitions: undefined,
       restSeconds: undefined,
       durationSeconds: undefined,
+      rounds: undefined,
+      restBetweenRoundsSeconds: undefined,
       notes: undefined,
       children: [],
     };
@@ -83,6 +87,16 @@ function toBlockViewModel(value: unknown): BlockViewModel {
           : undefined;
   const durationSeconds =
     typeof durationValue === 'number' && Number.isFinite(durationValue) ? durationValue : undefined;
+  const rounds =
+    'rounds' in block && typeof block.rounds === 'number' && Number.isFinite(block.rounds)
+      ? block.rounds
+      : undefined;
+  const restBetweenRoundsValue =
+    'restBetweenRoundsSec' in block ? block.restBetweenRoundsSec : undefined;
+  const restBetweenRoundsSeconds =
+    typeof restBetweenRoundsValue === 'number' && Number.isFinite(restBetweenRoundsValue)
+      ? restBetweenRoundsValue
+      : undefined;
   const notes =
     'notes' in block && typeof block.notes === 'string' && block.notes.trim() !== ''
       ? block.notes
@@ -99,6 +113,8 @@ function toBlockViewModel(value: unknown): BlockViewModel {
     repetitions,
     restSeconds,
     durationSeconds,
+    rounds,
+    restBetweenRoundsSeconds,
     notes,
     children,
   };
@@ -140,7 +156,10 @@ function RoutineBlockList({
     <ol className={styles.blockList}>
       {sortedBlocks.map((block, index) => {
         const label = t.blockTypes[block.type as keyof typeof t.blockTypes] ?? t.unknownBlock;
-        const exercise = block.exerciseId ? exercisesById.get(block.exerciseId) : undefined;
+        const exercise = block.exerciseId
+          ? (exercisesById.get(block.exerciseId) ??
+            exercisesById.get(`exercise-${block.exerciseId}`))
+          : undefined;
         const exerciseName =
           exercise?.name.trim() ||
           (block.exerciseId ? t.exerciseFallback(block.exerciseId) : undefined);
@@ -184,6 +203,14 @@ function RoutineBlockList({
                 {block.durationSeconds !== undefined && (
                   <BlockField label={t.fields.duration}>
                     {t.seconds(block.durationSeconds)}
+                  </BlockField>
+                )}
+                {block.rounds !== undefined && (
+                  <BlockField label={t.fields.rounds}>{t.roundsValue(block.rounds)}</BlockField>
+                )}
+                {block.restBetweenRoundsSeconds !== undefined && (
+                  <BlockField label={t.fields.restBetweenRounds}>
+                    {t.seconds(block.restBetweenRoundsSeconds)}
                   </BlockField>
                 )}
                 {block.restSeconds !== undefined && (

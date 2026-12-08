@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../shared/api/apiError';
 import type { RoutineApi } from '../../shared/api/routines';
 import type { Routine, RoutineSummary } from '../../shared/types/routine';
 
@@ -9,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   getRoutineApi: vi.fn(),
   listByProgram: vi.fn(),
   getRoutine: vi.fn(),
+  getActiveRoutineForClient: vi.fn(),
   listAuthorizedPrograms: vi.fn(),
   listPending: vi.fn(),
 }));
@@ -20,6 +22,7 @@ vi.mock('../../shared/api/routinesApiSelector', () => ({
 import {
   routineQueryKeys,
   useAuthorizedRoutinePrograms,
+  useClientActiveRoutine,
   usePendingRoutines,
   useRoutineDetail,
   useRoutines,
@@ -62,6 +65,7 @@ function createMockApi(): RoutineApi {
     listByProgram: mocks.listByProgram,
     listPending: mocks.listPending,
     getRoutine: mocks.getRoutine,
+    getActiveRoutineForClient: mocks.getActiveRoutineForClient,
     generateRoutine: vi.fn(),
     reviewRoutine: vi.fn(),
     replaceRoutine: vi.fn(),
@@ -78,6 +82,7 @@ beforeEach(() => {
   mocks.listByProgram.mockResolvedValue([summary]);
   mocks.listPending.mockResolvedValue([summary]);
   mocks.getRoutine.mockResolvedValue(detail);
+  mocks.getActiveRoutineForClient.mockResolvedValue(detail);
   mocks.getRoutineApi.mockReturnValue(createMockApi());
 });
 
@@ -108,6 +113,33 @@ describe('routine query hooks', () => {
     expect(pending.result.current.data).toEqual([summary]);
     expect(mocks.getRoutine).toHaveBeenCalledWith(23);
     expect(mocks.listPending).toHaveBeenCalledOnce();
+  });
+
+  it('loads a client active routine using a cache key scoped to that client', async () => {
+    const wrapper = createWrapper();
+    const activeRoutine = renderHook(() => useClientActiveRoutine('401'), { wrapper });
+
+    await waitFor(() => expect(activeRoutine.result.current.isSuccess).toBe(true));
+
+    expect(mocks.getActiveRoutineForClient).toHaveBeenCalledWith('401');
+    expect(routineQueryKeys.activeClient('401')).toEqual(['routines', 'active-client', '401']);
+  });
+
+  it('does not retry a 404 for a client with no active routine', async () => {
+    const notFound = new ApiError(404, 'No active routine.', 'RESOURCE_NOT_FOUND');
+    mocks.getActiveRoutineForClient.mockRejectedValueOnce(notFound);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: 1, retryDelay: 0 } },
+    });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const activeRoutine = renderHook(() => useClientActiveRoutine('401'), { wrapper });
+
+    await waitFor(() => expect(activeRoutine.result.current.isError).toBe(true));
+
+    expect(mocks.getActiveRoutineForClient).toHaveBeenCalledOnce();
+    expect(activeRoutine.result.current.error).toBe(notFound);
   });
 
   it('preserves API errors for the program list and detail queries', async () => {

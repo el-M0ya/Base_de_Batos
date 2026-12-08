@@ -1,5 +1,10 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { ApiError } from '../../shared/api/apiError';
 import { getRoutineApi } from '../../shared/api/routinesApiSelector';
+import {
+  activeClientRoutineQueryKey,
+  normalizeRoutineClientId,
+} from '../../shared/queryKeys/routines';
 import type { AuthorizedRoutineProgram, Routine, RoutineSummary } from '../../shared/types/routine';
 
 type EntityId = string | number;
@@ -8,7 +13,6 @@ function normalizeRoutineId(identifier: EntityId | null | undefined): number | n
   if (typeof identifier !== 'number' && typeof identifier !== 'string') {
     return null;
   }
-
   const normalized = Number(identifier);
   return Number.isSafeInteger(normalized) && normalized > 0 ? normalized : null;
 }
@@ -31,6 +35,8 @@ export const routineQueryKeys = {
   /** Cache key for one routine's detail. */
   detail: (routineId: EntityId | null | undefined) =>
     [...routineQueryKeys.details(), normalizeRoutineId(routineId)] as const,
+  /** Cache key for the routine assigned to one client. */
+  activeClient: activeClientRoutineQueryKey,
 };
 
 /** Loads programs authorized for the authenticated trainer. */
@@ -77,6 +83,24 @@ export function useRoutineDetail(routineId?: EntityId | null): UseQueryResult<Ro
         throw new Error('Se requiere un identificador válido de rutina.');
       }
       return getRoutineApi().getRoutine(normalizedRoutineId);
+    },
+  });
+}
+
+/** Loads the active routine for the client whose ID comes from the auth session. */
+export function useClientActiveRoutine(clientId?: EntityId | null): UseQueryResult<Routine, Error> {
+  const normalizedClientId = normalizeRoutineClientId(clientId);
+
+  return useQuery({
+    queryKey: routineQueryKeys.activeClient(clientId),
+    enabled: normalizedClientId !== null,
+    retry: (failureCount, error) =>
+      !(error instanceof ApiError && error.status === 404) && failureCount < 1,
+    queryFn: () => {
+      if (normalizedClientId === null) {
+        throw new Error('Se requiere un identificador válido del cliente.');
+      }
+      return getRoutineApi().getActiveRoutineForClient(normalizedClientId);
     },
   });
 }

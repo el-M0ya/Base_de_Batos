@@ -34,6 +34,7 @@ import { ClientAdjustmentsPage } from '../features/adjustments/client/ClientAdju
 import { AssignedAdjustmentsPage } from '../features/adjustments/trainer/AssignedAdjustmentsPage';
 import { AuthorizationsPage } from '../features/program-access/authorizations/AuthorizationsPage';
 import { EnrollmentsPage } from '../features/program-access/enrollments/EnrollmentsPage';
+import { ClientAssignedRoutinePage } from '../features/routines/ClientAssignedRoutinePage';
 import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
 
 /**
@@ -123,6 +124,13 @@ export const routes: RouteDefinition[] = [
     label: messages.nav.generateRoutine,
     roles: ['trainer'],
     capabilities: ['can_generate'],
+  },
+  {
+    // Clients can only consult the active routine resolved from their session.
+    path: '/my-routine',
+    element: ClientAssignedRoutinePage,
+    label: messages.nav.myRoutine,
+    roles: ['client'],
   },
   {
     // Clients request adjustments of their assigned routines (RF-32, RF-33).
