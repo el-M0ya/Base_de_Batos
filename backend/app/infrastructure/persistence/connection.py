@@ -17,6 +17,14 @@ from app.core.config import get_settings
 
 _pool: AsyncConnectionPool | None = None
 
+# Idempotent schema hygiene: ensures the exercise.intensity column exists.
+# The original seed script (003) predates this column, so we add it once at
+# startup instead of on every write.
+ENSURE_INTENSITY_COLUMN = """
+    ALTER TABLE exercise
+    ADD COLUMN IF NOT EXISTS intensity VARCHAR(20) NOT NULL DEFAULT 'medio'
+"""
+
 
 async def init_db_pool() -> AsyncConnectionPool:
     """Create and open the process-wide pool. Safe to call more than once."""
@@ -38,6 +46,9 @@ async def init_db_pool() -> AsyncConnectionPool:
 
     try:
         await pool.open(wait=True, timeout=settings.db_pool_timeout_seconds)
+        # Ensure required columns exist before serving requests.
+        async with pool.connection() as conn:
+            await conn.execute(ENSURE_INTENSITY_COLUMN)
     except BaseException:
         await pool.close()
         raise

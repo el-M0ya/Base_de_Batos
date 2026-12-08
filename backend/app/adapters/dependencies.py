@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import AsyncGenerator
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.adapters.routers._errors import to_http_exception
@@ -136,11 +136,6 @@ from app.infrastructure.security.jwt_token_service import JwtTokenService
 from app.infrastructure.security.password_hasher_bcrypt import BcryptPasswordHasher
 
 _bearer_scheme = HTTPBearer(auto_error=False)
-
-# Temporary administrator actor for catalog endpoints that predate the
-# authentication layer. E4-01 replaces this for sites and authorisations, but
-# the catalog routers still use it until they are migrated.
-_DEFAULT_ACTOR = ActorDTO(id_user=1, role=UserRole.ADMIN)
 
 
 async def get_transaction_manager() -> AsyncGenerator[PsqlTransactionManager, None]:
@@ -587,6 +582,22 @@ def get_list_training_sessions_use_case(
     return ListTrainingSessionsUseCase(assignments, sessions)
 
 
+def get_client_active_routine_repository(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> ClientActiveRoutineRepositorySql:
+    """Yield a ``ClientActiveRoutineRepositorySql`` bound to the request transaction."""
+    return ClientActiveRoutineRepositorySql(tm)
+
+
+def get_client_active_routine_use_case(
+    repo: ClientActiveRoutineRepositorySql = Depends(
+        get_client_active_routine_repository
+    ),
+) -> GetClientActiveRoutineUseCase:
+    """Build the client active-routine retrieval flow."""
+    return GetClientActiveRoutineUseCase(repo)
+
+
 async def get_catalog_repository(
     tm: PsqlTransactionManager = Depends(get_transaction_manager),
 ) -> AsyncGenerator[CatalogRepositorySql, None]:
@@ -602,25 +613,4 @@ async def get_reclassify_exercise_use_case(
     yield ReclassifyExerciseUseCase(exercises, catalogs)
 
 
-async def get_actor(
-    x_user_id: int = Header(default=1, alias="X-User-Id", ge=1),
-    x_user_role: str = Header(default="TRAINER", alias="X-User-Role"),
-) -> ActorDTO:
-    """Return the provisional actor supplied by the request headers.
 
-    Authentication is not yet wired into the exercise endpoints, so they read
-    the actor from ``X-User-Id`` and ``X-User-Role``. The defaults keep local
-    development usable.
-    """
-    try:
-        return ActorDTO(
-            id_user=x_user_id,
-            role=UserRole.from_value(x_user_role),
-        )
-    except DomainException as error:
-        raise to_http_exception(InvalidInput(str(error))) from error
-
-
-def _admin_actor() -> ActorDTO:
-    """Return the temporary administrator actor used by catalog routers."""
-    return _DEFAULT_ACTOR

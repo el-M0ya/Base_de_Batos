@@ -6,15 +6,15 @@ from fastapi import APIRouter, Depends, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.dependencies import (
-    _admin_actor,
-    get_create_training_program_use_case,
     get_current_actor,
+    get_create_training_program_use_case,
     get_delete_training_program_use_case,
     get_get_training_program_use_case,
     get_list_authorized_training_programs_use_case,
     get_list_training_programs_use_case,
     get_set_training_program_muscle_groups_use_case,
     get_update_training_program_use_case,
+    require_admin,
 )
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
@@ -94,12 +94,13 @@ async def list_authorized_training_programs(
 )
 async def create_training_program(
     body: TrainingProgramRequest,
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_create_training_program_use_case),
 ) -> TrainingProgramOutputDTO:
     """Register a program and assign the muscle groups it must cover."""
     try:
         input_dto = CreateTrainingProgramInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             name=body.name,
             objective=body.objective,
             muscle_group_ids=tuple(body.muscle_group_ids),
@@ -133,12 +134,13 @@ async def get_training_program(
 async def update_training_program(
     body: TrainingProgramRequest,
     id_workout_program: int = Path(..., ge=1),
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_update_training_program_use_case),
 ) -> TrainingProgramOutputDTO:
     """Update a program and replace its covered muscle groups."""
     try:
         input_dto = UpdateTrainingProgramInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             id_workout_program=id_workout_program,
             name=body.name,
             objective=body.objective,
@@ -156,12 +158,13 @@ async def update_training_program(
 )
 async def delete_training_program(
     id_workout_program: int = Path(..., ge=1),
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_delete_training_program_use_case),
 ) -> None:
     """Delete a program and its coverage when no other relation references it."""
     try:
         input_dto = DeleteTrainingProgramInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             id_workout_program=id_workout_program,
         )
         await use_case.execute(input_dto)
@@ -194,12 +197,13 @@ async def get_program_coverage(
 async def set_program_coverage(
     body: ProgramCoverageRequest,
     id_workout_program: int = Path(..., ge=1),
+    actor: ActorDTO = Depends(require_admin),
     use_case=Depends(get_set_training_program_muscle_groups_use_case),
 ) -> TrainingProgramOutputDTO:
     """Replace the coverage of a program atomically."""
     try:
         input_dto = SetTrainingProgramMuscleGroupsInputDTO(
-            actor=_admin_actor(),
+            actor=actor,
             id_workout_program=id_workout_program,
             muscle_group_ids=tuple(body.muscle_group_ids),
         )

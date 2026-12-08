@@ -170,8 +170,8 @@ class GenerateRoutineUseCase:
             )
             # The E2-07 repository consumes these attributes as part of the
             # routine aggregate. They are attached immediately before the save.
-            routine._parameters = parameters
-            routine._contains = self._composition_entries(result)
+            routine.parameters = parameters
+            routine.contains = self._composition_entries(result)
         except DomainException as error:
             raise InvalidInput(str(error)) from error
 
