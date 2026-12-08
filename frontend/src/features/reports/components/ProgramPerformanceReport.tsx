@@ -151,6 +151,7 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
             yTicks={[-1, -0.5, 0, 0.5, 1]}
             referenceLine={0}
             valueFormatter={(value) => value.toFixed(1)}
+            barLabelFormatter={(value) => value.toFixed(2)}
           />
         ) : (
           <EmptyState title={t.correlation.chartEmptyTitle} description={t.correlation.chartEmptyDescription} />

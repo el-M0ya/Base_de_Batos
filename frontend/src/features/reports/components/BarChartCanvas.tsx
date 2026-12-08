@@ -33,6 +33,7 @@ export interface BarChartCanvasProps {
   yTicks?: number[];
   referenceLine?: number;
   valueFormatter?: (value: number) => string;
+  barLabelFormatter?: (value: number) => string;
 }
 
 interface CategoryTickProps {
@@ -75,6 +76,7 @@ export default function BarChartCanvas({
   yTicks,
   referenceLine,
   valueFormatter = (value) => String(value),
+  barLabelFormatter = valueFormatter,
 }: BarChartCanvasProps) {
   const gradientId = 'report-bar-' + useId().replace(/:/g, '');
   const largestValue = Math.max(0, ...data.map((item) => item.value));
@@ -143,7 +145,7 @@ export default function BarChartCanvas({
             fontFamily="var(--font-body)"
             fontSize={12}
             fontWeight={600}
-            formatter={(value) => valueFormatter(Number(value))}
+            formatter={(value) => barLabelFormatter(Number(value))}
           />
         </Bar>
         {comparisonSeriesLabel !== undefined && (
@@ -162,7 +164,7 @@ export default function BarChartCanvas({
               fontFamily="var(--font-body)"
               fontSize={12}
               fontWeight={600}
-              formatter={(value) => value == null ? '' : valueFormatter(Number(value))}
+              formatter={(value) => value == null ? '' : barLabelFormatter(Number(value))}
             />
           </Bar>
         )}

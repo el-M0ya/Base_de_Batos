@@ -35,6 +35,8 @@ export interface ChartPanelProps {
   referenceLine?: number;
   /** Formats axis, tooltip, and bar labels. */
   valueFormatter?: (value: number) => string;
+  /** Optional bar-label precision when it differs from the axis and tooltip. */
+  barLabelFormatter?: (value: number) => string;
 }
 
 /**
@@ -55,6 +57,7 @@ export function ChartPanel({
   yTicks,
   referenceLine,
   valueFormatter,
+  barLabelFormatter,
 }: ChartPanelProps) {
   const titleId = useId();
   const chartOptions = {
@@ -64,6 +67,7 @@ export function ChartPanel({
     ...(yTicks === undefined ? {} : { yTicks }),
     ...(referenceLine === undefined ? {} : { referenceLine }),
     ...(valueFormatter === undefined ? {} : { valueFormatter }),
+    ...(barLabelFormatter === undefined ? {} : { barLabelFormatter }),
   };
   return (
     <figure className={styles.panel} aria-labelledby={titleId}>
