@@ -24,6 +24,8 @@ export interface ModalProps {
   footer?: ReactNode;
   /** Close when clicking the dark area outside. Defaults to true. */
   closeOnBackdropClick?: boolean | undefined;
+  /** Fill the whole screen on phones, like a sheet, for long forms. Defaults to false. */
+  fullScreenOnPhone?: boolean | undefined;
 }
 
 /**
@@ -54,6 +56,7 @@ export function Modal({
   children,
   footer,
   closeOnBackdropClick = true,
+  fullScreenOnPhone = false,
 }: ModalProps) {
   // A handle to the real <dialog> element, to call showModal() and close().
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -89,7 +92,7 @@ export function Modal({
   return (
     <dialog
       ref={dialogRef}
-      className={styles.dialog}
+      className={fullScreenOnPhone ? `${styles.dialog} ${styles.fullScreenOnPhone}` : styles.dialog}
       aria-labelledby={titleId}
       onCancel={handleCancel}
       onClick={handleClick}

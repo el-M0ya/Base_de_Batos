@@ -113,23 +113,6 @@
   color: var(--color-text);
 }
 
-.dashboard {
-  max-width: 42rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
-}
-
-.dashboard h1 {
-  font-size: 1.75rem;
-  margin-bottom: 1rem;
-  color: var(--color-text);
-}
-
-.dashboard p {
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
 .notFound {
   display: flex;
   flex-direction: column;

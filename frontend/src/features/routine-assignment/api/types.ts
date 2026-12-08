@@ -1,0 +1,173 @@
+/**
+ * Domain types and API contract for routine assignments (E8-03, RF-28).
+ *
+ * @remarks
+ * An administrator assigns a routine to a client (`assignment` table). The
+ * server checks that the client is enrolled in the routine's program (R6) and
+ * that the same routine was never assigned to the same client before (U-9,
+ * ended assignments included); the screen only informs, it never replaces
+ * those checks.
+ *
+ * The backend returns only identifiers, so the adapter joins client, trainer
+ * and program names from `/users` and `/training-programs`. Assignments carry
+ * only the routine id; `withRoutines` joins them with the routine list the
+ * screen already loaded for the picker.
+ *
+ * An administrator cannot list routines yet: the adapter targets the
+ * `GET /routines` contract proposed in `docs/frontend/routine-assignment.md`.
+ *
+ * Dates travel as `YYYY-MM-DD` strings, the format of the `DATE` columns.
+ */
+
+import type { RoutineStatus } from '../../../shared/types/routine';
+import type { PersonOption } from '../../../shared/types/users';
+
+/** Intensity stored in a routine's generation parameters (backend `IntensityLevel`). */
+export type RoutineIntensity = 'LOW' | 'MEDIUM' | 'HIGH';
+
+/**
+ * Error codes the assignment endpoint sends in `ApiError.code`.
+ *
+ * @remarks
+ * These are the backend's stable codes (`adapters/routers/_errors.py`); the
+ * in-memory API sends the same ones so the screen behaves alike in both modes.
+ */
+export const ROUTINE_ASSIGNMENT_ERROR_CODES = {
+  /** The end date is earlier than the assignment date. */
+  invalidInput: 'INVALID_INPUT',
+  /** A field has the wrong format (e.g. an impossible date); FastAPI validation. */
+  validation: 'VALIDATION_ERROR',
+  /** The routine or the client does not exist; `details.resource` says which. */
+  notFound: 'RESOURCE_NOT_FOUND',
+  /** The client is not enrolled in the routine's program (R6). */
+  notEnrolled: 'BUSINESS_RULE_VIOLATION',
+  /** The routine was already assigned to the client, even if that assignment ended (U-9). */
+  duplicate: 'DUPLICATE_RESOURCE',
+  /** The user is not an administrator. */
+  forbidden: 'PERMISSION_DENIED',
+} as const;
+
+/** Workout program offered in the program filter or shown as a chip. */
+export interface ProgramOption {
+  /** Program identifier. */
+  id: string;
+  /** Program name. */
+  name: string;
+}
+
+/** Choices the screen needs before a client is picked. */
+export interface AssignmentOptions {
+  /** Active clients, sorted by name. */
+  clients: PersonOption[];
+  /** Workout programs, sorted by name. */
+  programs: ProgramOption[];
+}
+
+/** Share of each exercise type in a routine, as whole percentages (0 to 100). */
+export interface RoutineDistribution {
+  /** Strength share. */
+  strength: number;
+  /** Cardio share. */
+  cardio: number;
+  /** Flexibility share. */
+  flexibility: number;
+}
+
+/**
+ * Routine the administrator can pick, with what the detail panel shows.
+ *
+ * @remarks
+ * Routines have no name; the screen labels them "Rutina #id".
+ */
+export interface AssignableRoutine {
+  /** Routine identifier. */
+  id: string;
+  /** Program the routine belongs to. */
+  programId: string;
+  /** Display name of the program. */
+  programName: string;
+  /** Display name of the trainer who generated it. */
+  creatorName: string;
+  /** Date the routine was generated. */
+  creationDate: string;
+  /** Review status; any status can be assigned (the backend does not require approval). */
+  status: RoutineStatus;
+  /** Number of exercises. */
+  totalExercises: number;
+  /** Target intensity. */
+  intensity: RoutineIntensity;
+  /** Share of each exercise type. */
+  distribution: RoutineDistribution;
+}
+
+/** Active assignment of a client, as the backend lists it. */
+export interface ClientAssignment {
+  /** Assignment identifier. */
+  id: string;
+  /** Assigned routine. */
+  routineId: string;
+  /** First day of the assignment. */
+  startDate: string;
+  /** Last day of the assignment; `null` when it has no end. */
+  endDate: string | null;
+}
+
+/** Assignment with its routine's data, as the table shows it. */
+export interface AssignmentRow extends ClientAssignment {
+  /** The routine, or `undefined` when it is missing from the routine list. */
+  routine: AssignableRoutine | undefined;
+}
+
+/** Fields sent when assigning a routine to a client. */
+export interface AssignmentInput {
+  /** Client receiving the routine. */
+  clientId: string;
+  /** Routine to assign. */
+  routineId: string;
+  /** First day of the assignment. */
+  startDate: string;
+  /** Last day of the assignment; `null` when it has no end. */
+  endDate: string | null;
+}
+
+/**
+ * Joins each assignment with its routine.
+ *
+ * @remarks
+ * The screen already loads every routine for the picker, so joining here
+ * avoids loading them again on every client change.
+ *
+ * @param assignments - Client's active assignments.
+ * @param routines - Routines loaded for the picker.
+ * @returns One row per assignment, in the same order.
+ */
+export function withRoutines(
+  assignments: readonly ClientAssignment[],
+  routines: readonly AssignableRoutine[],
+): AssignmentRow[] {
+  const byId = new Map(routines.map((routine) => [routine.id, routine]));
+  return assignments.map((assignment) => ({
+    ...assignment,
+    routine: byId.get(assignment.routineId),
+  }));
+}
+
+/**
+ * Contract shared by the real and in-memory routine assignment APIs.
+ *
+ * @remarks
+ * The create mutation resolves without a value: the hooks refresh the
+ * client's assignments afterwards.
+ */
+export interface RoutineAssignmentApi {
+  /** Loads the clients and programs the screen offers. */
+  getOptions(): Promise<AssignmentOptions>;
+  /** Lists every routine, newest first. */
+  listRoutines(): Promise<AssignableRoutine[]>;
+  /** Lists the programs a client is enrolled in, sorted by name. */
+  listClientPrograms(clientId: string): Promise<ProgramOption[]>;
+  /** Lists a client's active assignments (started and not ended), newest first. */
+  listClientAssignments(clientId: string): Promise<ClientAssignment[]>;
+  /** Assigns a routine; the server rejects it when the client is not enrolled or it is a duplicate. */
+  createAssignment(input: AssignmentInput): Promise<void>;
+}

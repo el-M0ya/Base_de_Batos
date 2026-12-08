@@ -3,10 +3,6 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.adapters.presentation.api.error_handlers import (
-    application_error_handler,
-    unexpected_error_handler,
-)
 from app.adapters.presentation.api.routes.catalogs import router as catalogs_router
 from app.adapters.presentation.api.routes.exercises import router as exercises_router
 from app.adapters.routers._errors import install_error_handlers
@@ -28,7 +24,6 @@ from app.adapters.dependencies import get_user_router
 from app.adapters.routers.routine_replacements import router as routine_replacements_router
 from app.adapters.routers.routine_reviews import router as routine_reviews_router
 from app.adapters.routers.routines import router as routines_router
-from app.application.exceptions import ApplicationError
 from app.infrastructure.persistence.connection import close_db_pool, init_db_pool
 
 
@@ -59,11 +54,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # The reclassification endpoints expose the public ``message/code/details``
-    # contract. Install its handlers before the application-level fallbacks.
+    # Install the uniform error contract (message / code / details).
     install_error_handlers(application)
-    application.add_exception_handler(ApplicationError, application_error_handler)
-    application.add_exception_handler(Exception, unexpected_error_handler)
 
     application.include_router(sites_router, prefix="/api/v1")
     application.include_router(assignments_router, prefix="/api/v1")

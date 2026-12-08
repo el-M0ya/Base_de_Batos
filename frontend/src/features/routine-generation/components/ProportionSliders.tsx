@@ -36,7 +36,7 @@ function TypeSlider({ type, value, onChange, disabled }: TypeSliderProps) {
       <div className={styles.sliderHeader}>
         <label htmlFor={id} className={styles.typeName}>
           <span className={styles.dot} aria-hidden="true" />
-          {t.exerciseTypes[type]}
+          {messages.exerciseTypes[type]}
         </label>
         <span className={styles.value} aria-hidden="true">
           {percentage}

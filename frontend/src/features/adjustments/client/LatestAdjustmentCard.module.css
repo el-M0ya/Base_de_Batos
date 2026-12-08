@@ -1,0 +1,26 @@
+/* "Mi última solicitud de ajuste", from frontend_models/dashboard. */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.routine,
+.trainer {
+  color: var(--color-info);
+  font-weight: var(--weight-bold);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

@@ -1,9 +1,18 @@
 import { DataTable } from '../../shared/components/DataTable/DataTable';
+import { actionsColumn } from '../../shared/components/DataTable/actionsColumn';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { messages } from '../../shared/i18n/messages';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
+import styles from './MuscleGroupTable.module.css';
 
 const t = messages.muscleGroups;
+
+/** Writes a stored date as "15 ene 2026", or "—" when there is none. */
+function dateText(value: string | undefined): string {
+  return value === undefined
+    ? messages.common.emptyValue
+    : new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(new Date(value));
+}
 
 /** Props for the muscle-group table. */
 export interface MuscleGroupTableProps {
@@ -36,21 +45,13 @@ export function MuscleGroupTable({
     {
       accessor: 'createdAt',
       header: t.table.created,
-      format: (value) =>
-        value === undefined
-          ? messages.common.emptyValue
-          : new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(new Date(String(value))),
+      // Secondary information in subtle gray, like the dates of the other tables.
+      render: (group) => <span className={styles.date}>{dateText(group.createdAt)}</span>,
     },
+    actionsColumn({ onEdit, onDelete }),
   ];
 
   return (
-    <DataTable
-      columns={columns}
-      data={[...data]}
-      loading={isLoading}
-      onEdit={onEdit}
-      onDelete={onDelete}
-      ariaLabel={t.tableLabel}
-    />
+    <DataTable columns={columns} data={[...data]} loading={isLoading} ariaLabel={t.tableLabel} />
   );
 }

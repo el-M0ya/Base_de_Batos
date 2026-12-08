@@ -54,7 +54,7 @@ class GetRoutineUseCase:
 
         return GeneratedRoutineOutputDTO(
             routine=routine,
-            parameters=routine._parameters,
+            parameters=routine.parameters,
             composition=self._composition_entries(routine),
             structure=structure,
         )
@@ -101,7 +101,7 @@ class GetRoutineUseCase:
         ``rest_seconds``) so generation and retrieval share the same API
         representation.
         """
-        contains = getattr(routine, "_contains", None) or []
+        contains = routine.contains or []
         return tuple(
             {
                 "id_exercise": entry["id_exercise"],

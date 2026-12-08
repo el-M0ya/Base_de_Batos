@@ -1,7 +1,7 @@
 import { EmptyState } from '../../shared/components/EmptyState';
+import { RoutineStatusBadge } from '../../shared/components/RoutineStatusBadge';
 import { messages } from '../../shared/i18n/messages';
 import type { RoutineValidation } from '../../shared/types/routine';
-import { ROUTINE_DECISION_LABEL } from '../../shared/types/routine';
 import styles from './RoutineValidationHistory.module.css';
 
 const t = messages.routines.detail;
@@ -36,13 +36,7 @@ export function RoutineValidationHistory({ validations }: RoutineValidationHisto
               <td>#{validation.id}</td>
               <td>{validation.validationDate}</td>
               <td>
-                <span
-                  className={
-                    validation.decision === 'REJECTED' ? styles.badgeRejected : styles.badgeApproved
-                  }
-                >
-                  {ROUTINE_DECISION_LABEL[validation.decision]}
-                </span>
+                <RoutineStatusBadge status={validation.decision} />
               </td>
               <td>{validation.observations ?? <span className={styles.none}>—</span>}</td>
             </tr>

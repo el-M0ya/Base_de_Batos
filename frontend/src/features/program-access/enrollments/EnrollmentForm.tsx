@@ -4,7 +4,7 @@ import { Button } from '../../../shared/components/Button';
 import { SelectField } from '../../../shared/components/SelectField';
 import { TextField } from '../../../shared/components/TextField';
 import { messages } from '../../../shared/i18n/messages';
-import { isIsoDate, todayIsoDate } from '../api/dates';
+import { isIsoDate, todayIsoDate } from '../../../shared/utils/isoDate';
 import { programAccessErrorMessage } from '../api/programAccessErrorMessage';
 import type { EnrollmentInput, PersonOption, ProgramOption } from '../api/types';
 import styles from '../components/ProgramAccessForm.module.css';

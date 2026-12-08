@@ -4,7 +4,6 @@ How the authorization and enrollment administration screens are organized (E5-05
 
 **Status:** both screens work against the in-memory API (`VITE_API_MODE=mock`) and ship an HTTP adapter for the existing backend endpoints (section 4).
 
-
 ## 1. Flow
 
 **Authorizations** (`/authorizations`, RF-16):
@@ -26,26 +25,26 @@ The backend checks these authorizations before a trainer generates or validates 
 
 ```
 features/program-access/
-├─ api/             data layer: contract, HTTP adapter, mock, selector, hooks, error messages, dates
+├─ api/             data layer: contract, HTTP adapter, mock, selector, hooks, error messages
 ├─ components/      styles shared by both screens (page, forms, phone cards)
 ├─ authorizations/  authorization screen
 └─ enrollments/     enrollment screen
 ```
 
-| Piece              | File                                                     | Job                                                                                                   |
-| ------------------ | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Contract           | `api/types.ts`                                           | Domain types, `ProgramAccessApi`, error codes, scope helpers (`scopeAllows`, `scopeFromPermissions`). |
-| HTTP adapter       | `api/programAccessApi.ts`                                | Calls the endpoints in section 4, maps snake_case ↔ camelCase, joins trainer/client/program names.    |
-| In-memory API      | `api/programAccessApi.mock.ts`                           | Demo data and the same rules and statuses as the backend.                                             |
-| Selector           | `api/programAccessApiSelector.ts`                        | Real adapter when `VITE_API_MODE=real`, mock otherwise.                                               |
-| Hooks              | `api/useProgramAccess.ts`                                | TanStack Query queries and mutations; a change refreshes every list of its kind.                      |
-| Error messages     | `api/programAccessErrorMessage.ts`                       | Error code, then HTTP status read per action → Spanish text from `messages.ts`.                       |
-| Dates              | `api/dates.ts`                                           | `isIsoDate` (real calendar dates) and `todayIsoDate` (local day, not UTC).                            |
-| Authorization view | `authorizations/AuthorizationsView.tsx`                  | Filters, list states, table or cards, create/edit and delete dialogs.                                 |
-| Authorization form | `authorizations/AuthorizationForm.tsx`                   | Trainer, program, two permission checkboxes, dates; checks before sending.                            |
-| Authorization rows | `authorizations/AuthorizationTable.tsx`, `…CardList.tsx` | Desktop table and phone cards; both use `AuthorizationActions` (the "⋯" menu) and `PermissionChips`.  |
-| Enrollment view    | `enrollments/EnrollmentsView.tsx`                        | Client picker, the client's enrollments (table or cards), enrollment dialog.                          |
-| Enrollment form    | `enrollments/EnrollmentForm.tsx`                         | Read-only client, program (only those not joined yet), date.                                          |
+| Piece              | File                                                     | Job                                                                                                     |
+| ------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Contract           | `api/types.ts`                                           | Domain types, `ProgramAccessApi`, error codes, scope helpers (`scopeAllows`, `scopeFromPermissions`).   |
+| HTTP adapter       | `api/programAccessApi.ts`                                | Calls the endpoints in section 4, maps snake_case ↔ camelCase, joins trainer/client/program names.      |
+| In-memory API      | `api/programAccessApi.mock.ts`                           | Demo data and the same rules and statuses as the backend.                                               |
+| Selector           | `api/programAccessApiSelector.ts`                        | Real adapter when `VITE_API_MODE=real`, mock otherwise.                                                 |
+| Hooks              | `api/useProgramAccess.ts`                                | TanStack Query queries and mutations; a change refreshes every list of its kind.                        |
+| Error messages     | `api/programAccessErrorMessage.ts`                       | Error code, then HTTP status read per action → Spanish text from `messages.ts`.                         |
+| Dates              | `shared/utils/isoDate.ts`                                | `isIsoDate` (real calendar dates) and `todayIsoDate` (local day, not UTC); moved to `shared/` in E8-03. |
+| Authorization view | `authorizations/AuthorizationsView.tsx`                  | Filters, list states, table or cards, create/edit and delete dialogs.                                   |
+| Authorization form | `authorizations/AuthorizationForm.tsx`                   | Trainer, program, two permission checkboxes, dates; checks before sending.                              |
+| Authorization rows | `authorizations/AuthorizationTable.tsx`, `…CardList.tsx` | Desktop table and phone cards; both use `AuthorizationActions` (the "⋯" menu) and `PermissionChips`.    |
+| Enrollment view    | `enrollments/EnrollmentsView.tsx`                        | Client picker, the client's enrollments (table or cards), enrollment dialog.                            |
+| Enrollment form    | `enrollments/EnrollmentForm.tsx`                         | Read-only client, program (only those not joined yet), date.                                            |
 
 Shared pieces added for this feature: `ActionsMenu` (row "⋯" menu), `Avatar`, `ProgramIcon`, `useMediaQuery` + `PHONE_MEDIA_QUERY`, and `DataTable`'s optional `hideHeader` column setting.
 

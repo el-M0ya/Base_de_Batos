@@ -10,6 +10,7 @@ describe('PermissionChips', () => {
   ] as const)('shows only the operations %s allows', (scope, labels) => {
     renderWithProviders(<PermissionChips scope={scope} />);
 
+    expect(screen.getByRole('list', { name: 'Permisos' })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(labels);
   });
 });

@@ -9,7 +9,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.adapters.dependencies import get_actor, get_reclassify_exercise_use_case
+from app.adapters.dependencies import get_current_actor, get_reclassify_exercise_use_case
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
 from app.application.dto.exercise_dto import (
@@ -46,7 +46,7 @@ class ReclassifyExerciseRequest(BaseModel):
 async def reclassify_exercise(
     body: ReclassifyExerciseRequest,
     id_exercise: int = Path(ge=1),
-    actor: ActorDTO = Depends(get_actor),
+    actor: ActorDTO = Depends(get_current_actor),
     use_case: ReclassifyExerciseUseCase = Depends(get_reclassify_exercise_use_case),
 ) -> ExerciseOutputDTO:
     """Reclassify an exercise, translating application errors to HTTP errors."""

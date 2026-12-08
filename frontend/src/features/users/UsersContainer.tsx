@@ -11,7 +11,9 @@
  * impone en `app/routes.tsx`).
  */
 import { useState } from 'react';
+import { Modal } from '../../shared/components/Modal';
 import { useUsers } from './useUsers';
+import { UserFormContainer } from './UserFormContainer';
 import { UsersView } from './UsersView';
 import type { UserAccount, UpdateUserInput } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
@@ -24,14 +26,22 @@ const common = messages.common;
  *
  * @remarks
  * Gestiona la edición de cuentas a través del hook `useUsers`. La edición se
- * muestra en un panel lateral dentro del mismo contenedor. La creación de
- * cuentas nuevas se hace desde `UserFormContainer`, renderizado por
- * `UsersPage`.
+ * muestra en un panel lateral dentro del mismo contenedor. "Crear cuenta"
+ * abre `UserFormContainer` en un modal, como "Nueva sede"; al crear la cuenta
+ * se cierra y se recarga la lista (el formulario usa su propia instancia de
+ * `useUsers`, así que la lista no se entera sola).
  */
 export function UsersContainer() {
   const { users, loading, error, reload, updateUser, deactivateUser } = useUsers();
 
   const [editingUser, setEditingUser] = useState<UserAccount | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+  /** Closes the create dialog and shows the new account in the list. */
+  function handleCreated() {
+    setIsCreateOpen(false);
+    void reload();
+  }
 
   function handleEdit(user: UserAccount) {
     setEditingUser(user);
@@ -79,7 +89,16 @@ export function UsersContainer() {
         onReload={reload}
         onDeactivate={handleDeactivate}
         onEdit={handleEdit}
+        onCreate={() => setIsCreateOpen(true)}
       />
+
+      <Modal
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        title={messages.users.form.createTitle}
+      >
+        <UserFormContainer onCancel={() => setIsCreateOpen(false)} onCreated={handleCreated} />
+      </Modal>
 
       {editingUser && (
         <aside className="users-container__edit-panel">

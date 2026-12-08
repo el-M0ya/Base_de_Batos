@@ -1,0 +1,31 @@
+/* Enrollment indicator (frontend_models/routine-assignment): tinted strip with an icon. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.enrolled {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.notEnrolled {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.unknown {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}

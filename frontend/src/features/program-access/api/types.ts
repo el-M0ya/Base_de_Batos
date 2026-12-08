@@ -17,6 +17,8 @@
  * Dates travel as `YYYY-MM-DD` strings, the format of the `DATE` columns.
  */
 
+import type { PersonOption } from '../../../shared/types/users';
+
 /**
  * Operations an authorization allows.
  *
@@ -76,15 +78,9 @@ export const PROGRAM_ACCESS_ERROR_CODES = {
   authorizationNotFound: 'AUTHORIZATION_NOT_FOUND',
 } as const;
 
-/** Trainer or client offered in the forms. */
-export interface PersonOption {
-  /** User identifier (also the trainer or client id). */
-  id: string;
-  /** Display name. */
-  name: string;
-  /** Email, to tell apart people with the same name. */
-  email: string;
-}
+// `PersonOption` moved to `shared/types` (E8-03 picks clients too); re-exported
+// so the feature's files keep importing it from here.
+export type { PersonOption } from '../../../shared/types/users';
 
 /** Workout program offered in the forms. */
 export interface ProgramOption {

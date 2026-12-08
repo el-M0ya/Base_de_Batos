@@ -2,13 +2,17 @@
  * Contenedor del formulario de creación de usuarios (E4-06).
  *
  * @remarks
- * Orquesta `useUserForm` (validación) y `useUsers` (creación) con
+ * Orquesta `useUserForm` (validación) y `usersApi.createUser` (creación) con
  * `UserFormView` (presentación). Solo se usa para crear cuentas nuevas; la
  * edición simple se hace desde `UsersContainer`.
+ *
+ * It calls the API directly instead of `useUsers`: that hook loads the whole
+ * list on mount, which disabled "Crear cuenta" for a moment every time the
+ * dialog opened, and kept the server error (e.g. duplicate email) out of the form.
  */
 import { useState } from 'react';
 import { useUserForm } from './useUserForm';
-import { useUsers } from './useUsers';
+import { getApiErrorMessage, usersApi } from './api';
 import { UserFormView } from './UserFormView';
 import type { CreateUserInput } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
@@ -22,9 +26,12 @@ import { messages } from '../../shared/i18n/messages';
  */
 export function UserFormContainer({
   onCancel,
+  onCreated,
 }: {
   /** Manejador para cerrar el formulario. */
   onCancel: () => void;
+  /** Called once the account exists, so the list can refresh. */
+  onCreated: () => void;
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [values, setValues] = useState<CreateUserInput>({
@@ -33,9 +40,6 @@ export function UserFormContainer({
     role: 'client',
   } as CreateUserInput);
   const { fieldErrors, backendError, setBackendError, validateCreate, clearErrors } = useUserForm();
-  const { createUser, loading } = useUsers();
-
-  const isCreating = loading || submitting;
 
   function handleFieldChange(field: keyof CreateUserInput, value: string) {
     setValues((prev: CreateUserInput) => {
@@ -66,14 +70,16 @@ export function UserFormContainer({
 
     setSubmitting(true);
     try {
-      const created = await createUser(values);
-      if (created) {
+      const result = await usersApi.createUser(values);
+      if (result.ok) {
         setValues({
           email: '',
           password: '',
           role: 'client',
         } as CreateUserInput);
-        onCancel();
+        onCreated();
+      } else {
+        setBackendError(getApiErrorMessage(result) ?? messages.users.errors.createFailed);
       }
     } catch {
       setBackendError(messages.users.errors.createFailed);
@@ -93,7 +99,7 @@ export function UserFormContainer({
       idSite={String(values.idSite ?? '')}
       fieldErrors={fieldErrors}
       backendError={backendError}
-      submitting={isCreating}
+      submitting={submitting}
       onEmailChange={(value) => void handleFieldChange('email', value)}
       onPasswordChange={(value) => void handleFieldChange('password', value)}
       onRoleChange={handleRoleChange}
