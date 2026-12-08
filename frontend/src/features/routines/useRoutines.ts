@@ -1,6 +1,10 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { ApiError } from '../../shared/api/apiError';
 import { getRoutineApi } from '../../shared/api/routinesApiSelector';
+import {
+  activeClientRoutineQueryKey,
+  normalizeRoutineClientId,
+} from '../../shared/queryKeys/routines';
 import type { AuthorizedRoutineProgram, Routine, RoutineSummary } from '../../shared/types/routine';
 
 type EntityId = string | number;
@@ -11,17 +15,6 @@ function normalizeRoutineId(identifier: EntityId | null | undefined): number | n
   }
   const normalized = Number(identifier);
   return Number.isSafeInteger(normalized) && normalized > 0 ? normalized : null;
-}
-
-function normalizeClientId(identifier: EntityId | null | undefined): string | null {
-  if (typeof identifier === 'string') {
-    const normalized = identifier.trim();
-    return normalized.length > 0 ? normalized : null;
-  }
-  if (typeof identifier === 'number' && Number.isSafeInteger(identifier) && identifier > 0) {
-    return String(identifier);
-  }
-  return null;
 }
 
 /** Centralized cache keys for routine list and detail queries. */
@@ -43,8 +36,7 @@ export const routineQueryKeys = {
   detail: (routineId: EntityId | null | undefined) =>
     [...routineQueryKeys.details(), normalizeRoutineId(routineId)] as const,
   /** Cache key for the routine assigned to one client. */
-  activeClient: (clientId: EntityId | null | undefined) =>
-    [...routineQueryKeys.all, 'active-client', normalizeClientId(clientId)] as const,
+  activeClient: activeClientRoutineQueryKey,
 };
 
 /** Loads programs authorized for the authenticated trainer. */
@@ -97,7 +89,7 @@ export function useRoutineDetail(routineId?: EntityId | null): UseQueryResult<Ro
 
 /** Loads the active routine for the client whose ID comes from the auth session. */
 export function useClientActiveRoutine(clientId?: EntityId | null): UseQueryResult<Routine, Error> {
-  const normalizedClientId = normalizeClientId(clientId);
+  const normalizedClientId = normalizeRoutineClientId(clientId);
 
   return useQuery({
     queryKey: routineQueryKeys.activeClient(clientId),
