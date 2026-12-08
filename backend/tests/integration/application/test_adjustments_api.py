@@ -329,6 +329,28 @@ class AdjustmentsApiIntegrationTests(IntegrationTestCase):
         body = response.json()
         self.assertEqual(body["code"], "BUSINESS_RULE_VIOLATION")
 
+    def test_database_rejects_a_second_pending_request(self) -> None:
+        response = self._post_request(self._valid_request_payload())
+        self.assertEqual(response.status_code, 201, response.text)
+
+        with self.assertRaises(psycopg.errors.UniqueViolation):
+            _execute(
+                """
+                INSERT INTO request (
+                    id_client, id_routine, id_trainer,
+                    fecha_solicitud, motivo, estado
+                ) VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    CLIENT_ID,
+                    ROUTINE_ID,
+                    TRAINER_ID,
+                    REQUEST_DATE,
+                    "Second pending request",
+                    "PENDING",
+                ),
+            )
+
     def test_create_request_invalid_payload_receives_422(self) -> None:
         payload = self._valid_request_payload()
         payload["reason"] = ""
@@ -424,6 +446,29 @@ class AdjustmentsApiIntegrationTests(IntegrationTestCase):
             self.assertEqual(body["code"], "BUSINESS_RULE_VIOLATION")
         finally:
             self._install_overrides(ActorDTO(id_user=CLIENT_ID, role=UserRole.CLIENT))
+
+    def test_database_trigger_rejects_result_from_unselected_trainer(self) -> None:
+        create_response = self._post_request(self._valid_request_payload())
+        self.assertEqual(create_response.status_code, 201, create_response.text)
+        id_request = create_response.json()["id_request"]
+
+        with self.assertRaises(psycopg.Error) as raised:
+            _execute(
+                """
+                INSERT INTO adjustment_result (
+                    id_request, fecha_respuesta, descripcion_ajuste,
+                    id_routine_resultante, id_trainer_resolutor
+                ) VALUES (%s, %s, %s, %s, %s)
+                """,
+                (
+                    id_request,
+                    RESPONSE_DATE,
+                    "Unauthorized adjustment",
+                    RESULTING_ROUTINE_ID,
+                    OTHER_TRAINER_ID,
+                ),
+            )
+        self.assertIn("does not match", str(raised.exception))
 
     def test_resolve_already_resolved_request_receives_409(self) -> None:
         create_response = self._post_request(self._valid_request_payload())

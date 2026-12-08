@@ -149,6 +149,11 @@ BEGIN
 END
 $$;
 
+-- A client may have only one pending request for a routine at a time.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_request_pending_client_routine
+  ON request (id_client, id_routine)
+  WHERE estado = 'PENDING';
+
 -- -----------------------------------------------------------------------------
 -- U-11/U-12: Additional business uniqueness guards
 -- Ensure routine structure integrity when present (JSONB model)

@@ -63,7 +63,8 @@ The following rules cannot be fully enforced by simple CHECKs or UNIQUE constrai
 | **Routine validation flow** | Only authorized trainers with `can_validate = TRUE` can validate routines. Room Chief is allowed to validate but not create. | Trigger `BEFORE INSERT/UPDATE` on `validate` cross-checking `authorises` and `user.role`. |
 | **Muscle group coverage** | Routines must satisfy the required muscle group coverage for the target program. | Use-case validation or trigger comparing `contains` against program requirements. |
 | **Session consistency** | A session can only be logged for an active assignment and must respect temporal coherence. | Trigger on `session` enforcing assignment state and dates. |
-| **Adjustment flow** | An adjustment result must reference an existing request and be issued by a valid resolver in line with permissions. | Trigger on `adjustment_result` validating `request`, `trainer` role and authorization. |
+| **Adjustment request uniqueness (R12)** | A client cannot have more than one `PENDING` request for the same routine. | Partial unique index on `request (id_client, id_routine)` where `estado = 'PENDING'`, plus use-case validation for a clear conflict response. |
+| **Adjustment resolution** | A result must reference an existing request and be recorded by the trainer selected in that request. | Trigger on `adjustment_result` compares `request.id_trainer` with `adjustment_result.id_trainer_resolutor`; the use case validates actor role and request state. |
 | **Routine origin/history** | `routine.id_routine_origin` and generation history must remain consistent. | Trigger to prevent invalid self-references and invalid history chains. |
 | **Cache invalidation** | Changes to routine state must invalidate the active routine cache (Redis). | Trigger on `routine` state changes (documented here; implementation in `007_consistency_triggers.sql`). |
 
