@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from datetime import date
+from typing import Optional
 
 from app.domain.entities.enrolment import Enrolment
 
@@ -27,3 +29,26 @@ class EnrolmentRepository(ABC):
     @abstractmethod
     async def list_for_client(self, id_client: int) -> list[Enrolment]:
         """Return all programs in which the client is enrolled."""
+
+    @abstractmethod
+    async def list(
+        self,
+        id_client: Optional[int] = None,
+        id_workout_program: Optional[int] = None,
+    ) -> list[Enrolment]:
+        """Return all enrollments, optionally filtered by client or program."""
+
+    @abstractmethod
+    async def delete(
+        self, id_client: int, id_workout_program: int
+    ) -> bool:
+        """Delete an enrollment. Return ``True`` if a row was removed."""
+
+    @abstractmethod
+    async def update(
+        self,
+        id_client: int,
+        id_workout_program: int,
+        enrollment_date: Optional[date] = None,
+    ) -> Enrolment | None:
+        """Update an enrollment's date. Return the updated entity or ``None``."""
