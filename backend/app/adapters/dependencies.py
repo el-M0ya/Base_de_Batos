@@ -30,6 +30,9 @@ from app.application.ports.informational_reports import InformationalReportsQuer
 from app.application.services.muscle_group_resolver import MuscleGroupResolver
 from app.application.services.user_session_service import UserSessionService
 from app.application.use_cases.authenticate_user import AuthenticateUserUseCase
+from app.application.use_cases.create_adjustment_request import (
+    CreateAdjustmentRequestUseCase,
+)
 from app.application.use_cases.create_muscle_group import CreateMuscleGroupUseCase
 from app.application.use_cases.create_site import CreateSiteUseCase
 from app.application.use_cases.create_training_program import (
@@ -73,6 +76,9 @@ from app.application.use_cases.get_informational_reports import (
     GetInformationalReportsUseCase,
 )
 from app.application.use_cases.replace_routine import ReplaceRoutineUseCase
+from app.application.use_cases.resolve_adjustment_request import (
+    ResolveAdjustmentRequestUseCase,
+)
 from app.application.use_cases.set_training_program_muscle_groups import (
     SetTrainingProgramMuscleGroupsUseCase,
 )
@@ -97,6 +103,9 @@ from app.infrastructure.persistence.repositories.assignment_repository_sql impor
 )
 from app.infrastructure.persistence.repositories.authorisation_repository_sql import (
     AuthorisationRepositorySql,
+)
+from app.infrastructure.persistence.repositories.adjustment_repository_sql import (
+    AdjustmentRepositorySql,
 )
 from app.infrastructure.persistence.repositories.catalog_repository_sql import (
     CatalogRepositorySql,
@@ -182,6 +191,26 @@ def get_authorisation_repository(
     tm: PsqlTransactionManager = Depends(get_transaction_manager),
 ) -> AuthorisationRepository:
     return AuthorisationRepositorySql(tm)
+
+
+def get_assignment_repository(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> AsyncGenerator[AssignmentRepositorySql, None]:
+    """Yield an assignment repository bound to the request transaction."""
+    yield AssignmentRepositorySql(tm)
+
+
+def get_enrolment_repository(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> EnrolmentRepositorySql:
+    """Build an enrolment repository over the request-scoped connection."""
+    connection = tm.connection()
+    if connection is None:
+        raise RuntimeError(
+            "No transaction active. Use the repository inside a "
+            "TransactionManager block."
+        )
+    return EnrolmentRepositorySql(connection)
 
 
 def get_site_repository(
@@ -507,6 +536,15 @@ async def get_routine_repository(
     yield RoutineRepositorySql(tm)
 
 
+def get_assign_routine_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    enrolments: EnrolmentRepositorySql = Depends(get_enrolment_repository),
+    assignments: AssignmentRepositorySql = Depends(get_assignment_repository),
+) -> AssignRoutineUseCase:
+    """Build the routine-assignment flow over request-scoped repositories."""
+    return AssignRoutineUseCase(routines, enrolments, assignments)
+
+
 def get_generate_routine_use_case(
     programs: WorkoutProgramRepositorySql = Depends(get_workout_program_repository),
     exercises: ExerciseRepositorySql = Depends(get_exercise_repository),
@@ -528,6 +566,28 @@ def get_replace_routine_use_case(
 ) -> ReplaceRoutineUseCase:
     """Build the replacement flow over the same request transaction."""
     return ReplaceRoutineUseCase(routines, authorisations, generator)
+
+
+async def get_adjustment_repository(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> AsyncGenerator[AdjustmentRepositorySql, None]:
+    """Yield an ``AdjustmentRepositorySql`` bound to the request transaction."""
+    yield AdjustmentRepositorySql(tm)
+
+
+def get_create_adjustment_request_use_case(
+    adjustments: AdjustmentRepositorySql = Depends(get_adjustment_repository),
+    assignments: AssignmentRepositorySql = Depends(get_assignment_repository),
+) -> CreateAdjustmentRequestUseCase:
+    """Build the adjustment-request creation flow over the same transaction."""
+    return CreateAdjustmentRequestUseCase(adjustments, assignments)
+
+
+def get_resolve_adjustment_request_use_case(
+    adjustments: AdjustmentRepositorySql = Depends(get_adjustment_repository),
+) -> ResolveAdjustmentRequestUseCase:
+    """Build the adjustment-resolution flow over the same transaction."""
+    return ResolveAdjustmentRequestUseCase(adjustments)
 
 
 def get_get_routine_use_case(
@@ -552,13 +612,6 @@ def get_list_pending_reviews_use_case(
 ) -> ListPendingReviewsUseCase:
     """Build the pending-reviews listing flow over the same request transaction."""
     return ListPendingReviewsUseCase(routines, authorisations)
-
-
-async def get_assignment_repository(
-    tm: PsqlTransactionManager = Depends(get_transaction_manager),
-) -> AsyncGenerator[AssignmentRepositorySql, None]:
-    """Yield an assignment repository for ownership and date validation."""
-    yield AssignmentRepositorySql(tm)
 
 
 async def get_session_repository(
@@ -611,6 +664,3 @@ async def get_reclassify_exercise_use_case(
 ) -> AsyncGenerator[ReclassifyExerciseUseCase, None]:
     """Yield a ``ReclassifyExerciseUseCase`` with both repositories wired."""
     yield ReclassifyExerciseUseCase(exercises, catalogs)
-
-
-

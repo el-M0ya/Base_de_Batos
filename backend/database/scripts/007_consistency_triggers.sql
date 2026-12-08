@@ -144,8 +144,8 @@ BEGIN
 
     IF v_assigned_trainer IS NULL THEN
         RAISE EXCEPTION 'Cannot record adjustment result: Request ID % does not exist.', NEW.id_request;
-    ELSIF v_assigned_trainer <> NEW.id_trainer THEN
-        RAISE EXCEPTION 'Consistency Error: Trainer ID % resolving the adjustment does not match Trainer ID % assigned to request %.', NEW.id_trainer, v_assigned_trainer, NEW.id_request;
+    ELSIF v_assigned_trainer <> NEW.id_trainer_resolutor THEN
+        RAISE EXCEPTION 'Consistency Error: Trainer ID % resolving the adjustment does not match Trainer ID % assigned to request %.', NEW.id_trainer_resolutor, v_assigned_trainer, NEW.id_request;
     END IF;
 
     RETURN NEW;

@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS adjustment_result (
     id_request           INTEGER NOT NULL,
     fecha_respuesta      DATE NOT NULL,
     descripcion_ajuste   TEXT NOT NULL,
-    id_routine_resultante INTEGER NOT NULL,
+    id_routine_resultante INTEGER,
     id_trainer_resolutor INTEGER NOT NULL,
 
     -- A request can have at most one result; its identifier is also
