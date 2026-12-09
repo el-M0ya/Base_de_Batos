@@ -1,10 +1,11 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { getReportsApi } from './reportsApiSelector';
 import type {
   AdjustmentCohortComparison,
   ExerciseAbandonmentReport,
   IntensityPerformanceCorrelation,
   ProgramDistributionRow,
+  RoutineOption,
   RoutinePerformanceRow,
 } from './reportsApi';
 
@@ -15,6 +16,8 @@ export const reportDataKeys = {
   /** Rows for one routine's REP-04 report. */
   routinePerformance: (routineId: string | undefined) =>
     ['reports', 'data', 'rep-04', routineId] as const,
+  /** Routine choices for one REP-04 training program. */
+  routineOptions: (programId: number) => ['reports', 'data', 'rep-04', 'options', programId] as const,
   /** All REP-05 program distribution rows. */
   programDistributions: ['reports', 'data', 'rep-05'] as const,
   /** All REP-06a correlation rows. */
@@ -24,6 +27,19 @@ export const reportDataKeys = {
   /** All REP-06c cohort comparison rows. */
   adjustmentCohortComparisons: ['reports', 'data', 'rep-06c'] as const,
 };
+
+/** Loads routine choices for all supplied programs, preserving one cache per program. */
+export function useRoutineOptionsForPrograms(
+  programs: readonly { id: number }[],
+): UseQueryResult<RoutineOption[], Error>[] {
+  return useQueries({
+    queries: programs.map((program) => ({
+      queryKey: reportDataKeys.routineOptions(program.id),
+      queryFn: () => getReportsApi().getRoutineOptions(program.id),
+      enabled: Number.isSafeInteger(program.id) && program.id > 0,
+    })),
+  });
+}
 
 /**
  * Returns whether a value can be sent as a positive routine identifier.

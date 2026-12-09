@@ -7,6 +7,7 @@ import { messages } from '../../../shared/i18n/messages';
 import { findReport } from '../reportsRegistry';
 import { ProgramDistributionReport } from './ProgramDistributionReport';
 import { ProgramPerformanceReport } from './ProgramPerformanceReport';
+import { RoutinePerformanceReport } from './RoutinePerformanceReport';
 import { ReportView } from './ReportView';
 import styles from './ReportView.module.css';
 
@@ -43,6 +44,7 @@ export function ReportContainer() {
     );
   }
 
+  if (report.id === 'rep-04') return <RoutinePerformanceReport report={report} />;
   if (report.id === 'rep-05') return <ProgramDistributionReport report={report} />;
   if (report.id === 'rep-06') return <ProgramPerformanceReport report={report} />;
 

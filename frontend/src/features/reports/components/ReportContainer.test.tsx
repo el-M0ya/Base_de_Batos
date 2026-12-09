@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { UserRole } from '../../../shared/types/roles';
 import { ReportContainer } from './ReportContainer';
@@ -9,12 +10,15 @@ vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 
 function renderAt(path: string, role: UserRole) {
   mocks.useAuth.mockReturnValue({ user: { role } });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/reports/:id" element={<ReportContainer />} />
-      </Routes>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/reports/:id" element={<ReportContainer />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 

@@ -4,6 +4,7 @@ import type {
   IntensityPerformanceCorrelation,
   ProgramDistributionRow,
   ReportsApi,
+  RoutineOption,
   RoutinePerformanceRow,
 } from './reportsApi';
 
@@ -31,6 +32,25 @@ const routinePerformanceRows: RoutinePerformanceRow[] = [
     completionRate: 0.667,
   },
 ];
+
+const routineOptionsByProgram: Record<number, RoutineOption[]> = {
+  1: [
+    {
+      routineId: 1001,
+      creationDate: '2026-11-25',
+      intensityLevel: 'HIGH',
+      exerciseCount: 8,
+    },
+  ],
+  2: [
+    {
+      routineId: 1004,
+      creationDate: '2026-11-20',
+      intensityLevel: 'MEDIUM',
+      exerciseCount: 6,
+    },
+  ],
+};
 
 const programDistributions: ProgramDistributionRow[] = [
   {
@@ -127,6 +147,11 @@ function copy<T>(value: T): T {
 
 /** In-memory report data used by the frontend demo and local development. */
 export const reportsApiMock: ReportsApi = {
+  /** Returns demo routine options used to select a routine in REP-04. */
+  async getRoutineOptions(programId) {
+    return copy(routineOptionsByProgram[programId] ?? []);
+  },
+
   /** Returns demo performance rows for the selected routine. */
   async getRoutinePerformance(routineId) {
     return copy(routinePerformanceRows.filter((row) => String(row.routineId) === routineId));

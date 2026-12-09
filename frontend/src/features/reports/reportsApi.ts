@@ -22,6 +22,18 @@ export interface RoutinePerformanceRow {
   completionRate: number | null;
 }
 
+/** Routine metadata used to populate REP-04's staff selector. */
+export interface RoutineOption {
+  /** Routine identifier. */
+  routineId: number;
+  /** Routine creation date. */
+  creationDate: string;
+  /** Routine target intensity. */
+  intensityLevel: string;
+  /** Number of exercises in the routine. */
+  exerciseCount: number;
+}
+
 /** Exercise distribution for one program, muscle group and intensity (REP-05). */
 export interface ProgramDistributionRow {
   /** Training program identifier. */
@@ -90,6 +102,8 @@ export interface AdjustmentCohortComparison {
 
 /** Data access contract for reports REP-04 through REP-06. */
 export interface ReportsApi {
+  /** Lists routines in one program for the REP-04 staff selector. */
+  getRoutineOptions(programId: number): Promise<RoutineOption[]>;
   /** Loads performance rows for one routine. */
   getRoutinePerformance(routineId: string): Promise<RoutinePerformanceRow[]>;
   /** Loads distribution rows for every program. */
@@ -112,6 +126,13 @@ interface RawRoutinePerformanceRow {
   session_count: number;
   completed_session_count: number;
   completion_rate: number | null;
+}
+
+interface RawRoutineOption {
+  id_routine: number;
+  creation_date: string;
+  intensity_level: string;
+  total_exercises: number;
 }
 
 interface RawProgramDistributionRow {
@@ -155,6 +176,20 @@ const REPORTS_ENDPOINT = '/reports';
 
 /** Real HTTP adapter for the REP-04 to REP-06 report endpoints. */
 export const reportsApi: ReportsApi = {
+  /** Loads routine options from the existing REP-01 query for one program. */
+  async getRoutineOptions(programId) {
+    const rows = await httpClient.get<RawRoutineOption[]>(
+      `${REPORTS_ENDPOINT}/rep-01/routines-by-program`,
+      { params: { id_workout_program: programId } },
+    );
+    return rows.map((row) => ({
+      routineId: row.id_routine,
+      creationDate: row.creation_date,
+      intensityLevel: row.intensity_level,
+      exerciseCount: row.total_exercises,
+    }));
+  },
+
   /** Loads per-client performance for a selected routine. */
   async getRoutinePerformance(routineId) {
     const rows = await httpClient.get<RawRoutinePerformanceRow[]>(
