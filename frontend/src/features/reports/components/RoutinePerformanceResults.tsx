@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { Dumbbell } from 'lucide-react';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
@@ -11,6 +12,7 @@ import { LoadingState } from '../../../shared/components/LoadingState';
 import { messages } from '../../../shared/i18n/messages';
 import type { RoutinePerformanceRow } from '../reportsApi';
 import type { ReportDefinition } from '../reportsRegistry';
+import { getRoutineCompletionTone } from '../routinePerformancePresentation';
 import { useRoutinePerformance } from '../useReportsData';
 import { ReportSectionPanel } from './ReportSectionPanel';
 import { ReportView } from './ReportView';
@@ -57,7 +59,7 @@ const columns: ColumnDef<RoutinePerformanceRow>[] = [
       row.completionRate === null ? (
         messages.common.emptyValue
       ) : (
-        <Badge tone="info" compact dot={false}>
+        <Badge tone={getRoutineCompletionTone(row.completionRate)} compact dot={false}>
           {formatPercent(row.completionRate)}
         </Badge>
       ),
@@ -130,7 +132,10 @@ export function RoutinePerformanceResults({
         {resolvedExerciseNames.length > 0 && (
           <ul className={styles.exerciseList}>
             {resolvedExerciseNames.map((name, index) => (
-              <li key={`${name}-${index}`}>{name}</li>
+              <li key={`${name}-${index}`}>
+                <Dumbbell size={18} aria-hidden="true" />
+                <span>{name}</span>
+              </li>
             ))}
           </ul>
         )}

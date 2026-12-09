@@ -63,14 +63,28 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--color-primary);
   transition: width 180ms ease-out;
 }
 
+.successBar {
+  background: var(--color-success);
+}
+
+.infoBar {
+  background: var(--color-primary);
+}
+
 .value {
-  color: var(--color-info);
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+.successValue {
+  color: var(--color-success);
+}
+
+.infoValue {
+  color: var(--color-info);
 }
 
 @media (max-width: 40rem) {

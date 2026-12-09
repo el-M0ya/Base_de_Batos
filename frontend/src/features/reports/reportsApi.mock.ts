@@ -31,6 +31,24 @@ const routinePerformanceRows: RoutinePerformanceRow[] = [
     completedSessionCount: 4,
     completionRate: 0.667,
   },
+  {
+    routineId: 41,
+    intensityLevel: 'MEDIUM',
+    clientId: 6,
+    clientName: 'Cliente demo',
+    exerciseIds: [1, 2, 3, 4, 5, 6],
+    exerciseNames: [
+      'Sentadilla con barra',
+      'Press de banca',
+      'Remo con barra',
+      'Peso muerto rumano',
+      'Plancha',
+      'Estiramiento de isquiotibiales',
+    ],
+    sessionCount: 8,
+    completedSessionCount: 7,
+    completionRate: 0.875,
+  },
 ];
 
 const routineOptionsByProgram: Record<number, RoutineOption[]> = {

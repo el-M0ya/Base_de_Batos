@@ -17,6 +17,16 @@
   font-weight: var(--weight-semibold);
 }
 
+.routineTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.routineTitle label {
+  cursor: default;
+}
+
 .selectorCopy p,
 .clientContext p {
   margin: 0;
@@ -40,6 +50,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+}
+
+.clientContext > div:first-of-type {
+  flex: 1;
 }
 
 .clientContext strong {
@@ -93,11 +107,20 @@
 }
 
 .exerciseList li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
   color: var(--color-text);
+}
+
+.exerciseList li svg {
+  flex: 0 0 auto;
+  color: var(--color-primary);
 }
 
 @media (max-width: 40rem) {

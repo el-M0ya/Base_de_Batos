@@ -95,7 +95,7 @@ export const reports: ReportDefinition[] = [
     requirements: ['RF-38'],
     // Clients may consult their own progress reports (functional requirements).
     roles: [...STAFF, 'client'],
-    status: 'coming-soon',
+    status: 'available',
     icon: TrendingUp,
   },
   {

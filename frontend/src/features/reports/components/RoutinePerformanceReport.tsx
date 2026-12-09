@@ -10,6 +10,7 @@ import { useAuthorizedRoutinePrograms } from '../../routines/useRoutines';
 import type { RoutineOption } from '../reportsApi';
 import type { ReportDefinition } from '../reportsRegistry';
 import { messages } from '../../../shared/i18n/messages';
+import { ProgramIcon } from '../../../shared/components/ProgramIcon';
 import { ReportView } from './ReportView';
 import { RoutinePerformanceResults } from './RoutinePerformanceResults';
 import styles from './RoutinePerformanceReport.module.css';
@@ -102,6 +103,7 @@ function ClientRoutineSelection({ report, clientId }: { report: ReportDefinition
       exerciseNames={query.data.exercises.map((exercise) => exercise.name)}
       filters={
         <div className={styles.clientContext}>
+            <ProgramIcon size="small" />
           <div>
             <strong>{t.clientContextTitle}</strong>
             <p>{t.clientContextDescription}</p>
@@ -194,7 +196,10 @@ function StaffRoutineSelection({
   const selector = (
     <div className={styles.routineSelector}>
       <div className={styles.selectorCopy}>
-        <label htmlFor="rep04-routine">{t.routineSelectorLabel}</label>
+        <div className={styles.routineTitle}>
+          <ProgramIcon size="small" />
+          <label htmlFor="rep04-routine">{t.routineSelectorLabel}</label>
+        </div>
         <p>{t.routineSelectorHint}</p>
       </div>
       <select

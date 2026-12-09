@@ -2,7 +2,7 @@
 
 How the reporting foundation is organized (E3-09, #71), how to connect a real report once its backend query exists, and the known limitations.
 
-**Status:** REP-05 and REP-06 are connected to their real/mock data queries and available from the catalog. REP-01 to REP-04 remain **Próximamente**. REP-06b still displays its documented pending-definition state because exercise-level abandonment is not defined by the session data. PDF export works today and is used by the exercise list and reports.
+**Status:** REP-04 to REP-06 are connected to their real/mock data queries and available from the catalog. REP-01 to REP-03 remain **Próximamente**. REP-06b still displays its documented pending-definition state because exercise-level abandonment is not defined by the session data. PDF export works today and is used by the exercise list and reports.
 
 ## 1. Pieces
 
