@@ -268,6 +268,8 @@ export const messages = {
     noAssignmentTitle: 'No hay una asignación activa disponible',
     noAssignmentDescription:
       'No puedes registrar ni consultar sesiones hasta que exista una rutina activa asignada.',
+    loadingAssignment: 'Cargando asignación activa',
+    assignmentErrorTitle: 'No se pudo cargar la asignación activa',
     registerButton: 'Registrar sesión',
     registering: 'Registrando sesión',
     success: 'Sesión registrada correctamente.',

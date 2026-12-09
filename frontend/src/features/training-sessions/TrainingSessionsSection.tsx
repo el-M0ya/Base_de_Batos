@@ -24,7 +24,10 @@ const t = messages.trainingSessions;
 /** Props for the client training-session section. */
 export interface TrainingSessionsSectionProps {
   assignmentId: string | number | null | undefined;
-  role?: UserRole;
+  role?: UserRole | undefined;
+  assignmentStatus?: 'loading' | 'error' | 'ready' | undefined;
+  onAssignmentRetry?: (() => void) | undefined;
+  isAssignmentRetrying?: boolean | undefined;
 }
 
 const EMPTY_FORM: TrainingSessionFormValues = {
@@ -37,7 +40,13 @@ const EMPTY_FORM: TrainingSessionFormValues = {
 };
 
 /** Displays and registers training sessions for the active assignment. */
-export function TrainingSessionsSection({ assignmentId, role }: TrainingSessionsSectionProps) {
+export function TrainingSessionsSection({
+  assignmentId,
+  role,
+  assignmentStatus = 'ready',
+  onAssignmentRetry,
+  isAssignmentRetrying = false,
+}: TrainingSessionsSectionProps) {
   const allowedAssignmentId = role !== undefined && role !== 'client' ? null : assignmentId;
   const history = useTrainingSessionHistory(allowedAssignmentId);
   const registration = useRegisterTrainingSession(allowedAssignmentId);
@@ -46,6 +55,28 @@ export function TrainingSessionsSection({ assignmentId, role }: TrainingSessions
   const [success, setSuccess] = useState(false);
 
   if (role !== undefined && role !== 'client') return null;
+
+  if (assignmentStatus === 'loading') {
+    return (
+      <section className={styles.section} aria-labelledby="training-sessions-title">
+        <h2 id="training-sessions-title">{t.sectionTitle}</h2>
+        <LoadingState message={t.loadingAssignment} />
+      </section>
+    );
+  }
+
+  if (assignmentStatus === 'error') {
+    return (
+      <section className={styles.section} aria-labelledby="training-sessions-title">
+        <h2 id="training-sessions-title">{t.sectionTitle}</h2>
+        <ErrorState
+          title={t.assignmentErrorTitle}
+          onRetry={onAssignmentRetry}
+          isRetrying={isAssignmentRetrying}
+        />
+      </section>
+    );
+  }
 
   if (assignmentId === null || assignmentId === undefined || String(assignmentId).trim() === '') {
     return (

@@ -16,7 +16,7 @@ function createInitialState(): MockState {
     sessions: [
       {
         id: '16',
-        assignmentId: 'assignment-41',
+        assignmentId: '1',
         sessionDate: '2026-12-02',
         startTime: '18:00',
         endTime: '19:00',
@@ -26,7 +26,7 @@ function createInitialState(): MockState {
       },
       {
         id: '17',
-        assignmentId: 'assignment-41',
+        assignmentId: '1',
         sessionDate: '2026-12-05',
         startTime: '19:00',
         endTime: '20:10',

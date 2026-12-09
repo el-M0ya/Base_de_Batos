@@ -18,6 +18,9 @@ interface ClientAssignedRoutineViewProps {
   routine: Routine;
   /** Active assignment identifier, for the next session-registration layer. */
   activeAssignmentId?: string | null;
+  assignmentStatus?: 'loading' | 'error' | 'ready' | undefined;
+  onAssignmentRetry?: (() => void) | undefined;
+  isAssignmentRetrying?: boolean;
   role?: UserRole | undefined;
   exercises: Exercise[];
   muscleGroups: MuscleGroup[];
@@ -82,6 +85,9 @@ function DetailField({ label, value }: { label: string; value: string }) {
 export function ClientAssignedRoutineView({
   routine,
   activeAssignmentId,
+  assignmentStatus,
+  onAssignmentRetry,
+  isAssignmentRetrying,
   role,
   exercises,
   muscleGroups,
@@ -216,7 +222,13 @@ export function ClientAssignedRoutineView({
         <RoutineStructureTree structure={routine.structure} exercises={exercises} />
       </div>
       {role === 'client' && (
-        <TrainingSessionsSection assignmentId={activeAssignmentId} role={role} />
+        <TrainingSessionsSection
+          assignmentId={activeAssignmentId}
+          assignmentStatus={assignmentStatus}
+          onAssignmentRetry={onAssignmentRetry}
+          isAssignmentRetrying={isAssignmentRetrying}
+          role={role}
+        />
       )}
     </main>
   );

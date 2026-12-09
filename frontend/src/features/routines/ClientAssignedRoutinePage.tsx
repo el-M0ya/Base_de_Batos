@@ -22,6 +22,11 @@ export function ClientAssignedRoutinePage() {
   const exercisesQuery = useExercises();
   const muscleGroupsQuery = useMuscleGroups();
   const activeAssignmentId = findActiveAssignmentId(routineQuery.data?.id, assignmentsQuery.data);
+  const assignmentStatus = assignmentsQuery.isLoading
+    ? 'loading'
+    : assignmentsQuery.isError
+      ? 'error'
+      : 'ready';
 
   const retry = () => {
     void Promise.all([
@@ -63,6 +68,9 @@ export function ClientAssignedRoutinePage() {
     <ClientAssignedRoutineView
       routine={routineQuery.data}
       activeAssignmentId={activeAssignmentId}
+      assignmentStatus={assignmentStatus}
+      onAssignmentRetry={() => void assignmentsQuery.refetch()}
+      isAssignmentRetrying={assignmentsQuery.isFetching}
       role={user?.role}
       exercises={exercisesQuery.data ?? []}
       muscleGroups={muscleGroupsQuery.data ?? []}

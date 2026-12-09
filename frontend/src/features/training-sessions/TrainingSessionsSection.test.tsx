@@ -169,4 +169,26 @@ describe('TrainingSessionsSection', () => {
 
     expect(screen.queryByRole('heading', { name: 'Registrar sesión' })).not.toBeInTheDocument();
   });
+
+  it('shows loading instead of no-assignment while assignments are loading', () => {
+    render(<TrainingSessionsSection assignmentId={null} assignmentStatus="loading" />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando asignación activa');
+  });
+
+  it('shows an assignment error with retry instead of no-assignment', async () => {
+    const retry = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <TrainingSessionsSection
+        assignmentId={null}
+        assignmentStatus="error"
+        onAssignmentRetry={retry}
+      />,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cargar la asignación activa');
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(retry).toHaveBeenCalledOnce();
+  });
 });
