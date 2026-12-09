@@ -3,11 +3,11 @@ import { buildAdjustmentRequest, buildResolvedRequest } from '../../../test/fixt
 import { renderWithProviders, screen, within } from '../../../test/test-utils';
 import { AdjustmentRequestTable } from './AdjustmentRequestTable';
 
-/** Column headers without the sort arrows. */
+/** Column headers without the sort indicators. */
 function headers(): string[] {
   return screen
     .getAllByRole('columnheader')
-    .map((header) => (header.textContent ?? '').replace(/[▲▼]/g, ''));
+    .map((header) => (header.textContent ?? '').replace(/[↑↕]/g, ''));
 }
 
 describe('AdjustmentRequestTable', () => {
