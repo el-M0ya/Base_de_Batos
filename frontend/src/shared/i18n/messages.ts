@@ -213,8 +213,30 @@ export const messages = {
       program: 'Programa',
       targetIntensity: 'Intensidad objetivo',
       exercises: 'Ejercicios incluidos',
+      summaryLabel: 'Resumen de la rutina seleccionada',
       exerciseCount: (count: number) =>
         `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
+      loadingPerformance: 'Cargando el rendimiento de la rutina…',
+      noPerformanceTitle: 'No hay resultados para esta rutina',
+      noPerformanceDescription:
+        'La rutina seleccionada todavía no tiene asignaciones o sesiones registradas.',
+      chartTitle: 'Tasa de finalización por cliente',
+      chartDescriptor: 'Porcentaje de sesiones completadas',
+      chartEmptyTitle: 'No hay tasas para representar',
+      chartEmptyDescription:
+        'La tabla conserva los clientes que todavía no tienen sesiones registradas.',
+      chartBarAccessibleName: (clientName: string, percent: string) =>
+        `Tasa de finalización de ${clientName}: ${percent}`,
+      tableLabel: 'Rendimiento de clientes en la rutina seleccionada',
+      unknownClient: 'Cliente sin identificar',
+      columns: {
+        client: 'Cliente',
+        sessions: 'Sesiones registradas',
+        completedSessions: 'Sesiones completadas',
+        completionRate: 'Tasa de finalización',
+      },
+      pdfFileName: 'desempeno-clientes-rutina',
+      pdfSubtitle: 'Tasas de finalización de sesiones por cliente',
     },
     sectionsLabel: 'Secciones del informe',
     noResults: 'No hay informes que coincidan',

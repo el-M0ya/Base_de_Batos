@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Badge } from '../../../shared/components/Badge';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
-import { IntensityLabel } from '../../../shared/components/IntensityLabel';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { useAuth } from '../../../shared/auth/useAuth';
 import { useActiveRoutine } from '../../active-routine/api/useActiveRoutine';
@@ -12,6 +11,7 @@ import type { RoutineOption } from '../reportsApi';
 import type { ReportDefinition } from '../reportsRegistry';
 import { messages } from '../../../shared/i18n/messages';
 import { ReportView } from './ReportView';
+import { RoutinePerformanceResults } from './RoutinePerformanceResults';
 import styles from './RoutinePerformanceReport.module.css';
 
 const t = messages.reports.routinePerformance;
@@ -94,9 +94,12 @@ function ClientRoutineSelection({ report, clientId }: { report: ReportDefinition
   }
 
   return (
-    <ReportView
+    <RoutinePerformanceResults
       report={report}
-      state="ready"
+      routineId={query.data.routineId}
+      programName={query.data.programName}
+      intensityLevel={query.data.intensity}
+      exerciseNames={query.data.exercises.map((exercise) => exercise.name)}
       filters={
         <div className={styles.clientContext}>
           <div>
@@ -108,14 +111,7 @@ function ClientRoutineSelection({ report, clientId }: { report: ReportDefinition
           </Badge>
         </div>
       }
-    >
-      <RoutineSummaryPanel
-        routineId={query.data.routineId}
-        programName={query.data.programName}
-        intensityLevel={query.data.intensity}
-        exerciseNames={query.data.exercises.map((exercise) => exercise.name)}
-      />
-    </ReportView>
+    />
   );
 }
 
@@ -195,99 +191,56 @@ function StaffRoutineSelection({
     );
   }
 
-  return (
-    <ReportView
-      report={report}
-      state="ready"
-      filters={
-        <div className={styles.routineSelector}>
-          <div className={styles.selectorCopy}>
-            <label htmlFor="rep04-routine">{t.routineSelectorLabel}</label>
-            <p>{t.routineSelectorHint}</p>
-          </div>
-          <select
-            id="rep04-routine"
-            value={selectedRoutineId}
-            onChange={(event) => setSelectedRoutineId(event.target.value)}
-          >
-            <option value="">{t.selectRoutineOption}</option>
-            {programs.map((program) => {
-              const programOptions = options.filter((option) => option.programId === program.id);
-              if (programOptions.length === 0) return null;
-              return (
-                <optgroup key={program.id} label={program.name}>
-                  {programOptions.map((option) => (
-                    <option key={option.routineId} value={option.routineId}>
-                      {t.routineOptionLabel(
-                        option.routineId,
-                        option.programName,
-                        formatCreationDate(option.creationDate),
-                      )}
-                    </option>
-                  ))}
-                </optgroup>
-              );
-            })}
-          </select>
-        </div>
-      }
-    >
-      {selectedRoutine === undefined ? (
-        <EmptyState title={t.selectRoutineTitle} description={t.selectRoutineDescription} />
-      ) : (
-        <RoutineSummaryPanel
-          routineId={String(selectedRoutine.routineId)}
-          programName={selectedRoutine.programName}
-          intensityLevel={selectedRoutine.intensityLevel}
-          exerciseCount={selectedRoutine.exerciseCount}
-        />
-      )}
-    </ReportView>
-  );
-}
-
-/** Routine summary shared by the staff and client versions of the report. */
-function RoutineSummaryPanel({
-  routineId,
-  programName,
-  intensityLevel,
-  exerciseCount,
-  exerciseNames = [],
-}: {
-  routineId: string;
-  programName: string;
-  intensityLevel: string;
-  exerciseCount?: number;
-  exerciseNames?: string[];
-}) {
-  const visibleExerciseCount = exerciseCount ?? exerciseNames.length;
-
-  return (
-    <section className={styles.summary}>
-      <div className={styles.summaryHeader}>
-        <div>
-          <span className={styles.fieldLabel}>{t.routineId}</span>
-          <strong>#{routineId}</strong>
-        </div>
-        <div>
-          <span className={styles.fieldLabel}>{t.program}</span>
-          <strong>{programName}</strong>
-        </div>
-        <div>
-          <span className={styles.fieldLabel}>{t.targetIntensity}</span>
-          <IntensityLabel intensity={intensityLevel} />
-        </div>
-        <div>
-          <span className={styles.fieldLabel}>{t.exercises}</span>
-          <strong>{t.exerciseCount(visibleExerciseCount)}</strong>
-        </div>
+  const selector = (
+    <div className={styles.routineSelector}>
+      <div className={styles.selectorCopy}>
+        <label htmlFor="rep04-routine">{t.routineSelectorLabel}</label>
+        <p>{t.routineSelectorHint}</p>
       </div>
-      {exerciseNames.length > 0 && (
-        <ul className={styles.exerciseList}>
-          {exerciseNames.map((name) => <li key={name}>{name}</li>)}
-        </ul>
-      )}
-    </section>
+      <select
+        id="rep04-routine"
+        value={selectedRoutineId}
+        onChange={(event) => setSelectedRoutineId(event.target.value)}
+      >
+        <option value="">{t.selectRoutineOption}</option>
+        {programs.map((program) => {
+          const programOptions = options.filter((option) => option.programId === program.id);
+          if (programOptions.length === 0) return null;
+          return (
+            <optgroup key={program.id} label={program.name}>
+              {programOptions.map((option) => (
+                <option key={option.routineId} value={option.routineId}>
+                  {t.routineOptionLabel(
+                    option.routineId,
+                    option.programName,
+                    formatCreationDate(option.creationDate),
+                  )}
+                </option>
+              ))}
+            </optgroup>
+          );
+        })}
+      </select>
+    </div>
+  );
+
+  if (selectedRoutine !== undefined) {
+    return (
+      <RoutinePerformanceResults
+        report={report}
+        routineId={String(selectedRoutine.routineId)}
+        programName={selectedRoutine.programName}
+        intensityLevel={selectedRoutine.intensityLevel}
+        exerciseCount={selectedRoutine.exerciseCount}
+        filters={selector}
+      />
+    );
+  }
+
+  return (
+    <ReportView report={report} state="ready" filters={selector}>
+      <EmptyState title={t.selectRoutineTitle} description={t.selectRoutineDescription} />
+    </ReportView>
   );
 }
 
