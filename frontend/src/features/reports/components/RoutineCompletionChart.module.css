@@ -14,8 +14,15 @@
   font-size: var(--text-lg);
 }
 
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
 .heading p {
-  margin: var(--space-1) 0 0;
+  margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
@@ -27,8 +34,13 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(8rem, 0.8fr) minmax(8rem, 2fr) 3.5rem;
+  gap: var(--space-2);
+}
+
+.rowHeading {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
 }
 
@@ -40,10 +52,11 @@
 }
 
 .track {
-  height: 0.65rem;
+  height: 0.875rem;
   overflow: hidden;
   border-radius: 9999px;
   background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
 }
 
 .bar {
@@ -55,28 +68,15 @@
 }
 
 .value {
-  color: var(--color-text);
+  color: var(--color-info);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
 @media (max-width: 40rem) {
-  .row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2) var(--space-3);
-  }
-
-  .client {
-    grid-column: 1;
-  }
-
-  .track {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .value {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-1);
   }
 }

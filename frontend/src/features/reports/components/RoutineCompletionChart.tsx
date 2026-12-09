@@ -23,7 +23,10 @@ export function RoutineCompletionChart({ rows }: { rows: RoutinePerformanceRow[]
           const percent = formatPercent(rate);
           return (
             <div className={styles.row} key={`${row.clientId ?? 'unassigned'}-${index}`}>
-              <span className={styles.client}>{label}</span>
+              <div className={styles.rowHeading}>
+                <span className={styles.client}>{label}</span>
+                <strong className={styles.value}>{percent}</strong>
+              </div>
               <div
                 className={styles.track}
                 role="progressbar"
@@ -34,7 +37,6 @@ export function RoutineCompletionChart({ rows }: { rows: RoutinePerformanceRow[]
               >
                 <span className={styles.bar} style={{ width: `${rate * 100}%` }} />
               </div>
-              <strong className={styles.value}>{percent}</strong>
             </div>
           );
         })}

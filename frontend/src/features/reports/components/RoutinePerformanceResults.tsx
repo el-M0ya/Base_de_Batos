@@ -3,6 +3,7 @@ import { buildPdfTable } from '../../../shared/export/buildPdfTable';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
 import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
+import { Badge } from '../../../shared/components/Badge';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { IntensityLabel } from '../../../shared/components/IntensityLabel';
@@ -52,6 +53,14 @@ const columns: ColumnDef<RoutinePerformanceRow>[] = [
     accessor: 'completionRate',
     header: t.columns.completionRate,
     format: (value) => formatPercent(typeof value === 'number' ? value : null),
+    render: (row) =>
+      row.completionRate === null ? (
+        messages.common.emptyValue
+      ) : (
+        <Badge tone="info" compact dot={false}>
+          {formatPercent(row.completionRate)}
+        </Badge>
+      ),
   },
 ];
 
