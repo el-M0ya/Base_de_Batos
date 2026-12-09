@@ -6,6 +6,8 @@ import { useAuth } from '../../shared/auth/useAuth';
 import { useMuscleGroups } from '../../shared/hooks/useMuscleGroups';
 import { messages } from '../../shared/i18n/messages';
 import { useExercises } from '../exercises/useExercises';
+import { useClientAssignments } from '../routine-assignment/api/useRoutineAssignment';
+import { findActiveAssignmentId } from '../training-sessions/api/activeAssignment';
 import { ClientAssignedRoutineView } from './ClientAssignedRoutineView';
 import { useClientActiveRoutine } from './useRoutines';
 
@@ -16,12 +18,15 @@ export function ClientAssignedRoutinePage() {
   const { user } = useAuth();
   const clientId = user?.id;
   const routineQuery = useClientActiveRoutine(clientId);
+  const assignmentsQuery = useClientAssignments(clientId ?? '');
   const exercisesQuery = useExercises();
   const muscleGroupsQuery = useMuscleGroups();
+  const activeAssignmentId = findActiveAssignmentId(routineQuery.data?.id, assignmentsQuery.data);
 
   const retry = () => {
     void Promise.all([
       routineQuery.refetch(),
+      assignmentsQuery.refetch(),
       exercisesQuery.refetch(),
       muscleGroupsQuery.refetch(),
     ]);
@@ -57,6 +62,7 @@ export function ClientAssignedRoutinePage() {
   return (
     <ClientAssignedRoutineView
       routine={routineQuery.data}
+      activeAssignmentId={activeAssignmentId}
       exercises={exercisesQuery.data ?? []}
       muscleGroups={muscleGroupsQuery.data ?? []}
     />

@@ -14,6 +14,8 @@ const pageText = messages.clientAssignedRoutine;
 
 interface ClientAssignedRoutineViewProps {
   routine: Routine;
+  /** Active assignment identifier, for the next session-registration layer. */
+  activeAssignmentId?: string | null;
   exercises: Exercise[];
   muscleGroups: MuscleGroup[];
 }

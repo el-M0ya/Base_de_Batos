@@ -5,14 +5,17 @@ import { ApiError } from '../../shared/api/apiError';
 import type { Exercise } from '../exercises/types';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
 import type { Routine } from '../../shared/types/routine';
+import { findActiveAssignmentId } from '../training-sessions/api/activeAssignment';
 import { ClientAssignedRoutinePage } from './ClientAssignedRoutinePage';
 
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   useClientActiveRoutine: vi.fn(),
+  useClientAssignments: vi.fn(),
   useExercises: vi.fn(),
   useMuscleGroups: vi.fn(),
   refetchRoutine: vi.fn(),
+  refetchAssignments: vi.fn(),
   refetchExercises: vi.fn(),
   refetchMuscleGroups: vi.fn(),
 }));
@@ -23,6 +26,10 @@ vi.mock('../../shared/auth/useAuth', () => ({
 
 vi.mock('./useRoutines', () => ({
   useClientActiveRoutine: mocks.useClientActiveRoutine,
+}));
+
+vi.mock('../routine-assignment/api/useRoutineAssignment', () => ({
+  useClientAssignments: mocks.useClientAssignments,
 }));
 
 vi.mock('../exercises/useExercises', () => ({
@@ -111,6 +118,15 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.useAuth.mockReturnValue({ user: { id: '401', role: 'client' } });
   setRoutineQuery();
+  mocks.useClientAssignments.mockReturnValue({
+    data: [
+      { id: '900', routineId: '41', startDate: '2026-12-01', endDate: null },
+      { id: '901', routineId: '51', startDate: '2026-12-02', endDate: null },
+    ],
+    isLoading: false,
+    isError: false,
+    refetch: mocks.refetchAssignments,
+  });
   mocks.useExercises.mockReturnValue({ data: exercises, refetch: mocks.refetchExercises });
   mocks.useMuscleGroups.mockReturnValue({
     data: muscleGroups,
@@ -119,6 +135,16 @@ beforeEach(() => {
 });
 
 describe('ClientAssignedRoutinePage', () => {
+  it('finds the assignment by routine id instead of list position', () => {
+    expect(
+      findActiveAssignmentId(51, [
+        { id: '900', routineId: '41' },
+        { id: '901', routineId: '51' },
+      ]),
+    ).toBe('901');
+    expect(findActiveAssignmentId(52, [])).toBeNull();
+  });
+
   it('uses only the authenticated user id for the active-routine query', () => {
     render(<ClientAssignedRoutinePage />);
 
