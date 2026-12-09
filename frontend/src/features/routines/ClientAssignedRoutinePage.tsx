@@ -63,6 +63,7 @@ export function ClientAssignedRoutinePage() {
     <ClientAssignedRoutineView
       routine={routineQuery.data}
       activeAssignmentId={activeAssignmentId}
+      role={user?.role}
       exercises={exercisesQuery.data ?? []}
       muscleGroups={muscleGroupsQuery.data ?? []}
     />

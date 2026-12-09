@@ -40,6 +40,10 @@ vi.mock('../../shared/hooks/useMuscleGroups', () => ({
   useMuscleGroups: mocks.useMuscleGroups,
 }));
 
+vi.mock('../training-sessions/TrainingSessionsSection', () => ({
+  TrainingSessionsSection: () => null,
+}));
+
 const routine: Routine = {
   id: 51,
   idWorkoutProgram: 12,
