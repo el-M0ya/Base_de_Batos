@@ -76,6 +76,7 @@ export function RoutinePerformanceResults({
   const resolvedExerciseNames =
     exerciseNames.length > 0 ? exerciseNames : (rows[0]?.exerciseNames ?? []);
   const visibleExerciseCount = exerciseCount ?? resolvedExerciseNames.length;
+  const canExport = !query.isPending && !query.isError && rows.length > 0;
 
   function getExport(): PdfExportOptions {
     return {
@@ -92,7 +93,7 @@ export function RoutinePerformanceResults({
       state="ready"
       filters={filters}
       onRetry={() => void query.refetch()}
-      getExport={!query.isPending && !query.isError && rows.length > 0 ? getExport : undefined}
+      {...(canExport ? { getExport } : {})}
     >
       <section className={styles.summary} aria-label={t.summaryLabel}>
         <div className={styles.summaryHeader}>
