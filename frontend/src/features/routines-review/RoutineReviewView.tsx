@@ -9,7 +9,7 @@ import { SummaryCard, SummaryCards } from '../../shared/components/SummaryCards'
 import { TextArea } from '../../shared/components/TextArea';
 import { messages } from '../../shared/i18n/messages';
 import type { RoutineDecision } from '../../shared/types/routine';
-import { usePendingReviews, useReplaceRoutine, useReviewRoutine } from './useRoutineReview';
+import { usePendingReviews, useReplaceRoutine, useReviewRoutine } from './api/useRoutineReview';
 import styles from './RoutineReviewView.module.css';
 
 const t = messages.routineReview;

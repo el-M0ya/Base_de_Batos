@@ -7,6 +7,8 @@ from datetime import date, datetime
 from enum import Enum
 from typing import TYPE_CHECKING, Optional
 
+from app.domain.entities.routine_parameters import RoutineParameters
+from app.domain.entities.routine_structure import RoutineStructure
 from app.domain.exceptions.domain_exceptions import (
     InvalidDomainValue,
     InvalidRoutineReference,
@@ -44,6 +46,8 @@ class Routine:
     creation_date: date = field(default_factory=date.today)
     id_client: Optional[int] = None
     id_routine_origin: Optional[int] = None
+    parameters: Optional[RoutineParameters] = None
+    contains: Optional[list[dict]] = None
 
     def __post_init__(self) -> None:
         self.validate()

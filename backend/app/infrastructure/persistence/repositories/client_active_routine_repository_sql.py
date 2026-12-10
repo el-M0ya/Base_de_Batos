@@ -23,11 +23,13 @@ from app.domain.entities.routine_parameters import (
     RoutineParameters,
 )
 from app.domain.entities.routine_structure import RoutineBlock, RoutineStructure
-from app.domain.repositories.assignment_repository import AssignmentRepository
+from app.domain.repositories.client_active_routine_repository import (
+    ClientActiveRoutineRepository,
+)
 from app.infrastructure.persistence.jsonb_serializers import jsonb_to_structure
 
 
-class ClientActiveRoutineRepositorySql(AssignmentRepository):
+class ClientActiveRoutineRepositorySql(ClientActiveRoutineRepository):
     """Read-only optimized repository for a client's active routine."""
 
     def __init__(self, transaction_manager: TransactionManager) -> None:
@@ -42,29 +44,6 @@ class ClientActiveRoutineRepositorySql(AssignmentRepository):
                 "TransactionManager block."
             )
         return connection
-
-    # ------------------------------------------------------------------
-    # AssignmentRepository interface (read-only subset)
-    # ------------------------------------------------------------------
-
-    async def find_by_routine_and_client(
-        self, id_routine: int, id_client: int
-    ):
-        raise NotImplementedError(
-            "use AssignmentRepositorySql for assignment lookups"
-        )
-
-    async def list_active_for_client(
-        self, id_client: int, on_date: Optional[date] = None
-    ):
-        raise NotImplementedError(
-            "use AssignmentRepositorySql for listing active assignments"
-        )
-
-    async def save(self, assignment):
-        raise NotImplementedError(
-            "use AssignmentRepositorySql for persisting assignments"
-        )
 
     # ------------------------------------------------------------------
     # Optimized active-routine query
@@ -150,7 +129,7 @@ class ClientActiveRoutineRepositorySql(AssignmentRepository):
                 flexibility_ratio=Decimal(str(first["flexibility_ratio"])),
                 covered_muscle_group_ids=first["covered_muscle_group_ids"],
             )
-            routine._parameters = parameters
+            routine.parameters = parameters
 
             composition: tuple = tuple(
                 {
@@ -163,7 +142,7 @@ class ClientActiveRoutineRepositorySql(AssignmentRepository):
                 for row in rows
                 if row["id_exercise"] is not None
             )
-            routine._contains = list(composition)
+            routine.contains = list(composition)
 
             structure = jsonb_to_structure(
                 first["id_routine"], first["structure_json"]

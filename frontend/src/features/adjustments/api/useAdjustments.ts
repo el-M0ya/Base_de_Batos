@@ -5,6 +5,7 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query';
+import { activeClientRoutineQueryKey } from '../../../shared/queryKeys/routines';
 import { getAdjustmentApi } from './adjustmentApiSelector';
 import type {
   AdjustmentRequest,
@@ -129,6 +130,13 @@ export function useResolveAdjustmentRequest(
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ requestId, input }) => getAdjustmentApi().resolve(requestId, trainerId, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: adjustmentKeys.all }),
+    onSuccess: async (resolvedRequest) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: adjustmentKeys.all }),
+        queryClient.invalidateQueries({
+          queryKey: activeClientRoutineQueryKey(resolvedRequest.clientId),
+        }),
+      ]);
+    },
   });
 }

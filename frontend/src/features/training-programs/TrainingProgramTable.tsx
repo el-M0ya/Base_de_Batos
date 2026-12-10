@@ -2,7 +2,7 @@ import { DataTable } from '../../shared/components/DataTable/DataTable';
 import { actionsColumn } from '../../shared/components/DataTable/actionsColumn';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { messages } from '../../shared/i18n/messages';
-import type { TrainingProgram } from './types';
+import type { TrainingProgram } from './api/types';
 
 const t = messages.trainingPrograms;
 

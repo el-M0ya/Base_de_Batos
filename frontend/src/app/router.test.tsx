@@ -38,7 +38,9 @@ function renderRegisteredRoutineRoute(path: string, user: AuthenticatedUser) {
   sessionStorage.setItem('forjafit:token', 'test-session');
   sessionStorage.setItem('forjafit:user', JSON.stringify(user));
   vi.spyOn(authApi, 'me').mockResolvedValue(user);
-  const routineRoutes = routes.filter((route) => route.path.startsWith('/routines'));
+  const routineRoutes = routes.filter(
+    (route) => route.path.startsWith('/routines') || route.path === '/my-routine',
+  );
 
   return render(
     <AuthProvider>
@@ -55,7 +57,11 @@ function renderRegisteredRoutineRoute(path: string, user: AuthenticatedUser) {
                   capabilities={route.capabilities}
                   element={
                     <p>
-                      {route.path === '/routines' ? 'Listado autorizado' : 'Detalle autorizado'}
+                      {route.path === '/routines'
+                        ? 'Listado autorizado'
+                        : route.path === '/my-routine'
+                          ? 'Rutina asignada autorizada'
+                          : 'Detalle autorizado'}
                     </p>
                   }
                 />
@@ -151,6 +157,37 @@ describe('Router - RouteGuard protege las rutas', () => {
     expect(await screen.findByText(administrator.id)).toBeInTheDocument();
     expect(screen.queryByText('Listado autorizado')).not.toBeInTheDocument();
   });
+
+  it('allows an authenticated client to open the active routine route', async () => {
+    const client: AuthenticatedUser = {
+      id: 'client-401',
+      email: 'client@example.test',
+      role: 'client',
+      capabilities: { can_generate: false, can_validate: false },
+    };
+
+    renderRegisteredRoutineRoute('/my-routine', client);
+
+    expect(await screen.findByText(client.id)).toBeInTheDocument();
+    expect(screen.getByText('Rutina asignada autorizada')).toBeInTheDocument();
+  });
+
+  it.each(['trainer', 'administrator'] as const)(
+    'blocks a %s from opening the client active routine route',
+    async (role) => {
+      const user: AuthenticatedUser = {
+        id: `${role}-401`,
+        email: `${role}@example.test`,
+        role,
+        capabilities: { can_generate: true, can_validate: true },
+      };
+
+      renderRegisteredRoutineRoute('/my-routine', user);
+
+      expect(await screen.findByText(user.id)).toBeInTheDocument();
+      expect(screen.queryByText('Rutina asignada autorizada')).not.toBeInTheDocument();
+    },
+  );
 });
 
 /**

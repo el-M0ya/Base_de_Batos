@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import AsyncGenerator
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.adapters.routers._errors import to_http_exception
@@ -30,6 +30,9 @@ from app.application.ports.informational_reports import InformationalReportsQuer
 from app.application.services.muscle_group_resolver import MuscleGroupResolver
 from app.application.services.user_session_service import UserSessionService
 from app.application.use_cases.authenticate_user import AuthenticateUserUseCase
+from app.application.use_cases.create_adjustment_request import (
+    CreateAdjustmentRequestUseCase,
+)
 from app.application.use_cases.create_muscle_group import CreateMuscleGroupUseCase
 from app.application.use_cases.create_site import CreateSiteUseCase
 from app.application.use_cases.create_training_program import (
@@ -73,6 +76,9 @@ from app.application.use_cases.get_informational_reports import (
     GetInformationalReportsUseCase,
 )
 from app.application.use_cases.replace_routine import ReplaceRoutineUseCase
+from app.application.use_cases.resolve_adjustment_request import (
+    ResolveAdjustmentRequestUseCase,
+)
 from app.application.use_cases.set_training_program_muscle_groups import (
     SetTrainingProgramMuscleGroupsUseCase,
 )
@@ -97,6 +103,9 @@ from app.infrastructure.persistence.repositories.assignment_repository_sql impor
 )
 from app.infrastructure.persistence.repositories.authorisation_repository_sql import (
     AuthorisationRepositorySql,
+)
+from app.infrastructure.persistence.repositories.adjustment_repository_sql import (
+    AdjustmentRepositorySql,
 )
 from app.infrastructure.persistence.repositories.catalog_repository_sql import (
     CatalogRepositorySql,
@@ -136,11 +145,6 @@ from app.infrastructure.security.jwt_token_service import JwtTokenService
 from app.infrastructure.security.password_hasher_bcrypt import BcryptPasswordHasher
 
 _bearer_scheme = HTTPBearer(auto_error=False)
-
-# Temporary administrator actor for catalog endpoints that predate the
-# authentication layer. E4-01 replaces this for sites and authorisations, but
-# the catalog routers still use it until they are migrated.
-_DEFAULT_ACTOR = ActorDTO(id_user=1, role=UserRole.ADMIN)
 
 
 async def get_transaction_manager() -> AsyncGenerator[PsqlTransactionManager, None]:
@@ -187,6 +191,26 @@ def get_authorisation_repository(
     tm: PsqlTransactionManager = Depends(get_transaction_manager),
 ) -> AuthorisationRepository:
     return AuthorisationRepositorySql(tm)
+
+
+def get_assignment_repository(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> AsyncGenerator[AssignmentRepositorySql, None]:
+    """Yield an assignment repository bound to the request transaction."""
+    yield AssignmentRepositorySql(tm)
+
+
+def get_enrolment_repository(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> EnrolmentRepositorySql:
+    """Build an enrolment repository over the request-scoped connection."""
+    connection = tm.connection()
+    if connection is None:
+        raise RuntimeError(
+            "No transaction active. Use the repository inside a "
+            "TransactionManager block."
+        )
+    return EnrolmentRepositorySql(connection)
 
 
 def get_site_repository(
@@ -512,6 +536,15 @@ async def get_routine_repository(
     yield RoutineRepositorySql(tm)
 
 
+def get_assign_routine_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    enrolments: EnrolmentRepositorySql = Depends(get_enrolment_repository),
+    assignments: AssignmentRepositorySql = Depends(get_assignment_repository),
+) -> AssignRoutineUseCase:
+    """Build the routine-assignment flow over request-scoped repositories."""
+    return AssignRoutineUseCase(routines, enrolments, assignments)
+
+
 def get_generate_routine_use_case(
     programs: WorkoutProgramRepositorySql = Depends(get_workout_program_repository),
     exercises: ExerciseRepositorySql = Depends(get_exercise_repository),
@@ -533,6 +566,28 @@ def get_replace_routine_use_case(
 ) -> ReplaceRoutineUseCase:
     """Build the replacement flow over the same request transaction."""
     return ReplaceRoutineUseCase(routines, authorisations, generator)
+
+
+async def get_adjustment_repository(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> AsyncGenerator[AdjustmentRepositorySql, None]:
+    """Yield an ``AdjustmentRepositorySql`` bound to the request transaction."""
+    yield AdjustmentRepositorySql(tm)
+
+
+def get_create_adjustment_request_use_case(
+    adjustments: AdjustmentRepositorySql = Depends(get_adjustment_repository),
+    assignments: AssignmentRepositorySql = Depends(get_assignment_repository),
+) -> CreateAdjustmentRequestUseCase:
+    """Build the adjustment-request creation flow over the same transaction."""
+    return CreateAdjustmentRequestUseCase(adjustments, assignments)
+
+
+def get_resolve_adjustment_request_use_case(
+    adjustments: AdjustmentRepositorySql = Depends(get_adjustment_repository),
+) -> ResolveAdjustmentRequestUseCase:
+    """Build the adjustment-resolution flow over the same transaction."""
+    return ResolveAdjustmentRequestUseCase(adjustments)
 
 
 def get_get_routine_use_case(
@@ -559,13 +614,6 @@ def get_list_pending_reviews_use_case(
     return ListPendingReviewsUseCase(routines, authorisations)
 
 
-async def get_assignment_repository(
-    tm: PsqlTransactionManager = Depends(get_transaction_manager),
-) -> AsyncGenerator[AssignmentRepositorySql, None]:
-    """Yield an assignment repository for ownership and date validation."""
-    yield AssignmentRepositorySql(tm)
-
-
 async def get_session_repository(
     tm: PsqlTransactionManager = Depends(get_transaction_manager),
 ) -> AsyncGenerator[SessionRepositorySql, None]:
@@ -587,6 +635,22 @@ def get_list_training_sessions_use_case(
     return ListTrainingSessionsUseCase(assignments, sessions)
 
 
+def get_client_active_routine_repository(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> ClientActiveRoutineRepositorySql:
+    """Yield a ``ClientActiveRoutineRepositorySql`` bound to the request transaction."""
+    return ClientActiveRoutineRepositorySql(tm)
+
+
+def get_client_active_routine_use_case(
+    repo: ClientActiveRoutineRepositorySql = Depends(
+        get_client_active_routine_repository
+    ),
+) -> GetClientActiveRoutineUseCase:
+    """Build the client active-routine retrieval flow."""
+    return GetClientActiveRoutineUseCase(repo)
+
+
 async def get_catalog_repository(
     tm: PsqlTransactionManager = Depends(get_transaction_manager),
 ) -> AsyncGenerator[CatalogRepositorySql, None]:
@@ -600,27 +664,3 @@ async def get_reclassify_exercise_use_case(
 ) -> AsyncGenerator[ReclassifyExerciseUseCase, None]:
     """Yield a ``ReclassifyExerciseUseCase`` with both repositories wired."""
     yield ReclassifyExerciseUseCase(exercises, catalogs)
-
-
-async def get_actor(
-    x_user_id: int = Header(default=1, alias="X-User-Id", ge=1),
-    x_user_role: str = Header(default="TRAINER", alias="X-User-Role"),
-) -> ActorDTO:
-    """Return the provisional actor supplied by the request headers.
-
-    Authentication is not yet wired into the exercise endpoints, so they read
-    the actor from ``X-User-Id`` and ``X-User-Role``. The defaults keep local
-    development usable.
-    """
-    try:
-        return ActorDTO(
-            id_user=x_user_id,
-            role=UserRole.from_value(x_user_role),
-        )
-    except DomainException as error:
-        raise to_http_exception(InvalidInput(str(error))) from error
-
-
-def _admin_actor() -> ActorDTO:
-    """Return the temporary administrator actor used by catalog routers."""
-    return _DEFAULT_ACTOR

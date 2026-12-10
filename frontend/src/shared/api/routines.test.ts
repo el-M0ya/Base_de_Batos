@@ -122,6 +122,75 @@ describe('shared routine API', () => {
     expect(get).toHaveBeenCalledWith('/routines/41');
   });
 
+  it('loads the authenticated client active routine and maps its nested blocks', async () => {
+    get.mockResolvedValueOnce({
+      id_routine: 51,
+      id_workout_program: 12,
+      id_trainer_creator: 7,
+      creation_date: '2026-06-01',
+      status: 'APPROVED',
+      parameters: {
+        total_exercises: 1,
+        intensity_level: 'HIGH',
+        cardio_ratio: '25.00',
+        strength_ratio: '75.00',
+        flexibility_ratio: '0.00',
+        covered_muscle_group_ids: [3],
+      },
+      composition: [
+        {
+          id_exercise: 99,
+          execution_order: 1,
+          sets: 3,
+          repetitions: 8,
+          rest_seconds: 45,
+        },
+      ],
+      structure: {
+        blocks: [
+          {
+            block_type: 'CIRCUIT',
+            order: 1,
+            rounds: 2,
+            rest_between_rounds_sec: 60,
+            children: [
+              {
+                block_type: 'SET',
+                order: 1,
+                id_exercise: 99,
+                sets: 3,
+                repetitions: 8,
+                rest_seconds: 45,
+                children: [],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    await expect(routineApi.getActiveRoutineForClient('401')).resolves.toMatchObject({
+      id: 51,
+      parameters: {
+        cardioRatio: 25,
+        strengthRatio: 75,
+        coveredMuscleGroupIds: [3],
+      },
+      composition: [{ idExercise: 99, executionOrder: 1, restSeconds: 45 }],
+      structure: {
+        blocks: [
+          {
+            type: 'CIRCUIT',
+            rounds: 2,
+            restBetweenRoundsSec: 60,
+            blocks: [{ type: 'SET', exerciseId: 99, restSec: 45 }],
+          },
+        ],
+      },
+    });
+    expect(get).toHaveBeenCalledWith('/assignments/clients/401/active-routine');
+  });
+
   it('preserves HTTP errors from the shared endpoints', async () => {
     const error = new ApiError(403, 'No autorizado.', 'FORBIDDEN');
     get.mockRejectedValueOnce(error);

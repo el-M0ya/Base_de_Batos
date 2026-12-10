@@ -23,6 +23,25 @@ describe('routine API mock: generation', () => {
     resetRoutineApiMock();
   });
 
+  describe('routine API mock: active client routine', () => {
+    const demoClientId = 'user-client@forjafit.demo';
+
+    it('returns a complete active routine only for its assigned demo client', async () => {
+      const routine = await routineApiMock.getActiveRoutineForClient(demoClientId);
+
+      expect(routine.id).toBe(1001);
+      expect(routine.parameters.totalExercises).toBeGreaterThan(0);
+      expect(routine.composition.length).toBeGreaterThan(0);
+      expect(routine.structure.blocks.length).toBeGreaterThan(0);
+      await expect(
+        routineApiMock.getActiveRoutineForClient('user-trainer@forjafit.demo'),
+      ).rejects.toMatchObject({
+        status: 404,
+        code: 'RESOURCE_NOT_FOUND',
+      });
+    });
+  });
+
   it('reports which programs allow generation', async () => {
     const programs = await routineApiMock.listAuthorizedPrograms();
 

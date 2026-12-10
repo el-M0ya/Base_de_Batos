@@ -11,12 +11,12 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../shared/auth/AuthContext';
 import { AppLayout } from './AppLayout';
 
-function renderLayout(ui: React.ReactNode) {
+function renderLayout(ui: React.ReactNode, path = '/') {
   return render(
     <AuthProvider>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="/" element={ui} />
+          <Route path="*" element={ui} />
         </Routes>
       </MemoryRouter>
     </AuthProvider>,
@@ -96,6 +96,14 @@ describe('AppLayout - menú por rol', () => {
     expect(screen.getByText('Informes')).toBeInTheDocument();
     expect(screen.queryByText('Ejercicios')).not.toBeInTheDocument();
     expect(screen.queryByText('Usuarios')).not.toBeInTheDocument();
+  });
+
+  it('uses the compact shell layout only on the client active routine route', async () => {
+    setClientSession();
+    const { container } = renderLayout(<AppLayout />, '/my-routine');
+    await waitForSession();
+
+    expect(container.firstElementChild?.className).toContain('clientRoutineLayout');
   });
 
   it('administrador ve todas las entradas de administración', async () => {

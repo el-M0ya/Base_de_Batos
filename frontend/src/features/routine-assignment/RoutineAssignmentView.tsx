@@ -20,7 +20,7 @@ import {
 } from './api/useRoutineAssignment';
 import { AssignmentCardList } from './AssignmentCardList';
 import { AssignmentTable } from './AssignmentTable';
-import { AssignRoutineDialog } from './AssignRoutineDialog';
+import { AssignRoutineDialog } from './assign/AssignRoutineDialog';
 import { EnrolledPrograms } from './EnrolledPrograms';
 import styles from './RoutineAssignmentView.module.css';
 
