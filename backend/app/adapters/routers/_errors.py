@@ -40,6 +40,8 @@ DUPLICATE_RESOURCE = "DUPLICATE_RESOURCE"
 BUSINESS_RULE_VIOLATION = "BUSINESS_RULE_VIOLATION"
 PERMISSION_DENIED = "PERMISSION_DENIED"
 INVALID_INPUT = "INVALID_INPUT"
+AUTHENTICATION_FAILED = "AUTHENTICATION_FAILED"
+INVALID_TOKEN = "INVALID_TOKEN"
 VALIDATION_ERROR = "VALIDATION_ERROR"
 HTTP_ERROR = "HTTP_ERROR"
 INTERNAL_ERROR = "INTERNAL_ERROR"
@@ -111,13 +113,13 @@ def to_http_exception(error: Exception) -> HTTPException:
     if isinstance(error, AuthenticationFailed):
         return HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=_payload(str(error), INVALID_INPUT),
+            detail=_payload(str(error), AUTHENTICATION_FAILED),
             headers={"WWW-Authenticate": "Bearer"},
         )
     if isinstance(error, InvalidToken):
         return HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=_payload(str(error), INVALID_INPUT),
+            detail=_payload(str(error), INVALID_TOKEN),
             headers={"WWW-Authenticate": "Bearer"},
         )
     if isinstance(error, ResourceNotFound):

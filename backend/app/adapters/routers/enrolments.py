@@ -2,9 +2,12 @@
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi import APIRouter, Depends, Path, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.adapters.dependencies import get_current_actor
+from app.adapters.routers._errors import to_http_exception
+from app.application.dto.actor import ActorDTO
 from app.application.dto.enrolment_dto import (
     CreateEnrolmentInputDTO,
     EnrolmentOutputDTO,
@@ -34,6 +37,7 @@ async def _repository(connection=Depends(get_db_connection)) -> EnrolmentReposit
 @router.post("", response_model=EnrolmentOutputDTO, status_code=status.HTTP_201_CREATED)
 async def create_enrolment(
     request: CreateEnrolmentRequest,
+    actor: ActorDTO = Depends(get_current_actor),
     repository: EnrolmentRepositorySql = Depends(_repository),
 ) -> EnrolmentOutputDTO:
     use_case = CreateEnrolmentUseCase(repository)
@@ -46,22 +50,23 @@ async def create_enrolment(
             )
         )
     except DuplicateResource as error:
-        raise HTTPException(status_code=409, detail=error.detail) from error
+        raise to_http_exception(error) from error
     except ResourceNotFound as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+        raise to_http_exception(error) from error
     except InvalidInput as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+        raise to_http_exception(error) from error
 
 
 @router.get("/client/{id_client}", response_model=list[EnrolmentOutputDTO])
 async def list_client_enrolments(
     id_client: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
     repository: EnrolmentRepositorySql = Depends(_repository),
 ) -> list[EnrolmentOutputDTO]:
     use_case = ListClientEnrolmentsUseCase(repository)
     try:
         return list(await use_case.execute(id_client))
     except ResourceNotFound as error:
-        raise HTTPException(status_code=404, detail=str(error)) from error
+        raise to_http_exception(error) from error
     except InvalidInput as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+        raise to_http_exception(error) from error

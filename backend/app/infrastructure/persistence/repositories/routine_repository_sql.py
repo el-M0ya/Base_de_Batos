@@ -295,8 +295,11 @@ class RoutineRepositorySql(RoutineRepository):
                 flexibility_ratio=params_row["flexibility_ratio"],
                 covered_muscle_group_ids=params_row["covered_muscle_group_ids"],
             )
-            routine._parameters = parameters
-            routine._contains = [dict(entry) for entry in contains_rows]
+            routine.parameters = parameters
+            routine.contains = [
+                {**dict(entry), "rest_seconds": entry["rest_time_seconds"]}
+                for entry in contains_rows
+            ]
 
             structure = jsonb_to_structure(id_routine, struct_row["structure_json"])
 

@@ -2,11 +2,16 @@
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.dependencies import get_transaction_manager, require_admin
-from app.application.exceptions import DuplicateResource, InvalidInput
+from app.adapters.routers._errors import to_http_exception
+from app.application.exceptions import (
+    DuplicateResource,
+    InvalidInput,
+    ResourceNotFound,
+)
 from app.domain.entities.authorisation import Authorisation
 from app.domain.exceptions.domain_exceptions import DomainException
 from app.infrastructure.persistence.repositories.authorisation_repository_sql import AuthorisationRepositorySql
@@ -38,19 +43,16 @@ async def _repo(tm=Depends(get_transaction_manager)):
 
 
 def _entity(id_trainer: int, id_workout_program: int, data: AuthorisationInput) -> Authorisation:
-    try:
-        return Authorisation(id_trainer, id_workout_program, data.can_generate,
-                             data.can_validate, data.start_date, data.end_date)
-    except DomainException as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+    return Authorisation(id_trainer, id_workout_program, data.can_generate,
+                         data.can_validate, data.start_date, data.end_date)
 
 
 @router.post("", response_model=AuthorisationOutput, status_code=status.HTTP_201_CREATED)
 async def create_authorisation(data: AuthorisationInput, repo=Depends(_repo)):
     try:
         saved = await repo.create(_entity(data.id_trainer, data.id_workout_program, data))
-    except (DuplicateResource, InvalidInput) as error:
-        raise HTTPException(status_code=409 if isinstance(error, DuplicateResource) else 422, detail=str(error)) from error
+    except (DuplicateResource, InvalidInput, DomainException) as error:
+        raise to_http_exception(error) from error
     return AuthorisationOutput.model_validate(saved.__dict__)
 
 
@@ -66,7 +68,9 @@ async def list_authorisations(id_trainer: int | None = Query(default=None, ge=1)
 async def get_authorisation(id_trainer: int = Path(ge=1), id_workout_program: int = Path(ge=1), repo=Depends(_repo)):
     item = await repo.get(id_trainer, id_workout_program)
     if item is None:
-        raise HTTPException(status_code=404, detail="Authorization not found")
+        raise to_http_exception(
+            ResourceNotFound("authorization", f"{id_trainer}/{id_workout_program}")
+        ) from None
     return AuthorisationOutput.model_validate(item.__dict__)
 
 
@@ -83,17 +87,21 @@ async def check_authorisation(id_trainer: int = Path(ge=1),
 @router.put("/{id_trainer}/{id_workout_program}", response_model=AuthorisationOutput)
 async def update_authorisation(data: AuthorisationInput, id_trainer: int = Path(ge=1),
                                id_workout_program: int = Path(ge=1), repo=Depends(_repo)):
-    item = _entity(id_trainer, id_workout_program, data)
     try:
+        item = _entity(id_trainer, id_workout_program, data)
         saved = await repo.update(item)
-    except InvalidInput as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+    except (InvalidInput, DomainException) as error:
+        raise to_http_exception(error) from error
     if saved is None:
-        raise HTTPException(status_code=404, detail="Authorization not found")
+        raise to_http_exception(
+            ResourceNotFound("authorization", f"{id_trainer}/{id_workout_program}")
+        ) from None
     return AuthorisationOutput.model_validate(saved.__dict__)
 
 
 @router.delete("/{id_trainer}/{id_workout_program}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_authorisation(id_trainer: int = Path(ge=1), id_workout_program: int = Path(ge=1), repo=Depends(_repo)):
     if not await repo.delete(id_trainer, id_workout_program):
-        raise HTTPException(status_code=404, detail="Authorization not found")
+        raise to_http_exception(
+            ResourceNotFound("authorization", f"{id_trainer}/{id_workout_program}")
+        ) from None

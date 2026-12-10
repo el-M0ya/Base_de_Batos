@@ -27,7 +27,7 @@ class InformationalReportsQuery(ABC):
     async def exercise_usage_by_program(
         self, query: ExerciseUsageByProgramQuery
     ) -> tuple[ExerciseUsageReportRow, ...]:
-        """REP-02: count exercise use in final routines by intensity and muscle."""
+        """REP-02: count exercise use by the final routine intensity and muscle."""
 
     @abstractmethod
     async def validations_by_reviewer(
