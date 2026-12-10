@@ -116,6 +116,19 @@ export interface ReportsApi {
   getAdjustmentCohortComparisons(): Promise<AdjustmentCohortComparison[]>;
 }
 
+/** A Python `Decimal` as Pydantic serializes it (`"0.75"`); numbers are accepted too. */
+type DecimalValue = string | number;
+
+/**
+ * Converts a backend `Decimal` rate to a number, keeping `null` (no data).
+ *
+ * @param value - Rate as the backend sends it.
+ * @returns The rate as a number, or `null`.
+ */
+function toRate(value: DecimalValue | null): number | null {
+  return value === null ? null : Number(value);
+}
+
 interface RawRoutinePerformanceRow {
   id_routine: number;
   intensity_level: string | null;
@@ -125,7 +138,8 @@ interface RawRoutinePerformanceRow {
   exercise_names: string[];
   session_count: number;
   completed_session_count: number;
-  completion_rate: number | null;
+  /** Backend `Decimal`, sent as a JSON string. */
+  completion_rate: DecimalValue | null;
 }
 
 interface RawRoutineOption {
@@ -168,8 +182,10 @@ interface RawAdjustmentCohortComparison {
   id_workout_program: number;
   program_name: string;
   adjustment_client_count: number;
-  adjustment_cohort_completion_rate: number | null;
-  site_average_completion_rate: number | null;
+  /** Backend `Decimal`, sent as a JSON string. */
+  adjustment_cohort_completion_rate: DecimalValue | null;
+  /** Backend `Decimal`, sent as a JSON string. */
+  site_average_completion_rate: DecimalValue | null;
 }
 
 const REPORTS_ENDPOINT = '/reports';
@@ -205,7 +221,7 @@ export const reportsApi: ReportsApi = {
       exerciseNames: row.exercise_names,
       sessionCount: row.session_count,
       completedSessionCount: row.completed_session_count,
-      completionRate: row.completion_rate,
+      completionRate: toRate(row.completion_rate),
     }));
   },
 
@@ -260,8 +276,8 @@ export const reportsApi: ReportsApi = {
       programId: row.id_workout_program,
       programName: row.program_name,
       adjustmentClientCount: row.adjustment_client_count,
-      adjustmentCohortCompletionRate: row.adjustment_cohort_completion_rate,
-      siteAverageCompletionRate: row.site_average_completion_rate,
+      adjustmentCohortCompletionRate: toRate(row.adjustment_cohort_completion_rate),
+      siteAverageCompletionRate: toRate(row.site_average_completion_rate),
     }));
   },
 };
