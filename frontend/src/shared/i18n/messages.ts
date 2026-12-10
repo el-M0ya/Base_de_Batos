@@ -129,6 +129,17 @@ export const messages = {
         coveredMuscleGroupIds: 'IDs de grupos musculares cubiertos',
       },
     },
+    rep02: {
+      tableLabel: 'Ejercicios utilizados por programa',
+      chartTitle: 'Usos de ejercicios por combinación',
+      chartValueLabel: 'Número de usos',
+      columns: {
+        exerciseName: 'Ejercicio',
+        routineIntensity: 'Intensidad objetivo',
+        muscleGroupName: 'Grupo muscular',
+        usageCount: 'Número de usos',
+      },
+    },
     viewReport: 'Ver informe',
     detail: {
       back: 'Volver a informes',

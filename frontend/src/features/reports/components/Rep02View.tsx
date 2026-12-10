@@ -1,0 +1,95 @@
+import { useState } from 'react';
+import { Alert } from '../../../shared/components/Alert';
+import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
+import { useAuth } from '../../../shared/auth/useAuth';
+import { messages } from '../../../shared/i18n/messages';
+import type { UserRole } from '../../../shared/types/roles';
+import type { Rep02Result } from '../api/types';
+import { useRep02 } from '../api/useReports';
+import { findReport } from '../reportsRegistry';
+import { ProgramReportFilters } from './ReportFilters';
+import { ReportSectionPanel } from './ReportSectionPanel';
+import { ReportView } from './ReportView';
+import { rep02ChartData } from './rep02Data';
+import styles from './Rep02View.module.css';
+
+const t = messages.reports.rep02;
+
+interface AppliedRep02Filters {
+  programId: number;
+  startDate: string | undefined;
+  endDate: string | undefined;
+}
+
+interface ActiveSort {
+  accessor: keyof Rep02Result | null;
+  direction: SortDirection;
+}
+
+const columns: ColumnDef<Rep02Result>[] = [
+  { accessor: 'exerciseName', header: t.columns.exerciseName },
+  { accessor: 'routineIntensity', header: t.columns.routineIntensity },
+  { accessor: 'muscleGroupName', header: t.columns.muscleGroupName },
+  { accessor: 'usageCount', header: t.columns.usageCount },
+];
+
+/** Standalone view for REP-02. */
+export function Rep02View() {
+  const { user } = useAuth();
+  const report = findReport('rep-02');
+  const [applied, setApplied] = useState<AppliedRep02Filters | null>(null);
+  const [_sort, setSort] = useState<ActiveSort>({
+    accessor: null,
+    direction: undefined,
+  });
+  const query = useRep02({
+    programId: applied?.programId ?? null,
+    startDate: applied?.startDate,
+    endDate: applied?.endDate,
+  });
+
+  if (report === undefined) {
+    return <Alert>{messages.reports.detail.notFoundTitle}</Alert>;
+  }
+
+  const allowedRoles: UserRole[] = report.roles;
+  if (user === null || !allowedRoles.includes(user.role)) {
+    return <Alert>{messages.auth.notAuthorized}</Alert>;
+  }
+
+  let state: 'loading' | 'error' | 'empty' | 'ready';
+  if (query.isLoading) state = 'loading';
+  else if (query.isError) state = 'error';
+  else if (applied === null || query.data === undefined || query.data.length === 0) state = 'empty';
+  else state = 'ready';
+
+  const rows = query.data ?? [];
+  const chartData = rep02ChartData(rows);
+
+  return (
+    <ReportView
+      report={report}
+      state={state}
+      filters={<ProgramReportFilters onApply={(filters) => setApplied(filters)} />}
+      onRetry={() => void query.refetch()}
+    >
+      {state === 'ready' && (
+        <div className={styles.content}>
+          <ReportSectionPanel
+            chart={{
+              title: t.chartTitle,
+              valueLabel: t.chartValueLabel,
+              data: chartData,
+            }}
+            columns={columns}
+            rows={rows}
+            tableLabel={t.tableLabel}
+            onSortChange={(accessor, direction) =>
+              setSort({ accessor: accessor as keyof Rep02Result | null, direction })
+            }
+          />
+        </div>
+      )}
+    </ReportView>
+  );
+}
