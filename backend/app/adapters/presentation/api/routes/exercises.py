@@ -33,7 +33,6 @@ async def create_exercise(
             actor=actor,
             name=payload.name,
             exercise_type=payload.exercise_type,
-            intensity=payload.intensity,
             muscle_group_id=payload.muscle_group_id,
             description=payload.description,
             registration_date=payload.registration_date,
@@ -46,7 +45,6 @@ async def create_exercise(
 async def list_exercises(
     muscle_group_id: int | None = Query(default=None, gt=0),
     exercise_type: str | None = None,
-    intensity: str | None = None,
     order_by: str = "name",
     descending: bool = False,
     actor: ActorDTO = Depends(get_current_actor),
@@ -57,7 +55,6 @@ async def list_exercises(
             actor=actor,
             muscle_group_id=muscle_group_id,
             exercise_type=exercise_type,
-            intensity=intensity,
             order_by=order_by,
             descending=descending,
         )

@@ -1,7 +1,7 @@
-"""Intensity level value object (R11, RF-12).
+"""Intensity level value object for routine prescription and session feedback.
 
-The same value object is reused for exercise intensity, target intensity and
-perceived intensity, as required by the design.
+Exercise-bank entries do not carry intensity; routines use the ordered levels
+as target intensity, while sessions record perceived intensity separately.
 """
 
 from __future__ import annotations
