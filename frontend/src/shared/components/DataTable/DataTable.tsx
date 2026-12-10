@@ -129,7 +129,11 @@ export function DataTable<T extends object>({
                     <button
                       onClick={() => handleHeaderClick(column.accessor)}
                       aria-sort={
-                        isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined
+                        isActive
+                          ? sortDirection === 'asc'
+                            ? 'ascending'
+                            : 'descending'
+                          : undefined
                       }
                       aria-label={
                         isActive
@@ -139,7 +143,7 @@ export function DataTable<T extends object>({
                     >
                       {column.header}
                       <span className={styles.sortIndicator} aria-hidden="true">
-                        {isActive ? (sortDirection === 'asc' ? '↑' : '↓') : '↕'}
+                        {isActive ? (sortDirection === 'asc' ? '▲' : '▼') : ''}
                       </span>
                     </button>
                   ) : column.hideHeader === true ? (
