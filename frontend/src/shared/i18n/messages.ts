@@ -140,6 +140,24 @@ export const messages = {
         usageCount: 'Número de usos',
       },
     },
+    rep03: {
+      tableLabel: 'Validaciones por revisor',
+      chartTitle: 'Cantidad de validaciones por decisión',
+      chartValueLabel: 'Cantidad de validaciones',
+      noObservations: 'Sin observaciones',
+      decisions: {
+        approved: 'Aprobada',
+        rejected: 'Rechazada',
+        unknown: (decision: string) => `Desconocida: ${decision}`,
+      },
+      columns: {
+        idRoutine: 'ID de rutina',
+        reviewerName: 'Revisor',
+        validationDate: 'Fecha de validación',
+        decision: 'Decisión',
+        observations: 'Observaciones',
+      },
+    },
     viewReport: 'Ver informe',
     detail: {
       back: 'Volver a informes',
