@@ -18,7 +18,6 @@ from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.entities.site import Site
 from app.domain.entities.user import User
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 from app.domain.value_objects.user_role import UserRole
 
 from backend.tests.integration.support.database import _target_db_dsn
@@ -206,7 +205,6 @@ def build_workout_program(
 def build_exercise(
     name: str = "Press de banca",
     exercise_type: str = "fuerza",
-    intensity: str = "alto",
     muscle_group: Optional[MuscleGroup] = None,
     id_trainer_creator: int = TEST_TRAINER_ID,
     description: Optional[str] = None,
@@ -228,12 +226,12 @@ def build_exercise(
                 cur.execute(
                     """
                     INSERT INTO exercise (id_exercise, name, description, registration_date,
-                        id_exercise_type, id_muscle_group, id_trainer_creator, intensity)
+                        id_exercise_type, id_muscle_group, id_trainer_creator)
                     VALUES (%s, %s, %s, %s,
                         (SELECT id_exercise_type FROM exercise_type WHERE name = %s),
-                        %s, %s, %s)
+                        %s, %s)
                     RETURNING id_exercise, name, description, registration_date,
-                        id_exercise_type, id_muscle_group, id_trainer_creator, intensity
+                        id_exercise_type, id_muscle_group, id_trainer_creator
                     """,
                     (
                         id_exercise,
@@ -243,19 +241,18 @@ def build_exercise(
                         exercise_type,
                         muscle_group.id_muscle_group,
                         id_trainer_creator,
-                        intensity,
                     ),
                 )
             else:
                 cur.execute(
                     """
                     INSERT INTO exercise (name, description, registration_date,
-                        id_exercise_type, id_muscle_group, id_trainer_creator, intensity)
+                        id_exercise_type, id_muscle_group, id_trainer_creator)
                     VALUES (%s, %s, %s,
                         (SELECT id_exercise_type FROM exercise_type WHERE name = %s),
-                        %s, %s, %s)
+                        %s, %s)
                     RETURNING id_exercise, name, description, registration_date,
-                        id_exercise_type, id_muscle_group, id_trainer_creator, intensity
+                        id_exercise_type, id_muscle_group, id_trainer_creator
                     """,
                     (
                         name,
@@ -264,7 +261,6 @@ def build_exercise(
                         exercise_type,
                         muscle_group.id_muscle_group,
                         id_trainer_creator,
-                        intensity,
                     ),
                 )
             row = cur.fetchone()
@@ -273,12 +269,11 @@ def build_exercise(
                 name=row[1],
                 description=row[2],
                 registration_date=row[3],
-                exercise_type=ExerciseType.from_value(row[4]),
+                exercise_type=ExerciseType.from_value(exercise_type),
                 muscle_group=MuscleGroup(
                     id_muscle_group=row[5], name=muscle_group.name
                 ),
                 id_trainer_creator=row[6],
-                intensity=IntensityLevel.from_value(row[7]),
             )
     finally:
         conn.close()

@@ -11,7 +11,6 @@ so the unit suite can run on machines without a database.
 from __future__ import annotations
 
 import asyncio
-import os
 import unittest
 
 import psycopg
@@ -19,21 +18,6 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from backend.tests.integration.support import database
-
-# Honour the same environment variables used by the rest of the integration
-# suite, including alternate local ports.
-database.TEST_DB_HOST = os.environ.get(
-    "TEST_POSTGRES_HOST", database.TEST_DB_HOST
-)
-database.TEST_DB_PORT = int(
-    os.environ.get("TEST_POSTGRES_PORT", str(database.TEST_DB_PORT))
-)
-database.TEST_DB_USER = os.environ.get(
-    "TEST_POSTGRES_USER", database.TEST_DB_USER
-)
-database.TEST_DB_PASSWORD = os.environ.get(
-    "TEST_POSTGRES_PASSWORD", database.TEST_DB_PASSWORD
-)
 
 if hasattr(asyncio, "WindowsSelectorEventLoopPolicy"):
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -50,7 +34,6 @@ from app.application.use_cases.reclassify_exercise import ReclassifyExerciseUseC
 from app.domain.entities.exercise import Exercise
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 from app.domain.value_objects.user_role import UserRole
 from app.infrastructure.persistence import connection as db_connection
 from app.infrastructure.persistence.repositories.catalog_repository_sql import (
@@ -195,7 +178,6 @@ class ExerciseReclassificationIntegrationTests(unittest.IsolatedAsyncioTestCase)
                     name=name,
                     description="Barra y banco",
                     exercise_type=ExerciseType.STRENGTH,
-                    intensity=IntensityLevel.HIGH,
                     muscle_group=muscle_group,
                     id_trainer_creator=creator,
                 )
@@ -207,7 +189,6 @@ class ExerciseReclassificationIntegrationTests(unittest.IsolatedAsyncioTestCase)
         *,
         actor: ActorDTO = TRAINER,
         exercise_type: str = "cardio",
-        intensity: str = "low",
         muscle_group_id: int = BACK.id_muscle_group,
     ):
         async with self._tm() as manager:
@@ -220,7 +201,6 @@ class ExerciseReclassificationIntegrationTests(unittest.IsolatedAsyncioTestCase)
                     actor=actor,
                     id_exercise=id_exercise,
                     exercise_type=exercise_type,
-                    intensity=intensity,
                     muscle_group_id=muscle_group_id,
                 )
             )
@@ -243,13 +223,12 @@ class ExerciseReclassificationIntegrationTests(unittest.IsolatedAsyncioTestCase)
         self.assertEqual(output.registration_date, exercise.registration_date)
         self.assertEqual(output.trainer_id, TRAINER.id_user)
         self.assertEqual(output.exercise_type, "cardio")
-        self.assertEqual(output.intensity, "bajo")
+        self.assertNotIn("intensity", output.__dataclass_fields__)
         self.assertEqual(output.muscle_group_id, BACK.id_muscle_group)
         self.assertEqual(output.muscle_group_name, BACK.name)
 
         stored = await self._load(exercise.id_exercise)
         self.assertIs(stored.exercise_type, ExerciseType.CARDIO)
-        self.assertIs(stored.intensity, IntensityLevel.LOW)
         self.assertEqual(stored.muscle_group, BACK)
 
     async def test_another_trainer_cannot_reclassify(self) -> None:
@@ -289,18 +268,16 @@ class ExerciseReclassificationIntegrationTests(unittest.IsolatedAsyncioTestCase)
     async def test_invalid_catalog_values_are_rejected(self) -> None:
         exercise = await self._create_exercise()
 
-        for exercise_type, intensity in (("yoga", "low"), ("cardio", "extremo")):
-            with self.subTest(exercise_type=exercise_type, intensity=intensity):
+        for exercise_type in ("yoga",):
+            with self.subTest(exercise_type=exercise_type):
                 with self.assertRaises(InvalidInput):
                     await self._reclassify(
                         exercise.id_exercise,
                         exercise_type=exercise_type,
-                        intensity=intensity,
                     )
 
         stored = await self._load(exercise.id_exercise)
         self.assertIs(stored.exercise_type, ExerciseType.STRENGTH)
-        self.assertIs(stored.intensity, IntensityLevel.HIGH)
 
     async def test_u12_conflict_with_the_target_muscle_group_is_rejected(self) -> None:
         exercise = await self._create_exercise(name="Remo")
@@ -323,13 +300,11 @@ class ExerciseReclassificationIntegrationTests(unittest.IsolatedAsyncioTestCase)
         output = await self._reclassify(
             exercise.id_exercise,
             exercise_type="strength",
-            intensity="high",
             muscle_group_id=CHEST.id_muscle_group,
         )
 
         self.assertEqual(output.muscle_group_id, CHEST.id_muscle_group)
         self.assertEqual(output.exercise_type, "fuerza")
-        self.assertEqual(output.intensity, "alto")
 
     async def test_missing_exercise_is_rejected(self) -> None:
         with self.assertRaises(ResourceNotFound) as context:

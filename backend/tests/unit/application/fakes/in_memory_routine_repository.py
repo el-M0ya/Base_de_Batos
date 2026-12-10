@@ -39,9 +39,9 @@ class InMemoryRoutineRepository(RoutineRepository):
         """Store the aggregate or raise when the test enabled a failure."""
         if self.fail_on_save:
             raise BusinessRuleViolation("forced routine persistence failure")
-        if getattr(routine, "_parameters", None) is None:
+        if routine.parameters is None:
             raise ValueError("routine is missing generation parameters")
-        if not getattr(routine, "_contains", None):
+        if not routine.contains:
             raise ValueError("routine is missing its exercise composition")
         if routine.id_routine_origin is not None and any(
             item.id_routine_origin == routine.id_routine_origin

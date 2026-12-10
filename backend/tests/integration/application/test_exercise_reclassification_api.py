@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import unittest
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 
 from backend.tests.unit.application.fakes.in_memory_catalog_repository import (
@@ -19,14 +19,16 @@ from backend.tests.unit.application.fakes.in_memory_catalog_repository import (
 from backend.tests.unit.application.fakes.in_memory_exercise_repository import (
     InMemoryExerciseRepository,
 )
-from app.adapters.dependencies import get_reclassify_exercise_use_case
+from app.adapters.dependencies import get_current_actor, get_reclassify_exercise_use_case
 from app.adapters.routers._errors import install_error_handlers
 from app.adapters.routers.exercises import router as exercises_router
+from app.application.dto.actor import ActorDTO
+from app.adapters.routers._errors import to_http_exception
+from app.domain.exceptions.domain_exceptions import DomainException
 from app.application.use_cases.reclassify_exercise import ReclassifyExerciseUseCase
 from app.domain.entities.exercise import Exercise
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 
 
 CHEST = MuscleGroup(id_muscle_group=1, name="Pectoral")
@@ -49,6 +51,17 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
         self.app.dependency_overrides[get_reclassify_exercise_use_case] = (
             lambda: self.use_case
         )
+
+        def actor_from_test_headers(request: Request) -> ActorDTO:
+            try:
+                return ActorDTO(
+                    id_user=int(request.headers["x-user-id"]),
+                    role=request.headers["x-user-role"],
+                )
+            except DomainException as error:
+                raise to_http_exception(error) from error
+
+        self.app.dependency_overrides[get_current_actor] = actor_from_test_headers
         self.client = TestClient(self.app)
         self.url = f"/api/v1/exercises/{self.exercise.id_exercise}/classification"
 
@@ -67,7 +80,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             Exercise(
                 name=name,
                 exercise_type=ExerciseType.STRENGTH,
-                intensity=IntensityLevel.HIGH,
                 muscle_group=muscle_group,
                 id_trainer_creator=creator,
             )
@@ -82,7 +94,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers=self.headers(),
             json={
                 "exercise_type": "cardio",
-                "intensity": "low",
                 "muscle_group_id": BACK.id_muscle_group,
             },
         )
@@ -92,7 +103,7 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
         self.assertEqual(body["id_exercise"], self.exercise.id_exercise)
         self.assertEqual(body["name"], self.exercise.name)
         self.assertEqual(body["exercise_type"], "cardio")
-        self.assertEqual(body["intensity"], "bajo")
+        self.assertNotIn("intensity", body)
         self.assertEqual(body["muscle_group_id"], BACK.id_muscle_group)
         self.assertEqual(body["muscle_group_name"], BACK.name)
         self.assertEqual(body["trainer_id"], TRAINER_ID)
@@ -103,7 +114,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers=self.headers(user_id=8),
             json={
                 "exercise_type": "cardio",
-                "intensity": "low",
                 "muscle_group_id": BACK.id_muscle_group,
             },
         )
@@ -121,7 +131,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers=self.headers(user_id=1, role="ADMIN"),
             json={
                 "exercise_type": "cardio",
-                "intensity": "low",
                 "muscle_group_id": BACK.id_muscle_group,
             },
         )
@@ -135,7 +144,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers=self.headers(user_id=42, role="CLIENT"),
             json={
                 "exercise_type": "cardio",
-                "intensity": "low",
                 "muscle_group_id": BACK.id_muscle_group,
             },
         )
@@ -149,7 +157,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers=self.headers(),
             json={
                 "exercise_type": "cardio",
-                "intensity": "low",
                 "muscle_group_id": 99,
             },
         )
@@ -165,7 +172,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers=self.headers(),
             json={
                 "exercise_type": "cardio",
-                "intensity": "low",
                 "muscle_group_id": BACK.id_muscle_group,
             },
         )
@@ -184,7 +190,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers=self.headers(),
             json={
                 "exercise_type": "cardio",
-                "intensity": "low",
                 "muscle_group_id": BACK.id_muscle_group,
             },
         )
@@ -203,7 +208,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers=self.headers(),
             json={
                 "exercise_type": "yoga",
-                "intensity": "low",
                 "muscle_group_id": BACK.id_muscle_group,
             },
         )
@@ -217,7 +221,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers={"X-User-Id": str(TRAINER_ID), "X-User-Role": "SUPERUSER"},
             json={
                 "exercise_type": "cardio",
-                "intensity": "low",
                 "muscle_group_id": BACK.id_muscle_group,
             },
         )
@@ -233,7 +236,6 @@ class ExerciseReclassificationApiTests(unittest.TestCase):
             headers=self.headers(),
             json={
                 "exercise_type": "cardio",
-                "muscle_group_id": BACK.id_muscle_group,
             },
         )
 

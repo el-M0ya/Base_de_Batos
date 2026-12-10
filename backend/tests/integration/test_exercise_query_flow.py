@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
+from collections.abc import Iterator
 
 import psycopg
 import pytest
@@ -11,36 +13,38 @@ from psycopg.rows import dict_row
 try:
     from fastapi.testclient import TestClient
 
-    from app.core.config import get_settings
     from app.main import app
 except (ModuleNotFoundError, RuntimeError) as error:
     pytest.skip(f"API prerequisites are unavailable: {error}", allow_module_level=True)
+
+from backend.tests.integration.support import database
 
 
 pytestmark = pytest.mark.integration
 
 
 def _connection():
-    return psycopg.connect(get_settings().database_url, row_factory=dict_row)
-
-
-def _database_ready() -> bool:
-    try:
-        with _connection() as connection, connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT to_regclass('public.app_user'), "
-                "to_regclass('public.exercise'), "
-                "to_regclass('public.muscle_group')"
-            )
-            return all(cursor.fetchone())
-    except (psycopg.Error, OSError):
-        return False
+    return psycopg.connect(database._target_db_dsn(), row_factory=dict_row)
 
 
 @pytest.fixture(scope="module", autouse=True)
-def require_database() -> None:
-    if not _database_ready():
-        pytest.skip("PostgreSQL schema is unavailable.")
+def prepare_test_database() -> Iterator[None]:
+    try:
+        asyncio.run(database.create_test_database())
+        asyncio.run(database.apply_schema_scripts())
+    except (psycopg.Error, OSError) as error:
+        pytest.skip(f"PostgreSQL test database is unavailable: {error}")
+    yield
+    asyncio.run(database.close_test_pool())
+    asyncio.run(database.drop_test_database())
+
+
+@pytest.fixture(autouse=True)
+def prepare_test_pool() -> None:
+    try:
+        asyncio.run(database.get_test_pool())
+    except (psycopg.Error, OSError) as error:
+        pytest.skip(f"PostgreSQL test database is unavailable: {error}")
 
 
 def _seed() -> tuple[int, int, int]:
@@ -82,7 +86,6 @@ def _payload(group_id: int, name: str, exercise_type: str) -> dict[str, object]:
     return {
         "name": name,
         "exercise_type": exercise_type,
-        "intensity": "high",
         "muscle_group_id": group_id,
     }
 
