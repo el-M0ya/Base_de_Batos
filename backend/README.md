@@ -43,3 +43,9 @@ python -m unittest discover -s backend/tests -t backend/tests
 
 Los tests de integración requieren PostgreSQL disponible y se omiten cuando la
 infraestructura no está levantada.
+
+La suite de integración usa `TEST_POSTGRES_HOST`, `TEST_POSTGRES_PORT`,
+`TEST_POSTGRES_USER`, `TEST_POSTGRES_PASSWORD` y `TEST_POSTGRES_DB` del `.env`
+de la raíz. La base configurada debe terminar en `_test`; la suite crea el
+esquema y limpia sus tablas entre pruebas. No requiere Docker si hay una
+instancia PostgreSQL local accesible con esas credenciales.

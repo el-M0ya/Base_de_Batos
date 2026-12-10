@@ -174,13 +174,13 @@ Script 014 adds a trigger that rejects a session date earlier than its assignmen
 
 Additional semantic conflicts:
 
-- Script 006 labels `UNIQUE(exercise.name, id_exercise_type, id_muscle_group)` as U-4. The requirements catalogue identifies the original exercise duplicate rule as U-12: `(exercise name, id_muscle_group)`. These are different uniqueness rules.
+- Script 016 enforces U-12 as `UNIQUE(exercise.name, id_muscle_group)`; exercise type is not part of the duplicate key.
 - Script 006's `uq_routine_structure_routine` is redundant with `routine_structure.id_routine` already being the primary key.
 - Script 006's `chk_parameters_counts_positive` permits zero, while script 004's inline constraint requires `total_exercises > 0`.
 - Script 006 does not add a validation-before-routine-creation constraint; its `chk_validation_consistency` block is a placeholder containing only `NULL`.
 - The script's claimed uniqueness numbering does not match the source requirement numbering U-1 through U-12 in `docs/requirements/informational-requirements.md`.
 
-The uniqueness numbering and exercise-identity semantics in 006 still differ from the source catalogue. The report-query work does not change those unrelated rules.
+The uniqueness numbering in script 006 does not reproduce the source catalogue's numbering. Script 016 aligns the physical exercise key with U-12.
 
 ## 8. Trigger behavior in script 007
 

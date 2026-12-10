@@ -371,7 +371,7 @@ Script 006 is intended to add the source uniqueness/domain/temporal rules, but c
 
 Further semantic mismatches:
 
-- Script 006's exercise unique constraint uses `(name, id_exercise_type, id_muscle_group)`, while the source U-12 definition in `docs/requirements/informational-requirements.md` is `(exercise name, id_muscle_group)`.
+- Script 016 enforces the source U-12 key `(exercise name, id_muscle_group)`; exercise type is not part of identity.
 - Script 006 uses `UNIQUE(id_session, id_assignment)`, which is redundant with `id_session` as primary key; the source U-10 is `(id_assignment, fecha_sesion)`.
 - Script 006's routine-structure unique constraint is redundant with the table's primary key on `id_routine`.
 - Script 006's `chk_parameters_counts_positive` allows zero, while script 004 requires `total_exercises > 0`.
