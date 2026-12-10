@@ -9,16 +9,14 @@ import { validateReportDateRange } from './reportDateRange';
 
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
-  useProgramAccessOptions: vi.fn(),
-  useGenerationPrograms: vi.fn(),
+  useAdminReportOptions: vi.fn(),
+  useTrainerReportPrograms: vi.fn(),
 }));
 
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
-vi.mock('../../program-access/api/useProgramAccess', () => ({
-  useProgramAccessOptions: mocks.useProgramAccessOptions,
-}));
-vi.mock('../../routine-generation/api/useRoutineGeneration', () => ({
-  useGenerationPrograms: mocks.useGenerationPrograms,
+vi.mock('../api/useReportOptions', () => ({
+  useAdminReportOptions: mocks.useAdminReportOptions,
+  useTrainerReportPrograms: mocks.useTrainerReportPrograms,
 }));
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -36,7 +34,7 @@ beforeEach(() => {
   mocks.useAuth.mockReturnValue({
     user: { id: '7', email: 'chief@forjafit.demo', role: 'administrator', capabilities: {} },
   });
-  mocks.useProgramAccessOptions.mockReturnValue({
+  mocks.useAdminReportOptions.mockReturnValue({
     data: {
       trainers: [
         { id: '7', name: 'Marcos García', email: 'trainer@forjafit.demo' },
@@ -53,14 +51,11 @@ beforeEach(() => {
     isFetching: false,
     refetch: vi.fn(),
   });
-  mocks.useGenerationPrograms.mockReturnValue({
-    data: {
-      programs: [
-        { id: 11, name: 'Fuerza', canGenerate: true },
-        { id: 10, name: 'Movilidad', canGenerate: false },
-      ],
-      verified: true,
-    },
+  mocks.useTrainerReportPrograms.mockReturnValue({
+    data: [
+      { id: 11, name: 'Fuerza', canGenerate: true },
+      { id: 10, name: 'Movilidad', canGenerate: false },
+    ],
     isLoading: false,
     isError: false,
     isFetching: false,
@@ -87,7 +82,7 @@ describe('validateReportDateRange', () => {
 });
 
 describe('ProgramReportFilters', () => {
-  it('offers administrator programs from program-access options', async () => {
+  it('offers administrator programs from the neutral shared directory', async () => {
     const onApply = vi.fn();
     render(<ProgramReportFilters onApply={onApply} />, { wrapper });
 
@@ -106,18 +101,15 @@ describe('ProgramReportFilters', () => {
     });
   });
 
-  it('offers only authorized generation programs to a trainer', async () => {
+  it('offers every authorized trainer program, including validate-only programs', async () => {
     mocks.useAuth.mockReturnValue({
       user: { id: '2', email: 'trainer@forjafit.demo', role: 'trainer', capabilities: {} },
     });
-    mocks.useGenerationPrograms.mockReturnValue({
-      data: {
-        programs: [
-          { id: 11, name: 'Fuerza', canGenerate: true },
-          { id: 10, name: 'Movilidad', canGenerate: false },
-        ],
-        verified: true,
-      },
+    mocks.useTrainerReportPrograms.mockReturnValue({
+      data: [
+        { id: 11, name: 'Fuerza', canGenerate: true },
+        { id: 10, name: 'Movilidad', canGenerate: false },
+      ],
       isLoading: false,
       isError: false,
       isFetching: false,
@@ -130,11 +122,12 @@ describe('ProgramReportFilters', () => {
     expect(Array.from((select as HTMLSelectElement).options).map((option) => option.text)).toEqual([
       messages.reports.filters.programPlaceholder,
       'Fuerza',
+      'Movilidad',
     ]);
   });
 
   it('shows loading and error states for administrator program options', () => {
-    mocks.useProgramAccessOptions.mockReturnValue({
+    mocks.useAdminReportOptions.mockReturnValue({
       data: undefined,
       isLoading: true,
       isError: false,
@@ -145,7 +138,7 @@ describe('ProgramReportFilters', () => {
     expect(screen.getByRole('status')).toBeInTheDocument();
     loading.unmount();
 
-    mocks.useProgramAccessOptions.mockReturnValue({
+    mocks.useAdminReportOptions.mockReturnValue({
       data: undefined,
       isLoading: false,
       isError: true,

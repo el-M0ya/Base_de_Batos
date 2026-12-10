@@ -6,8 +6,7 @@ import { LoadingState } from '../../../shared/components/LoadingState';
 import { SelectField, type SelectOption } from '../../../shared/components/SelectField';
 import { TextField } from '../../../shared/components/TextField';
 import { messages } from '../../../shared/i18n/messages';
-import { useProgramAccessOptions } from '../../program-access/api/useProgramAccess';
-import { useGenerationPrograms } from '../../routine-generation/api/useRoutineGeneration';
+import { useAdminReportOptions, useTrainerReportPrograms } from '../api/useReportOptions';
 import { validateReportDateRange, type ReportDateRangeErrors } from './reportDateRange';
 import styles from './ReportFilters.module.css';
 
@@ -152,7 +151,7 @@ function ProgramReportFiltersForm({
 }
 
 function AdministratorProgramFilters(props: ProgramReportFiltersProps) {
-  const optionsQuery = useProgramAccessOptions();
+  const optionsQuery = useAdminReportOptions();
   const options: SelectOption[] =
     optionsQuery.data?.programs.map((program) => ({
       value: program.id,
@@ -171,11 +170,12 @@ function AdministratorProgramFilters(props: ProgramReportFiltersProps) {
 }
 
 function TrainerProgramFilters(props: ProgramReportFiltersProps) {
-  const programsQuery = useGenerationPrograms();
+  const programsQuery = useTrainerReportPrograms();
   const options: SelectOption[] =
-    programsQuery.data?.programs
-      .filter((program) => program.canGenerate !== false)
-      .map((program) => ({ value: String(program.id), label: program.name })) ?? [];
+    programsQuery.data?.map((program) => ({
+      value: String(program.id),
+      label: program.name,
+    })) ?? [];
   return (
     <ProgramReportFiltersForm
       {...props}
@@ -339,7 +339,7 @@ function TrainerReviewerFilters(props: ReviewerReportFiltersProps) {
 }
 
 function AdministratorReviewerFiltersContainer(props: ReviewerReportFiltersProps) {
-  const optionsQuery = useProgramAccessOptions();
+  const optionsQuery = useAdminReportOptions();
   const options: SelectOption[] =
     optionsQuery.data?.trainers.map((trainer) => ({
       value: trainer.id,
