@@ -12,7 +12,7 @@
  */
 import { useState } from 'react';
 import { Modal } from '../../shared/components/Modal';
-import { useUsers } from './useUsers';
+import { useUsers } from './api/useUsers';
 import { UserFormContainer } from './UserFormContainer';
 import { UsersView } from './UsersView';
 import type { UserAccount, UpdateUserInput } from '../../shared/types/users';

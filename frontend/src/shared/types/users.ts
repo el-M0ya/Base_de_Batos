@@ -10,7 +10,7 @@
  * La forma de estos tipos se basa en `specs.md` (RF-02, RF-03, RF-04, RF-05)
  * y en el dominio del informe de base de datos (USER, TRAINER, CLIENT). No
  * asume la forma exacta de los endpoints de E4-02: esa correspondencia se
- * resuelve en el adaptador de API (`features/users/api.ts`) cuando E4-02 esté
+ * resuelve en el adaptador de API (`features/users/api/api.ts`) cuando E4-02 esté
  * disponible.
  */
 export type UserRole = 'administrator' | 'trainer' | 'client';

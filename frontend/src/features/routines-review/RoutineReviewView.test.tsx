@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
-vi.mock('./useRoutineReview', () => ({
+vi.mock('./api/useRoutineReview', () => ({
   usePendingReviews: mocks.usePendingReviews,
   useReviewRoutine: mocks.useReviewRoutine,
   useReplaceRoutine: mocks.useReplaceRoutine,

@@ -12,8 +12,8 @@ import {
   useDeleteTrainingProgram,
   useTrainingPrograms,
   useUpdateTrainingProgram,
-} from './useTrainingPrograms';
-import type { TrainingProgram, TrainingProgramInput } from './types';
+} from './api/useTrainingPrograms';
+import type { TrainingProgram, TrainingProgramInput } from './api/types';
 import { messages } from '../../shared/i18n/messages';
 import styles from './TrainingProgramsView.module.css';
 

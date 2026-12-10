@@ -6,7 +6,7 @@ import { LoadingState } from '../../shared/components/LoadingState';
 import { TextField } from '../../shared/components/TextField';
 import { TrainingProgramMuscleGroups } from './TrainingProgramMuscleGroups';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
-import type { TrainingProgram, TrainingProgramInput } from './types';
+import type { TrainingProgram, TrainingProgramInput } from './api/types';
 import { messages } from '../../shared/i18n/messages';
 import styles from './TrainingProgramForm.module.css';
 

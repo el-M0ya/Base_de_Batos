@@ -31,7 +31,7 @@ export const routineGenerationKeys = {
  *
  * @remarks
  * Written out because features cannot import each other; it must match
- * `routineQueryKeys.all` in `features/routines/useRoutines.ts`.
+ * `routineQueryKeys.all` in `features/routines/api/useRoutines.ts`.
  */
 const ROUTINE_QUERIES_PREFIX = ['routines'] as const;
 

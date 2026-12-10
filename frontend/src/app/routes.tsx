@@ -25,16 +25,16 @@ import type { UserCapabilities } from '../shared/types/roles';
 import { ExercisesPage } from '../features/exercises/ExercisesPage';
 import { ReportsIndexPage } from '../features/reports/ReportsIndexPage';
 import { ReportContainer } from '../features/reports/components/ReportContainer';
-import { RoutineListContainer } from '../features/routines/RoutineListContainer';
-import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
-import { RoutineCreatorPage } from '../features/routines/RoutineCreatorPage';
+import { RoutineListContainer } from '../features/routines/list/RoutineListContainer';
+import { RoutineDetailContainer } from '../features/routines/detail/RoutineDetailContainer';
+import { RoutineCreatorPage } from '../features/routines/creator/RoutineCreatorPage';
 import { RoutineReviewPage } from '../features/routines-review/RoutineReviewPage';
 import { RoutineGenerationPage } from '../features/routine-generation/RoutineGenerationPage';
 import { ClientAdjustmentsPage } from '../features/adjustments/client/ClientAdjustmentsPage';
 import { AssignedAdjustmentsPage } from '../features/adjustments/trainer/AssignedAdjustmentsPage';
 import { AuthorizationsPage } from '../features/program-access/authorizations/AuthorizationsPage';
 import { EnrollmentsPage } from '../features/program-access/enrollments/EnrollmentsPage';
-import { ClientAssignedRoutinePage } from '../features/routines/ClientAssignedRoutinePage';
+import { ClientAssignedRoutinePage } from '../features/routines/client/ClientAssignedRoutinePage';
 import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
 
 /**

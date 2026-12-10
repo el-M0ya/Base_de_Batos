@@ -4,7 +4,7 @@ import { Alert } from '../../shared/components/Alert';
 import { Button } from '../../shared/components/Button';
 import { TextField } from '../../shared/components/TextField';
 import { messages } from '../../shared/i18n/messages';
-import type { Site, SiteInput } from './types';
+import type { Site, SiteInput } from './api/types';
 import styles from './SiteForm.module.css';
 
 const t = messages.sites;

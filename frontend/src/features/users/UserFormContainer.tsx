@@ -12,7 +12,7 @@
  */
 import { useState } from 'react';
 import { useUserForm } from './useUserForm';
-import { getApiErrorMessage, usersApi } from './api';
+import { getApiErrorMessage, usersApi } from './api/api';
 import { UserFormView } from './UserFormView';
 import type { CreateUserInput } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
