@@ -35,6 +35,7 @@ from app.domain.entities.exercise import Exercise
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.entities.routine import RoutineStatus
 from app.domain.entities.routine_structure import BlockType, RoutineBlock
+from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 from app.domain.entities.workout_program import WorkoutProgram
 from app.domain.strategies.balanced_strategy import BalancedRoutineGenerationStrategy
 from app.domain.strategies.routine_generation_strategy import (
@@ -62,14 +63,12 @@ def _exercise(
     name: str,
     exercise_type: ExerciseType,
     muscle_group: MuscleGroup = CHEST,
-    intensity: IntensityLevel = IntensityLevel.HIGH,
 ) -> Exercise:
     """Build a persisted exercise for the in-memory bank."""
     return Exercise(
         id_exercise=identifier,
         name=name,
         exercise_type=exercise_type,
-        intensity=intensity,
         muscle_group=muscle_group,
         id_trainer_creator=TRAINER_ID,
     )
@@ -261,10 +260,10 @@ class GenerateRoutineUseCaseTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(saved_routine, result.routine)
         self.assertIs(saved_structure, result.structure)
         self.assertEqual(
-            getattr(saved_routine, "_parameters").covered_muscle_group_ids,
+            saved_routine.parameters.covered_muscle_group_ids,
             [1],
         )
-        self.assertEqual(len(getattr(saved_routine, "_contains")), 4)
+        self.assertEqual(len(saved_routine.contains), 4)
 
     async def test_uses_requested_strategy_through_registry(self) -> None:
         programs = InMemoryWorkoutProgramRepository([_program(CHEST)])
@@ -351,8 +350,8 @@ class GenerateRoutineUseCaseTests(unittest.IsolatedAsyncioTestCase):
             exercise_repository=self._seeded_exercises(),
         )
 
-        with self.assertRaises(InvalidInput):
-            await use_case.execute(_input_dto(total_exercises=0))
+        with self.assertRaises(InvalidDomainValue):
+            _input_dto(total_exercises=0)
 
     async def test_rejects_proportions_that_do_not_sum_to_one(self) -> None:
         programs = InMemoryWorkoutProgramRepository([_program(CHEST)])

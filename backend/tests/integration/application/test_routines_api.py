@@ -201,30 +201,22 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
             ON CONFLICT (name) DO NOTHING
             """
         )
-        _execute(
-            """
-            INSERT INTO intensity_level (name)
-            VALUES ('bajo'), ('medio'), ('alto')
-            ON CONFLICT (name) DO NOTHING
-            """
-        )
-        for name, ex_type, intensity, mg_id in (
-            ("Bench Press", "fuerza", "alto", 1),
-            ("Push Up", "fuerza", "alto", 1),
-            ("Jump Rope", "cardio", "alto", 1),
-            ("Rowing", "cardio", "alto", 1),
-            ("Pull Up", "fuerza", "alto", 2),
+        for name, ex_type, mg_id in (
+            ("Bench Press", "fuerza", 1),
+            ("Push Up", "fuerza", 1),
+            ("Jump Rope", "cardio", 1),
+            ("Rowing", "cardio", 1),
+            ("Pull Up", "fuerza", 2),
         ):
             _execute(
                 """
                 INSERT INTO exercise (
                     name, description, registration_date,
-                    id_exercise_type, id_muscle_group, id_trainer_creator, intensity
+                    id_exercise_type, id_muscle_group, id_trainer_creator
                 ) VALUES (
                     %s, %s, %s,
                     (SELECT id_exercise_type FROM exercise_type WHERE name = %s),
-                    %s, %s,
-                    (SELECT id_intensity_level FROM intensity_level WHERE name = %s)
+                    %s, %s
                 )
                 """,
                 (
@@ -234,7 +226,6 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
                     ex_type,
                     mg_id,
                     TRAINER_ID,
-                    intensity,
                 ),
             )
 

@@ -211,7 +211,6 @@ class GenerateRoutineUseCasePostgresTests(IntegrationTestCase):
                     Exercise(
                         name=name,
                         exercise_type=exercise_type,
-                        intensity=IntensityLevel.HIGH,
                         muscle_group=chest,
                         id_trainer_creator=TRAINER_ID,
                     )
@@ -357,7 +356,6 @@ class GenerateRoutineUseCasePostgresTests(IntegrationTestCase):
             id_exercise=999999,
             name="Ghost Exercise",
             exercise_type=ExerciseType.STRENGTH,
-            intensity=IntensityLevel.HIGH,
             muscle_group=chest,
             id_trainer_creator=TRAINER_ID,
         )
