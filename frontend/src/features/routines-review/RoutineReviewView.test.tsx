@@ -19,11 +19,11 @@ vi.mock('./api/useRoutineReview', () => ({
   useReviewRoutine: mocks.useReviewRoutine,
   useReplaceRoutine: mocks.useReplaceRoutine,
 }));
-vi.mock('../../shared/components/Modal', () => ({
+vi.mock('../../shared/components/feedback/Modal', () => ({
   Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
     isOpen ? <div data-testid="review-modal">{children}</div> : null,
 }));
-vi.mock('../../shared/components/TextArea', () => ({
+vi.mock('../../shared/components/forms/TextArea', () => ({
   TextArea: ({
     label,
     value,
@@ -44,7 +44,7 @@ vi.mock('../../shared/components/TextArea', () => ({
     </div>
   ),
 }));
-vi.mock('../../shared/components/Button', () => ({
+vi.mock('../../shared/components/forms/Button', () => ({
   Button: ({
     children,
     onClick,
@@ -66,7 +66,7 @@ vi.mock('../../shared/components/Button', () => ({
     </button>
   ),
 }));
-vi.mock('../../shared/components/Alert', () => ({
+vi.mock('../../shared/components/feedback/Alert', () => ({
   Alert: ({ children }: { children: React.ReactNode }) => <div role="alert">{children}</div>,
 }));
 

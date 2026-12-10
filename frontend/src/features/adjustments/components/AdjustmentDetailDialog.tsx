@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Modal } from '../../../shared/components/Modal';
+import { Modal } from '../../../shared/components/feedback/Modal';
 import { messages } from '../../../shared/i18n/messages';
 import { AdjustmentRequestDetails } from './AdjustmentRequestDetails';
 import { AdjustmentResultDetail } from './AdjustmentResultDetail';

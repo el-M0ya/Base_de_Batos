@@ -3,11 +3,11 @@ import { Activity } from 'lucide-react';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
 import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { ExportPdfButton } from '../../../shared/components/ExportPdfButton';
-import { LoadingState } from '../../../shared/components/LoadingState';
-import { SelectField, type SelectOption } from '../../../shared/components/SelectField';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { ExportPdfButton } from '../../../shared/components/actions/ExportPdfButton';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
+import { SelectField, type SelectOption } from '../../../shared/components/forms/SelectField';
 import { formatPercent } from '../../../shared/i18n/formatPercent';
 import { messages } from '../../../shared/i18n/messages';
 import {

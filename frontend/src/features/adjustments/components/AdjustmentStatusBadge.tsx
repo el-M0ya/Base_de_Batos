@@ -1,6 +1,6 @@
 import { Ban, CircleCheck, Clock, LoaderCircle, type LucideIcon } from 'lucide-react';
-import type { BadgeTone } from '../../../shared/components/Badge';
-import { StatusBadge } from '../../../shared/components/StatusBadge';
+import type { BadgeTone } from '../../../shared/components/badges/Badge';
+import { StatusBadge } from '../../../shared/components/badges/StatusBadge';
 import { messages } from '../../../shared/i18n/messages';
 import type { AdjustmentStatus } from '../api/types';
 

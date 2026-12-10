@@ -22,7 +22,7 @@ vi.mock('../components/ChartPanel', () => ({
     return <div data-testid="report-chart" />;
   },
 }));
-vi.mock('../../../shared/components/ExportPdfButton', () => ({
+vi.mock('../../../shared/components/actions/ExportPdfButton', () => ({
   ExportPdfButton: ({ getExport }: { getExport: () => unknown }) => (
     <button onClick={() => mocks.captureExport(getExport())}>{messages.pdfExport.button}</button>
   ),

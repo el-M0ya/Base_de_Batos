@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../../shared/api/apiError';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
-import { TextArea } from '../../shared/components/TextArea';
-import { TextField } from '../../shared/components/TextField';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
+import { TextArea } from '../../shared/components/forms/TextArea';
+import { TextField } from '../../shared/components/forms/TextField';
 import type { MuscleGroup, MuscleGroupInput } from '../../shared/types/muscleGroup';
 import { messages } from '../../shared/i18n/messages';
 import styles from './MuscleGroupForm.module.css';

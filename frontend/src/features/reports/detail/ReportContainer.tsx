@@ -1,8 +1,8 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../../../shared/auth/useAuth';
-import { Alert } from '../../../shared/components/Alert';
-import { EmptyState } from '../../../shared/components/EmptyState';
+import { Alert } from '../../../shared/components/feedback/Alert';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
 import { findReport } from '../components/reportsRegistry';
 import { ProgramDistributionReport } from '../program-distribution/ProgramDistributionReport';

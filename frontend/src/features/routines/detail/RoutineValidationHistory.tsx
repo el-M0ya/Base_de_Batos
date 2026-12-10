@@ -1,5 +1,5 @@
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { RoutineStatusBadge } from '../../../shared/components/RoutineStatusBadge';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
+import { RoutineStatusBadge } from '../../../shared/components/badges/RoutineStatusBadge';
 import { messages } from '../../../shared/i18n/messages';
 import type { RoutineValidation } from '../../../shared/types/routine';
 import styles from './RoutineValidationHistory.module.css';

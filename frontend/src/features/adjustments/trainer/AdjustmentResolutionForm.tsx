@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Alert } from '../../../shared/components/Alert';
-import { Button } from '../../../shared/components/Button';
-import { TextArea } from '../../../shared/components/TextArea';
+import { Alert } from '../../../shared/components/feedback/Alert';
+import { Button } from '../../../shared/components/forms/Button';
+import { TextArea } from '../../../shared/components/forms/TextArea';
 import { messages } from '../../../shared/i18n/messages';
 import { adjustmentErrorMessage } from '../api/adjustmentErrorMessage';
 import { CompositionEditor } from './CompositionEditor';

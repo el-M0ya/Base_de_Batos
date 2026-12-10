@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../shared/api/apiError';
-import type { Exercise } from '../../exercises/types';
+import type { Exercise } from '../../exercises/api/types';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
 import type { Routine } from '../../../shared/types/routine';
 import { RoutineDetailContainer } from './RoutineDetailContainer';
@@ -19,7 +19,7 @@ vi.mock('../api/useRoutines', () => ({
   useRoutineDetail: mocks.useRoutineDetail,
 }));
 
-vi.mock('../../exercises/useExercises', () => ({
+vi.mock('../../exercises/api/useExercises', () => ({
   useExercises: mocks.useExercises,
 }));
 

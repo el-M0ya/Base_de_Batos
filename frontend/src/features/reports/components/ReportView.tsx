@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, Clock, SearchX } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { ExportPdfButton } from '../../../shared/components/ExportPdfButton';
-import { LoadingState } from '../../../shared/components/LoadingState';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { ExportPdfButton } from '../../../shared/components/actions/ExportPdfButton';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import { messages } from '../../../shared/i18n/messages';
 import type { ReportDefinition } from './reportsRegistry';

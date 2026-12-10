@@ -1,8 +1,8 @@
 import type { FormEvent } from 'react';
 import { Sparkles } from 'lucide-react';
-import { Button } from '../../shared/components/Button';
-import { SelectField } from '../../shared/components/SelectField';
-import { TextField } from '../../shared/components/TextField';
+import { Button } from '../../shared/components/forms/Button';
+import { SelectField } from '../../shared/components/forms/SelectField';
+import { TextField } from '../../shared/components/forms/TextField';
 import { messages } from '../../shared/i18n/messages';
 import type { AuthorizedRoutineProgram } from '../../shared/types/routine';
 import type { ProgramMuscleGroup } from './api/types';

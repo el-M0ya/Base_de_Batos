@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { AuthenticatedUser } from '../../shared/types/roles';
-import type { Exercise, ExerciseClassificationInput } from './types';
+import type { Exercise, ExerciseClassificationInput } from './api/types';
 import { ExercisesView } from './ExercisesView';
 
 const mocks = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
-vi.mock('./useExercises', () => ({
+vi.mock('./api/useExercises', () => ({
   useExercises: mocks.useExercises,
   useUpdateExerciseClassification: mocks.useUpdateExerciseClassification,
 }));

@@ -9,12 +9,12 @@
  */
 import { Pencil, Plus, UserX } from 'lucide-react';
 import type { UserAccount, UserRole } from '../../shared/types/users';
-import { ActionsMenu, type ActionsMenuItem } from '../../shared/components/ActionsMenu';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
+import { ActionsMenu, type ActionsMenuItem } from '../../shared/components/actions/ActionsMenu';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { DataTable } from '../../shared/components/DataTable/DataTable';
-import { ROLE_ICON } from '../../shared/components/roleIcon';
+import { ROLE_ICON } from '../../shared/components/identity/roleIcon';
 import { messages } from '../../shared/i18n/messages';
 import styles from './UsersView.module.css';
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert } from '../../../shared/components/Alert';
-import { Button } from '../../../shared/components/Button';
-import { Modal } from '../../../shared/components/Modal';
+import { Alert } from '../../../shared/components/feedback/Alert';
+import { Button } from '../../../shared/components/forms/Button';
+import { Modal } from '../../../shared/components/feedback/Modal';
 import { messages } from '../../../shared/i18n/messages';
 import { programAccessErrorMessage } from '../api/programAccessErrorMessage';
 import type { TrainerAuthorization } from '../api/types';

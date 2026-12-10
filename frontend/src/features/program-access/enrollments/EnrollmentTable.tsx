@@ -1,6 +1,6 @@
 import { DataTable } from '../../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
-import { ProgramIcon } from '../../../shared/components/ProgramIcon';
+import { ProgramIcon } from '../../../shared/components/identity/ProgramIcon';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { ClientEnrollment } from '../api/types';

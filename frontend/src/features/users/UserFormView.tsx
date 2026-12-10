@@ -9,10 +9,10 @@
  */
 import type { UserRole, UserFormFieldErrors } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
-import { TextField } from '../../shared/components/TextField';
-import { SelectField } from '../../shared/components/SelectField';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
+import { TextField } from '../../shared/components/forms/TextField';
+import { SelectField } from '../../shared/components/forms/SelectField';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
 import styles from './UserFormView.module.css';
 
 /**

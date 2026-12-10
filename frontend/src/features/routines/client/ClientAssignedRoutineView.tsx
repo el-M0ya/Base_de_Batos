@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { DataTable } from '../../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
-import { EmptyState } from '../../../shared/components/EmptyState';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
 import type {
@@ -9,7 +9,7 @@ import type {
   RoutineCompositionEntry,
   RoutineStatus,
 } from '../../../shared/types/routine';
-import type { Exercise } from '../../exercises/types';
+import type { Exercise } from '../../exercises/api/types';
 import { TrainingSessionsSection } from '../../training-sessions/TrainingSessionsSection';
 import type { UserRole } from '../../../shared/types/roles';
 import { RoutineStructureTree } from '../components/RoutineStructureTree';

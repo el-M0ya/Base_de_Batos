@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useAuth } from '../../../shared/auth/useAuth';
-import { Alert } from '../../../shared/components/Alert';
-import { Button } from '../../../shared/components/Button';
-import { RoutineStatusBadge } from '../../../shared/components/RoutineStatusBadge';
+import { Alert } from '../../../shared/components/feedback/Alert';
+import { Button } from '../../../shared/components/forms/Button';
+import { RoutineStatusBadge } from '../../../shared/components/badges/RoutineStatusBadge';
 import { messages } from '../../../shared/i18n/messages';
 import type { RoutineSummary } from '../../../shared/types/routine';
 import { useResubmitRoutine } from '../../routines-review/api/useRoutineReview';

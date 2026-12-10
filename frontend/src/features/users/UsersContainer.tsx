@@ -11,7 +11,7 @@
  * impone en `app/routes.tsx`).
  */
 import { useState } from 'react';
-import { Modal } from '../../shared/components/Modal';
+import { Modal } from '../../shared/components/feedback/Modal';
 import { useUsers } from './api/useUsers';
 import { UserFormContainer } from './UserFormContainer';
 import { UsersView } from './UsersView';

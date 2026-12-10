@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Badge } from '../../../shared/components/Badge';
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { LoadingState } from '../../../shared/components/LoadingState';
+import { Badge } from '../../../shared/components/badges/Badge';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { useAuth } from '../../../shared/auth/useAuth';
 import { useActiveRoutine } from '../../../shared/hooks/useActiveRoutine';
 import {
@@ -14,7 +14,7 @@ import type { RoutineOption } from '../api/types';
 import type { ReportDefinition } from '../components/reportsRegistry';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
-import { ProgramIcon } from '../../../shared/components/ProgramIcon';
+import { ProgramIcon } from '../../../shared/components/identity/ProgramIcon';
 import { ReportView } from '../components/ReportView';
 import { RoutinePerformanceResults } from './RoutinePerformanceResults';
 import styles from './RoutinePerformanceReport.module.css';

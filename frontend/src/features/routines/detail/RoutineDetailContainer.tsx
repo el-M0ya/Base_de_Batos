@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { ApiError } from '../../../shared/api/apiError';
 import { useRoutineDetail } from '../api/useRoutines';
-import { useExercises } from '../../exercises/useExercises';
+import { useExercises } from '../../exercises/api/useExercises';
 import { useMuscleGroups } from '../../../shared/hooks/useMuscleGroups';
 import { useRoutineValidations } from '../../routines-review/api/useRoutineReview';
 import { RoutineDetailView } from './RoutineDetailView';

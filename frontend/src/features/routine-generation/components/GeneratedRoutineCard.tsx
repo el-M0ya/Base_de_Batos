@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { ArrowRight, CircleCheck } from 'lucide-react';
-import { Button } from '../../../shared/components/Button';
+import { Button } from '../../../shared/components/forms/Button';
 import { messages } from '../../../shared/i18n/messages';
 import type {
   Routine,

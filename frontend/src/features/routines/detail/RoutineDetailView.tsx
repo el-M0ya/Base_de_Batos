@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { DataTable } from '../../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { LoadingState } from '../../../shared/components/LoadingState';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { messages } from '../../../shared/i18n/messages';
 import type {
   Routine,
@@ -13,7 +13,7 @@ import type {
   RoutineValidation,
 } from '../../../shared/types/routine';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
-import type { Exercise } from '../../exercises/types';
+import type { Exercise } from '../../exercises/api/types';
 import { RoutineStructureTree } from '../components/RoutineStructureTree';
 import { RoutineValidationHistory } from './RoutineValidationHistory';
 import styles from './RoutineDetailView.module.css';

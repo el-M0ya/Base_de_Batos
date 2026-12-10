@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../shared/api/apiError';
-import type { Exercise } from '../../exercises/types';
+import type { Exercise } from '../../exercises/api/types';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
 import type { Routine } from '../../../shared/types/routine';
 import { findActiveAssignmentId } from '../../training-sessions/api/activeAssignment';
@@ -32,7 +32,7 @@ vi.mock('../../routine-assignment/api/useRoutineAssignment', () => ({
   useClientAssignments: mocks.useClientAssignments,
 }));
 
-vi.mock('../../exercises/useExercises', () => ({
+vi.mock('../../exercises/api/useExercises', () => ({
   useExercises: mocks.useExercises,
 }));
 

@@ -1,4 +1,4 @@
-import { RoutineStatusBadge } from '../../../shared/components/RoutineStatusBadge';
+import { RoutineStatusBadge } from '../../../shared/components/badges/RoutineStatusBadge';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { AssignableRoutine, RoutineDistribution } from '../api/types';

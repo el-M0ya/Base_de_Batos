@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { Eye } from 'lucide-react';
-import { Button } from '../../../shared/components/Button';
+import { Button } from '../../../shared/components/forms/Button';
 import { DataTable } from '../../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { LoadingState } from '../../../shared/components/LoadingState';
-import { RoutineStatusBadge } from '../../../shared/components/RoutineStatusBadge';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
+import { RoutineStatusBadge } from '../../../shared/components/badges/RoutineStatusBadge';
 import { messages } from '../../../shared/i18n/messages';
 import type { AuthorizedRoutineProgram, RoutineSummary } from '../../../shared/types/routine';
 import styles from './RoutineListView.module.css';

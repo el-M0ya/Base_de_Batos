@@ -30,7 +30,7 @@ features/reports/
 | Chart wrapper    | `features/reports/components/ChartPanel.tsx`                     | Thin wrapper over Recharts (single series, lazy-loaded); used by REP-05.                                       |
 | PDF table        | `shared/export/buildPdfTable.ts`                                 | Pure: columns + visible rows → plain-text `{ head, body }`, formatted like the screen.                         |
 | PDF document     | `shared/export/exportToPdf.ts`                                   | Draws title, optional subtitle, generation date and table with jsPDF, then downloads it.                       |
-| Export button    | `shared/components/ExportPdfButton.tsx`                          | Reusable button: busy state, no double clicks, error alert.                                                    |
+| Export button    | `shared/components/actions/ExportPdfButton.tsx`                  | Reusable button: busy state, no double clicks, error alert.                                                    |
 | Shared sorting   | `shared/components/DataTable/sortRows.ts`                        | The sort used by `DataTable`; callers reuse it so the PDF keeps the on-screen order.                           |
 
 ## 2. Report ↔ requirement map

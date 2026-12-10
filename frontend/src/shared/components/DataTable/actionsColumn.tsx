@@ -1,5 +1,5 @@
 import { messages } from '../../i18n/messages';
-import { RowActions } from '../RowActions';
+import { RowActions } from '../actions/RowActions';
 import type { ColumnDef } from './columns';
 
 /** Options of the actions column. */

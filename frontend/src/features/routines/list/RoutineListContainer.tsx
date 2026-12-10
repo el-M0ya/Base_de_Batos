@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { LoadingState } from '../../../shared/components/LoadingState';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { messages } from '../../../shared/i18n/messages';
 import { useAuthorizedRoutinePrograms, useRoutines } from '../api/useRoutines';
 import { RoutineListView } from './RoutineListView';

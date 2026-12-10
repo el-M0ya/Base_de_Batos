@@ -1,5 +1,5 @@
-import { ProgramIcon } from '../../shared/components/ProgramIcon';
-import { RoutineStatusBadge } from '../../shared/components/RoutineStatusBadge';
+import { ProgramIcon } from '../../shared/components/identity/ProgramIcon';
+import { RoutineStatusBadge } from '../../shared/components/badges/RoutineStatusBadge';
 import { messages } from '../../shared/i18n/messages';
 import type { AssignmentRow } from './api/types';
 import { validityText } from './components/validityText';

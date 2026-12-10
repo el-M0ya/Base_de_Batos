@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { EmptyState } from '../../../shared/components/EmptyState';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
-import type { Exercise } from '../../exercises/types';
+import type { Exercise } from '../../exercises/api/types';
 import type { RoutineStructure } from '../../../shared/types/routine';
 import styles from './RoutineStructureTree.module.css';
 

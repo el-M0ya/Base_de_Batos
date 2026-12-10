@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import type { Exercise } from '../../exercises/types';
+import type { Exercise } from '../../exercises/api/types';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
 import type { Routine } from '../../../shared/types/routine';
 import { RoutineDetailView } from './RoutineDetailView';

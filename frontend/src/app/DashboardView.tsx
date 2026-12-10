@@ -6,7 +6,7 @@ import { UncoveredProgramsCard } from '../features/program-access/dashboard/Unco
 import { PendingReviewsCard } from '../features/routines-review/dashboard/PendingReviewsCard';
 import { UserTotalsCard } from '../features/users/dashboard/UserTotalsCard';
 import { useAuth } from '../shared/auth/useAuth';
-import { ROLE_ICON } from '../shared/components/roleIcon';
+import { ROLE_ICON } from '../shared/components/identity/roleIcon';
 import { messages } from '../shared/i18n/messages';
 import type { AuthenticatedUser } from '../shared/types/roles';
 import styles from './DashboardView.module.css';

@@ -1,9 +1,9 @@
 import { useId } from 'react';
 import { Lock } from 'lucide-react';
-import { Alert } from '../../shared/components/Alert';
-import { EmptyState } from '../../shared/components/EmptyState';
-import { ErrorState } from '../../shared/components/ErrorState';
-import { LoadingState } from '../../shared/components/LoadingState';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { EmptyState } from '../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../shared/components/feedback/ErrorState';
+import { LoadingState } from '../../shared/components/feedback/LoadingState';
 import { messages } from '../../shared/i18n/messages';
 import type { GenerationPrograms } from './api/useRoutineGeneration';
 import {

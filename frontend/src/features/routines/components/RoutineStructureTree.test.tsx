@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { Exercise } from '../../exercises/types';
+import type { Exercise } from '../../exercises/api/types';
 import type { RoutineStructure } from '../../../shared/types/routine';
 import { RoutineStructureTree } from './RoutineStructureTree';
 

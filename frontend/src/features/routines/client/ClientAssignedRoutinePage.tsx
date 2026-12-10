@@ -1,11 +1,11 @@
 import { ApiError } from '../../../shared/api/apiError';
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { LoadingState } from '../../../shared/components/LoadingState';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { useAuth } from '../../../shared/auth/useAuth';
 import { useMuscleGroups } from '../../../shared/hooks/useMuscleGroups';
 import { messages } from '../../../shared/i18n/messages';
-import { useExercises } from '../../exercises/useExercises';
+import { useExercises } from '../../exercises/api/useExercises';
 import { useClientAssignments } from '../../routine-assignment/api/useRoutineAssignment';
 import { findActiveAssignmentId } from '../../training-sessions/api/activeAssignment';
 import { ClientAssignedRoutineView } from './ClientAssignedRoutineView';

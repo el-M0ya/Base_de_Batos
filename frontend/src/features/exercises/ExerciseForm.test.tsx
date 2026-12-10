@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   useExerciseCatalogs: vi.fn(),
 }));
 
-vi.mock('./useExercises', () => ({
+vi.mock('./api/useExercises', () => ({
   useExerciseCatalogs: mocks.useExerciseCatalogs,
 }));
 

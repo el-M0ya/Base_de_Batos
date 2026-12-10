@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../../shared/api/apiError';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
-import { LoadingState } from '../../shared/components/LoadingState';
-import { TextField } from '../../shared/components/TextField';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
+import { LoadingState } from '../../shared/components/feedback/LoadingState';
+import { TextField } from '../../shared/components/forms/TextField';
 import { TrainingProgramMuscleGroups } from './TrainingProgramMuscleGroups';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
 import type { TrainingProgram, TrainingProgramInput } from './api/types';

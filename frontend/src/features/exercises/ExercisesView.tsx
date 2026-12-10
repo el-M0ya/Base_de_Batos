@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useAuth } from '../../shared/auth/useAuth';
-import { Alert } from '../../shared/components/Alert';
-import { ExportPdfButton } from '../../shared/components/ExportPdfButton';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { ExportPdfButton } from '../../shared/components/actions/ExportPdfButton';
 import type { SortDirection } from '../../shared/components/DataTable/columns';
 import { sortRows } from '../../shared/components/DataTable/sortRows';
 import { buildPdfTable } from '../../shared/export/buildPdfTable';
 import type { PdfExportOptions } from '../../shared/export/exportToPdf';
-import { Modal } from '../../shared/components/Modal';
+import { Modal } from '../../shared/components/feedback/Modal';
 import { ExerciseForm } from './ExerciseForm';
 import { ExerciseTable } from './ExerciseTable';
 import { exerciseColumns } from './exerciseColumns';
-import { useExercises, useUpdateExerciseClassification } from './useExercises';
-import type { Exercise, ExerciseClassificationInput } from './types';
+import { useExercises, useUpdateExerciseClassification } from './api/useExercises';
+import type { Exercise, ExerciseClassificationInput } from './api/types';
 import { messages } from '../../shared/i18n/messages';
 import styles from './ExercisesView.module.css';
 
