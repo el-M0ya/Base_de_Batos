@@ -113,6 +113,22 @@ export const messages = {
     status: {
       comingSoon: 'Próximamente',
     },
+    rep01: {
+      tableLabel: 'Rutinas generadas por programa',
+      chartTitle: 'Cantidad de rutinas por intensidad',
+      chartValueLabel: 'Cantidad de rutinas',
+      columns: {
+        trainerName: 'Entrenador creador',
+        creationDate: 'Fecha de creación',
+        status: 'Estado',
+        totalExercises: 'Número de ejercicios',
+        intensityLevel: 'Intensidad',
+        cardioRatio: 'Proporción de cardio',
+        strengthRatio: 'Proporción de fuerza',
+        flexibilityRatio: 'Proporción de flexibilidad',
+        coveredMuscleGroupIds: 'IDs de grupos musculares cubiertos',
+      },
+    },
     viewReport: 'Ver informe',
     detail: {
       back: 'Volver a informes',
