@@ -82,7 +82,6 @@ def _fixture(*, with_review: bool = True, generation_authorised: bool = True):
             id_exercise=1,
             name="Bench press",
             exercise_type=ExerciseType.STRENGTH,
-            intensity=IntensityLevel.HIGH,
             muscle_group=CHEST,
             id_trainer_creator=TRAINER_ID,
         )]
