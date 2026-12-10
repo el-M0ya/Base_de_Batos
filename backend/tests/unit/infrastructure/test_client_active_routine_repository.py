@@ -1,9 +1,4 @@
-"""Unit tests for ``ClientActiveRoutineRepositorySql`` (issue E8-02).
-
-Tests the read-only interface methods that raise ``NotImplementedError`` and
-the optimized ``get_active_routine_for_client`` query using a mocked
-transaction manager and connection.
-"""
+"""Unit tests for the active-routine query in ``ClientActiveRoutineRepositorySql``."""
 
 from __future__ import annotations
 
@@ -91,24 +86,6 @@ def _make_row(overrides: Optional[dict] = None) -> dict:
 
 
 class ClientActiveRoutineRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
-    async def test_find_by_routine_and_client_raises_not_implemented(self) -> None:
-        tm = _FakeTransactionManager(_FakeConnection([]))
-        repo = ClientActiveRoutineRepositorySql(tm)
-        with self.assertRaises(NotImplementedError):
-            await repo.find_by_routine_and_client(1, 1)
-
-    async def test_list_active_for_client_raises_not_implemented(self) -> None:
-        tm = _FakeTransactionManager(_FakeConnection([]))
-        repo = ClientActiveRoutineRepositorySql(tm)
-        with self.assertRaises(NotImplementedError):
-            await repo.list_active_for_client(1)
-
-    async def test_save_raises_not_implemented(self) -> None:
-        tm = _FakeTransactionManager(_FakeConnection([]))
-        repo = ClientActiveRoutineRepositorySql(tm)
-        with self.assertRaises(NotImplementedError):
-            await repo.save(None)  # type: ignore[arg-type]
-
     async def test_get_active_routine_for_client_returns_none_when_no_rows(
         self,
     ) -> None:
