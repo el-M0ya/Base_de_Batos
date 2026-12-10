@@ -1,8 +1,8 @@
 /** Filters for REP-01 and REP-02, where workout program ids come from UI selectors. */
 export interface WorkoutProgramReportFilters {
   idWorkoutProgram: string | number;
-  startDate?: string;
-  endDate?: string;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
 }
 
 /** Filters for REP-01. */
@@ -14,8 +14,8 @@ export type Rep02Filters = WorkoutProgramReportFilters;
 /** Filters for REP-03. */
 export interface Rep03Filters {
   idReviewer: string | number;
-  startDate?: string;
-  endDate?: string;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
 }
 
 /** REP-01 result row. */
