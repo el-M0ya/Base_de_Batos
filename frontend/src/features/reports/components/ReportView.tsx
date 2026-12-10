@@ -7,7 +7,7 @@ import { ExportPdfButton } from '../../../shared/components/ExportPdfButton';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import { messages } from '../../../shared/i18n/messages';
-import type { ReportDefinition } from '../reportsRegistry';
+import type { ReportDefinition } from './reportsRegistry';
 import styles from './ReportView.module.css';
 
 const t = messages.reports.detail;

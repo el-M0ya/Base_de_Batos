@@ -3,8 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { messages } from '../../../shared/i18n/messages';
-import type { RoutinePerformanceRow, RoutineOption, ProgramDistributionRow } from '../reportsApi';
-import { findReport, type ReportDefinition } from '../reportsRegistry';
+import type { RoutinePerformanceRow, RoutineOption, ProgramDistributionRow } from '../api/types';
+import { findReport, type ReportDefinition } from '../components/reportsRegistry';
 import { RoutinePerformanceReport } from './RoutinePerformanceReport';
 import { RoutinePerformanceResults } from './RoutinePerformanceResults';
 
@@ -21,7 +21,7 @@ vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('../../../shared/hooks/useActiveRoutine', () => ({
   useActiveRoutine: mocks.useActiveRoutine,
 }));
-vi.mock('../useReportsData', () => ({
+vi.mock('../api/useReportsData', () => ({
   useAuthorizedPrograms: mocks.useAuthorizedPrograms,
   useProgramDistributions: mocks.useProgramDistributions,
   useRoutineOptionsForPrograms: mocks.useRoutineOptionsForPrograms,

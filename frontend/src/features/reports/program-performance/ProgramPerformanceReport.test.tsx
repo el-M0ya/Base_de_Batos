@@ -7,8 +7,8 @@ import type {
   AdjustmentCohortComparison,
   ExerciseAbandonmentReport,
   IntensityPerformanceCorrelation,
-} from '../reportsApi';
-import { findReport } from '../reportsRegistry';
+} from '../api/types';
+import { findReport } from '../components/reportsRegistry';
 import { ProgramPerformanceReport } from './ProgramPerformanceReport';
 
 const mocks = vi.hoisted(() => ({
@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   useAdjustmentCohortComparisons: vi.fn(),
 }));
 
-vi.mock('../useReportsData', () => ({
+vi.mock('../api/useReportsData', () => ({
   useIntensityPerformanceCorrelations: mocks.useIntensityPerformanceCorrelations,
   useExerciseAbandonmentReport: mocks.useExerciseAbandonmentReport,
   useAdjustmentCohortComparisons: mocks.useAdjustmentCohortComparisons,

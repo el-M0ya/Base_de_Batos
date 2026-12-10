@@ -1,7 +1,7 @@
 import { formatPercent } from '../../../shared/i18n/formatPercent';
 import { messages } from '../../../shared/i18n/messages';
-import type { RoutinePerformanceRow } from '../reportsApi';
-import { getRoutineCompletionTone } from '../routinePerformancePresentation';
+import type { RoutinePerformanceRow } from '../api/types';
+import { getRoutineCompletionTone } from './routinePerformancePresentation';
 import styles from './RoutineCompletionChart.module.css';
 
 const t = messages.reports.routinePerformance;

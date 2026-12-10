@@ -1,6 +1,6 @@
 import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { getRoutineApi } from '../../shared/api/routinesApiSelector';
-import type { AuthorizedRoutineProgram } from '../../shared/types/routine';
+import { getRoutineApi } from '../../../shared/api/routinesApiSelector';
+import type { AuthorizedRoutineProgram } from '../../../shared/types/routine';
 import { getReportsApi } from './reportsApiSelector';
 import type {
   AdjustmentCohortComparison,
@@ -9,7 +9,7 @@ import type {
   ProgramDistributionRow,
   RoutineOption,
   RoutinePerformanceRow,
-} from './reportsApi';
+} from './types';
 
 /** Stable cache keys for REP-04 through REP-06. */
 export const reportDataKeys = {

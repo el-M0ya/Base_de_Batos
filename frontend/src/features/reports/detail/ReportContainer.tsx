@@ -4,12 +4,12 @@ import { useAuth } from '../../../shared/auth/useAuth';
 import { Alert } from '../../../shared/components/Alert';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
-import { findReport } from '../reportsRegistry';
-import { ProgramDistributionReport } from './ProgramDistributionReport';
-import { ProgramPerformanceReport } from './ProgramPerformanceReport';
-import { RoutinePerformanceReport } from './RoutinePerformanceReport';
-import { ReportView } from './ReportView';
-import styles from './ReportView.module.css';
+import { findReport } from '../components/reportsRegistry';
+import { ProgramDistributionReport } from '../program-distribution/ProgramDistributionReport';
+import { ProgramPerformanceReport } from '../program-performance/ProgramPerformanceReport';
+import { RoutinePerformanceReport } from '../routine-performance/RoutinePerformanceReport';
+import { ReportView } from '../components/ReportView';
+import styles from '../components/ReportView.module.css';
 
 const t = messages.reports.detail;
 

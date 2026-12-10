@@ -1,6 +1,6 @@
 import { reportsApi } from './reportsApi';
 import { reportsApiMock } from './reportsApi.mock';
-import type { ReportsApi } from './reportsApi';
+import type { ReportsApi } from './types';
 
 /**
  * Selects the real or in-memory reporting API for the current environment.

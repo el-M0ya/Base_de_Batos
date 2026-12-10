@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import type { UserRole } from '../../shared/types/roles';
+import type { UserRole } from '../../../shared/types/roles';
 import { ReportsIndexPage } from './ReportsIndexPage';
 
 const mocks = vi.hoisted(() => ({ useAuth: vi.fn() }));
-vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
+vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 
 function renderPage(role: UserRole) {
   mocks.useAuth.mockReturnValue({ user: { role } });

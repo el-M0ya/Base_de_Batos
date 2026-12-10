@@ -14,12 +14,12 @@ import {
   useAdjustmentCohortComparisons,
   useExerciseAbandonmentReport,
   useIntensityPerformanceCorrelations,
-} from '../useReportsData';
-import type { AdjustmentCohortComparison, IntensityPerformanceCorrelation } from '../reportsApi';
-import type { ReportDefinition } from '../reportsRegistry';
+} from '../api/useReportsData';
+import type { AdjustmentCohortComparison, IntensityPerformanceCorrelation } from '../api/types';
+import type { ReportDefinition } from '../components/reportsRegistry';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
-import { ReportSectionPanel } from './ReportSectionPanel';
-import { ReportView } from './ReportView';
+import { ReportSectionPanel } from '../components/ReportSectionPanel';
+import { ReportView } from '../components/ReportView';
 import styles from './ProgramPerformanceReport.module.css';
 
 const t = messages.reports.programPerformance;

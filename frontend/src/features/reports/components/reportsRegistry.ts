@@ -18,8 +18,8 @@ import {
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react';
-import { messages } from '../../shared/i18n/messages';
-import type { UserRole } from '../../shared/types/roles';
+import { messages } from '../../../shared/i18n/messages';
+import type { UserRole } from '../../../shared/types/roles';
 
 const t = messages.reports.items;
 

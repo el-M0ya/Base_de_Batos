@@ -6,7 +6,7 @@ import type {
   ReportsApi,
   RoutineOption,
   RoutinePerformanceRow,
-} from './reportsApi';
+} from './types';
 
 const routinePerformanceRows: RoutinePerformanceRow[] = [
   {

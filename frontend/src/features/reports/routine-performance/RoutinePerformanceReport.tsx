@@ -9,13 +9,13 @@ import {
   useAuthorizedPrograms,
   useProgramDistributions,
   useRoutineOptionsForPrograms,
-} from '../useReportsData';
-import type { RoutineOption } from '../reportsApi';
-import type { ReportDefinition } from '../reportsRegistry';
+} from '../api/useReportsData';
+import type { RoutineOption } from '../api/types';
+import type { ReportDefinition } from '../components/reportsRegistry';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import { ProgramIcon } from '../../../shared/components/ProgramIcon';
-import { ReportView } from './ReportView';
+import { ReportView } from '../components/ReportView';
 import { RoutinePerformanceResults } from './RoutinePerformanceResults';
 import styles from './RoutinePerformanceReport.module.css';
 

@@ -6,19 +6,32 @@ How the reporting foundation is organized (E3-09, #71), how to connect a real re
 
 ## 1. Pieces
 
-| Piece            | File                                                     | Job                                                                                                            |
-| ---------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Registry         | `features/reports/reportsRegistry.ts`                    | Single source of every report: id, code, title, requirements, roles, status, icon, sections.                   |
-| Catalog page     | `features/reports/ReportsIndexPage.tsx` (+ `ReportCard`) | `/reports`: cards for the reports the user's role may see, search and status tabs.                             |
-| Catalog search   | `features/reports/filterReports.ts`                      | Pure filter by text (accent- and case-insensitive; code, RF and section titles too) and status.                |
-| Detail container | `features/reports/components/ReportContainer.tsx`        | `/reports/:id`: finds the report, checks the role, dispatches connected report views and renders `ReportView`. |
-| Detail view      | `features/reports/components/ReportView.tsx`             | Presentational skeleton: header, filters slot, export button and the body for each state.                      |
-| Result block     | `features/reports/components/ReportSectionPanel.tsx`     | One "chart + sortable table" block (RF-43). REP-06 renders three.                                              |
-| Chart wrapper    | `features/reports/components/ChartPanel.tsx`             | Thin wrapper over Recharts (single series, lazy-loaded); used by REP-05.                                       |
-| PDF table        | `shared/export/buildPdfTable.ts`                         | Pure: columns + visible rows → plain-text `{ head, body }`, formatted like the screen.                         |
-| PDF document     | `shared/export/exportToPdf.ts`                           | Draws title, optional subtitle, generation date and table with jsPDF, then downloads it.                       |
-| Export button    | `shared/components/ExportPdfButton.tsx`                  | Reusable button: busy state, no double clicks, error alert.                                                    |
-| Shared sorting   | `shared/components/DataTable/sortRows.ts`                | The sort used by `DataTable`; callers reuse it so the PDF keeps the on-screen order.                           |
+The feature follows the same layout as `features/adjustments`:
+
+```
+features/reports/
+├── api/                    types.ts, reportsApi.ts (real), reportsApi.mock.ts, reportsApiSelector.ts, useReportsData.ts
+├── components/             pieces shared by the screens: ReportView, ReportSectionPanel, ChartPanel, ToggleChips, reportsRegistry
+├── catalog/                /reports: ReportsIndexPage, ReportCard, filterReports
+├── detail/                 /reports/:id: ReportContainer, which renders the screen of each connected report
+├── routine-performance/    REP-04
+├── program-distribution/   REP-05
+└── program-performance/    REP-06
+```
+
+| Piece            | File                                                             | Job                                                                                                            |
+| ---------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Registry         | `features/reports/components/reportsRegistry.ts`                 | Single source of every report: id, code, title, requirements, roles, status, icon, sections.                   |
+| Catalog page     | `features/reports/catalog/ReportsIndexPage.tsx` (+ `ReportCard`) | `/reports`: cards for the reports the user's role may see, search and status tabs.                             |
+| Catalog search   | `features/reports/catalog/filterReports.ts`                      | Pure filter by text (accent- and case-insensitive; code, RF and section titles too) and status.                |
+| Detail container | `features/reports/detail/ReportContainer.tsx`                    | `/reports/:id`: finds the report, checks the role, dispatches connected report views and renders `ReportView`. |
+| Detail view      | `features/reports/components/ReportView.tsx`                     | Presentational skeleton: header, filters slot, export button and the body for each state.                      |
+| Result block     | `features/reports/components/ReportSectionPanel.tsx`             | One "chart + sortable table" block (RF-43). REP-06 renders three.                                              |
+| Chart wrapper    | `features/reports/components/ChartPanel.tsx`                     | Thin wrapper over Recharts (single series, lazy-loaded); used by REP-05.                                       |
+| PDF table        | `shared/export/buildPdfTable.ts`                                 | Pure: columns + visible rows → plain-text `{ head, body }`, formatted like the screen.                         |
+| PDF document     | `shared/export/exportToPdf.ts`                                   | Draws title, optional subtitle, generation date and table with jsPDF, then downloads it.                       |
+| Export button    | `shared/components/ExportPdfButton.tsx`                          | Reusable button: busy state, no double clicks, error alert.                                                    |
+| Shared sorting   | `shared/components/DataTable/sortRows.ts`                        | The sort used by `DataTable`; callers reuse it so the PDF keeps the on-screen order.                           |
 
 ## 2. Report ↔ requirement map
 
@@ -50,21 +63,21 @@ REP-06 has three independently loaded sections (intensity/performance correlatio
 
 ## 4. Connecting a real report
 
-1. Create the data hook in `features/reports/` (TanStack Query, same pattern as the other features), with the report filters as its parameters.
-2. In `ReportContainer`, for that report id: keep the filter state, call the hook and map it to a `ReportViewState` (`isLoading` → `loading`, error → `error`, no rows → `empty`, below the minimum sample → `insufficient`, otherwise `ready`).
+1. Add the query to `api/` (domain type in `types.ts`, the call in `reportsApi.ts` and `reportsApi.mock.ts`) and its TanStack Query hook in `api/useReportsData.ts`, with the report filters as its parameters.
+2. Create a folder for the report screen (e.g. `routine-performance/`) and, in `detail/ReportContainer`, render it for that report id. In the screen: keep the filter state, call the hook and map it to a `ReportViewState` (`isLoading` → `loading`, error → `error`, no rows → `empty`, below the minimum sample → `insufficient`, otherwise `ready`).
 3. Render the filters in the `filters` slot and one `ReportSectionPanel` per query as `children`. Keep the active sort with `onSortChange`.
 4. Pass `getExport` returning `{ title, fileName, subtitle, table }`, where `table = buildPdfTable(columns, sortRows(rows, sort.accessor, sort.direction))` and `subtitle` describes the active filters.
 5. Set `status: 'available'` in the registry. The card then links to `/reports/<id>`.
 6. Add tests for the hook and for the container states.
 
-REP-04 (`components/RoutinePerformanceReport.tsx`) picks the routine by role:
+REP-04 (`routine-performance/RoutinePerformanceReport.tsx`) picks the routine by role:
 clients see their active routine (`shared/hooks/useActiveRoutine`), trainers
 choose among the routines of their authorized programs, and administrators
 among every program's routines (listed through the REP-01 query). The chart
 only draws clients with at least one session; when none has one, it says so and
 the table still lists every client.
 
-REP-05 follows this pattern in `components/ProgramDistributionReport.tsx`: it
+REP-05 follows this pattern in `program-distribution/ProgramDistributionReport.tsx`: it
 loads all program distribution rows and lets the user pick which programs to
 compare with toggle chips (`components/ToggleChips.tsx`, all on by default).
 The chart sums exercise uses per program and muscle group; the shared sortable
@@ -76,7 +89,7 @@ returns `balance_criteria_met = NULL` because the project's balance criteria
 are unspecified; the screen labels this as pending instead of claiming a pass
 or failure.
 
-REP-06 follows the same pattern in `components/ProgramPerformanceReport.tsx`.
+REP-06 follows the same pattern in `program-performance/ProgramPerformanceReport.tsx`.
 Its three query states are independent, so an unavailable REP-06b ranking does
 not hide the correlation or adjustment results.
 
@@ -92,7 +105,7 @@ not hide the correlation or adjustment results.
 Exports are per section because the PDF helper accepts one table per file.
 
 Backend `Decimal` fields (completion rates) arrive as JSON strings; the real
-adapter (`reportsApi.ts`) converts them to numbers with `toRate`.
+adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 
 ## 5. Using the PDF export elsewhere
 

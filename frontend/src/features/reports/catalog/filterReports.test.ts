@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { filterReports } from './filterReports';
-import { reports, type ReportDefinition } from './reportsRegistry';
+import { reports, type ReportDefinition } from '../components/reportsRegistry';
 
 const codes = (list: ReportDefinition[]) => list.map((report) => report.code);
 

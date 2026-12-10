@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { useAuth } from '../../shared/auth/useAuth';
-import { EmptyState } from '../../shared/components/EmptyState';
-import { messages } from '../../shared/i18n/messages';
+import { useAuth } from '../../../shared/auth/useAuth';
+import { EmptyState } from '../../../shared/components/EmptyState';
+import { messages } from '../../../shared/i18n/messages';
 import { ReportCard } from './ReportCard';
 import { filterReports, type ReportTab } from './filterReports';
-import { reportsForRole } from './reportsRegistry';
+import { reportsForRole } from '../components/reportsRegistry';
 import styles from './ReportsIndexPage.module.css';
 
 const t = messages.reports;

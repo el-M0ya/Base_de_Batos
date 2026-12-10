@@ -11,12 +11,12 @@ import { IntensityLabel } from '../../../shared/components/IntensityLabel';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { formatPercent } from '../../../shared/i18n/formatPercent';
 import { messages } from '../../../shared/i18n/messages';
-import type { RoutinePerformanceRow } from '../reportsApi';
-import type { ReportDefinition } from '../reportsRegistry';
-import { getRoutineCompletionTone } from '../routinePerformancePresentation';
-import { useRoutinePerformance } from '../useReportsData';
-import { ReportSectionPanel } from './ReportSectionPanel';
-import { ReportView } from './ReportView';
+import type { RoutinePerformanceRow } from '../api/types';
+import type { ReportDefinition } from '../components/reportsRegistry';
+import { getRoutineCompletionTone } from './routinePerformancePresentation';
+import { useRoutinePerformance } from '../api/useReportsData';
+import { ReportSectionPanel } from '../components/ReportSectionPanel';
+import { ReportView } from '../components/ReportView';
 import { RoutineCompletionChart } from './RoutineCompletionChart';
 import styles from './RoutinePerformanceReport.module.css';
 

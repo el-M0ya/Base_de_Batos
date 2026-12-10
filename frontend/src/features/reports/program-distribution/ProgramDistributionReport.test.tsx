@@ -3,8 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { messages } from '../../../shared/i18n/messages';
-import type { ProgramDistributionRow } from '../reportsApi';
-import { findReport } from '../reportsRegistry';
+import type { ProgramDistributionRow } from '../api/types';
+import { findReport } from '../components/reportsRegistry';
 import { ProgramDistributionReport } from './ProgramDistributionReport';
 
 const mocks = vi.hoisted(() => ({
@@ -13,8 +13,10 @@ const mocks = vi.hoisted(() => ({
   captureExport: vi.fn(),
 }));
 
-vi.mock('../useReportsData', () => ({ useProgramDistributions: mocks.useProgramDistributions }));
-vi.mock('./ChartPanel', () => ({
+vi.mock('../api/useReportsData', () => ({
+  useProgramDistributions: mocks.useProgramDistributions,
+}));
+vi.mock('../components/ChartPanel', () => ({
   ChartPanel: (props: { title: string; data: unknown[] }) => {
     mocks.chart(props);
     return <div data-testid="report-chart" />;

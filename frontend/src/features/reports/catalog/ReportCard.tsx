@@ -1,7 +1,7 @@
 import { ArrowRight, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { messages } from '../../shared/i18n/messages';
-import { reportPath, type ReportDefinition } from './reportsRegistry';
+import { messages } from '../../../shared/i18n/messages';
+import { reportPath, type ReportDefinition } from '../components/reportsRegistry';
 import styles from './ReportCard.module.css';
 
 const t = messages.reports;

@@ -1,4 +1,4 @@
-import type { ReportDefinition, ReportStatus } from './reportsRegistry';
+import type { ReportDefinition, ReportStatus } from '../components/reportsRegistry';
 
 /** Status tab of the reports page: every report or only one status. */
 export type ReportTab = 'all' | ReportStatus;
