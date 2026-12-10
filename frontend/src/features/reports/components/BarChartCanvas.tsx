@@ -1,19 +1,19 @@
 /**
- * Recharts bar chart used by ChartPanel.
+ * Recharts bar chart used by `ChartPanel`.
  *
  * @remarks
- * Kept in its own file so ChartPanel can load it lazily. It uses one bar
- * series, matching the REP-05 prototype's purple gradient, value labels and
- * two-line category labels.
+ * Kept in its own file so `ChartPanel` can load it lazily: Recharts is only
+ * downloaded when a report actually shows a chart. Single series, so there is
+ * no legend (the panel title names it); purple gradient bars with their value
+ * on top and two-line category labels ("Programa · Grupo"), as in the REP-05
+ * prototype.
  */
 import { useId } from 'react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   LabelList,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -23,35 +23,32 @@ import type { ChartDatum } from './ChartPanel';
 
 /** Props of the bar chart. */
 export interface BarChartCanvasProps {
-  /** One bar per item. */
+  /** Bars to draw, in order. */
   data: ChartDatum[];
   /** Name of the measured value, shown in the tooltip. */
   valueLabel: string;
-  comparisonSeriesLabel?: string;
-  comparisonSeriesColor?: string;
-  yDomain?: [number, number];
-  yTicks?: number[];
-  referenceLine?: number;
-  valueFormatter?: (value: number) => string;
-  barLabelFormatter?: (value: number) => string;
 }
 
+/** Props Recharts passes to a custom axis tick. */
 interface CategoryTickProps {
   x?: number;
   y?: number;
   payload?: { value?: unknown };
 }
 
+// FORJA tokens (CSS variables work in SVG attributes, so dark theme colors apply).
 const GRID = 'var(--color-border)';
 const AXIS_TEXT = 'var(--color-text-muted)';
+/** The vertical axis counts in steps of this size. */
+const TICK_STEP = 5;
 
+/** Category label split in two lines at the first " · " (program, then group). */
 function CategoryTick({ x = 0, y = 0, payload }: CategoryTickProps) {
-  const parts = String(payload?.value ?? '').split(' · ');
-  const program = parts[0] ?? '';
-  const group = parts.slice(1).join(' · ');
+  const [first = '', ...rest] = String(payload?.value ?? '').split(' · ');
+  const second = rest.join(' · ');
 
   return (
-    <g transform={'translate(' + x + ', ' + y + ')'}>
+    <g transform={`translate(${x}, ${y})`}>
       <text
         dy={14}
         fill={AXIS_TEXT}
@@ -59,31 +56,26 @@ function CategoryTick({ x = 0, y = 0, payload }: CategoryTickProps) {
         fontSize={12}
         textAnchor="middle"
       >
-        <tspan x={0}>{program}</tspan>
-        {group !== '' && <tspan x={0} dy={16}>{group}</tspan>}
+        <tspan x={0}>{first}</tspan>
+        {second !== '' && (
+          <tspan x={0} dy={16}>
+            {second}
+          </tspan>
+        )}
       </text>
     </g>
   );
 }
 
-/** Draws the bars. Default export so React.lazy can load it. */
-export default function BarChartCanvas({
-  data,
-  valueLabel,
-  comparisonSeriesLabel,
-  comparisonSeriesColor = 'var(--color-info)',
-  yDomain,
-  yTicks,
-  referenceLine,
-  valueFormatter = (value) => String(value),
-  barLabelFormatter = valueFormatter,
-}: BarChartCanvasProps) {
-  const gradientId = 'report-bar-' + useId().replace(/:/g, '');
+/** Draws the bars. Default export so `React.lazy` can load it. */
+export default function BarChartCanvas({ data, valueLabel }: BarChartCanvasProps) {
+  const gradientId = `report-bar-${useId().replace(/:/g, '')}`;
   const largestValue = Math.max(0, ...data.map((item) => item.value));
-  const axisMaximum = Math.max(5, Math.ceil(largestValue / 5) * 5);
-  const axisTicks = Array.from({ length: axisMaximum / 5 + 1 }, (_, index) => index * 5);
-  const chartDomain: [number, number] = yDomain ?? [0, axisMaximum];
-  const chartTicks: number[] = yTicks ?? axisTicks;
+  const axisMaximum = Math.max(TICK_STEP, Math.ceil(largestValue / TICK_STEP) * TICK_STEP);
+  const ticks = Array.from(
+    { length: axisMaximum / TICK_STEP + 1 },
+    (_, index) => index * TICK_STEP,
+  );
 
   return (
     <ResponsiveContainer width="100%" height={360}>
@@ -105,10 +97,9 @@ export default function BarChartCanvas({
           tickMargin={8}
         />
         <YAxis
-          allowDecimals={yDomain !== undefined}
-          domain={chartDomain}
-          ticks={chartTicks}
-          tickFormatter={(value: number) => valueFormatter(value)}
+          allowDecimals={false}
+          domain={[0, axisMaximum]}
+          ticks={ticks}
           tick={{ fill: AXIS_TEXT, fontFamily: 'var(--font-body)', fontSize: 12 }}
           tickLine={false}
           axisLine={{ stroke: GRID }}
@@ -124,16 +115,11 @@ export default function BarChartCanvas({
           }}
           labelStyle={{ color: 'var(--color-text)' }}
           itemStyle={{ color: 'var(--color-text)' }}
-          formatter={(value) => valueFormatter(Number(value))}
         />
-        {referenceLine !== undefined && (
-          <ReferenceLine y={referenceLine} stroke="var(--color-text-subtle)" strokeDasharray="4 4" />
-        )}
-        {comparisonSeriesLabel !== undefined && <Legend />}
         <Bar
           dataKey="value"
           name={valueLabel}
-          fill={'url(#' + gradientId + ')'}
+          fill={`url(#${gradientId})`}
           radius={[12, 12, 0, 0]}
           maxBarSize={72}
           isAnimationActive={false}
@@ -145,29 +131,8 @@ export default function BarChartCanvas({
             fontFamily="var(--font-body)"
             fontSize={12}
             fontWeight={600}
-            formatter={(value) => barLabelFormatter(Number(value))}
           />
         </Bar>
-        {comparisonSeriesLabel !== undefined && (
-          <Bar
-            dataKey="comparisonValue"
-            name={comparisonSeriesLabel}
-            fill={comparisonSeriesColor}
-            radius={[12, 12, 0, 0]}
-            maxBarSize={72}
-            isAnimationActive={false}
-          >
-            <LabelList
-              dataKey="comparisonValue"
-              position="top"
-              fill="var(--color-text-muted)"
-              fontFamily="var(--font-body)"
-              fontSize={12}
-              fontWeight={600}
-              formatter={(value) => value == null ? '' : barLabelFormatter(Number(value))}
-            />
-          </Bar>
-        )}
       </BarChart>
     </ResponsiveContainer>
   );
