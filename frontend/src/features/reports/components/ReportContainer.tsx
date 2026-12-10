@@ -5,6 +5,9 @@ import { Alert } from '../../../shared/components/Alert';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
 import { findReport } from '../reportsRegistry';
+import { Rep01View } from './Rep01View';
+import { Rep02View } from './Rep02View';
+import { Rep03View } from './Rep03View';
 import { ReportView } from './ReportView';
 import styles from './ReportView.module.css';
 
@@ -42,7 +45,20 @@ export function ReportContainer() {
     );
   }
 
-  return <ReportView report={report} state="coming-soon" />;
+  if (report.status === 'coming-soon') {
+    return <ReportView report={report} state="coming-soon" />;
+  }
+
+  switch (report.id) {
+    case 'rep-01':
+      return <Rep01View />;
+    case 'rep-02':
+      return <Rep02View />;
+    case 'rep-03':
+      return <Rep03View />;
+    default:
+      return <ReportView report={report} state="coming-soon" />;
+  }
 }
 
 /** Link back to the reports catalog. */

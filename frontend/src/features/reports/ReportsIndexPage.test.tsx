@@ -21,12 +21,18 @@ const cardTitles = () =>
   screen.queryAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
 
 describe('ReportsIndexPage', () => {
-  it('shows the six reports to a trainer, all as coming soon', () => {
+  it('shows the six reports to a trainer with three available and three coming soon', () => {
     renderPage('trainer');
 
     expect(screen.getAllByRole('article')).toHaveLength(6);
-    expect(screen.getAllByText('Próximamente')).toHaveLength(6);
-    expect(screen.queryByRole('link', { name: /ver informe/i })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Próximamente')).toHaveLength(3);
+    const links = screen.getAllByRole('link', { name: /ver informe/i });
+    expect(links).toHaveLength(3);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/reports/rep-01',
+      '/reports/rep-02',
+      '/reports/rep-03',
+    ]);
     expect(screen.getByText('6 informes para tu perfil')).toBeInTheDocument();
   });
 
@@ -59,11 +65,16 @@ describe('ReportsIndexPage', () => {
     const user = userEvent.setup();
     renderPage('trainer');
 
-    const available = screen.getByRole('button', { name: 'Disponibles (0)' });
+    const available = screen.getByRole('button', { name: 'Disponibles (3)' });
     await user.click(available);
 
     expect(available).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.queryAllByRole('article')).toHaveLength(0);
+    expect(screen.queryAllByRole('article')).toHaveLength(3);
+
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Buscar informes' }),
+      'sin coincidencias',
+    );
     expect(screen.getByText('No hay informes que coincidan')).toBeInTheDocument();
   });
 });

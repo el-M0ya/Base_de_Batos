@@ -6,6 +6,9 @@ import { ReportContainer } from './ReportContainer';
 
 const mocks = vi.hoisted(() => ({ useAuth: vi.fn() }));
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
+vi.mock('./Rep01View', () => ({ Rep01View: () => <h1>Rutinas generadas por programa</h1> }));
+vi.mock('./Rep02View', () => ({ Rep02View: () => <h1>Ejercicios más utilizados</h1> }));
+vi.mock('./Rep03View', () => ({ Rep03View: () => <h1>Rutinas validadas por revisor</h1> }));
 
 function renderAt(path: string, role: UserRole) {
   mocks.useAuth.mockReturnValue({ user: { role } });
@@ -19,13 +22,15 @@ function renderAt(path: string, role: UserRole) {
 }
 
 describe('ReportContainer', () => {
-  it('shows the report header and "coming soon" for an allowed role', () => {
-    renderAt('/reports/rep-03', 'trainer');
+  it.each([
+    ['rep-01', 'Rutinas generadas por programa'],
+    ['rep-02', 'Ejercicios más utilizados'],
+    ['rep-03', 'Rutinas validadas por revisor'],
+  ])('opens the available %s view for an allowed role', (id, title) => {
+    renderAt(`/reports/${id}`, 'trainer');
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Rutinas validadas por revisor',
-    );
-    expect(screen.getByText('Próximamente')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title);
+    expect(screen.queryByText('Próximamente')).not.toBeInTheDocument();
   });
 
   it('blocks a role the report does not allow', () => {

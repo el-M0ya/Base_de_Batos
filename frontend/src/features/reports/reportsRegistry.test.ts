@@ -21,8 +21,15 @@ describe('reportsRegistry', () => {
     ]);
   });
 
-  it('marks every report as coming soon until the backend queries exist', () => {
-    expect(reports.every((report) => report.status === 'coming-soon')).toBe(true);
+  it('marks only REP-01, REP-02 and REP-03 as available', () => {
+    expect(reports.map((report) => [report.code, report.status])).toEqual([
+      ['REP-01', 'available'],
+      ['REP-02', 'available'],
+      ['REP-03', 'available'],
+      ['REP-04', 'coming-soon'],
+      ['REP-05', 'coming-soon'],
+      ['REP-06', 'coming-soon'],
+    ]);
   });
 
   it('filters reports by role', () => {
