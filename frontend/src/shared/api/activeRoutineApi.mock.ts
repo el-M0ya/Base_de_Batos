@@ -1,4 +1,4 @@
-import type { ActiveRoutine, ActiveRoutineApi } from './types';
+import type { ActiveRoutine, ActiveRoutineApi } from '../types/activeRoutine';
 
 /** Demo client of the in-memory auth API (`client@forjafit.demo`). */
 const DEMO_CLIENT_ID = 'user-client@forjafit.demo';

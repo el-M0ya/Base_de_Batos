@@ -1,6 +1,6 @@
 import { activeRoutineApi } from './activeRoutineApi';
 import { activeRoutineApiMock } from './activeRoutineApi.mock';
-import type { ActiveRoutineApi } from './types';
+import type { ActiveRoutineApi } from '../types/activeRoutine';
 
 /**
  * Selects the real or in-memory active routine API for the current environment.
