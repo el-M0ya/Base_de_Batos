@@ -15,19 +15,12 @@ const mocks = vi.hoisted(() => ({
   useIntensityPerformanceCorrelations: vi.fn(),
   useExerciseAbandonmentReport: vi.fn(),
   useAdjustmentCohortComparisons: vi.fn(),
-  chart: vi.fn(),
 }));
 
 vi.mock('../useReportsData', () => ({
   useIntensityPerformanceCorrelations: mocks.useIntensityPerformanceCorrelations,
   useExerciseAbandonmentReport: mocks.useExerciseAbandonmentReport,
   useAdjustmentCohortComparisons: mocks.useAdjustmentCohortComparisons,
-}));
-vi.mock('./ChartPanel', () => ({
-  ChartPanel: (props: { title: string; data: unknown[] }) => {
-    mocks.chart(props);
-    return <figure data-testid="report-chart">{props.title}</figure>;
-  },
 }));
 
 const correlations: IntensityPerformanceCorrelation[] = [
@@ -67,6 +60,17 @@ const comparisons: AdjustmentCohortComparison[] = [
   },
 ];
 
+const t = messages.reports.programPerformance;
+
+/**
+ * Finds a section chart by the start of its caption (the legend follows it).
+ *
+ * @param title - Chart title from `messages.ts`.
+ */
+function chart(title: string): HTMLElement {
+  return screen.getByRole('figure', { name: (name) => name.startsWith(title) });
+}
+
 const idleQuery = { isPending: false, isError: false, isFetching: false, refetch: vi.fn() };
 const pendingAbandonment: ExerciseAbandonmentReport = {
   available: false,
@@ -93,46 +97,106 @@ beforeEach(() => {
 });
 
 describe('ProgramPerformanceReport', () => {
-  it('plots only calculated correlations but preserves incomplete programs in the table', () => {
+  it('charts every program and keeps incomplete ones in the table', () => {
     renderReport();
 
-    expect(mocks.chart).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: [{ label: 'Fuerza', value: 0.75 }],
-        yDomain: [-1, 1],
-        yTicks: [-1, -0.5, 0, 0.5, 1],
-        referenceLine: 0,
-      }),
-    );
-    const table = screen.getByRole('table', {
-      name: messages.reports.programPerformance.correlation.tableLabel,
-    });
+    const figure = chart(t.correlation.chartTitle);
+    expect(within(figure).getByText('Fuerza')).toBeInTheDocument();
+    expect(within(figure).getByText('+0,75')).toBeInTheDocument();
+    expect(within(figure).getByText('Movilidad')).toBeInTheDocument();
+    expect(within(figure).getByText(messages.common.emptyValue)).toBeInTheDocument();
+    const table = screen.getByRole('table', { name: t.correlation.tableLabel });
     expect(within(table).getAllByRole('row')).toHaveLength(3);
-    expect(
-      within(table).getByText(
-        messages.reports.programPerformance.correlation.statuses.INSUFFICIENT_DATA,
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText(messages.reports.programPerformance.correlation.chartEmptyTitle),
-    ).not.toBeInTheDocument();
+    expect(within(table).getByText(t.correlation.statuses.INSUFFICIENT_DATA)).toBeInTheDocument();
+    expect(screen.queryByText(t.correlation.chartEmptyTitle)).not.toBeInTheDocument();
   });
 
-  it('keeps adjustment rows if either completion rate is missing and plots comparable pairs only', () => {
+  it('features the coefficient farthest from zero, not the first one returned', () => {
+    mocks.useIntensityPerformanceCorrelations.mockReturnValue({
+      ...idleQuery,
+      data: [
+        ...correlations,
+        {
+          programId: 3,
+          programName: 'Cardio',
+          correlation: -0.9,
+          observationCount: 1,
+          calculationStatus: 'CALCULATED',
+        },
+      ],
+    });
     renderReport();
 
-    expect(mocks.chart).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: [{ label: 'Fuerza · Centro', value: 0.8, comparisonValue: 0.65 }],
-        yDomain: [0, 1],
-        yTicks: [0, 0.25, 0.5, 0.75, 1],
-      }),
-    );
-    const table = screen.getByRole('table', {
-      name: messages.reports.programPerformance.adjustments.tableLabel,
-    });
+    const insight = screen.getByRole('complementary', { name: t.correlation.insightLabel });
+    expect(within(insight).getByText('Cardio')).toBeInTheDocument();
+    expect(within(insight).getByText(t.correlation.insightValue('-0,90'))).toBeInTheDocument();
+    expect(within(insight).getByText(t.correlation.observationCount(1))).toBeInTheDocument();
+    expect(within(insight).getByText(t.correlation.relationships.negative)).toBeInTheDocument();
+  });
+
+  it('keeps adjustment rows if either completion rate is missing', () => {
+    renderReport();
+
+    const figure = chart(t.adjustments.chartTitle);
+    expect(within(figure).getByText('Fuerza · Centro')).toBeInTheDocument();
+    expect(within(figure).getByText('Movilidad · Centro')).toBeInTheDocument();
+    expect(within(figure).getAllByText(messages.common.emptyValue)).toHaveLength(1);
+    expect(within(figure).getByText(t.adjustments.cohortSizeValue(5))).toBeInTheDocument();
+    expect(within(figure).getByText(t.adjustments.cohortSizeValue(2))).toBeInTheDocument();
+    const table = screen.getByRole('table', { name: t.adjustments.tableLabel });
     expect(within(table).getAllByRole('row')).toHaveLength(3);
     expect(within(table).getByText(messages.common.emptyValue)).toBeInTheDocument();
+  });
+
+  it('filters the cohort comparison by site and program', async () => {
+    const user = userEvent.setup();
+    mocks.useAdjustmentCohortComparisons.mockReturnValue({
+      ...idleQuery,
+      data: [
+        ...comparisons,
+        {
+          siteId: 2,
+          siteName: 'Playa',
+          programId: 1,
+          programName: 'Fuerza',
+          adjustmentClientCount: 1,
+          adjustmentCohortCompletionRate: 0.5,
+          siteAverageCompletionRate: 0.6,
+        },
+      ],
+    });
+    renderReport();
+    const table = () => screen.getByRole('table', { name: t.adjustments.tableLabel });
+    expect(within(table()).getAllByRole('row')).toHaveLength(4);
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: t.adjustments.siteFilterLabel }),
+      'Playa',
+    );
+    expect(within(table()).getAllByRole('row')).toHaveLength(2);
+    expect(within(chart(t.adjustments.chartTitle)).getByText('Fuerza · Playa')).toBeInTheDocument();
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: t.adjustments.programFilterLabel }),
+      'Movilidad',
+    );
+    expect(screen.getByText(t.adjustments.filteredEmptyTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: t.adjustments.tableLabel })).not.toBeInTheDocument();
+  });
+
+  it('explains the missing cohort chart when no pair has a known rate', () => {
+    mocks.useAdjustmentCohortComparisons.mockReturnValue({
+      ...idleQuery,
+      data: comparisons.map((row) => ({
+        ...row,
+        adjustmentCohortCompletionRate: null,
+        siteAverageCompletionRate: null,
+      })),
+    });
+    renderReport();
+
+    expect(screen.getByText(t.adjustments.chartEmptyTitle)).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: t.adjustments.tableLabel })).toBeInTheDocument();
   });
 
   it('shows localized abandonment availability states without interpreting backend reason text', () => {

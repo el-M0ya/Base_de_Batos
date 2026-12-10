@@ -62,6 +62,8 @@ const rows: ProgramDistributionRow[] = [
   },
 ];
 
+const t = messages.reports.programDistribution;
+
 const idleQuery = {
   data: rows,
   isPending: false,
@@ -128,6 +130,55 @@ describe('ProgramDistributionReport', () => {
       | undefined;
     expect(exported?.table.body[0]?.[0]).toBe('Fuerza general');
     expect(exported?.table.body.at(-1)?.[0]).toBe('Acondicionamiento');
+  });
+
+  it('compares only the programs left on, in the chart, the table and the PDF', async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    const filter = screen.getByRole('group', { name: t.filterLegend });
+    expect(within(filter).getByRole('checkbox', { name: 'Fuerza general' })).toBeChecked();
+    await user.click(within(filter).getByRole('checkbox', { name: 'Fuerza general' }));
+
+    expect(mocks.chart).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: [{ label: 'Acondicionamiento · Sin grupo muscular', value: 2 }],
+      }),
+    );
+    const table = screen.getByRole('table', { name: t.tableLabel });
+    expect(within(table).getAllByRole('row')).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: messages.pdfExport.button }));
+    const exported = mocks.captureExport.mock.calls[0]?.[0] as
+      { subtitle: string; table: { body: string[][] } } | undefined;
+    expect(exported?.table.body).toHaveLength(1);
+    expect(exported?.subtitle).toContain(t.pdfProgramsSubtitle('Acondicionamiento'));
+  });
+
+  it('asks for a program and hides the export when every chip is off', async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    const filter = screen.getByRole('group', { name: t.filterLegend });
+    for (const checkbox of within(filter).getAllByRole('checkbox')) await user.click(checkbox);
+
+    expect(screen.getByText(t.noProgramsSelectedTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: messages.pdfExport.button }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the table but explains the missing chart when no program has exercises', () => {
+    mocks.useProgramDistributions.mockReturnValue({
+      ...idleQuery,
+      data: rows.map((row) => ({ ...row, exerciseCount: 0 })),
+    });
+    renderReport();
+
+    expect(screen.getByText(t.chartEmptyTitle)).toBeInTheDocument();
+    expect(mocks.chart).not.toHaveBeenCalled();
+    expect(screen.getByRole('table', { name: t.tableLabel })).toBeInTheDocument();
   });
 
   it('shows loading, empty and retryable error states from the query', async () => {

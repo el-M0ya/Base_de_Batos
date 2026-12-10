@@ -1,4 +1,6 @@
 import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { getRoutineApi } from '../../shared/api/routinesApiSelector';
+import type { AuthorizedRoutineProgram } from '../../shared/types/routine';
 import { getReportsApi } from './reportsApiSelector';
 import type {
   AdjustmentCohortComparison,
@@ -17,7 +19,8 @@ export const reportDataKeys = {
   routinePerformance: (routineId: string | undefined) =>
     ['reports', 'data', 'rep-04', routineId] as const,
   /** Routine choices for one REP-04 training program. */
-  routineOptions: (programId: number) => ['reports', 'data', 'rep-04', 'options', programId] as const,
+  routineOptions: (programId: number) =>
+    ['reports', 'data', 'rep-04', 'options', programId] as const,
   /** All REP-05 program distribution rows. */
   programDistributions: ['reports', 'data', 'rep-05'] as const,
   /** All REP-06a correlation rows. */
@@ -27,6 +30,19 @@ export const reportDataKeys = {
   /** All REP-06c cohort comparison rows. */
   adjustmentCohortComparisons: ['reports', 'data', 'rep-06c'] as const,
 };
+
+/**
+ * Loads the programs the authenticated trainer may work with (REP-04 picker).
+ *
+ * @remarks
+ * Same cache key as `features/routines`, so both screens share one request.
+ */
+export function useAuthorizedPrograms(): UseQueryResult<AuthorizedRoutineProgram[], Error> {
+  return useQuery({
+    queryKey: ['routines', 'authorized-programs'],
+    queryFn: () => getRoutineApi().listAuthorizedPrograms(),
+  });
+}
 
 /** Loads routine choices for all supplied programs, preserving one cache per program. */
 export function useRoutineOptionsForPrograms(

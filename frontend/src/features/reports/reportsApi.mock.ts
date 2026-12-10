@@ -133,8 +133,7 @@ const intensityPerformanceCorrelations: IntensityPerformanceCorrelation[] = [
 const exerciseAbandonmentReport: ExerciseAbandonmentReport = {
   available: false,
   status: 'DEFINITION_PENDING',
-  reason:
-    'Exercise-level abandonment is not defined by the current session completion data.',
+  reason: 'Exercise-level abandonment is not defined by the current session completion data.',
   rows: [],
 };
 

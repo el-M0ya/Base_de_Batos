@@ -130,13 +130,36 @@ export const messages = {
       balancePending: 'Criterios pendientes',
       pdfSubtitle: 'Distribución de ejercicios por programa, grupo muscular e intensidad',
       pdfFileName: 'distribucion-programas',
+      pdfProgramsSubtitle: (programNames: string) => `Programas: ${programNames}`,
+      filterLegend: 'Programas a comparar',
+      noProgramsSelectedTitle: 'Selecciona al menos un programa',
+      noProgramsSelectedDescription: 'Activa los programas que quieras comparar.',
+      chartEmptyTitle: 'No hay ejercicios para graficar',
+      chartEmptyDescription:
+        'Las rutinas de los programas seleccionados todavía no tienen ejercicios. La tabla muestra el detalle.',
       exerciseCountValue: (count: number) =>
         `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
       routineCountValue: (count: number) =>
         `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
     },
     programPerformance: {
+      sectionContexts: {
+        correlation: 'Coeficiente de Pearson (r)',
+        abandonment: 'Estado del análisis',
+        adjustments: 'Comparativa por sede',
+      },
       correlation: {
+        insightLabel: 'Correlación más fuerte',
+        insightValue: (value: string) => `r = ${value}`,
+        observationCount: (count: number) =>
+          `${count} ${plural(count, { one: 'observación', other: 'observaciones' })}`,
+        relationships: {
+          positive: 'A mayor intensidad, mayor finalización de sesiones',
+          negative: 'A mayor intensidad, menor finalización de sesiones',
+          none: 'Sin relación lineal entre intensidad y finalización',
+        },
+        rangeLabel: 'Rango posible',
+        rangeValue: (min: string, max: string) => `${min} a ${max}`,
         chartTitle: 'Correlación entre intensidad y finalización de sesiones',
         chartValueLabel: 'Coeficiente de correlación',
         tableLabel: 'Correlación entre intensidad y rendimiento por programa',
@@ -174,9 +197,16 @@ export const messages = {
         tableLabel: 'Comparación de clientes con ajustes y promedio de la sede',
         emptyTitle: 'No hay comparaciones para mostrar',
         emptyDescription: 'El servidor no devolvió comparaciones entre clientes y sedes.',
+        siteFilterLabel: 'Sede',
+        programFilterLabel: 'Programa',
+        allSites: 'Todas las sedes',
+        allPrograms: 'Todos los programas',
+        filteredEmptyTitle: 'No hay comparaciones con estos filtros',
+        filteredEmptyDescription: 'Prueba con otra sede u otro programa.',
+        pdfFilterSubtitle: (siteName: string, programName: string) =>
+          `Sede: ${siteName} · Programa: ${programName}`,
         chartEmptyTitle: 'No hay tasas comparables para la gráfica',
-        chartEmptyDescription:
-          'La tabla conserva las comparaciones aunque falte una de las tasas.',
+        chartEmptyDescription: 'La tabla conserva las comparaciones aunque falte una de las tasas.',
         columns: {
           program: 'Programa',
           site: 'Sede',
@@ -184,13 +214,16 @@ export const messages = {
           cohortRate: 'Cumplimiento del grupo',
           siteRate: 'Promedio de la sede',
         },
+        cohortSizeValue: (count: number) =>
+          `${count} ${plural(count, { one: 'cliente con ajustes', other: 'clientes con ajustes' })}`,
         pdfFileName: 'comparacion-clientes-con-ajustes',
         pdfSubtitle: 'Cumplimiento de clientes con ajustes frente al promedio de su sede',
       },
     },
     routinePerformance: {
       routineSelectorLabel: 'Rutina seleccionada',
-      routineSelectorHint: 'Elige una rutina para consultar sus ejercicios y el progreso de sus clientes.',
+      routineSelectorHint:
+        'Elige una rutina para consultar sus ejercicios y el progreso de sus clientes.',
       selectRoutineOption: '— Selecciona una rutina —',
       routineOptionLabel: (routineId: number, programName: string, creationDate: string) =>
         `Rutina #${routineId} · ${programName} · ${creationDate}`,

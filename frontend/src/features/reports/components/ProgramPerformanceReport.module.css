@@ -472,3 +472,14 @@
     height: 2.75rem;
   }
 }
+
+/* REP-06c site and program selects, side by side and wrapping on phones. */
+.sectionFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.sectionFilters > * {
+  flex: 1 1 14rem;
+}

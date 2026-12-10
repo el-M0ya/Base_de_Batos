@@ -6,19 +6,19 @@ How the reporting foundation is organized (E3-09, #71), how to connect a real re
 
 ## 1. Pieces
 
-| Piece            | File                                                     | Job                                                                                              |
-| ---------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Registry         | `features/reports/reportsRegistry.ts`                    | Single source of every report: id, code, title, requirements, roles, status, icon, sections.     |
-| Catalog page     | `features/reports/ReportsIndexPage.tsx` (+ `ReportCard`) | `/reports`: cards for the reports the user's role may see, search and status tabs.               |
-| Catalog search   | `features/reports/filterReports.ts`                      | Pure filter by text (accent- and case-insensitive; code, RF and section titles too) and status.  |
+| Piece            | File                                                     | Job                                                                                                            |
+| ---------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Registry         | `features/reports/reportsRegistry.ts`                    | Single source of every report: id, code, title, requirements, roles, status, icon, sections.                   |
+| Catalog page     | `features/reports/ReportsIndexPage.tsx` (+ `ReportCard`) | `/reports`: cards for the reports the user's role may see, search and status tabs.                             |
+| Catalog search   | `features/reports/filterReports.ts`                      | Pure filter by text (accent- and case-insensitive; code, RF and section titles too) and status.                |
 | Detail container | `features/reports/components/ReportContainer.tsx`        | `/reports/:id`: finds the report, checks the role, dispatches connected report views and renders `ReportView`. |
-| Detail view      | `features/reports/components/ReportView.tsx`             | Presentational skeleton: header, filters slot, export button and the body for each state.        |
-| Result block     | `features/reports/components/ReportSectionPanel.tsx`     | One "chart + sortable table" block (RF-43). REP-06 renders three.                                |
-| Chart wrapper    | `features/reports/components/ChartPanel.tsx`             | Thin wrapper over Recharts; supports a single or comparison series, fixed domains and reference lines. |
-| PDF table        | `shared/export/buildPdfTable.ts`                         | Pure: columns + visible rows → plain-text `{ head, body }`, formatted like the screen.           |
-| PDF document     | `shared/export/exportToPdf.ts`                           | Draws title, optional subtitle, generation date and table with jsPDF, then downloads it.         |
-| Export button    | `shared/components/ExportPdfButton.tsx`                  | Reusable button: busy state, no double clicks, error alert.                                      |
-| Shared sorting   | `shared/components/DataTable/sortRows.ts`                | The sort used by `DataTable`; callers reuse it so the PDF keeps the on-screen order.             |
+| Detail view      | `features/reports/components/ReportView.tsx`             | Presentational skeleton: header, filters slot, export button and the body for each state.                      |
+| Result block     | `features/reports/components/ReportSectionPanel.tsx`     | One "chart + sortable table" block (RF-43). REP-06 renders three.                                              |
+| Chart wrapper    | `features/reports/components/ChartPanel.tsx`             | Thin wrapper over Recharts (single series, lazy-loaded); used by REP-05.                                       |
+| PDF table        | `shared/export/buildPdfTable.ts`                         | Pure: columns + visible rows → plain-text `{ head, body }`, formatted like the screen.                         |
+| PDF document     | `shared/export/exportToPdf.ts`                           | Draws title, optional subtitle, generation date and table with jsPDF, then downloads it.                       |
+| Export button    | `shared/components/ExportPdfButton.tsx`                  | Reusable button: busy state, no double clicks, error alert.                                                    |
+| Shared sorting   | `shared/components/DataTable/sortRows.ts`                | The sort used by `DataTable`; callers reuse it so the PDF keeps the on-screen order.                           |
 
 ## 2. Report ↔ requirement map
 
@@ -57,18 +57,42 @@ REP-06 has three independently loaded sections (intensity/performance correlatio
 5. Set `status: 'available'` in the registry. The card then links to `/reports/<id>`.
 6. Add tests for the hook and for the container states.
 
+REP-04 (`components/RoutinePerformanceReport.tsx`) picks the routine by role:
+clients see their active routine (`shared/hooks/useActiveRoutine`), trainers
+choose among the routines of their authorized programs, and administrators
+among every program's routines (listed through the REP-01 query). The chart
+only draws clients with at least one session; when none has one, it says so and
+the table still lists every client.
+
 REP-05 follows this pattern in `components/ProgramDistributionReport.tsx`: it
-loads all program distribution rows, groups exercise counts by program and
-muscle group for the chart, uses the shared sortable table for the detailed
-intensity rows, and exports that same table order to PDF. The backend currently
+loads all program distribution rows and lets the user pick which programs to
+compare with toggle chips (`components/ToggleChips.tsx`, all on by default).
+The chart sums exercise uses per program and muscle group; the shared sortable
+table shows the detailed intensity rows; the PDF exports the selected programs
+in the on-screen order and names them in its subtitle. With every chip off the
+screen asks for a program; when the selected programs have no exercises the
+chart is replaced by an explanation and the table stays. The backend currently
 returns `balance_criteria_met = NULL` because the project's balance criteria
 are unspecified; the screen labels this as pending instead of claiming a pass
 or failure.
 
 REP-06 follows the same pattern in `components/ProgramPerformanceReport.tsx`.
 Its three query states are independent, so an unavailable REP-06b ranking does
-not hide the correlation or adjustment results. Exports are per section because
-the PDF helper accepts one table per file.
+not hide the correlation or adjustment results.
+
+- **REP-06a:** the "Correlación más fuerte" card features the calculated
+  coefficient farthest from zero; programs without a coefficient stay in the
+  table with their calculation status (`INSUFFICIENT_DATA`, `NO_VARIANCE`).
+- **REP-06b:** shows a localized state chosen by the backend `status`; the
+  backend `reason` text is never displayed.
+- **REP-06c:** filtered by site and program (selects with "Todas/Todos"); pairs
+  with no known rate are left out of the chart but kept in the table, and the
+  PDF subtitle names the active filters.
+
+Exports are per section because the PDF helper accepts one table per file.
+
+Backend `Decimal` fields (completion rates) arrive as JSON strings; the real
+adapter (`reportsApi.ts`) converts them to numbers with `toRate`.
 
 ## 5. Using the PDF export elsewhere
 
@@ -95,5 +119,5 @@ the PDF helper accepts one table per file.
 
 - **The PDF does not include the chart.** The issue makes it optional; only the table, title, subtitle and generation date are exported. The same data is always in the table.
 - **One table per export.** `exportToPdf` draws one table. REP-06 exports each data section separately.
-- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). Recharts is lazy-loaded through `ChartPanel` and is used by REP-05 and REP-06.
+- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). Recharts is lazy-loaded through `ChartPanel` and is used by REP-05; REP-06 draws its two charts (correlation scale and cohort-vs-site bars) with plain HTML and CSS, so it does not load Recharts.
 - **Standard PDF font.** jsPDF's built-in Helvetica covers Spanish characters (accents, ñ, —, …), which was checked with a generated file; characters outside Latin-1 would need an embedded font.

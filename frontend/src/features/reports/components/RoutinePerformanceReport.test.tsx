@@ -11,18 +11,18 @@ import { RoutinePerformanceResults } from './RoutinePerformanceResults';
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   useActiveRoutine: vi.fn(),
-  useAuthorizedRoutinePrograms: vi.fn(),
+  useAuthorizedPrograms: vi.fn(),
   useProgramDistributions: vi.fn(),
   useRoutineOptionsForPrograms: vi.fn(),
   useRoutinePerformance: vi.fn(),
 }));
 
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
-vi.mock('../../active-routine/api/useActiveRoutine', () => ({ useActiveRoutine: mocks.useActiveRoutine }));
-vi.mock('../../routines/useRoutines', () => ({
-  useAuthorizedRoutinePrograms: mocks.useAuthorizedRoutinePrograms,
+vi.mock('../../../shared/hooks/useActiveRoutine', () => ({
+  useActiveRoutine: mocks.useActiveRoutine,
 }));
 vi.mock('../useReportsData', () => ({
+  useAuthorizedPrograms: mocks.useAuthorizedPrograms,
   useProgramDistributions: mocks.useProgramDistributions,
   useRoutineOptionsForPrograms: mocks.useRoutineOptionsForPrograms,
   useRoutinePerformance: mocks.useRoutinePerformance,
@@ -116,7 +116,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.useAuth.mockReturnValue({ user: { id: 'trainer-demo', role: 'trainer' } });
   mocks.useActiveRoutine.mockReturnValue(idleQuery);
-  mocks.useAuthorizedRoutinePrograms.mockReturnValue({
+  mocks.useAuthorizedPrograms.mockReturnValue({
     ...idleQuery,
     data: [{ id: 1, name: 'Fuerza general' }],
   });
@@ -135,13 +135,16 @@ describe('RoutinePerformanceReport', () => {
     const user = userEvent.setup();
     renderInRouter(<RoutinePerformanceReport report={report} />);
 
-    const select = screen.getByRole('combobox', { name: messages.reports.routinePerformance.routineSelectorLabel });
+    const select = screen.getByRole('combobox', {
+      name: messages.reports.routinePerformance.routineSelectorLabel,
+    });
     expect(within(select).getByRole('option', { name: /Rutina #1001/ })).toBeInTheDocument();
     expect(within(select).queryByRole('option', { name: /Rutina #1004/ })).not.toBeInTheDocument();
 
     await user.selectOptions(select, '1001');
-    expect(await screen.findByRole('table', { name: messages.reports.routinePerformance.tableLabel }))
-      .toHaveTextContent('Elena Valdés');
+    expect(
+      await screen.findByRole('table', { name: messages.reports.routinePerformance.tableLabel }),
+    ).toHaveTextContent('Elena Valdés');
     expect(screen.getByRole('progressbar', { name: /Elena Valdés/ })).toBeInTheDocument();
   });
 
@@ -149,7 +152,9 @@ describe('RoutinePerformanceReport', () => {
     mocks.useAuth.mockReturnValue({ user: { id: 'admin-demo', role: 'administrator' } });
     renderInRouter(<RoutinePerformanceReport report={report} />);
 
-    const select = screen.getByRole('combobox', { name: messages.reports.routinePerformance.routineSelectorLabel });
+    const select = screen.getByRole('combobox', {
+      name: messages.reports.routinePerformance.routineSelectorLabel,
+    });
     expect(within(select).getByRole('option', { name: /Rutina #1001/ })).toBeInTheDocument();
     expect(within(select).getByRole('option', { name: /Rutina #1004/ })).toBeInTheDocument();
     expect(mocks.useProgramDistributions).toHaveBeenCalled();
@@ -173,16 +178,21 @@ describe('RoutinePerformanceReport', () => {
 
     renderInRouter(<RoutinePerformanceReport report={report} />);
 
-    expect(screen.getByText(messages.reports.routinePerformance.clientContextTitle)).toBeInTheDocument();
-    expect(await screen.findByRole('table', { name: messages.reports.routinePerformance.tableLabel }))
-      .toHaveTextContent('Cliente demo');
+    expect(
+      screen.getByText(messages.reports.routinePerformance.clientContextTitle),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('table', { name: messages.reports.routinePerformance.tableLabel }),
+    ).toHaveTextContent('Cliente demo');
   });
 
   it('shows the empty state when no client has performance rows', () => {
     mocks.useRoutinePerformance.mockReturnValue({ ...idleQuery, data: [] });
     renderResults();
 
-    expect(screen.getByText(messages.reports.routinePerformance.noPerformanceTitle)).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.reports.routinePerformance.noPerformanceTitle),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
@@ -193,16 +203,21 @@ describe('RoutinePerformanceReport', () => {
     });
     renderResults();
 
-    expect(screen.getByText(messages.reports.routinePerformance.chartEmptyTitle)).toBeInTheDocument();
-    expect(screen.getByRole('table', { name: messages.reports.routinePerformance.tableLabel }))
-      .toHaveTextContent('Elena Valdés');
+    expect(
+      screen.getByText(messages.reports.routinePerformance.chartEmptyTitle),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('table', { name: messages.reports.routinePerformance.tableLabel }),
+    ).toHaveTextContent('Elena Valdés');
   });
 
   it('shows query loading and error states with a retry action', async () => {
     const user = userEvent.setup();
     mocks.useRoutinePerformance.mockReturnValue({ ...idleQuery, isPending: true });
     const { rerender } = renderResults();
-    expect(screen.getByText(messages.reports.routinePerformance.loadingPerformance)).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.reports.routinePerformance.loadingPerformance),
+    ).toBeInTheDocument();
 
     const retry = vi.fn();
     mocks.useRoutinePerformance.mockReturnValue({ ...idleQuery, isError: true, refetch: retry });
@@ -230,12 +245,18 @@ describe('RoutinePerformanceReport', () => {
     });
     renderResults();
 
-    const chartBarAboveThreshold = screen.getByRole('progressbar', { name: /Elena Valdés/ }).firstElementChild;
-    const chartBarAtThreshold = screen.getByRole('progressbar', { name: /Carlos Mendieta/ }).firstElementChild;
+    const chartBarAboveThreshold = screen.getByRole('progressbar', {
+      name: /Elena Valdés/,
+    }).firstElementChild;
+    const chartBarAtThreshold = screen.getByRole('progressbar', {
+      name: /Carlos Mendieta/,
+    }).firstElementChild;
     expect(chartBarAboveThreshold).toHaveClass('successBar');
     expect(chartBarAtThreshold).toHaveClass('infoBar');
 
-    const table = screen.getByRole('table', { name: messages.reports.routinePerformance.tableLabel });
+    const table = screen.getByRole('table', {
+      name: messages.reports.routinePerformance.tableLabel,
+    });
     const rowAboveThreshold = within(table).getByText('Elena Valdés').closest('tr');
     const rowAtThreshold = within(table).getByText('Carlos Mendieta').closest('tr');
     expect(rowAboveThreshold?.querySelector('td:last-child span')).toHaveClass('success');

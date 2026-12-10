@@ -9,6 +9,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { IntensityLabel } from '../../../shared/components/IntensityLabel';
 import { LoadingState } from '../../../shared/components/LoadingState';
+import { formatPercent } from '../../../shared/i18n/formatPercent';
 import { messages } from '../../../shared/i18n/messages';
 import type { RoutinePerformanceRow } from '../reportsApi';
 import type { ReportDefinition } from '../reportsRegistry';
@@ -35,12 +36,6 @@ interface RoutinePerformanceResultsProps {
   exerciseCount?: number;
   exerciseNames?: string[];
   filters?: ReactNode;
-}
-
-function formatPercent(value: number | null): string {
-  return value === null
-    ? messages.common.emptyValue
-    : new Intl.NumberFormat('es', { style: 'percent', maximumFractionDigits: 0 }).format(value);
 }
 
 const columns: ColumnDef<RoutinePerformanceRow>[] = [
@@ -80,10 +75,7 @@ export function RoutinePerformanceResults({
   const query = useRoutinePerformance(routineIdText);
   const rows = query.data ?? EMPTY_ROWS;
   const [sort, setSort] = useState<RoutineSort>({ accessor: 'clientName', direction: 'asc' });
-  const chartRows = useMemo(
-    () => rows.filter((row) => row.completionRate !== null),
-    [rows],
-  );
+  const chartRows = useMemo(() => rows.filter((row) => row.completionRate !== null), [rows]);
   const resolvedExerciseNames =
     exerciseNames.length > 0 ? exerciseNames : (rows[0]?.exerciseNames ?? []);
   const visibleExerciseCount = exerciseCount ?? resolvedExerciseNames.length;

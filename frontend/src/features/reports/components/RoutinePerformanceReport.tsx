@@ -4,11 +4,15 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { useAuth } from '../../../shared/auth/useAuth';
-import { useActiveRoutine } from '../../active-routine/api/useActiveRoutine';
-import { useProgramDistributions, useRoutineOptionsForPrograms } from '../useReportsData';
-import { useAuthorizedRoutinePrograms } from '../../routines/useRoutines';
+import { useActiveRoutine } from '../../../shared/hooks/useActiveRoutine';
+import {
+  useAuthorizedPrograms,
+  useProgramDistributions,
+  useRoutineOptionsForPrograms,
+} from '../useReportsData';
 import type { RoutineOption } from '../reportsApi';
 import type { ReportDefinition } from '../reportsRegistry';
+import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import { ProgramIcon } from '../../../shared/components/ProgramIcon';
 import { ReportView } from './ReportView';
@@ -42,7 +46,7 @@ export function RoutinePerformanceReport({ report }: { report: ReportDefinition 
 
 /** Trainer selector constrained to programs the trainer is authorized to use. */
 function TrainerRoutineSelection({ report }: { report: ReportDefinition }) {
-  const query = useAuthorizedRoutinePrograms();
+  const query = useAuthorizedPrograms();
   const programs = (query.data ?? []).map((program) => ({ id: program.id, name: program.name }));
 
   return (
@@ -77,7 +81,13 @@ function AdministratorRoutineSelection({ report }: { report: ReportDefinition })
 }
 
 /** Client sees only their active routine; the API returns their own performance row. */
-function ClientRoutineSelection({ report, clientId }: { report: ReportDefinition; clientId: string }) {
+function ClientRoutineSelection({
+  report,
+  clientId,
+}: {
+  report: ReportDefinition;
+  clientId: string;
+}) {
   const query = useActiveRoutine(clientId);
 
   if (query.isPending) {
@@ -103,7 +113,7 @@ function ClientRoutineSelection({ report, clientId }: { report: ReportDefinition
       exerciseNames={query.data.exercises.map((exercise) => exercise.name)}
       filters={
         <div className={styles.clientContext}>
-            <ProgramIcon size="small" />
+          <ProgramIcon size="small" />
           <div>
             <strong>{t.clientContextTitle}</strong>
             <p>{t.clientContextDescription}</p>
@@ -218,7 +228,7 @@ function StaffRoutineSelection({
                   {t.routineOptionLabel(
                     option.routineId,
                     option.programName,
-                    formatCreationDate(option.creationDate),
+                    formatDate(option.creationDate),
                   )}
                 </option>
               ))}
@@ -247,14 +257,4 @@ function StaffRoutineSelection({
       <EmptyState title={t.selectRoutineTitle} description={t.selectRoutineDescription} />
     </ReportView>
   );
-}
-
-function formatCreationDate(value: string): string {
-  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
-  if (Number.isNaN(date.getTime())) return messages.common.emptyValue;
-  return new Intl.DateTimeFormat('es-ES', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(date);
 }

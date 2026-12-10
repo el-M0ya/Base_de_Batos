@@ -1,13 +1,10 @@
+import { formatPercent } from '../../../shared/i18n/formatPercent';
 import { messages } from '../../../shared/i18n/messages';
 import type { RoutinePerformanceRow } from '../reportsApi';
 import { getRoutineCompletionTone } from '../routinePerformancePresentation';
 import styles from './RoutineCompletionChart.module.css';
 
 const t = messages.reports.routinePerformance;
-
-function formatPercent(value: number): string {
-  return new Intl.NumberFormat('es', { style: 'percent', maximumFractionDigits: 0 }).format(value);
-}
 
 /** Compact horizontal completion bars matching the REP-04 prototype. */
 export function RoutineCompletionChart({ rows }: { rows: RoutinePerformanceRow[] }) {

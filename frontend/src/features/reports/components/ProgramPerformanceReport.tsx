@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Activity, Clock } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Activity } from 'lucide-react';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
 import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
@@ -7,7 +7,8 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { ExportPdfButton } from '../../../shared/components/ExportPdfButton';
 import { LoadingState } from '../../../shared/components/LoadingState';
-import { StatusBadge } from '../../../shared/components/StatusBadge';
+import { SelectField, type SelectOption } from '../../../shared/components/SelectField';
+import { formatPercent } from '../../../shared/i18n/formatPercent';
 import { messages } from '../../../shared/i18n/messages';
 import {
   useAdjustmentCohortComparisons,
@@ -26,14 +27,43 @@ const EMPTY_CORRELATIONS: IntensityPerformanceCorrelation[] = [];
 const EMPTY_COMPARISONS: AdjustmentCohortComparison[] = [];
 const correlationStatus: Record<string, string> = t.correlation.statuses;
 
+// Two decimals with an explicit sign, Spanish style ("+0,75", "-0,40", "0,00").
+const correlationFormat = new Intl.NumberFormat('es', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: 'exceptZero',
+});
+
+/** Formats a Pearson coefficient, or the empty value when it was not calculated. */
 function formatCorrelation(value: number | null): string {
-  return value === null ? messages.common.emptyValue : value.toFixed(2);
+  return value === null ? messages.common.emptyValue : correlationFormat.format(value);
 }
 
-function formatPercent(value: number | null): string {
-  return value === null
-    ? messages.common.emptyValue
-    : new Intl.NumberFormat('es', { style: 'percent', maximumFractionDigits: 0 }).format(value);
+/**
+ * The calculated coefficient farthest from zero, i.e. the clearest relationship.
+ *
+ * @param rows - Correlation rows as the API returns them.
+ * @returns That row, or `null` when no program has a coefficient.
+ */
+function strongestCorrelation(
+  rows: IntensityPerformanceCorrelation[],
+): (IntensityPerformanceCorrelation & { correlation: number }) | null {
+  let strongest: (IntensityPerformanceCorrelation & { correlation: number }) | null = null;
+  for (const row of rows) {
+    const { correlation } = row;
+    if (correlation === null) continue;
+    if (strongest === null || Math.abs(correlation) > Math.abs(strongest.correlation)) {
+      strongest = { ...row, correlation };
+    }
+  }
+  return strongest;
+}
+
+/** Plain-language reading of a coefficient's sign. */
+function relationshipOf(value: number): string {
+  if (value > 0) return t.correlation.relationships.positive;
+  if (value < 0) return t.correlation.relationships.negative;
+  return t.correlation.relationships.none;
 }
 
 const correlationColumns: ColumnDef<IntensityPerformanceCorrelation>[] = [
@@ -70,6 +100,25 @@ const comparisonColumns: ColumnDef<AdjustmentCohortComparison>[] = [
   },
 ];
 
+/**
+ * Select options for each distinct id in the rows, sorted by label, after an "all" option.
+ *
+ * @param rows - Comparison rows.
+ * @param pick - Returns the id and label of a row.
+ * @param allLabel - Text of the first option (value `''`), e.g. "Todas las sedes".
+ */
+function optionsOf(
+  rows: AdjustmentCohortComparison[],
+  pick: (row: AdjustmentCohortComparison) => [number, string],
+  allLabel: string,
+): SelectOption[] {
+  const labels = new Map(rows.map(pick));
+  const options = [...labels]
+    .map(([id, label]) => ({ value: String(id), label }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'es'));
+  return [{ value: '', label: allLabel }, ...options];
+}
+
 interface SortState<T extends object> {
   accessor: keyof T;
   direction: 'asc' | 'desc';
@@ -82,7 +131,7 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
   const adjustmentsQuery = useAdjustmentCohortComparisons();
   const correlationRows = correlationQuery.data ?? EMPTY_CORRELATIONS;
   const comparisonRows = adjustmentsQuery.data ?? EMPTY_COMPARISONS;
-  const featuredCorrelation = correlationRows.find((row) => row.correlation !== null) ?? null;
+  const featuredCorrelation = strongestCorrelation(correlationRows);
   const [correlationSort, setCorrelationSort] = useState<
     SortState<IntensityPerformanceCorrelation>
   >({ accessor: 'programName', direction: 'asc' });
@@ -90,6 +139,35 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
     accessor: 'programName',
     direction: 'asc',
   });
+  // REP-06c filters; '' means "all".
+  const [siteFilter, setSiteFilter] = useState('');
+  const [programFilter, setProgramFilter] = useState('');
+  const siteOptions = useMemo(
+    () => optionsOf(comparisonRows, (row) => [row.siteId, row.siteName], t.adjustments.allSites),
+    [comparisonRows],
+  );
+  const programOptions = useMemo(
+    () =>
+      optionsOf(
+        comparisonRows,
+        (row) => [row.programId, row.programName],
+        t.adjustments.allPrograms,
+      ),
+    [comparisonRows],
+  );
+  const visibleComparisons = useMemo(
+    () =>
+      comparisonRows.filter(
+        (row) =>
+          (siteFilter === '' || String(row.siteId) === siteFilter) &&
+          (programFilter === '' || String(row.programId) === programFilter),
+      ),
+    [comparisonRows, siteFilter, programFilter],
+  );
+  // Bars only make sense for pairs with at least one known rate.
+  const chartComparisons = visibleComparisons.filter(
+    (row) => row.adjustmentCohortCompletionRate !== null || row.siteAverageCompletionRate !== null,
+  );
 
   function exportSection<T extends object>(
     fileName: string,
@@ -116,22 +194,15 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
         />
       );
     }
-    if (correlationRows.length === 0) return <EmptyState title={t.correlation.emptyTitle} description={t.correlation.emptyDescription} />;
-    const featuredValue = featuredCorrelation?.correlation ?? null;
-    const relationship =
-      featuredValue === null
-        ? t.correlation.chartEmptyTitle
-        : featuredValue > 0
-          ? 'Relación positiva entre intensidad y rendimiento'
-          : featuredValue < 0
-            ? 'Relación inversa entre intensidad y rendimiento'
-            : 'Sin relación lineal observada';
-
+    if (correlationRows.length === 0)
+      return (
+        <EmptyState title={t.correlation.emptyTitle} description={t.correlation.emptyDescription} />
+      );
     return (
       <>
         <div className={styles.correlationOverview}>
-          <aside className={styles.insightCard} aria-label="Hallazgo principal">
-            <span className={styles.eyebrow}>Hallazgo principal</span>
+          <aside className={styles.insightCard} aria-label={t.correlation.insightLabel}>
+            <span className={styles.eyebrow}>{t.correlation.insightLabel}</span>
             {featuredCorrelation === null ? (
               <>
                 <h3 className={styles.insightTitle}>{t.correlation.chartEmptyTitle}</h3>
@@ -142,18 +213,22 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
                 <h3 className={styles.insightTitle}>{featuredCorrelation.programName}</h3>
                 <div className={styles.insightMetricRow}>
                   <strong className={styles.insightMetric}>
-                    r = {formatCorrelation(featuredValue)}
+                    {t.correlation.insightValue(formatCorrelation(featuredCorrelation.correlation))}
                   </strong>
                   <span className={styles.insightObservations}>
-                    {featuredCorrelation.observationCount} observaciones
+                    {t.correlation.observationCount(featuredCorrelation.observationCount)}
                   </span>
                 </div>
-                <p className={styles.insightDescription}>{relationship}</p>
+                <p className={styles.insightDescription}>
+                  {relationshipOf(featuredCorrelation.correlation)}
+                </p>
               </>
             )}
             <div className={styles.insightFooter}>
-              <span>Rango analizado</span>
-              <strong>−1.00 a +1.00</strong>
+              <span>{t.correlation.rangeLabel}</span>
+              <strong>
+                {t.correlation.rangeValue(formatCorrelation(-1), formatCorrelation(1))}
+              </strong>
             </div>
           </aside>
           <CorrelationScaleChart rows={correlationRows} />
@@ -175,7 +250,8 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
               />
             }
             onSortChange={(accessor, direction: SortDirection) => {
-              if (accessor !== null && direction !== undefined) setCorrelationSort({ accessor, direction });
+              if (accessor !== null && direction !== undefined)
+                setCorrelationSort({ accessor, direction });
             }}
           />
         </div>
@@ -201,11 +277,14 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
           <Activity size={22} />
         </span>
         <div className={styles.pendingCopy}>
-          <StatusBadge tone="info" icon={Clock}>
+          <h3>
             {isDefinitionPending ? t.abandonment.pendingStatus : t.abandonment.unsupportedStatus}
-          </StatusBadge>
-          <h3>{isDefinitionPending ? t.abandonment.pendingStatus : t.abandonment.unsupportedStatus}</h3>
-          <p>{isDefinitionPending ? t.abandonment.pendingDescription : t.abandonment.unsupportedDescription}</p>
+          </h3>
+          <p>
+            {isDefinitionPending
+              ? t.abandonment.pendingDescription
+              : t.abandonment.unsupportedDescription}
+          </p>
         </div>
       </div>
     );
@@ -221,31 +300,70 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
         />
       );
     }
-    if (comparisonRows.length === 0) return <EmptyState title={t.adjustments.emptyTitle} description={t.adjustments.emptyDescription} />;
+    if (comparisonRows.length === 0)
+      return (
+        <EmptyState title={t.adjustments.emptyTitle} description={t.adjustments.emptyDescription} />
+      );
+    const selectedLabel = (options: SelectOption[], value: string) =>
+      options.find((option) => option.value === value)?.label ?? options[0]?.label ?? '';
     return (
       <>
-        <AdjustmentComparisonChart rows={comparisonRows} />
-        <div className={styles.tablePanel}>
-          <ReportSectionPanel
-            columns={comparisonColumns}
-            rows={comparisonRows}
-            tableLabel={t.adjustments.tableLabel}
-            actions={
-              <ExportPdfButton
-                getExport={exportSection(
-                  t.adjustments.pdfFileName,
-                  t.adjustments.pdfSubtitle,
-                  comparisonColumns,
-                  comparisonRows,
-                  comparisonSort,
-                )}
-              />
-            }
-            onSortChange={(accessor, direction: SortDirection) => {
-              if (accessor !== null && direction !== undefined) setComparisonSort({ accessor, direction });
-            }}
+        <div className={styles.sectionFilters}>
+          <SelectField
+            label={t.adjustments.siteFilterLabel}
+            options={siteOptions}
+            value={siteFilter}
+            onChange={(event) => setSiteFilter(event.target.value)}
+          />
+          <SelectField
+            label={t.adjustments.programFilterLabel}
+            options={programOptions}
+            value={programFilter}
+            onChange={(event) => setProgramFilter(event.target.value)}
           />
         </div>
+        {visibleComparisons.length === 0 ? (
+          <EmptyState
+            title={t.adjustments.filteredEmptyTitle}
+            description={t.adjustments.filteredEmptyDescription}
+          />
+        ) : (
+          <>
+            {chartComparisons.length > 0 ? (
+              <AdjustmentComparisonChart rows={chartComparisons} />
+            ) : (
+              <EmptyState
+                title={t.adjustments.chartEmptyTitle}
+                description={t.adjustments.chartEmptyDescription}
+              />
+            )}
+            <div className={styles.tablePanel}>
+              <ReportSectionPanel
+                columns={comparisonColumns}
+                rows={visibleComparisons}
+                tableLabel={t.adjustments.tableLabel}
+                actions={
+                  <ExportPdfButton
+                    getExport={exportSection(
+                      t.adjustments.pdfFileName,
+                      `${t.adjustments.pdfSubtitle} · ${t.adjustments.pdfFilterSubtitle(
+                        selectedLabel(siteOptions, siteFilter),
+                        selectedLabel(programOptions, programFilter),
+                      )}`,
+                      comparisonColumns,
+                      visibleComparisons,
+                      comparisonSort,
+                    )}
+                  />
+                }
+                onSortChange={(accessor, direction: SortDirection) => {
+                  if (accessor !== null && direction !== undefined)
+                    setComparisonSort({ accessor, direction });
+                }}
+              />
+            </div>
+          </>
+        )}
       </>
     );
   }
@@ -253,42 +371,42 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
   return (
     <ReportView report={report} state="ready">
       <div className={styles.reportContent}>
-      <section className={styles.section} aria-labelledby="rep06-correlation-title">
-        <header className={styles.sectionHeading}>
-          <div className={styles.sectionLead}>
-            <span className={styles.sectionNumber}>01</span>
-            <h2 id="rep06-correlation-title" className={styles.sectionTitle}>
-              {report.sections?.[0]?.title}
-            </h2>
-          </div>
-          <span className={styles.sectionContext}>Coeficiente de Pearson (r)</span>
-        </header>
-        {renderCorrelation()}
-      </section>
-      <section className={styles.section} aria-labelledby="rep06-abandonment-title">
-        <header className={styles.sectionHeading}>
-          <div className={styles.sectionLead}>
-            <span className={styles.sectionNumber}>02</span>
-            <h2 id="rep06-abandonment-title" className={styles.sectionTitle}>
-              {report.sections?.[1]?.title}
-            </h2>
-          </div>
-          <span className={styles.sectionContext}>Estado del análisis</span>
-        </header>
-        {renderAbandonment()}
-      </section>
-      <section className={styles.section} aria-labelledby="rep06-adjustments-title">
-        <header className={styles.sectionHeading}>
-          <div className={styles.sectionLead}>
-            <span className={styles.sectionNumber}>03</span>
-            <h2 id="rep06-adjustments-title" className={styles.sectionTitle}>
-              {report.sections?.[2]?.title}
-            </h2>
-          </div>
-          <span className={styles.sectionContext}>Comparativa por sede</span>
-        </header>
-        {renderAdjustments()}
-      </section>
+        <section className={styles.section} aria-labelledby="rep06-correlation-title">
+          <header className={styles.sectionHeading}>
+            <div className={styles.sectionLead}>
+              <span className={styles.sectionNumber}>01</span>
+              <h2 id="rep06-correlation-title" className={styles.sectionTitle}>
+                {report.sections?.[0]?.title}
+              </h2>
+            </div>
+            <span className={styles.sectionContext}>{t.sectionContexts.correlation}</span>
+          </header>
+          {renderCorrelation()}
+        </section>
+        <section className={styles.section} aria-labelledby="rep06-abandonment-title">
+          <header className={styles.sectionHeading}>
+            <div className={styles.sectionLead}>
+              <span className={styles.sectionNumber}>02</span>
+              <h2 id="rep06-abandonment-title" className={styles.sectionTitle}>
+                {report.sections?.[1]?.title}
+              </h2>
+            </div>
+            <span className={styles.sectionContext}>{t.sectionContexts.abandonment}</span>
+          </header>
+          {renderAbandonment()}
+        </section>
+        <section className={styles.section} aria-labelledby="rep06-adjustments-title">
+          <header className={styles.sectionHeading}>
+            <div className={styles.sectionLead}>
+              <span className={styles.sectionNumber}>03</span>
+              <h2 id="rep06-adjustments-title" className={styles.sectionTitle}>
+                {report.sections?.[2]?.title}
+              </h2>
+            </div>
+            <span className={styles.sectionContext}>{t.sectionContexts.adjustments}</span>
+          </header>
+          {renderAdjustments()}
+        </section>
       </div>
     </ReportView>
   );
@@ -307,9 +425,9 @@ function CorrelationScaleChart({ rows }: { rows: IntensityPerformanceCorrelation
       <div className={styles.scaleAxis} aria-hidden="true">
         <span />
         <div className={styles.scaleTicks}>
-          <span>−1.0</span>
-          <span>0.0</span>
-          <span>+1.0</span>
+          <span>{formatCorrelation(-1)}</span>
+          <span>{formatCorrelation(0)}</span>
+          <span>{formatCorrelation(1)}</span>
         </div>
         <span />
       </div>
@@ -356,10 +474,10 @@ function AdjustmentComparisonChart({ rows }: { rows: AdjustmentCohortComparison[
         {rows.map((row) => (
           <div className={styles.comparisonRow} key={`${row.programId}-${row.siteId}`}>
             <div className={styles.comparisonRowHeading}>
-              <strong>{row.programName} · {row.siteName}</strong>
-              <span>
-                {row.adjustmentClientCount} {t.adjustments.columns.cohortSize.toLowerCase()}
-              </span>
+              <strong>
+                {row.programName} · {row.siteName}
+              </strong>
+              <span>{t.adjustments.cohortSizeValue(row.adjustmentClientCount)}</span>
             </div>
             <ComparisonBar
               label={t.adjustments.cohortSeries}
