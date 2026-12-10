@@ -81,9 +81,11 @@ export function useClientPrograms(clientId: string): UseQueryResult<ProgramOptio
  * @returns TanStack Query state for the assignments.
  */
 export function useClientAssignments(clientId: string): UseQueryResult<ClientAssignment[], Error> {
+  const normalizedClientId = clientId.trim();
   return useQuery({
-    queryKey: routineAssignmentKeys.clientAssignments(clientId),
-    queryFn: () => getRoutineAssignmentApi().listClientAssignments(clientId),
+    queryKey: routineAssignmentKeys.clientAssignments(normalizedClientId),
+    enabled: normalizedClientId.length > 0,
+    queryFn: () => getRoutineAssignmentApi().listClientAssignments(normalizedClientId),
   });
 }
 

@@ -6,6 +6,8 @@ import { messages } from '../../shared/i18n/messages';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
 import type { Routine, RoutineCompositionEntry, RoutineStatus } from '../../shared/types/routine';
 import type { Exercise } from '../exercises/types';
+import { TrainingSessionsSection } from '../training-sessions/TrainingSessionsSection';
+import type { UserRole } from '../../shared/types/roles';
 import { RoutineStructureTree } from './RoutineStructureTree';
 import styles from './ClientAssignedRoutineView.module.css';
 
@@ -14,6 +16,12 @@ const pageText = messages.clientAssignedRoutine;
 
 interface ClientAssignedRoutineViewProps {
   routine: Routine;
+  /** Active assignment identifier, for the next session-registration layer. */
+  activeAssignmentId?: string | null;
+  assignmentStatus?: 'loading' | 'error' | 'ready' | undefined;
+  onAssignmentRetry?: (() => void) | undefined;
+  isAssignmentRetrying?: boolean;
+  role?: UserRole | undefined;
   exercises: Exercise[];
   muscleGroups: MuscleGroup[];
 }
@@ -76,6 +84,11 @@ function DetailField({ label, value }: { label: string; value: string }) {
 /** Presents the client's assigned routine without trainer-only actions or history. */
 export function ClientAssignedRoutineView({
   routine,
+  activeAssignmentId,
+  assignmentStatus,
+  onAssignmentRetry,
+  isAssignmentRetrying,
+  role,
   exercises,
   muscleGroups,
 }: ClientAssignedRoutineViewProps) {
@@ -208,6 +221,15 @@ export function ClientAssignedRoutineView({
 
         <RoutineStructureTree structure={routine.structure} exercises={exercises} />
       </div>
+      {role === 'client' && (
+        <TrainingSessionsSection
+          assignmentId={activeAssignmentId}
+          assignmentStatus={assignmentStatus}
+          onAssignmentRetry={onAssignmentRetry}
+          isAssignmentRetrying={isAssignmentRetrying}
+          role={role}
+        />
+      )}
     </main>
   );
 }

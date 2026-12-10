@@ -29,7 +29,7 @@ describe('routine API mock: generation', () => {
     it('returns a complete active routine only for its assigned demo client', async () => {
       const routine = await routineApiMock.getActiveRoutineForClient(demoClientId);
 
-      expect(routine.id).toBeGreaterThan(0);
+      expect(routine.id).toBe(1001);
       expect(routine.parameters.totalExercises).toBeGreaterThan(0);
       expect(routine.composition.length).toBeGreaterThan(0);
       expect(routine.structure.blocks.length).toBeGreaterThan(0);

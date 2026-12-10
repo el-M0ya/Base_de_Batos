@@ -152,7 +152,7 @@ const DEMO_ACTIVE_CLIENT_ID = 'user-client@forjafit.demo';
 
 /** Complete routine returned only to the client above in the static demo. */
 const activeClientRoutine: Routine = {
-  id: 2001,
+  id: 1001,
   idWorkoutProgram: 1,
   idTrainerCreator: 10,
   creationDate: '2026-06-01',
