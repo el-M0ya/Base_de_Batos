@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate } from '../../shared/i18n/formatDate';
-import { messages } from '../../shared/i18n/messages';
-import type { AssignableRoutine } from './api/types';
+import { formatDate } from '../../../shared/i18n/formatDate';
+import { messages } from '../../../shared/i18n/messages';
+import type { AssignableRoutine } from '../api/types';
 import {
   enrollmentCheck,
   initialAssignmentValues,

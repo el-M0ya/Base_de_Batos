@@ -1,5 +1,5 @@
 import { CircleCheck, Info, TriangleAlert } from 'lucide-react';
-import { messages } from '../../shared/i18n/messages';
+import { messages } from '../../../shared/i18n/messages';
 import type { EnrollmentCheck } from './assignmentForm';
 import styles from './EnrollmentNotice.module.css';
 

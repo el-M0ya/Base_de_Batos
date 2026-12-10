@@ -25,20 +25,20 @@ features/routine-assignment/
 └─ *.tsx         screen, table, cards, client programs, dialog, form, details, enrollment notice
 ```
 
-| Piece           | File                                            | Job                                                                                                       |
-| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Contract        | `api/types.ts`                                  | Domain types, `RoutineAssignmentApi`, backend error codes, `withRoutines` (joins assignment + routine).   |
-| HTTP adapter    | `api/routineAssignmentApi.ts`                   | Calls the endpoints in sections 4 and 5, maps snake_case ↔ camelCase, joins client/trainer/program names. |
-| In-memory API   | `api/routineAssignmentApi.mock.ts`              | Demo data; the backend's checks in the same order, with the same statuses, codes and `details`.           |
-| Selector        | `api/routineAssignmentApiSelector.ts`           | Real adapter when `VITE_API_MODE=real`, mock otherwise.                                                   |
-| Hooks           | `api/useRoutineAssignment.ts`                   | TanStack Query queries and the create mutation; creating refreshes the assignment lists only.             |
-| Error messages  | `api/routineAssignmentErrorMessage.ts`          | Backend code (then HTTP status) → Spanish text from `messages.ts`.                                        |
-| Screen          | `RoutineAssignmentView.tsx`                     | Client card, success message, list states, table or cards, dialog.                                        |
-| Client programs | `EnrolledPrograms.tsx`                          | "Programas inscritos" as green badges.                                                                    |
-| Assignment rows | `AssignmentTable.tsx`, `AssignmentCardList.tsx` | Desktop table (count in the caption) and phone cards.                                                     |
-| Dialog          | `AssignRoutineDialog.tsx`                       | Loads options, routines and the client's programs; saves through the mutation.                            |
-| Form            | `AssignRoutineForm.tsx`, `assignmentForm.ts`    | Fields and server error; pure rules (filtering, labels, enrollment check, validation, request).           |
-| Routine details | `RoutineDetails.tsx`, `EnrollmentNotice.tsx`    | Detail panel and the enrolled / not enrolled / unknown indicator.                                         |
+| Piece           | File                                                       | Job                                                                                                       |
+| --------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Contract        | `api/types.ts`                                             | Domain types, `RoutineAssignmentApi`, backend error codes, `withRoutines` (joins assignment + routine).   |
+| HTTP adapter    | `api/routineAssignmentApi.ts`                              | Calls the endpoints in sections 4 and 5, maps snake_case ↔ camelCase, joins client/trainer/program names. |
+| In-memory API   | `api/routineAssignmentApi.mock.ts`                         | Demo data; the backend's checks in the same order, with the same statuses, codes and `details`.           |
+| Selector        | `api/routineAssignmentApiSelector.ts`                      | Real adapter when `VITE_API_MODE=real`, mock otherwise.                                                   |
+| Hooks           | `api/useRoutineAssignment.ts`                              | TanStack Query queries and the create mutation; creating refreshes the assignment lists only.             |
+| Error messages  | `api/routineAssignmentErrorMessage.ts`                     | Backend code (then HTTP status) → Spanish text from `messages.ts`.                                        |
+| Screen          | `RoutineAssignmentView.tsx`                                | Client card, success message, list states, table or cards, dialog.                                        |
+| Client programs | `EnrolledPrograms.tsx`                                     | "Programas inscritos" as green badges.                                                                    |
+| Assignment rows | `AssignmentTable.tsx`, `AssignmentCardList.tsx`            | Desktop table (count in the caption) and phone cards.                                                     |
+| Dialog          | `assign/AssignRoutineDialog.tsx`                           | Loads options, routines and the client's programs; saves through the mutation.                            |
+| Form            | `assign/AssignRoutineForm.tsx`, `assign/assignmentForm.ts` | Fields and server error; pure rules (filtering, labels, enrollment check, validation, request).           |
+| Routine details | `assign/RoutineDetails.tsx`, `assign/EnrollmentNotice.tsx` | Detail panel and the enrolled / not enrolled / unknown indicator.                                         |
 
 Shared pieces added or changed for this feature:
 

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../shared/api/apiError';
-import { renderWithProviders, screen } from '../../test/test-utils';
-import { todayIsoDate } from '../../shared/utils/isoDate';
-import type { AssignableRoutine } from './api/types';
+import { ApiError } from '../../../shared/api/apiError';
+import { renderWithProviders, screen } from '../../../test/test-utils';
+import { todayIsoDate } from '../../../shared/utils/isoDate';
+import type { AssignableRoutine } from '../api/types';
 import { AssignRoutineForm, type AssignRoutineFormProps } from './AssignRoutineForm';
 
 const client = { id: '5', name: 'Rodrigo Ramos', email: 'rodrigo@x.demo' };

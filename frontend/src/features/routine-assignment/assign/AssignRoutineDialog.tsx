@@ -1,15 +1,15 @@
-import { Alert } from '../../shared/components/Alert';
-import { LoadingState } from '../../shared/components/LoadingState';
-import { Modal } from '../../shared/components/Modal';
-import { messages } from '../../shared/i18n/messages';
-import type { PersonOption } from '../../shared/types/users';
-import type { AssignmentInput } from './api/types';
+import { Alert } from '../../../shared/components/Alert';
+import { LoadingState } from '../../../shared/components/LoadingState';
+import { Modal } from '../../../shared/components/Modal';
+import { messages } from '../../../shared/i18n/messages';
+import type { PersonOption } from '../../../shared/types/users';
+import type { AssignmentInput } from '../api/types';
 import {
   useAssignableRoutines,
   useAssignmentOptions,
   useClientPrograms,
   useCreateAssignment,
-} from './api/useRoutineAssignment';
+} from '../api/useRoutineAssignment';
 import { AssignRoutineForm } from './AssignRoutineForm';
 
 const t = messages.routineAssignment.form;
