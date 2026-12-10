@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Clock } from 'lucide-react';
+import { useState } from 'react';
+import { Activity, Clock } from 'lucide-react';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
 import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
@@ -17,10 +17,9 @@ import {
 import type { AdjustmentCohortComparison, IntensityPerformanceCorrelation } from '../reportsApi';
 import type { ReportDefinition } from '../reportsRegistry';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
-import { ChartPanel } from './ChartPanel';
 import { ReportSectionPanel } from './ReportSectionPanel';
 import { ReportView } from './ReportView';
-import styles from './ReportView.module.css';
+import styles from './ProgramPerformanceReport.module.css';
 
 const t = messages.reports.programPerformance;
 const EMPTY_CORRELATIONS: IntensityPerformanceCorrelation[] = [];
@@ -83,6 +82,7 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
   const adjustmentsQuery = useAdjustmentCohortComparisons();
   const correlationRows = correlationQuery.data ?? EMPTY_CORRELATIONS;
   const comparisonRows = adjustmentsQuery.data ?? EMPTY_COMPARISONS;
+  const featuredCorrelation = correlationRows.find((row) => row.correlation !== null) ?? null;
   const [correlationSort, setCorrelationSort] = useState<
     SortState<IntensityPerformanceCorrelation>
   >({ accessor: 'programName', direction: 'asc' });
@@ -90,29 +90,6 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
     accessor: 'programName',
     direction: 'asc',
   });
-
-  const correlationData = useMemo(
-    () =>
-      correlationRows.flatMap((row) =>
-        row.correlation === null ? [] : [{ label: row.programName, value: row.correlation }],
-      ),
-    [correlationRows],
-  );
-  const comparisonData = useMemo(
-    () =>
-      comparisonRows.flatMap((row) =>
-        row.adjustmentCohortCompletionRate === null || row.siteAverageCompletionRate === null
-          ? []
-          : [
-              {
-                label: `${row.programName} · ${row.siteName}`,
-                value: row.adjustmentCohortCompletionRate,
-                comparisonValue: row.siteAverageCompletionRate,
-              },
-            ],
-      ),
-    [comparisonRows],
-  );
 
   function exportSection<T extends object>(
     fileName: string,
@@ -140,41 +117,68 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
       );
     }
     if (correlationRows.length === 0) return <EmptyState title={t.correlation.emptyTitle} description={t.correlation.emptyDescription} />;
+    const featuredValue = featuredCorrelation?.correlation ?? null;
+    const relationship =
+      featuredValue === null
+        ? t.correlation.chartEmptyTitle
+        : featuredValue > 0
+          ? 'Relación positiva entre intensidad y rendimiento'
+          : featuredValue < 0
+            ? 'Relación inversa entre intensidad y rendimiento'
+            : 'Sin relación lineal observada';
+
     return (
       <>
-        {correlationData.length > 0 ? (
-          <ChartPanel
-            title={t.correlation.chartTitle}
-            data={correlationData}
-            valueLabel={t.correlation.chartValueLabel}
-            yDomain={[-1, 1]}
-            yTicks={[-1, -0.5, 0, 0.5, 1]}
-            referenceLine={0}
-            valueFormatter={(value) => value.toFixed(1)}
-            barLabelFormatter={(value) => value.toFixed(2)}
+        <div className={styles.correlationOverview}>
+          <aside className={styles.insightCard} aria-label="Hallazgo principal">
+            <span className={styles.eyebrow}>Hallazgo principal</span>
+            {featuredCorrelation === null ? (
+              <>
+                <h3 className={styles.insightTitle}>{t.correlation.chartEmptyTitle}</h3>
+                <p className={styles.insightDescription}>{t.correlation.chartEmptyDescription}</p>
+              </>
+            ) : (
+              <>
+                <h3 className={styles.insightTitle}>{featuredCorrelation.programName}</h3>
+                <div className={styles.insightMetricRow}>
+                  <strong className={styles.insightMetric}>
+                    r = {formatCorrelation(featuredValue)}
+                  </strong>
+                  <span className={styles.insightObservations}>
+                    {featuredCorrelation.observationCount} observaciones
+                  </span>
+                </div>
+                <p className={styles.insightDescription}>{relationship}</p>
+              </>
+            )}
+            <div className={styles.insightFooter}>
+              <span>Rango analizado</span>
+              <strong>−1.00 a +1.00</strong>
+            </div>
+          </aside>
+          <CorrelationScaleChart rows={correlationRows} />
+        </div>
+        <div className={styles.tablePanel}>
+          <ReportSectionPanel
+            columns={correlationColumns}
+            rows={correlationRows}
+            tableLabel={t.correlation.tableLabel}
+            actions={
+              <ExportPdfButton
+                getExport={exportSection(
+                  t.correlation.pdfFileName,
+                  t.correlation.pdfSubtitle,
+                  correlationColumns,
+                  correlationRows,
+                  correlationSort,
+                )}
+              />
+            }
+            onSortChange={(accessor, direction: SortDirection) => {
+              if (accessor !== null && direction !== undefined) setCorrelationSort({ accessor, direction });
+            }}
           />
-        ) : (
-          <EmptyState title={t.correlation.chartEmptyTitle} description={t.correlation.chartEmptyDescription} />
-        )}
-        <ReportSectionPanel
-          columns={correlationColumns}
-          rows={correlationRows}
-          tableLabel={t.correlation.tableLabel}
-          actions={
-            <ExportPdfButton
-              getExport={exportSection(
-                t.correlation.pdfFileName,
-                t.correlation.pdfSubtitle,
-                correlationColumns,
-                correlationRows,
-                correlationSort,
-              )}
-            />
-          }
-          onSortChange={(accessor, direction: SortDirection) => {
-            if (accessor !== null && direction !== undefined) setCorrelationSort({ accessor, direction });
-          }}
-        />
+        </div>
       </>
     );
   }
@@ -192,11 +196,17 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
     const reportData = abandonmentQuery.data;
     const isDefinitionPending = reportData?.status === 'DEFINITION_PENDING';
     return (
-      <div>
-        <StatusBadge tone="info" icon={Clock}>
-          {isDefinitionPending ? t.abandonment.pendingStatus : t.abandonment.unsupportedStatus}
-        </StatusBadge>
-        <p>{isDefinitionPending ? t.abandonment.pendingDescription : t.abandonment.unsupportedDescription}</p>
+      <div className={styles.pendingPanel}>
+        <span className={styles.pendingIcon} aria-hidden="true">
+          <Activity size={22} />
+        </span>
+        <div className={styles.pendingCopy}>
+          <StatusBadge tone="info" icon={Clock}>
+            {isDefinitionPending ? t.abandonment.pendingStatus : t.abandonment.unsupportedStatus}
+          </StatusBadge>
+          <h3>{isDefinitionPending ? t.abandonment.pendingStatus : t.abandonment.unsupportedStatus}</h3>
+          <p>{isDefinitionPending ? t.abandonment.pendingDescription : t.abandonment.unsupportedDescription}</p>
+        </div>
       </div>
     );
   }
@@ -214,57 +224,184 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
     if (comparisonRows.length === 0) return <EmptyState title={t.adjustments.emptyTitle} description={t.adjustments.emptyDescription} />;
     return (
       <>
-        {comparisonData.length > 0 ? (
-          <ChartPanel
-            title={t.adjustments.chartTitle}
-            data={comparisonData}
-            valueLabel={t.adjustments.cohortSeries}
-            comparisonSeriesLabel={t.adjustments.siteSeries}
-            comparisonSeriesColor="var(--color-info)"
-            yDomain={[0, 1]}
-            yTicks={[0, 0.25, 0.5, 0.75, 1]}
-            valueFormatter={formatPercent}
+        <AdjustmentComparisonChart rows={comparisonRows} />
+        <div className={styles.tablePanel}>
+          <ReportSectionPanel
+            columns={comparisonColumns}
+            rows={comparisonRows}
+            tableLabel={t.adjustments.tableLabel}
+            actions={
+              <ExportPdfButton
+                getExport={exportSection(
+                  t.adjustments.pdfFileName,
+                  t.adjustments.pdfSubtitle,
+                  comparisonColumns,
+                  comparisonRows,
+                  comparisonSort,
+                )}
+              />
+            }
+            onSortChange={(accessor, direction: SortDirection) => {
+              if (accessor !== null && direction !== undefined) setComparisonSort({ accessor, direction });
+            }}
           />
-        ) : (
-          <EmptyState title={t.adjustments.chartEmptyTitle} description={t.adjustments.chartEmptyDescription} />
-        )}
-        <ReportSectionPanel
-          columns={comparisonColumns}
-          rows={comparisonRows}
-          tableLabel={t.adjustments.tableLabel}
-          actions={
-            <ExportPdfButton
-              getExport={exportSection(
-                t.adjustments.pdfFileName,
-                t.adjustments.pdfSubtitle,
-                comparisonColumns,
-                comparisonRows,
-                comparisonSort,
-              )}
-            />
-          }
-          onSortChange={(accessor, direction: SortDirection) => {
-            if (accessor !== null && direction !== undefined) setComparisonSort({ accessor, direction });
-          }}
-        />
+        </div>
       </>
     );
   }
 
   return (
     <ReportView report={report} state="ready">
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{report.sections?.[0]?.title}</h2>
+      <div className={styles.reportContent}>
+      <section className={styles.section} aria-labelledby="rep06-correlation-title">
+        <header className={styles.sectionHeading}>
+          <div className={styles.sectionLead}>
+            <span className={styles.sectionNumber}>01</span>
+            <h2 id="rep06-correlation-title" className={styles.sectionTitle}>
+              {report.sections?.[0]?.title}
+            </h2>
+          </div>
+          <span className={styles.sectionContext}>Coeficiente de Pearson (r)</span>
+        </header>
         {renderCorrelation()}
       </section>
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{report.sections?.[1]?.title}</h2>
+      <section className={styles.section} aria-labelledby="rep06-abandonment-title">
+        <header className={styles.sectionHeading}>
+          <div className={styles.sectionLead}>
+            <span className={styles.sectionNumber}>02</span>
+            <h2 id="rep06-abandonment-title" className={styles.sectionTitle}>
+              {report.sections?.[1]?.title}
+            </h2>
+          </div>
+          <span className={styles.sectionContext}>Estado del análisis</span>
+        </header>
         {renderAbandonment()}
       </section>
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{report.sections?.[2]?.title}</h2>
+      <section className={styles.section} aria-labelledby="rep06-adjustments-title">
+        <header className={styles.sectionHeading}>
+          <div className={styles.sectionLead}>
+            <span className={styles.sectionNumber}>03</span>
+            <h2 id="rep06-adjustments-title" className={styles.sectionTitle}>
+              {report.sections?.[2]?.title}
+            </h2>
+          </div>
+          <span className={styles.sectionContext}>Comparativa por sede</span>
+        </header>
         {renderAdjustments()}
       </section>
+      </div>
     </ReportView>
+  );
+}
+
+function CorrelationScaleChart({ rows }: { rows: IntensityPerformanceCorrelation[] }) {
+  return (
+    <figure className={styles.chartPanel} aria-labelledby="rep06-correlation-chart-title">
+      <figcaption id="rep06-correlation-chart-title" className={styles.chartHeading}>
+        <span>{t.correlation.chartTitle}</span>
+        <span className={styles.chartLegend}>
+          <span className={styles.legendDot} aria-hidden="true" />
+          {t.correlation.chartValueLabel}
+        </span>
+      </figcaption>
+      <div className={styles.scaleAxis} aria-hidden="true">
+        <span />
+        <div className={styles.scaleTicks}>
+          <span>−1.0</span>
+          <span>0.0</span>
+          <span>+1.0</span>
+        </div>
+        <span />
+      </div>
+      <div className={styles.scaleRows}>
+        {rows.map((row) => {
+          const value = row.correlation;
+          const magnitude = value === null ? 0 : Math.abs(Math.max(-1, Math.min(1, value))) * 50;
+          const start = value !== null && value < 0 ? 50 - magnitude : 50;
+          return (
+            <div className={styles.scaleRow} key={row.programId}>
+              <span className={styles.scaleProgram}>{row.programName}</span>
+              <div className={styles.scaleTrack} aria-hidden="true">
+                {value !== null && (
+                  <span
+                    className={styles.scaleRange}
+                    style={{ left: `${start}%`, width: `${magnitude}%` }}
+                  />
+                )}
+              </div>
+              <strong className={value === null ? styles.scaleUnavailable : styles.scaleValue}>
+                {formatCorrelation(value)}
+              </strong>
+            </div>
+          );
+        })}
+      </div>
+    </figure>
+  );
+}
+
+function AdjustmentComparisonChart({ rows }: { rows: AdjustmentCohortComparison[] }) {
+  return (
+    <figure className={styles.comparisonPanel} aria-labelledby="rep06-adjustment-chart-title">
+      <figcaption className={styles.comparisonHeader}>
+        <span id="rep06-adjustment-chart-title">{t.adjustments.chartTitle}</span>
+        <span className={styles.comparisonLegend}>
+          <span className={styles.cohortLegendDot} aria-hidden="true" />
+          {t.adjustments.cohortSeries}
+          <span className={styles.siteLegendDot} aria-hidden="true" />
+          {t.adjustments.siteSeries}
+        </span>
+      </figcaption>
+      <div className={styles.comparisonRows}>
+        {rows.map((row) => (
+          <div className={styles.comparisonRow} key={`${row.programId}-${row.siteId}`}>
+            <div className={styles.comparisonRowHeading}>
+              <strong>{row.programName} · {row.siteName}</strong>
+              <span>
+                {row.adjustmentClientCount} {t.adjustments.columns.cohortSize.toLowerCase()}
+              </span>
+            </div>
+            <ComparisonBar
+              label={t.adjustments.cohortSeries}
+              value={row.adjustmentCohortCompletionRate}
+              tone="cohort"
+            />
+            <ComparisonBar
+              label={t.adjustments.siteSeries}
+              value={row.siteAverageCompletionRate}
+              tone="site"
+            />
+          </div>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
+function ComparisonBar({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: number | null;
+  tone: 'cohort' | 'site';
+}) {
+  const percentage = value === null ? null : Math.max(0, Math.min(1, value)) * 100;
+  return (
+    <div className={styles.comparisonBarRow}>
+      <span className={styles.comparisonBarLabel}>{label}</span>
+      <span className={styles.comparisonTrack} aria-hidden="true">
+        {percentage !== null && (
+          <span
+            className={tone === 'cohort' ? styles.cohortFill : styles.siteFill}
+            style={{ width: `${percentage}%` }}
+          />
+        )}
+      </span>
+      <strong className={value === null ? styles.comparisonUnavailable : undefined}>
+        {formatPercent(value)}
+      </strong>
+    </div>
   );
 }
