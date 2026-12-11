@@ -7,6 +7,22 @@ afterEach(() => {
 });
 
 describe('reportsApi', () => {
+  it('sends REP-01 numeric program and optional date params', async () => {
+    const get = vi.spyOn(httpClient, 'get').mockResolvedValue([]);
+    await reportsApi.getRep01({
+      idWorkoutProgram: '11',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+    });
+    expect(get).toHaveBeenCalledWith('/reports/rep-01/routines-by-program', {
+      params: {
+        id_workout_program: 11,
+        start_date: '2026-12-01',
+        end_date: '2026-12-31',
+      },
+    });
+  });
+
   it('converts REP-04 completion rates sent as Decimal strings into numbers', async () => {
     const get = vi.spyOn(httpClient, 'get').mockResolvedValue([
       {
