@@ -1,9 +1,9 @@
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Lock, Mail } from 'lucide-react';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
-import { TextField } from '../../shared/components/TextField';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
+import { TextField } from '../../shared/components/forms/TextField';
 import { messages } from '../../shared/i18n/messages';
 import styles from './LoginView.module.css';
 

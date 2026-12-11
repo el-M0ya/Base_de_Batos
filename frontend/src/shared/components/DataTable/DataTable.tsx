@@ -17,7 +17,7 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { useSort } from './useSort';
 import type { ColumnDef, SortDirection } from './columns';
-import { Button } from '../Button';
+import { Button } from '../forms/Button';
 import { messages } from '../../i18n/messages';
 import styles from './DataTable.module.css';
 

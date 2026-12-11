@@ -25,6 +25,37 @@ Cada feature separa:
 - **Hooks** (`use*.ts`) que consumen la capa de datos y gestionan estado de servidor.
 - **Páginas/componentes presentacionales** que solo reciben props y emiten eventos.
 
+## Organización dentro de cada feature
+
+```
+features/<feature>/
+├── api/          # types.ts, adaptador real, mock, selector y hooks de TanStack Query
+├── components/   # solo piezas que usan dos o más pantallas de la feature
+├── dashboard/    # la tarjeta de la feature en el panel de inicio, si tiene
+└── <pantalla>/   # una carpeta por pantalla cuando hay varias (p. ej. list/, detail/)
+```
+
+- Si la feature tiene **una sola pantalla**, sus archivos (Page, View, Form, Table…) quedan
+  en la raíz de la feature, junto a `api/` (p. ej. `sites/`).
+- Un flujo grande dentro de una pantalla puede tener su propia carpeta
+  (p. ej. `routine-assignment/assign/` para el diálogo "Asignar rutina").
+- Referencias: `adjustments/` (varias pantallas), `reports/` (catálogo, detalle y un informe
+  por carpeta) y `sites/` (una pantalla).
+
+## Componentes compartidos
+
+`shared/components/` agrupa los componentes por su función:
+
+| Carpeta      | Contenido                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| `forms/`     | `Button`, `TextField`, `TextArea`, `SelectField`, `ClientPicker`                                 |
+| `feedback/`  | `Alert`, `EmptyState`, `ErrorState`, `LoadingState`, `Modal`                                     |
+| `badges/`    | `Badge`, `BadgeList`, `StatusBadge`, `RoutineStatusBadge`, `IntensityLabel`, `ExerciseTypeLabel` |
+| `actions/`   | `ActionsMenu`, `RowActions`, `ExportPdfButton`                                                   |
+| `dashboard/` | `DashboardCard`, `DashboardStat`, `dashboardCardStatus`, `SummaryCards`                          |
+| `identity/`  | `Avatar`, `ProgramIcon`, `roleIcon`                                                              |
+| `DataTable/` | La tabla ordenable y sus columnas                                                                |
+
 ## Capa de API
 
 Toda feature accede a los datos a través de una interfaz tipada con dos implementaciones

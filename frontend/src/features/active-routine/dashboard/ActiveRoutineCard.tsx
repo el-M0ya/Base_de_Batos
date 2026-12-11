@@ -1,6 +1,6 @@
 import { Dumbbell } from 'lucide-react';
-import { DashboardCard } from '../../../shared/components/DashboardCard';
-import { dashboardCardStatus } from '../../../shared/components/dashboardCardStatus';
+import { DashboardCard } from '../../../shared/components/dashboard/DashboardCard';
+import { dashboardCardStatus } from '../../../shared/components/dashboard/dashboardCardStatus';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { ActiveRoutine } from '../../../shared/types/activeRoutine';

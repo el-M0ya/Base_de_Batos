@@ -1,6 +1,6 @@
-import { Alert } from '../../../shared/components/Alert';
-import { LoadingState } from '../../../shared/components/LoadingState';
-import { Modal } from '../../../shared/components/Modal';
+import { Alert } from '../../../shared/components/feedback/Alert';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
+import { Modal } from '../../../shared/components/feedback/Modal';
 import { messages } from '../../../shared/i18n/messages';
 import type { EnrollmentInput, PersonOption } from '../api/types';
 import {

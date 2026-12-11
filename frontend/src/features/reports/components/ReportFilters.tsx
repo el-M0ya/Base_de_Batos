@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../../../shared/auth/useAuth';
-import { Button } from '../../../shared/components/Button';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { LoadingState } from '../../../shared/components/LoadingState';
-import { SelectField, type SelectOption } from '../../../shared/components/SelectField';
-import { TextField } from '../../../shared/components/TextField';
+import { Button } from '../../../shared/components/forms/Button';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
+import { SelectField, type SelectOption } from '../../../shared/components/forms/SelectField';
+import { TextField } from '../../../shared/components/forms/TextField';
 import { messages } from '../../../shared/i18n/messages';
 import { useAdminReportOptions, useTrainerReportPrograms } from '../api/useReportOptions';
 import { validateReportDateRange, type ReportDateRangeErrors } from './reportDateRange';

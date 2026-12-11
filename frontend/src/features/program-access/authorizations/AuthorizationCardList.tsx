@@ -1,4 +1,4 @@
-import { Avatar } from '../../../shared/components/Avatar';
+import { Avatar } from '../../../shared/components/identity/Avatar';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { TrainerAuthorization } from '../api/types';

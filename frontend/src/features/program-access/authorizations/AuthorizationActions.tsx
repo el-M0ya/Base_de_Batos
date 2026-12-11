@@ -1,4 +1,4 @@
-import { RowActions } from '../../../shared/components/RowActions';
+import { RowActions } from '../../../shared/components/actions/RowActions';
 import { messages } from '../../../shared/i18n/messages';
 import type { TrainerAuthorization } from '../api/types';
 

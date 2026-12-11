@@ -1,4 +1,4 @@
-import { BadgeList } from '../../shared/components/BadgeList';
+import { BadgeList } from '../../shared/components/badges/BadgeList';
 import { messages } from '../../shared/i18n/messages';
 import type { ProgramOption } from './api/types';
 import styles from './EnrolledPrograms.module.css';

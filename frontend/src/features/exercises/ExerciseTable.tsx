@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { DataTable } from '../../shared/components/DataTable/DataTable';
 import type { ColumnDef, SortDirection } from '../../shared/components/DataTable/columns';
-import { ExerciseTypeLabel } from '../../shared/components/ExerciseTypeLabel';
-import { IntensityLabel } from '../../shared/components/IntensityLabel';
+import { ExerciseTypeLabel } from '../../shared/components/badges/ExerciseTypeLabel';
+import { IntensityLabel } from '../../shared/components/badges/IntensityLabel';
 import { useAuth } from '../../shared/auth/useAuth';
 import { messages } from '../../shared/i18n/messages';
 import { exerciseColumns } from './exerciseColumns';
-import type { Exercise } from './types';
+import type { Exercise } from './api/types';
 import styles from './ExerciseTable.module.css';
 
 const t = messages.exercises;

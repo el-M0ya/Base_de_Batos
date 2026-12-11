@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
 }));
 
-vi.mock('./useSites', () => ({
+vi.mock('./api/useSites', () => ({
   useSites: () => ({
     data: [{ id: 'site-1', name: 'Sede Centro', address: 'Calle 10' }],
     error: null,

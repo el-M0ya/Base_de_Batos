@@ -24,13 +24,13 @@ Each card belongs to the feature that owns its data and reuses that feature's qu
 | Piece                   | File                                                          | Job                                                                                                             |
 | ----------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Page                    | `app/DashboardView.tsx`                                       | Greeting, role chip, and the cards for the role (`roleCards`).                                                  |
-| Card frame              | `shared/components/DashboardCard.tsx`                         | Title with icon; loading placeholder, error with "Reintentar", or the content and an optional "Ir a …" link.    |
-| Card status             | `shared/components/dashboardCardStatus.ts`                    | One or more query states → `loading`, `error` or `ready` (any error wins; waits for every query).               |
-| Big number              | `shared/components/DashboardStat.tsx`                         | "3 rutinas esperan tu revisión" as one sentence.                                                                |
-| Rutinas por revisar     | `features/routines-review/PendingReviewsCard.tsx`             | Count of `usePendingReviews()`.                                                                                 |
+| Card frame              | `shared/components/dashboard/DashboardCard.tsx`               | Title with icon; loading placeholder, error with "Reintentar", or the content and an optional "Ir a …" link.    |
+| Card status             | `shared/components/dashboard/dashboardCardStatus.ts`          | One or more query states → `loading`, `error` or `ready` (any error wins; waits for every query).               |
+| Big number              | `shared/components/dashboard/DashboardStat.tsx`               | "3 rutinas esperan tu revisión" as one sentence.                                                                |
+| Rutinas por revisar     | `features/routines-review/dashboard/PendingReviewsCard.tsx`   | Count of `usePendingReviews()`.                                                                                 |
 | Ajustes asignados       | `features/adjustments/trainer/AssignedAdjustmentsCard.tsx`    | Open requests (pending or in progress) of `useTrainerAdjustments()`.                                            |
 | Mi última solicitud     | `features/adjustments/client/LatestAdjustmentCard.tsx`        | Newest request of `useClientAdjustments()` by request date, with `AdjustmentStatusBadge`.                       |
-| Usuarios activos        | `features/users/UserTotalsCard.tsx`                           | `countUsers()` (`userTotals.ts`) over `useUserList()`, a read-only TanStack Query hook (`useUsers` also edits). |
+| Usuarios activos        | `features/users/dashboard/UserTotalsCard.tsx`                 | `countUsers()` (`userTotals.ts`) over `useUserList()`, a read-only TanStack Query hook (`useUsers` also edits). |
 | Programas sin cobertura | `features/program-access/dashboard/UncoveredProgramsCard.tsx` | `findCoverageGaps()` (`api/coverage.ts`) over the programs and every authorization.                             |
 | Mi rutina actual        | `features/active-routine/dashboard/ActiveRoutineCard.tsx`     | The client's active routine with every exercise; new feature, see below.                                        |
 

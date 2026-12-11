@@ -1,5 +1,5 @@
 import { ClipboardCheck, Eye } from 'lucide-react';
-import { Button } from '../../../shared/components/Button';
+import { Button } from '../../../shared/components/forms/Button';
 import { DataTable } from '../../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
 import { formatDate } from '../../../shared/i18n/formatDate';

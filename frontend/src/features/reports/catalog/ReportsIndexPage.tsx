@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useAuth } from '../../../shared/auth/useAuth';
-import { EmptyState } from '../../../shared/components/EmptyState';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
 import { ReportCard } from './ReportCard';
 import { filterReports, type ReportTab } from './filterReports';

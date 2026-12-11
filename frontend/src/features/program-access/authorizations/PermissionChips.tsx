@@ -1,4 +1,4 @@
-import { BadgeList } from '../../../shared/components/BadgeList';
+import { BadgeList } from '../../../shared/components/badges/BadgeList';
 import { messages } from '../../../shared/i18n/messages';
 import { scopeAllows, type AuthorizationOperation, type AuthorizationScope } from '../api/types';
 

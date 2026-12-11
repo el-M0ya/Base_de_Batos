@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ApiError } from '../../shared/api/apiError';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
-import { Modal } from '../../shared/components/Modal';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
+import { Modal } from '../../shared/components/feedback/Modal';
 import { messages } from '../../shared/i18n/messages';
 import { SiteForm } from './SiteForm';
 import { SiteTable } from './SiteTable';
-import { useCreateSite, useDeleteSite, useSites, useUpdateSite } from './useSites';
-import type { Site, SiteInput } from './types';
+import { useCreateSite, useDeleteSite, useSites, useUpdateSite } from './api/useSites';
+import type { Site, SiteInput } from './api/types';
 import styles from './SitesView.module.css';
 
 const t = messages.sites;

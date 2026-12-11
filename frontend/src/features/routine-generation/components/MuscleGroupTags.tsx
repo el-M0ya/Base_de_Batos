@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { BadgeList } from '../../../shared/components/BadgeList';
+import { BadgeList } from '../../../shared/components/badges/BadgeList';
 import { messages } from '../../../shared/i18n/messages';
 import type { ProgramMuscleGroup } from '../api/types';
 import styles from './MuscleGroupTags.module.css';

@@ -3,10 +3,10 @@ import { ActiveRoutineCard } from '../features/active-routine/dashboard/ActiveRo
 import { LatestAdjustmentCard } from '../features/adjustments/client/LatestAdjustmentCard';
 import { AssignedAdjustmentsCard } from '../features/adjustments/trainer/AssignedAdjustmentsCard';
 import { UncoveredProgramsCard } from '../features/program-access/dashboard/UncoveredProgramsCard';
-import { PendingReviewsCard } from '../features/routines-review/PendingReviewsCard';
-import { UserTotalsCard } from '../features/users/UserTotalsCard';
+import { PendingReviewsCard } from '../features/routines-review/dashboard/PendingReviewsCard';
+import { UserTotalsCard } from '../features/users/dashboard/UserTotalsCard';
 import { useAuth } from '../shared/auth/useAuth';
-import { ROLE_ICON } from '../shared/components/roleIcon';
+import { ROLE_ICON } from '../shared/components/identity/roleIcon';
 import { messages } from '../shared/i18n/messages';
 import type { AuthenticatedUser } from '../shared/types/roles';
 import styles from './DashboardView.module.css';

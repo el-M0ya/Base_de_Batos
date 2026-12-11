@@ -1,7 +1,7 @@
 import { DataTable } from '../../shared/components/DataTable/DataTable';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
-import { ProgramIcon } from '../../shared/components/ProgramIcon';
-import { RoutineStatusBadge } from '../../shared/components/RoutineStatusBadge';
+import { ProgramIcon } from '../../shared/components/identity/ProgramIcon';
+import { RoutineStatusBadge } from '../../shared/components/badges/RoutineStatusBadge';
 import { messages } from '../../shared/i18n/messages';
 import type { RoutineStatus } from '../../shared/types/routine';
 import type { AssignmentRow } from './api/types';

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ApiError } from '../../shared/api/apiError';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
-import { Modal } from '../../shared/components/Modal';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
+import { Modal } from '../../shared/components/feedback/Modal';
 import { useMuscleGroups } from '../../shared/hooks/useMuscleGroups';
 import { TrainingProgramForm } from './TrainingProgramForm';
 import { TrainingProgramTable } from './TrainingProgramTable';
@@ -12,8 +12,8 @@ import {
   useDeleteTrainingProgram,
   useTrainingPrograms,
   useUpdateTrainingProgram,
-} from './useTrainingPrograms';
-import type { TrainingProgram, TrainingProgramInput } from './types';
+} from './api/useTrainingPrograms';
+import type { TrainingProgram, TrainingProgramInput } from './api/types';
 import { messages } from '../../shared/i18n/messages';
 import styles from './TrainingProgramsView.module.css';
 

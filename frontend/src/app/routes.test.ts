@@ -9,8 +9,8 @@ import { describe, expect, it } from 'vitest';
 import type { MenuEntry } from './routes';
 import { isMenuEntryVisible, menuEntries, routes } from './routes';
 import type { UserRole, UserCapabilities } from '../shared/types/roles';
-import { RoutineListContainer } from '../features/routines/RoutineListContainer';
-import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
+import { RoutineListContainer } from '../features/routines/list/RoutineListContainer';
+import { RoutineDetailContainer } from '../features/routines/detail/RoutineDetailContainer';
 import { RoutineGenerationPage } from '../features/routine-generation/RoutineGenerationPage';
 import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
 

@@ -2,7 +2,7 @@ import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { intensityName } from '../../shared/i18n/intensityName';
 import { exerciseTypeName } from '../../shared/i18n/exerciseTypeName';
 import { messages } from '../../shared/i18n/messages';
-import type { Exercise } from './types';
+import type { Exercise } from './api/types';
 
 const t = messages.exercises;
 

@@ -1,0 +1,233 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../../shared/api/apiError';
+import type { Exercise } from '../../exercises/api/types';
+import type { MuscleGroup } from '../../../shared/types/muscleGroup';
+import type { Routine } from '../../../shared/types/routine';
+import { findActiveAssignmentId } from '../../training-sessions/api/activeAssignment';
+import { ClientAssignedRoutinePage } from './ClientAssignedRoutinePage';
+
+const mocks = vi.hoisted(() => ({
+  useAuth: vi.fn(),
+  useClientActiveRoutine: vi.fn(),
+  useClientAssignments: vi.fn(),
+  useExercises: vi.fn(),
+  useMuscleGroups: vi.fn(),
+  refetchRoutine: vi.fn(),
+  refetchAssignments: vi.fn(),
+  refetchExercises: vi.fn(),
+  refetchMuscleGroups: vi.fn(),
+}));
+
+vi.mock('../../../shared/auth/useAuth', () => ({
+  useAuth: mocks.useAuth,
+}));
+
+vi.mock('../api/useRoutines', () => ({
+  useClientActiveRoutine: mocks.useClientActiveRoutine,
+}));
+
+vi.mock('../../routine-assignment/api/useRoutineAssignment', () => ({
+  useClientAssignments: mocks.useClientAssignments,
+}));
+
+vi.mock('../../exercises/api/useExercises', () => ({
+  useExercises: mocks.useExercises,
+}));
+
+vi.mock('../../../shared/hooks/useMuscleGroups', () => ({
+  useMuscleGroups: mocks.useMuscleGroups,
+}));
+
+vi.mock('../../training-sessions/TrainingSessionsSection', () => ({
+  TrainingSessionsSection: () => null,
+}));
+
+const routine: Routine = {
+  id: 51,
+  idWorkoutProgram: 12,
+  idTrainerCreator: 7,
+  creationDate: '2026-06-01',
+  status: 'APPROVED',
+  parameters: {
+    totalExercises: 1,
+    intensityLevel: 'HIGH',
+    strengthRatio: 75,
+    cardioRatio: 25,
+    flexibilityRatio: 0,
+    coveredMuscleGroupIds: [3],
+  },
+  composition: [
+    { idExercise: 2, executionOrder: 2, sets: 4, repetitions: 10, restSeconds: 60 },
+    { idExercise: 1, executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 45 },
+  ],
+  structure: {
+    blocks: [
+      {
+        type: 'CIRCUIT',
+        order: 1,
+        rounds: 2,
+        restBetweenRoundsSec: 60,
+        blocks: [
+          {
+            type: 'SET',
+            order: 1,
+            exerciseId: 1,
+            sets: 3,
+            reps: 8,
+            restSec: 45,
+          },
+        ],
+      },
+    ],
+  },
+};
+
+const exercises: Exercise[] = [
+  {
+    id: 'exercise-1',
+    name: 'Press de banca',
+    exerciseType: 'fuerza',
+    intensity: 'alto',
+    muscleGroupId: '3',
+    muscleGroupName: 'Pecho',
+    trainerId: '7',
+  },
+  {
+    id: 'exercise-2',
+    name: 'Remo sentado',
+    exerciseType: 'fuerza',
+    intensity: 'medio',
+    muscleGroupId: '3',
+    muscleGroupName: 'Pecho',
+    trainerId: '7',
+  },
+];
+
+const muscleGroups: MuscleGroup[] = [{ id: 'muscle-group-3', name: 'Pecho', description: '' }];
+
+function setRoutineQuery(overrides: Record<string, unknown> = {}): void {
+  mocks.useClientActiveRoutine.mockReturnValue({
+    data: routine,
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: mocks.refetchRoutine,
+    ...overrides,
+  });
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.useAuth.mockReturnValue({ user: { id: '401', role: 'client' } });
+  setRoutineQuery();
+  mocks.useClientAssignments.mockReturnValue({
+    data: [
+      { id: '900', routineId: '41', startDate: '2026-12-01', endDate: null },
+      { id: '901', routineId: '51', startDate: '2026-12-02', endDate: null },
+    ],
+    isLoading: false,
+    isError: false,
+    refetch: mocks.refetchAssignments,
+  });
+  mocks.useExercises.mockReturnValue({ data: exercises, refetch: mocks.refetchExercises });
+  mocks.useMuscleGroups.mockReturnValue({
+    data: muscleGroups,
+    refetch: mocks.refetchMuscleGroups,
+  });
+});
+
+describe('ClientAssignedRoutinePage', () => {
+  it('finds the assignment by routine id instead of list position', () => {
+    expect(
+      findActiveAssignmentId(51, [
+        { id: '900', routineId: '41' },
+        { id: '901', routineId: '51' },
+      ]),
+    ).toBe('901');
+    expect(findActiveAssignmentId(52, [])).toBeNull();
+  });
+
+  it('uses only the authenticated user id for the active-routine query', () => {
+    render(<ClientAssignedRoutinePage />);
+
+    expect(mocks.useClientActiveRoutine).toHaveBeenCalledWith('401');
+  });
+
+  it('presents the active routine parameters, ordered composition, and nested circuits', () => {
+    render(<ClientAssignedRoutinePage />);
+
+    expect(screen.getByRole('heading', { name: 'Tu rutina activa' })).toBeInTheDocument();
+    expect(screen.getByText('Rutina #51')).toBeInTheDocument();
+    expect(screen.getByText('01/06/2026')).toBeInTheDocument();
+    expect(screen.getAllByText('Aprobada')).toHaveLength(2);
+    expect(screen.getByText('Alta')).toBeInTheDocument();
+    expect(screen.getByText('75.00%')).toBeInTheDocument();
+    expect(screen.getByText('25.00%')).toBeInTheDocument();
+    expect(screen.getByText('Pecho')).toBeInTheDocument();
+
+    const composition = screen.getByRole('table', { name: 'Composición de ejercicios' });
+    const compositionRows = within(composition).getAllByRole('row');
+    expect(compositionRows).toHaveLength(3);
+    const firstRoutineRow = compositionRows[1];
+    const secondRoutineRow = compositionRows[2];
+    if (firstRoutineRow === undefined || secondRoutineRow === undefined) {
+      throw new Error('Expected two exercise rows in the composition table');
+    }
+    expect(within(firstRoutineRow).getByText('Press de banca')).toBeInTheDocument();
+    expect(within(secondRoutineRow).getByText('Remo sentado')).toBeInTheDocument();
+    expect(within(firstRoutineRow).getByText('3')).toBeInTheDocument();
+    expect(within(firstRoutineRow).getByText('8')).toBeInTheDocument();
+    expect(within(firstRoutineRow).getByText('45 s')).toBeInTheDocument();
+
+    const structure = screen.getByRole('region', { name: 'Estructura de bloques' });
+    expect(within(structure).getByRole('heading', { name: '1. Circuito' })).toBeInTheDocument();
+    expect(within(structure).getByText('2 rondas')).toBeInTheDocument();
+    expect(within(structure).getByRole('heading', { name: '1. Serie' })).toBeInTheDocument();
+  });
+
+  it('shows the loading state while the active routine is being fetched', () => {
+    setRoutineQuery({ data: undefined, isLoading: true });
+
+    render(<ClientAssignedRoutinePage />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando rutina activa');
+  });
+
+  it('treats an HTTP 404 as no active routine', () => {
+    setRoutineQuery({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new ApiError(404, 'No active routine.', 'RESOURCE_NOT_FOUND'),
+    });
+
+    render(<ClientAssignedRoutinePage />);
+
+    expect(screen.getByText('Todavía no tienes una rutina activa')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each([401, 403, 500])(
+    'shows an error and retry for HTTP %s, not an empty state',
+    async (status) => {
+      const user = userEvent.setup();
+      setRoutineQuery({
+        data: undefined,
+        isLoading: false,
+        isError: true,
+        error: new ApiError(status, 'Request failed.'),
+      });
+
+      render(<ClientAssignedRoutinePage />);
+
+      expect(screen.getByRole('alert')).toHaveTextContent('No se pudieron cargar los datos');
+      expect(screen.queryByText('Todavía no tienes una rutina activa')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+      expect(mocks.refetchRoutine).toHaveBeenCalledOnce();
+      expect(mocks.refetchExercises).toHaveBeenCalledOnce();
+      expect(mocks.refetchMuscleGroups).toHaveBeenCalledOnce();
+    },
+  );
+});

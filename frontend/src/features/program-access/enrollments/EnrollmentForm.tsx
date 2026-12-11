@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Alert } from '../../../shared/components/Alert';
-import { Button } from '../../../shared/components/Button';
-import { SelectField } from '../../../shared/components/SelectField';
-import { TextField } from '../../../shared/components/TextField';
+import { Alert } from '../../../shared/components/feedback/Alert';
+import { Button } from '../../../shared/components/forms/Button';
+import { SelectField } from '../../../shared/components/forms/SelectField';
+import { TextField } from '../../../shared/components/forms/TextField';
 import { messages } from '../../../shared/i18n/messages';
 import { isIsoDate, todayIsoDate } from '../../../shared/utils/isoDate';
 import { programAccessErrorMessage } from '../api/programAccessErrorMessage';

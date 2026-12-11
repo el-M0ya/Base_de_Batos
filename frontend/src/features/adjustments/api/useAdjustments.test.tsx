@@ -23,7 +23,7 @@ vi.mock('../../../shared/api/routinesApiSelector', () => ({
 }));
 
 import { useCreateAdjustmentRequest, useResolveAdjustmentRequest } from './useAdjustments';
-import { useClientActiveRoutine } from '../../routines/useRoutines';
+import { useClientActiveRoutine } from '../../routines/api/useRoutines';
 
 const clientId = 'client-from-resolution-response';
 const otherClientId = 'unrelated-client';

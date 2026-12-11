@@ -1,7 +1,7 @@
 import { SlidersHorizontal } from 'lucide-react';
-import { DashboardCard } from '../../../shared/components/DashboardCard';
-import { dashboardCardStatus } from '../../../shared/components/dashboardCardStatus';
-import { DashboardStat } from '../../../shared/components/DashboardStat';
+import { DashboardCard } from '../../../shared/components/dashboard/DashboardCard';
+import { dashboardCardStatus } from '../../../shared/components/dashboard/dashboardCardStatus';
+import { DashboardStat } from '../../../shared/components/dashboard/DashboardStat';
 import { messages } from '../../../shared/i18n/messages';
 import { isOpenAdjustmentStatus } from '../api/types';
 import { useTrainerAdjustments } from '../api/useAdjustments';
