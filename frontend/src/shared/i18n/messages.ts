@@ -511,13 +511,6 @@ export const messages = {
   dashboard: {
     greeting: (email: string) => `Hola, ${email}`,
     subtitle: 'Esto es lo que tienes pendiente hoy.',
-    // A trainer with `can_validate` is shown as room chief ("Jefe de sala").
-    roles: {
-      administrator: 'Administrador',
-      trainer: 'Entrenador',
-      roomChief: 'Jefe de sala',
-      client: 'Cliente',
-    },
     card: {
       loadError: 'No se pudo cargar esta información.',
     },
@@ -657,6 +650,37 @@ export const messages = {
     enrollments: 'Inscripciones',
     routineAssignment: 'Asignación de rutinas',
     logout: 'Cerrar sesión',
+    // Menu group headings (shown uppercase by CSS).
+    groups: {
+      general: 'General',
+      management: 'Gestión',
+      training: 'Entrenamiento',
+      analysis: 'Análisis',
+    },
+    // Labels of the phone bottom bar when the menu label is too long for a tab.
+    short: {
+      routineAssignment: 'Asignaciones',
+      adjustments: 'Ajustes',
+    },
+  },
+  // Session role names (see shared/i18n/roleLabel.ts); used by Inicio and the app shell.
+  // A trainer with `can_validate` is shown as room chief ("Jefe de sala").
+  roles: {
+    administrator: 'Administrador',
+    trainer: 'Entrenador',
+    roomChief: 'Jefe de sala',
+    client: 'Cliente',
+  },
+  // App shell: sidebar, top bar and phone navigation (frontend_models/app-shell).
+  shell: {
+    brand: 'FORJA',
+    mainNavigation: 'Navegación principal',
+    breadcrumb: 'Ubicación',
+    // Phone navigation.
+    menu: 'Menú',
+    openMenu: 'Abrir menú',
+    closeMenu: 'Cerrar menú',
+    quickNavigation: 'Accesos rápidos',
   },
   comingSoon: {
     title: 'Próximamente',

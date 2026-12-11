@@ -1,17 +1,21 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import type { NavLinkRenderProps } from 'react-router-dom';
+import { useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../shared/auth/useAuth';
-import { messages } from '../shared/i18n/messages';
-import { isMenuEntryVisible, menuEntries } from './routes';
+import { PHONE_MEDIA_QUERY, useMediaQuery } from '../shared/hooks/useMediaQuery';
+import { roleLabel } from '../shared/i18n/roleLabel';
+import { BottomNav } from './shell/BottomNav';
+import {
+  activeMenuPath,
+  bottomNavEntries,
+  breadcrumbFor,
+  groupMenuEntries,
+  visibleMenuEntries,
+} from './shell/menu';
+import { MobileTopBar } from './shell/MobileTopBar';
+import { NavDrawer } from './shell/NavDrawer';
+import { Sidebar } from './shell/Sidebar';
+import { TopBar } from './shell/TopBar';
 import styles from './AppLayout.module.css';
-
-/**
- * Clase CSS de un enlace de navegación: activa si la ruta coincide.
- *
- * @param props - Propiedades de renderizado de `NavLink`.
- */
-const linkClass = (props: NavLinkRenderProps): string | undefined =>
-  props.isActive ? `${styles.link} ${styles.linkActive}` : styles.link;
 
 /**
  * Diseño de la aplicación: barra lateral de navegación, barra superior y área
@@ -22,57 +26,61 @@ const linkClass = (props: NavLinkRenderProps): string | undefined =>
  * rutas protegidas heredan este diseño. La ruta `/login` se declara fuera de
  * este layout, por lo que no muestra la barra lateral.
  *
- * El menú filtra cada entrada con `isMenuEntryVisible` según el rol y las
- * capacidades de la sesión, respetando la regla de que una feature no importa
- * de otra: todo lo compartido (sesión, rutas, i18n) vive en `shared`.
+ * Container of the app shell (`frontend_models/app-shell`): the only shell
+ * component with hooks. It reads the session, the URL and the screen size,
+ * builds the menu with the pure helpers of `shell/menu.ts` and renders one
+ * layout only, as the prototypes differ:
+ * - desktop: `Sidebar` + `TopBar` (breadcrumb);
+ * - phone (`PHONE_MEDIA_QUERY`): `MobileTopBar` (☰) + `NavDrawer` with the
+ *   full menu + `BottomNav` with four tabs.
+ *
+ * The router only renders it with a session, so `user` is never `null` here.
  */
 export function AppLayout() {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
-  const layoutClass =
-    pathname === '/my-routine' ? `${styles.layout} ${styles.clientRoutineLayout}` : styles.layout;
+  const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  if (user === null) return null;
+
+  const entries = visibleMenuEntries(user);
+  const sections = groupMenuEntries(entries);
+  const activePath = activeMenuPath(pathname, entries);
+  const session = {
+    email: user.email,
+    role: user.role,
+    roleName: roleLabel(user),
+    onLogout: () => void logout(),
+  };
+
+  if (isPhone) {
+    return (
+      <div className={styles.phoneLayout}>
+        <MobileTopBar isMenuOpen={isDrawerOpen} onOpenMenu={() => setIsDrawerOpen(true)} />
+        <main className={styles.content}>
+          <Outlet />
+        </main>
+        <BottomNav entries={bottomNavEntries(entries, user)} activePath={activePath} />
+        <NavDrawer
+          isOpen={isDrawerOpen}
+          onClose={() => setIsDrawerOpen(false)}
+          sections={sections}
+          activePath={activePath}
+          {...session}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className={layoutClass}>
-      <nav className={styles.sidebar}>
-        <div className={styles.brand}>
-          <NavLink to="/" className={linkClass} end>
-            {messages.app.name}
-          </NavLink>
-        </div>
-        <ul className={styles.list}>
-          {menuEntries
-            .filter((entry) =>
-              isMenuEntryVisible(
-                entry,
-                (role) => (user ? user.role === role : false),
-                (capability) => (user ? user.capabilities[capability] === true : false),
-              ),
-            )
-            .map((entry) => (
-              <li key={entry.path} className={styles.item}>
-                <NavLink to={entry.path} className={linkClass}>
-                  {entry.label}
-                </NavLink>
-              </li>
-            ))}
-        </ul>
-      </nav>
-      <main className={styles.main}>
-        <header className={styles.header}>
-          <h1>{messages.app.name}</h1>
-          <button
-            className={styles.logout}
-            onClick={() => void logout()}
-            title={messages.nav.logout}
-          >
-            {messages.nav.logout}
-          </button>
-        </header>
-        <section className={styles.content}>
+    <div className={styles.layout}>
+      <Sidebar sections={sections} activePath={activePath} {...session} />
+      <div className={styles.main}>
+        <TopBar breadcrumb={breadcrumbFor(pathname)} />
+        <main className={styles.content}>
           <Outlet />
-        </section>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
