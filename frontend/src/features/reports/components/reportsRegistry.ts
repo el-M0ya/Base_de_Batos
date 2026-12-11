@@ -67,7 +67,7 @@ export const reports: ReportDefinition[] = [
     ...t.rep01,
     requirements: ['RF-35'],
     roles: STAFF,
-    status: 'coming-soon',
+    status: 'available',
     icon: ClipboardList,
   },
   {
@@ -76,7 +76,7 @@ export const reports: ReportDefinition[] = [
     ...t.rep02,
     requirements: ['RF-36'],
     roles: STAFF,
-    status: 'coming-soon',
+    status: 'available',
     icon: Dumbbell,
   },
   {
@@ -85,7 +85,7 @@ export const reports: ReportDefinition[] = [
     ...t.rep03,
     requirements: ['RF-37'],
     roles: STAFF,
-    status: 'coming-soon',
+    status: 'available',
     icon: ShieldCheck,
   },
   {

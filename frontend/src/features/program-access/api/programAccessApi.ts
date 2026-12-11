@@ -1,5 +1,10 @@
 import { httpClient } from '../../../shared/api/httpClient';
 import {
+  loadUserProgramDirectory,
+  type DirectoryUser,
+  type UserProgramDirectory,
+} from '../../../shared/api/adminReportOptions';
+import {
   scopeAllows,
   scopeFromPermissions,
   type AuthorizationFilter,
@@ -18,29 +23,11 @@ import {
 const AUTHORISATIONS_ENDPOINT = '/authorisations';
 /** Enrollment endpoints (E5-04). */
 const ENROLMENTS_ENDPOINT = '/enrolments';
-/** User accounts, used to name trainers and clients. */
-const USERS_ENDPOINT = '/users';
-/** Workout programs, used to name programs. */
-const PROGRAMS_ENDPOINT = '/training-programs';
-
 /** Identifier as the backend sends it (`INTEGER` columns arrive as numbers). */
 type RawId = string | number;
 
-/** `UserResponse` fields this feature reads. */
-interface RawUser {
-  id_user: RawId;
-  name: string;
-  email: string;
-  /** Uppercase role: `ADMINISTRATOR`, `TRAINER` or `CLIENT`. */
-  role: string;
-  active: boolean;
-}
-
-/** `TrainingProgramOutputDTO` fields this feature reads. */
-interface RawProgram {
-  id_workout_program: RawId;
-  name: string;
-}
+/** User directory fields already normalized by the shared loader. */
+type RawUser = DirectoryUser;
 
 /** `AuthorisationOutput` as returned by the backend. */
 interface RawAuthorisation {
@@ -60,21 +47,11 @@ interface RawEnrolment {
 }
 
 /** Users and programs indexed by id, to put names on the records. */
-interface Directory {
-  users: ReadonlyMap<string, RawUser>;
-  programs: ReadonlyMap<string, RawProgram>;
-}
+type Directory = UserProgramDirectory;
 
 /** Loads users and programs in parallel and indexes them by id. */
 async function loadDirectory(): Promise<Directory> {
-  const [users, programs] = await Promise.all([
-    httpClient.get<RawUser[]>(USERS_ENDPOINT),
-    httpClient.get<RawProgram[]>(PROGRAMS_ENDPOINT),
-  ]);
-  return {
-    users: new Map(users.map((user) => [String(user.id_user), user])),
-    programs: new Map(programs.map((program) => [String(program.id_workout_program), program])),
-  };
+  return loadUserProgramDirectory();
 }
 
 /** Name shown for a record whose user or program is missing from the directory. */

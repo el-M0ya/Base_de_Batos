@@ -1,10 +1,12 @@
 """API endpoints for client enrollments in workout programs."""
 
 from datetime import date
+from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.adapters.dependencies import require_admin
 from app.application.dto.enrolment_dto import (
     CreateEnrolmentInputDTO,
     EnrolmentOutputDTO,
@@ -12,12 +14,18 @@ from app.application.dto.enrolment_dto import (
 from app.application.exceptions import DuplicateResource, InvalidInput, ResourceNotFound
 from app.application.use_cases.create_enrolment import CreateEnrolmentUseCase
 from app.application.use_cases.list_client_enrolments import ListClientEnrolmentsUseCase
+from app.application.use_cases.list_enrolments import ListEnrolmentsUseCase
+from app.application.use_cases.update_enrolment import UpdateEnrolmentUseCase
 from app.infrastructure.persistence.connection import get_db_connection
 from app.infrastructure.persistence.repositories.enrolment_repository_sql import (
     EnrolmentRepositorySql,
 )
 
-router = APIRouter(prefix="/enrolments", tags=["enrolments"])
+router = APIRouter(
+    prefix="/enrolments",
+    tags=["enrolments"],
+    dependencies=[Depends(require_admin)],
+)
 
 
 class CreateEnrolmentRequest(BaseModel):
@@ -25,6 +33,11 @@ class CreateEnrolmentRequest(BaseModel):
     id_client: int = Field(ge=1)
     id_workout_program: int = Field(ge=1)
     enrollment_date: date = Field(default_factory=date.today)
+
+
+class UpdateEnrolmentRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enrollment_date: Optional[date] = None
 
 
 async def _repository(connection=Depends(get_db_connection)) -> EnrolmentRepositorySql:
@@ -53,6 +66,19 @@ async def create_enrolment(
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
+@router.get("", response_model=list[EnrolmentOutputDTO])
+async def list_enrolments(
+    id_client: Optional[int] = Query(default=None, ge=1),
+    id_workout_program: Optional[int] = Query(default=None, ge=1),
+    repository: EnrolmentRepositorySql = Depends(_repository),
+) -> list[EnrolmentOutputDTO]:
+    use_case = ListEnrolmentsUseCase(repository)
+    return await use_case.execute(
+        id_client=id_client,
+        id_workout_program=id_workout_program,
+    )
+
+
 @router.get("/client/{id_client}", response_model=list[EnrolmentOutputDTO])
 async def list_client_enrolments(
     id_client: int = Path(ge=1),
@@ -65,3 +91,44 @@ async def list_client_enrolments(
         raise HTTPException(status_code=404, detail=str(error)) from error
     except InvalidInput as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.put(
+    "/{id_client}/{id_workout_program}",
+    response_model=EnrolmentOutputDTO,
+)
+async def update_enrolment(
+    id_client: int = Path(ge=1),
+    id_workout_program: int = Path(ge=1),
+    request: UpdateEnrolmentRequest = UpdateEnrolmentRequest(),
+    repository: EnrolmentRepositorySql = Depends(_repository),
+) -> EnrolmentOutputDTO:
+    use_case = UpdateEnrolmentUseCase(repository)
+    try:
+        return await use_case.execute(
+            id_client=id_client,
+            id_workout_program=id_workout_program,
+            enrollment_date=request.enrollment_date,
+        )
+    except ResourceNotFound as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@router.delete(
+    "/{id_client}/{id_workout_program}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_enrolment(
+    id_client: int = Path(ge=1),
+    id_workout_program: int = Path(ge=1),
+    repository: EnrolmentRepositorySql = Depends(_repository),
+) -> None:
+    deleted = await repository.delete(id_client, id_workout_program)
+    if not deleted:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                f"Enrollment for client {id_client} and program "
+                f"{id_workout_program} not found."
+            ),
+        )

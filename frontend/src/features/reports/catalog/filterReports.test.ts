@@ -24,7 +24,14 @@ describe('filterReports', () => {
   });
 
   it('filters by status tab', () => {
-    expect(filterReports(reports, '', 'coming-soon')).toHaveLength(3);
-    expect(codes(filterReports(reports, '', 'available'))).toEqual(['REP-04', 'REP-05', 'REP-06']);
+    expect(filterReports(reports, '', 'coming-soon')).toHaveLength(0);
+    expect(codes(filterReports(reports, '', 'available'))).toEqual([
+      'REP-01',
+      'REP-02',
+      'REP-03',
+      'REP-04',
+      'REP-05',
+      'REP-06',
+    ]);
   });
 });
