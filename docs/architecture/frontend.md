@@ -64,6 +64,11 @@ permite la demo estática sin backend (ver ADR-003).
 
 ## Enrutamiento
 
-Se usa un router basado en hash para que todas las rutas sobrevivan a una recarga en
-hosting estático (GitHub Pages). Las entradas de navegación se declaran en un único
-archivo de configuración con los roles permitidos.
+`app/router.tsx` usa `BrowserRouter`; en modo mock (`VITE_API_MODE=mock`) usa `HashRouter`
+para que las rutas de la demo estática sobrevivan a una recarga en GitHub Pages. Las rutas
+y las entradas de navegación se declaran en un único archivo, `app/routes.tsx`, con los roles
+y capacidades permitidos y, para el menú, su grupo e icono.
+
+Las rutas con sesión se muestran dentro de `app/AppLayout.tsx`, la estructura de la app:
+barra lateral y barra superior en escritorio; barra superior, menú lateral y barra inferior
+en teléfonos. Sus piezas viven en `app/shell/` (ver `docs/frontend/app-shell.md`).
