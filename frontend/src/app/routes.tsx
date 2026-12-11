@@ -7,11 +7,29 @@
  * de navegación de E3-04: "la navegación se declara en un único archivo,
  * indicando qué rol o capacidad ve cada entrada".
  *
- * Las rutas de funcionalidades que aún no se implementan apuntan a
- * `ComingSoonView` y se conectarán a sus componentes reales en las épocas
- * correspondientes.
+ * Each menu route also declares its menu group and icon (app shell, as in
+ * `frontend_models/app-shell`), and `BOTTOM_NAV_PATHS` lists the tabs of the
+ * phone bottom bar per role. The order of `routes` is the order of the items
+ * inside each menu group.
  */
 import type { ComponentType } from 'react';
+import {
+  ChartColumn,
+  ClipboardCheck,
+  ClipboardList,
+  Dumbbell,
+  House,
+  Layers,
+  MapPin,
+  NotebookPen,
+  PersonStanding,
+  ShieldCheck,
+  SlidersHorizontal,
+  UserCheck,
+  Users,
+  WandSparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import { DashboardView } from './DashboardView';
 import { NotFoundView } from './NotFoundView';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -37,6 +55,12 @@ import { EnrollmentsPage } from '../features/program-access/enrollments/Enrollme
 import { ClientAssignedRoutinePage } from '../features/routines/client/ClientAssignedRoutinePage';
 import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
 
+/** Section of the navigation menu, shown as a small uppercase heading. */
+export type MenuGroup = 'general' | 'management' | 'training' | 'analysis';
+
+/** Order of the menu groups in the sidebar and the phone drawer. */
+export const MENU_GROUPS: readonly MenuGroup[] = ['general', 'management', 'training', 'analysis'];
+
 /**
  * Entrada de una ruta registrada.
  */
@@ -47,6 +71,12 @@ export interface RouteDefinition {
   element: ComponentType;
   /** Etiqueta mostrada en el menú de navegación. */
   label: string;
+  /** Shorter label for the phone bottom bar, when `label` is too long for a tab. */
+  shortLabel?: string;
+  /** Menu group of the route; detail routes use it for the breadcrumb. */
+  group?: MenuGroup;
+  /** Icon shown beside the label in the menu. */
+  icon?: LucideIcon;
   /** Roles que pueden ver/acceder a la ruta. Si se omite, cualquier usuario autenticado. */
   roles?: UserRole[] | undefined;
   /** Capacidades que se requieren (se satisface con cualquiera). */
@@ -61,6 +91,10 @@ export interface RouteDefinition {
 export interface MenuEntry {
   path: string;
   label: string;
+  /** Label used by the phone bottom bar (`shortLabel`, or `label` when it is short). */
+  shortLabel: string;
+  group: MenuGroup;
+  icon: LucideIcon;
   roles?: UserRole[] | undefined;
   capabilities?: (keyof UserCapabilities)[] | undefined;
 }
@@ -79,17 +113,76 @@ export const routes: RouteDefinition[] = [
     path: '/',
     element: DashboardView,
     label: messages.nav.home,
+    group: 'general',
+    icon: House,
   },
   {
-    path: '/exercises',
-    element: ExercisesPage,
-    label: messages.nav.exercises,
-    roles: ['trainer', 'administrator'],
+    path: '/users',
+    element: UsersPage,
+    label: messages.nav.users,
+    group: 'management',
+    icon: Users,
+    roles: ['administrator'],
+  },
+  {
+    path: '/sites',
+    element: SitesPage,
+    label: messages.nav.sites,
+    group: 'management',
+    icon: MapPin,
+    roles: ['administrator'],
+  },
+  {
+    path: '/programs',
+    element: TrainingProgramsPage,
+    label: messages.nav.programs,
+    group: 'management',
+    icon: Layers,
+    roles: ['administrator'],
+  },
+  {
+    path: '/muscle-groups',
+    element: MuscleGroupsPage,
+    label: messages.nav.muscleGroups,
+    group: 'management',
+    icon: PersonStanding,
+    roles: ['administrator'],
+  },
+  {
+    // Trainer authorizations per program (RF-16). Administrator-only pending
+    // confirmation with the instructors (see docs/frontend/program-access.md).
+    path: '/authorizations',
+    element: AuthorizationsPage,
+    label: messages.nav.authorizations,
+    group: 'training',
+    icon: ShieldCheck,
+    roles: ['administrator'],
+  },
+  {
+    // Client enrollments per program (RF-17). Same pending confirmation as above.
+    path: '/enrollments',
+    element: EnrollmentsPage,
+    label: messages.nav.enrollments,
+    group: 'training',
+    icon: UserCheck,
+    roles: ['administrator'],
+  },
+  {
+    // Routine assignments per client (RF-28); `POST /assignments` requires an administrator.
+    path: '/routine-assignments',
+    element: RoutineAssignmentPage,
+    label: messages.nav.routineAssignment,
+    shortLabel: messages.nav.short.routineAssignment,
+    group: 'training',
+    icon: ClipboardList,
+    roles: ['administrator'],
   },
   {
     path: '/routines',
     element: RoutineListContainer,
     label: messages.nav.routines,
+    group: 'training',
+    icon: ClipboardList,
     roles: ['trainer'],
     capabilities: ['can_generate', 'can_validate'],
   },
@@ -97,6 +190,7 @@ export const routes: RouteDefinition[] = [
     path: '/routines/:id',
     element: RoutineDetailContainer,
     label: messages.nav.routines,
+    group: 'training',
     hideInMenu: true,
     roles: ['trainer'],
     capabilities: ['can_generate'],
@@ -105,6 +199,8 @@ export const routes: RouteDefinition[] = [
     path: '/routines/review',
     element: RoutineReviewPage,
     label: messages.routineReview.title,
+    group: 'training',
+    icon: ClipboardCheck,
     roles: ['trainer'],
     capabilities: ['can_validate'],
   },
@@ -113,6 +209,8 @@ export const routes: RouteDefinition[] = [
     path: '/routines/creator',
     element: RoutineCreatorPage,
     label: messages.nav.myRoutines,
+    group: 'training',
+    icon: NotebookPen,
     roles: ['trainer'],
     capabilities: ['can_generate'],
   },
@@ -122,6 +220,8 @@ export const routes: RouteDefinition[] = [
     path: '/generate-routine',
     element: RoutineGenerationPage,
     label: messages.nav.generateRoutine,
+    group: 'training',
+    icon: WandSparkles,
     roles: ['trainer'],
     capabilities: ['can_generate'],
   },
@@ -130,6 +230,8 @@ export const routes: RouteDefinition[] = [
     path: '/my-routine',
     element: ClientAssignedRoutinePage,
     label: messages.nav.myRoutine,
+    group: 'training',
+    icon: ClipboardList,
     roles: ['client'],
   },
   {
@@ -137,6 +239,9 @@ export const routes: RouteDefinition[] = [
     path: '/adjustments',
     element: ClientAdjustmentsPage,
     label: messages.nav.adjustments,
+    shortLabel: messages.nav.short.adjustments,
+    group: 'training',
+    icon: SlidersHorizontal,
     roles: ['client'],
   },
   {
@@ -145,65 +250,34 @@ export const routes: RouteDefinition[] = [
     path: '/assigned-adjustments',
     element: AssignedAdjustmentsPage,
     label: messages.nav.assignedAdjustments,
+    shortLabel: messages.nav.short.adjustments,
+    group: 'training',
+    icon: SlidersHorizontal,
     roles: ['trainer'],
+  },
+  {
+    // Last item of "Entrenamiento" for administrators, as in the app shell prototype.
+    path: '/exercises',
+    element: ExercisesPage,
+    label: messages.nav.exercises,
+    group: 'training',
+    icon: Dumbbell,
+    roles: ['trainer', 'administrator'],
   },
   {
     path: '/reports',
     element: ReportsIndexPage,
     label: messages.nav.reports,
+    group: 'analysis',
+    icon: ChartColumn,
   },
   {
     // Report detail; each report checks its own roles from the registry.
     path: '/reports/:id',
     element: ReportContainer,
     label: messages.nav.reports,
+    group: 'analysis',
     hideInMenu: true,
-  },
-  {
-    path: '/users',
-    element: UsersPage,
-    label: messages.nav.users,
-    roles: ['administrator'],
-  },
-  {
-    path: '/sites',
-    element: SitesPage,
-    label: messages.nav.sites,
-    roles: ['administrator'],
-  },
-  {
-    path: '/programs',
-    element: TrainingProgramsPage,
-    label: messages.nav.programs,
-    roles: ['administrator'],
-  },
-  {
-    path: '/muscle-groups',
-    element: MuscleGroupsPage,
-    label: messages.nav.muscleGroups,
-    roles: ['administrator'],
-  },
-  {
-    // Trainer authorizations per program (RF-16). Administrator-only pending
-    // confirmation with the instructors (see docs/frontend/program-access.md).
-    path: '/authorizations',
-    element: AuthorizationsPage,
-    label: messages.nav.authorizations,
-    roles: ['administrator'],
-  },
-  {
-    // Client enrollments per program (RF-17). Same pending confirmation as above.
-    path: '/enrollments',
-    element: EnrollmentsPage,
-    label: messages.nav.enrollments,
-    roles: ['administrator'],
-  },
-  {
-    // Routine assignments per client (RF-28); `POST /assignments` requires an administrator.
-    path: '/routine-assignments',
-    element: RoutineAssignmentPage,
-    label: messages.nav.routineAssignment,
-    roles: ['administrator'],
   },
   {
     path: '*',
@@ -212,15 +286,38 @@ export const routes: RouteDefinition[] = [
   },
 ] as const;
 
+/**
+ * Indica si una ruta pertenece al menú: tiene grupo e icono y no está oculta.
+ *
+ * @param route - Ruta registrada.
+ */
+function isMenuRoute(
+  route: RouteDefinition,
+): route is RouteDefinition & { group: MenuGroup; icon: LucideIcon } {
+  return route.group !== undefined && route.icon !== undefined && route.hideInMenu !== true;
+}
+
 /** Entradas mostradas en el menú de navegación (sin login, 404 ni rutas ocultas). */
-export const menuEntries: MenuEntry[] = routes
-  .filter((route) => route.path !== '/login' && route.path !== '*' && route.hideInMenu !== true)
-  .map((route) => ({
-    path: route.path,
-    label: route.label,
-    roles: route.roles,
-    capabilities: route.capabilities,
-  }));
+export const menuEntries: MenuEntry[] = routes.filter(isMenuRoute).map((route) => ({
+  path: route.path,
+  label: route.label,
+  shortLabel: route.shortLabel ?? route.label,
+  group: route.group,
+  icon: route.icon,
+  roles: route.roles,
+  capabilities: route.capabilities,
+}));
+
+/**
+ * Candidate tabs of the phone bottom bar per role, in order. The bar shows
+ * the first four the session can see, so a trainer without `can_generate` or
+ * `can_validate` (no "Rutinas") still gets four tabs.
+ */
+export const BOTTOM_NAV_PATHS: Record<UserRole, readonly string[]> = {
+  administrator: ['/', '/users', '/routine-assignments', '/reports'],
+  trainer: ['/', '/routines', '/assigned-adjustments', '/reports', '/exercises'],
+  client: ['/', '/my-routine', '/adjustments', '/reports'],
+};
 
 /**
  * Indica si una entrada de navegación es visible para el usuario autenticado.
@@ -230,7 +327,7 @@ export const menuEntries: MenuEntry[] = routes
  * @param hasCapability - Comprobación de capacidad de la sesión.
  */
 export function isMenuEntryVisible(
-  entry: MenuEntry,
+  entry: Pick<MenuEntry, 'roles' | 'capabilities'>,
   hasRole: (role: UserRole) => boolean,
   hasCapability: (capability: keyof UserCapabilities) => boolean,
 ): boolean {
