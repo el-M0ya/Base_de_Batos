@@ -21,8 +21,11 @@ describe('reportsRegistry', () => {
     ]);
   });
 
-  it('marks every report as coming soon until the backend queries exist', () => {
-    expect(reports.every((report) => report.status === 'coming-soon')).toBe(true);
+  it('marks connected reports as available in the catalog', () => {
+    expect(findReport('rep-04')?.status).toBe('available');
+    expect(findReport('rep-05')?.status).toBe('available');
+    expect(findReport('rep-06')?.status).toBe('available');
+    expect(reports.filter((report) => report.status === 'coming-soon')).toHaveLength(3);
   });
 
   it('filters reports by role', () => {

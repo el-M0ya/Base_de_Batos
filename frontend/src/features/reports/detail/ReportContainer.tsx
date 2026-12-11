@@ -4,9 +4,12 @@ import { useAuth } from '../../../shared/auth/useAuth';
 import { Alert } from '../../../shared/components/Alert';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
-import { findReport } from '../reportsRegistry';
-import { ReportView } from './ReportView';
-import styles from './ReportView.module.css';
+import { findReport } from '../components/reportsRegistry';
+import { ProgramDistributionReport } from '../program-distribution/ProgramDistributionReport';
+import { ProgramPerformanceReport } from '../program-performance/ProgramPerformanceReport';
+import { RoutinePerformanceReport } from '../routine-performance/RoutinePerformanceReport';
+import { ReportView } from '../components/ReportView';
+import styles from '../components/ReportView.module.css';
 
 const t = messages.reports.detail;
 
@@ -15,9 +18,8 @@ const t = messages.reports.detail;
  * checks the user's role and renders the shared `ReportView`.
  *
  * @remarks
- * This is where each report will load its data with its own hook (filters,
- * query, state) once the backend exposes the query. Until then every report
- * renders as "coming soon".
+ * Report-specific data components plug into the shared `ReportView`; reports
+ * whose data is not connected yet keep the existing coming-soon state.
  */
 export function ReportContainer() {
   const { id } = useParams();
@@ -41,6 +43,10 @@ export function ReportContainer() {
       </section>
     );
   }
+
+  if (report.id === 'rep-04') return <RoutinePerformanceReport report={report} />;
+  if (report.id === 'rep-05') return <ProgramDistributionReport report={report} />;
+  if (report.id === 'rep-06') return <ProgramPerformanceReport report={report} />;
 
   return <ReportView report={report} state="coming-soon" />;
 }

@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import type { UserRole } from '../../shared/types/roles';
+import type { UserRole } from '../../../shared/types/roles';
 import { ReportsIndexPage } from './ReportsIndexPage';
 
 const mocks = vi.hoisted(() => ({ useAuth: vi.fn() }));
-vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
+vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 
 function renderPage(role: UserRole) {
   mocks.useAuth.mockReturnValue({ user: { role } });
@@ -21,12 +21,15 @@ const cardTitles = () =>
   screen.queryAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
 
 describe('ReportsIndexPage', () => {
-  it('shows the six reports to a trainer, all as coming soon', () => {
+  it('shows the six reports to a trainer, with REP-04 through REP-06 available', () => {
     renderPage('trainer');
 
     expect(screen.getAllByRole('article')).toHaveLength(6);
-    expect(screen.getAllByText('Próximamente')).toHaveLength(6);
-    expect(screen.queryByRole('link', { name: /ver informe/i })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Próximamente')).toHaveLength(3);
+    expect(screen.getAllByRole('link', { name: /ver informe/i })[0]).toHaveAttribute(
+      'href',
+      '/reports/rep-04',
+    );
     expect(screen.getByText('6 informes para tu perfil')).toBeInTheDocument();
   });
 
@@ -59,11 +62,14 @@ describe('ReportsIndexPage', () => {
     const user = userEvent.setup();
     renderPage('trainer');
 
-    const available = screen.getByRole('button', { name: 'Disponibles (0)' });
+    const available = screen.getByRole('button', { name: 'Disponibles (3)' });
     await user.click(available);
 
     expect(available).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.queryAllByRole('article')).toHaveLength(0);
-    expect(screen.getByText('No hay informes que coincidan')).toBeInTheDocument();
+    expect(cardTitles()).toEqual([
+      'Desempeño de clientes en una rutina',
+      'Comparación de rutinas entre programas',
+      'Análisis de rendimiento y abandono',
+    ]);
   });
 });

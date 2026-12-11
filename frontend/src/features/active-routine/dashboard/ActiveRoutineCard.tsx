@@ -3,8 +3,8 @@ import { DashboardCard } from '../../../shared/components/DashboardCard';
 import { dashboardCardStatus } from '../../../shared/components/dashboardCardStatus';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
-import type { ActiveRoutine } from '../api/types';
-import { useActiveRoutine } from '../api/useActiveRoutine';
+import type { ActiveRoutine } from '../../../shared/types/activeRoutine';
+import { useActiveRoutine } from '../../../shared/hooks/useActiveRoutine';
 import styles from './ActiveRoutineCard.module.css';
 
 const t = messages.dashboard.activeRoutine;

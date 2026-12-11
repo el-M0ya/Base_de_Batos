@@ -85,6 +85,10 @@
   transform: translateX(3px);
 }
 
+.button:hover:not(:disabled) .iconStart {
+  transform: translateX(-3px);
+}
+
 /* Spinner: un círculo con un lado transparente que gira */
 .spinner {
   width: 1rem;
