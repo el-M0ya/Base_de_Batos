@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert } from '../../../shared/components/Alert';
+import { Alert } from '../../../shared/components/feedback/Alert';
 import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
 import { useAuth } from '../../../shared/auth/useAuth';
 import { messages } from '../../../shared/i18n/messages';
