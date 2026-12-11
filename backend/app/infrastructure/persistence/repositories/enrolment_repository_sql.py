@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from datetime import date
+from typing import Optional
+
 from psycopg import AsyncConnection
 from psycopg.errors import ForeignKeyViolation, UniqueViolation
 
@@ -68,10 +71,71 @@ class EnrolmentRepositorySql(EnrolmentRepository):
             raise
 
     async def list_for_client(self, id_client: int) -> list[Enrolment]:
+        return await self.list(id_client=id_client)
+
+    async def list(
+        self,
+        id_client: Optional[int] = None,
+        id_workout_program: Optional[int] = None,
+    ) -> list[Enrolment]:
+        conditions: list[str] = []
+        params: list = []
+        if id_client is not None:
+            conditions.append("id_client = %s")
+            params.append(id_client)
+        if id_workout_program is not None:
+            conditions.append("id_workout_program = %s")
+            params.append(id_workout_program)
+
+        where_clause = ""
+        if conditions:
+            where_clause = "WHERE " + " AND ".join(conditions)
+
         cursor = await self._connection.execute(
-            """SELECT id_client, id_workout_program, enrollment_date
-               FROM inscribed WHERE id_client = %s
+            f"""SELECT id_client, id_workout_program, enrollment_date
+               FROM inscribed {where_clause}
                ORDER BY enrollment_date DESC, id_workout_program""",
-            (id_client,),
+            tuple(params),
         )
         return [Enrolment(**row) for row in await cursor.fetchall()]
+
+    async def delete(
+        self, id_client: int, id_workout_program: int
+    ) -> bool:
+        cursor = await self._connection.execute(
+            """DELETE FROM inscribed
+               WHERE id_client = %s AND id_workout_program = %s""",
+            (id_client, id_workout_program),
+        )
+        return cursor.rowcount > 0
+
+    async def update(
+        self,
+        id_client: int,
+        id_workout_program: int,
+        enrollment_date: Optional[date] = None,
+    ) -> Enrolment | None:
+        if enrollment_date is None:
+            return await self.get(id_client, id_workout_program)
+
+        try:
+            cursor = await self._connection.execute(
+                """UPDATE inscribed
+                   SET enrollment_date = %s
+                   WHERE id_client = %s AND id_workout_program = %s
+                   RETURNING id_client, id_workout_program, enrollment_date""",
+                (enrollment_date, id_client, id_workout_program),
+            )
+            row = await cursor.fetchone()
+            if row is None:
+                return None
+            return Enrolment(**row)
+        except ForeignKeyViolation as error:
+            constraint = error.diag.constraint_name
+            if constraint == "fk_inscribed_client":
+                raise ResourceNotFound("client", id_client) from error
+            if constraint == "fk_inscribed_workout_program":
+                raise ResourceNotFound(
+                    "workout program", id_workout_program
+                ) from error
+            raise

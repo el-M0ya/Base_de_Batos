@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { findReport, type ReportDefinition } from '../reportsRegistry';
+import { findReport, type ReportDefinition } from './reportsRegistry';
 import { ReportSectionPanel } from './ReportSectionPanel';
 import { ReportView, type ReportViewState } from './ReportView';
 

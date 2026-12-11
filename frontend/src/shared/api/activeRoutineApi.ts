@@ -1,7 +1,7 @@
-import { ApiError } from '../../../shared/api/apiError';
-import { httpClient } from '../../../shared/api/httpClient';
-import { messages } from '../../../shared/i18n/messages';
-import type { ActiveRoutine, ActiveRoutineApi, RoutineIntensity } from './types';
+import { ApiError } from './apiError';
+import { httpClient } from './httpClient';
+import { messages } from '../i18n/messages';
+import type { ActiveRoutine, ActiveRoutineApi, RoutineIntensity } from '../types/activeRoutine';
 
 /** Active routine as `GET /assignments/clients/{id}/active-routine` sends it. */
 export interface RawActiveRoutine {

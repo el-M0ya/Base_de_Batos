@@ -21,14 +21,14 @@ describe('reportsRegistry', () => {
     ]);
   });
 
-  it('marks only REP-01, REP-02 and REP-03 as available', () => {
-    expect(reports.map((report) => [report.code, report.status])).toEqual([
-      ['REP-01', 'available'],
-      ['REP-02', 'available'],
-      ['REP-03', 'available'],
-      ['REP-04', 'coming-soon'],
-      ['REP-05', 'coming-soon'],
-      ['REP-06', 'coming-soon'],
+  it('marks all six connected reports as available in the catalog', () => {
+    expect(reports.map((report) => report.status)).toEqual([
+      'available',
+      'available',
+      'available',
+      'available',
+      'available',
+      'available',
     ]);
   });
 

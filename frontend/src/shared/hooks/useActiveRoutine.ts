@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { getActiveRoutineApi } from './activeRoutineApiSelector';
-import type { ActiveRoutine } from './types';
+import { getActiveRoutineApi } from '../api/activeRoutineApiSelector';
+import type { ActiveRoutine } from '../types/activeRoutine';
 
 /**
  * Loads the client's active routine.

@@ -6,7 +6,7 @@ import { messages } from '../../../shared/i18n/messages';
 import type { UserRole } from '../../../shared/types/roles';
 import type { Rep03Result } from '../api/types';
 import { useRep03 } from '../api/useReports';
-import { findReport } from '../reportsRegistry';
+import { findReport } from './reportsRegistry';
 import { ReviewerReportFilters } from './ReportFilters';
 import { ReportSectionPanel } from './ReportSectionPanel';
 import { ReportView } from './ReportView';

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { DataTable } from '../../shared/components/DataTable/DataTable';
 import type { ColumnDef, SortDirection } from '../../shared/components/DataTable/columns';
 import { ExerciseTypeLabel } from '../../shared/components/ExerciseTypeLabel';
+import { IntensityLabel } from '../../shared/components/IntensityLabel';
 import { useAuth } from '../../shared/auth/useAuth';
 import { messages } from '../../shared/i18n/messages';
 import { exerciseColumns } from './exerciseColumns';
@@ -14,6 +15,8 @@ const t = messages.exercises;
 const SCREEN_CELLS: Partial<Record<keyof Exercise, (exercise: Exercise) => ReactNode>> = {
   // Colored dot and name, as in Generar rutina.
   exerciseType: (exercise) => <ExerciseTypeLabel type={exercise.exerciseType} />,
+  // Reuse the same low/medium/high color mapping as the reports.
+  intensity: (exercise) => <IntensityLabel intensity={exercise.intensity} />,
   // Secondary information in subtle gray, like the dates of the other tables.
   registrationDate: (exercise) => (
     <span className={styles.date}>{exercise.registrationDate ?? messages.common.emptyValue}</span>

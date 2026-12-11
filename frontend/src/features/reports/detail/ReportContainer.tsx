@@ -4,12 +4,15 @@ import { useAuth } from '../../../shared/auth/useAuth';
 import { Alert } from '../../../shared/components/Alert';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
-import { findReport } from '../reportsRegistry';
-import { Rep01View } from './Rep01View';
-import { Rep02View } from './Rep02View';
-import { Rep03View } from './Rep03View';
-import { ReportView } from './ReportView';
-import styles from './ReportView.module.css';
+import { findReport } from '../components/reportsRegistry';
+import { Rep01View } from '../components/Rep01View';
+import { Rep02View } from '../components/Rep02View';
+import { Rep03View } from '../components/Rep03View';
+import { ProgramDistributionReport } from '../program-distribution/ProgramDistributionReport';
+import { ProgramPerformanceReport } from '../program-performance/ProgramPerformanceReport';
+import { RoutinePerformanceReport } from '../routine-performance/RoutinePerformanceReport';
+import { ReportView } from '../components/ReportView';
+import styles from '../components/ReportView.module.css';
 
 const t = messages.reports.detail;
 
@@ -18,9 +21,8 @@ const t = messages.reports.detail;
  * checks the user's role and renders the shared `ReportView`.
  *
  * @remarks
- * This is where each report will load its data with its own hook (filters,
- * query, state) once the backend exposes the query. Until then every report
- * renders as "coming soon".
+ * Report-specific data components plug into the shared `ReportView`; reports
+ * whose data is not connected yet keep the existing coming-soon state.
  */
 export function ReportContainer() {
   const { id } = useParams();
@@ -45,20 +47,14 @@ export function ReportContainer() {
     );
   }
 
-  if (report.status === 'coming-soon') {
-    return <ReportView report={report} state="coming-soon" />;
-  }
+  if (report.id === 'rep-01') return <Rep01View />;
+  if (report.id === 'rep-02') return <Rep02View />;
+  if (report.id === 'rep-03') return <Rep03View />;
+  if (report.id === 'rep-04') return <RoutinePerformanceReport report={report} />;
+  if (report.id === 'rep-05') return <ProgramDistributionReport report={report} />;
+  if (report.id === 'rep-06') return <ProgramPerformanceReport report={report} />;
 
-  switch (report.id) {
-    case 'rep-01':
-      return <Rep01View />;
-    case 'rep-02':
-      return <Rep02View />;
-    case 'rep-03':
-      return <Rep03View />;
-    default:
-      return <ReportView report={report} state="coming-soon" />;
-  }
+  return <ReportView report={report} state="coming-soon" />;
 }
 
 /** Link back to the reports catalog. */

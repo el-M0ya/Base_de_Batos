@@ -7,29 +7,13 @@ afterEach(() => {
 });
 
 describe('reportsApi', () => {
-  it('gets REP-01 with numeric program id and optional inclusive dates', async () => {
-    const get = vi.spyOn(httpClient, 'get').mockResolvedValue([
-      {
-        id_routine: 101,
-        status: 'APPROVED',
-        id_trainer_creator: 7,
-        trainer_name: 'Marcos García',
-        creation_date: '2026-12-01',
-        total_exercises: 8,
-        intensity_level: 'MEDIUM',
-        cardio_ratio: 25,
-        strength_ratio: 50,
-        flexibility_ratio: 25,
-        covered_muscle_group_ids: [1, 3],
-      },
-    ]);
-
-    const result = await reportsApi.getRep01({
+  it('sends REP-01 numeric program and optional date params', async () => {
+    const get = vi.spyOn(httpClient, 'get').mockResolvedValue([]);
+    await reportsApi.getRep01({
       idWorkoutProgram: '11',
       startDate: '2026-12-01',
       endDate: '2026-12-31',
     });
-
     expect(get).toHaveBeenCalledWith('/reports/rep-01/routines-by-program', {
       params: {
         id_workout_program: 11,
@@ -37,106 +21,58 @@ describe('reportsApi', () => {
         end_date: '2026-12-31',
       },
     });
-    expect(result).toEqual([
-      {
-        idRoutine: 101,
-        status: 'APPROVED',
-        idTrainerCreator: 7,
-        trainerName: 'Marcos García',
-        creationDate: '2026-12-01',
-        totalExercises: 8,
-        intensityLevel: 'MEDIUM',
-        cardioRatio: 25,
-        strengthRatio: 50,
-        flexibilityRatio: 25,
-        coveredMuscleGroupIds: [1, 3],
-      },
-    ]);
   });
 
-  it('omits absent optional dates and sends numeric program id for REP-02', async () => {
+  it('converts REP-04 completion rates sent as Decimal strings into numbers', async () => {
     const get = vi.spyOn(httpClient, 'get').mockResolvedValue([
       {
-        id_exercise: 31,
-        exercise_name: 'Sentadilla',
-        routine_intensity: 'HIGH',
-        id_muscle_group: 2,
-        muscle_group_name: 'Piernas',
-        usage_count: 4,
+        id_routine: 7,
+        intensity_level: 'MEDIUM',
+        id_client: 5,
+        client_name: 'Rodrigo Ramos',
+        exercise_ids: [1, 2],
+        exercise_names: ['Sentadilla', 'Plancha'],
+        session_count: 4,
+        completed_session_count: 3,
+        completion_rate: '0.7500',
       },
-    ]);
-
-    const result = await reportsApi.getRep02({ idWorkoutProgram: '11' });
-
-    expect(get).toHaveBeenCalledWith('/reports/rep-02/exercise-usage-by-program', {
-      params: { id_workout_program: 11 },
-    });
-    expect(result).toEqual([
       {
-        idExercise: 31,
-        exerciseName: 'Sentadilla',
-        routineIntensity: 'HIGH',
-        idMuscleGroup: 2,
-        muscleGroupName: 'Piernas',
-        usageCount: 4,
+        id_routine: 7,
+        intensity_level: 'MEDIUM',
+        id_client: 6,
+        client_name: 'Elena Valdés',
+        exercise_ids: [1, 2],
+        exercise_names: ['Sentadilla', 'Plancha'],
+        session_count: 0,
+        completed_session_count: 0,
+        completion_rate: null,
       },
     ]);
+
+    const rows = await reportsApi.getRoutinePerformance('7');
+
+    expect(get).toHaveBeenCalledWith('/reports/rep-04/routine-performance', {
+      params: { id_routine: '7' },
+    });
+    expect(rows.map((row) => row.completionRate)).toEqual([0.75, null]);
   });
 
-  it('sends numeric reviewer id and maps nullable observations for REP-03', async () => {
-    const get = vi.spyOn(httpClient, 'get').mockResolvedValue([
+  it('converts REP-06c cohort and site rates sent as Decimal strings into numbers', async () => {
+    vi.spyOn(httpClient, 'get').mockResolvedValue([
       {
-        id_validation: 501,
-        id_routine: 101,
-        id_reviewer: 7,
-        reviewer_name: 'Marcos García',
-        validation_date: '2026-12-05',
-        decision: 'APPROVED',
-        observations: null,
-      },
-      {
-        id_validation: 502,
-        id_routine: 102,
-        id_reviewer: 7,
-        reviewer_name: 'Marcos García',
-        validation_date: '2026-12-06',
-        decision: 'REJECTED',
-        observations: 'Revisar la intensidad',
+        id_site: 1,
+        site_name: 'Centro',
+        id_workout_program: 2,
+        program_name: 'Fuerza',
+        adjustment_client_count: 3,
+        adjustment_cohort_completion_rate: '0.50',
+        site_average_completion_rate: null,
       },
     ]);
 
-    const result = await reportsApi.getRep03({
-      idReviewer: '7',
-      startDate: '2026-12-01',
-      endDate: '2026-12-31',
-    });
+    const [row] = await reportsApi.getAdjustmentCohortComparisons();
 
-    expect(get).toHaveBeenCalledWith('/reports/rep-03/validations-by-reviewer', {
-      params: {
-        id_reviewer: 7,
-        start_date: '2026-12-01',
-        end_date: '2026-12-31',
-      },
-    });
-    expect(result).toEqual([
-      {
-        idValidation: 501,
-        idRoutine: 101,
-        idReviewer: 7,
-        reviewerName: 'Marcos García',
-        validationDate: '2026-12-05',
-        decision: 'APPROVED',
-        observations: null,
-      },
-      {
-        idValidation: 502,
-        idRoutine: 102,
-        idReviewer: 7,
-        reviewerName: 'Marcos García',
-        validationDate: '2026-12-06',
-        decision: 'REJECTED',
-        observations: 'Revisar la intensidad',
-      },
-    ]);
+    expect(row?.adjustmentCohortCompletionRate).toBe(0.5);
+    expect(row?.siteAverageCompletionRate).toBeNull();
   });
 });

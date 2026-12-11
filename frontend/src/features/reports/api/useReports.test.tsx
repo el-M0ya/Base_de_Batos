@@ -30,6 +30,12 @@ function createMockApi(overrides: Partial<ReportsApi> = {}): ReportsApi {
     getRep01: mocks.getRep01,
     getRep02: mocks.getRep02,
     getRep03: mocks.getRep03,
+    getRoutineOptions: vi.fn(),
+    getRoutinePerformance: vi.fn(),
+    getProgramDistributions: vi.fn(),
+    getIntensityPerformanceCorrelations: vi.fn(),
+    getExerciseAbandonmentReport: vi.fn(),
+    getAdjustmentCohortComparisons: vi.fn(),
     ...overrides,
   };
 }

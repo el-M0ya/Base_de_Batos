@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../../shared/api/apiError';
-import { httpClient } from '../../../shared/api/httpClient';
+import { ApiError } from './apiError';
+import { httpClient } from './httpClient';
 import { activeRoutineApi, toActiveRoutine, type RawActiveRoutine } from './activeRoutineApi';
 
 /** Active routine as the backend sends it, with the composition out of order. */

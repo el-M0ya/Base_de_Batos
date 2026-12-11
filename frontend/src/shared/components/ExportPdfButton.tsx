@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { FileDown } from 'lucide-react';
 import { Button } from './Button';
 import { Alert } from './Alert';
 import { exportToPdf, type PdfExportOptions } from '../export/exportToPdf';
@@ -45,8 +45,9 @@ export function ExportPdfButton({ getExport, disabled = false }: ExportPdfButton
   return (
     <div className={styles.wrapper}>
       <Button
-        variant="secondary"
-        icon={<Download size={18} />}
+        variant="primary"
+        icon={<FileDown size={18} />}
+        iconPosition="start"
         isLoading={isExporting}
         disabled={disabled}
         title={t.hint}

@@ -6,7 +6,7 @@ import type { UserRole } from '../../../shared/types/roles';
 import { useAuth } from '../../../shared/auth/useAuth';
 import type { Rep01Result } from '../api/types';
 import { useRep01 } from '../api/useReports';
-import { findReport } from '../reportsRegistry';
+import { findReport } from './reportsRegistry';
 import { ProgramReportFilters } from './ReportFilters';
 import { ReportSectionPanel } from './ReportSectionPanel';
 import { ReportView } from './ReportView';

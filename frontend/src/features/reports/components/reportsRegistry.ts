@@ -3,9 +3,8 @@
  *
  * @remarks
  * Single source for every report's identifier, title, route, allowed roles and
- * covered requirements: the reports page, the routes and future navigation all
- * read from here. While the backend queries do not exist, every report is
- * `coming-soon`; switching one to `available` enables its link.
+ * covered requirements: the reports page, the routes and navigation all read
+ * from here. Switching a report to `available` enables its catalog link.
  *
  * Allowed roles are not defined by the requirements; the current split is a
  * documented assumption (see `docs/frontend/reports.md`).
@@ -19,8 +18,8 @@ import {
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react';
-import { messages } from '../../shared/i18n/messages';
-import type { UserRole } from '../../shared/types/roles';
+import { messages } from '../../../shared/i18n/messages';
+import type { UserRole } from '../../../shared/types/roles';
 
 const t = messages.reports.items;
 
@@ -96,7 +95,7 @@ export const reports: ReportDefinition[] = [
     requirements: ['RF-38'],
     // Clients may consult their own progress reports (functional requirements).
     roles: [...STAFF, 'client'],
-    status: 'coming-soon',
+    status: 'available',
     icon: TrendingUp,
   },
   {
@@ -105,7 +104,7 @@ export const reports: ReportDefinition[] = [
     ...t.rep05,
     requirements: ['RF-39'],
     roles: STAFF,
-    status: 'coming-soon',
+    status: 'available',
     icon: ArrowLeftRight,
   },
   {
@@ -115,7 +114,7 @@ export const reports: ReportDefinition[] = [
     description: t.rep06.description,
     requirements: ['RF-40', 'RF-41', 'RF-42'],
     roles: STAFF,
-    status: 'coming-soon',
+    status: 'available',
     icon: ChartColumnStacked,
     sections: [
       { requirement: 'RF-40', title: t.rep06.sections.correlation },
