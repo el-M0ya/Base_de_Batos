@@ -21,11 +21,15 @@ describe('reportsRegistry', () => {
     ]);
   });
 
-  it('marks connected reports as available in the catalog', () => {
-    expect(findReport('rep-04')?.status).toBe('available');
-    expect(findReport('rep-05')?.status).toBe('available');
-    expect(findReport('rep-06')?.status).toBe('available');
-    expect(reports.filter((report) => report.status === 'coming-soon')).toHaveLength(3);
+  it('marks all six connected reports as available in the catalog', () => {
+    expect(reports.map((report) => report.status)).toEqual([
+      'available',
+      'available',
+      'available',
+      'available',
+      'available',
+      'available',
+    ]);
   });
 
   it('filters reports by role', () => {
