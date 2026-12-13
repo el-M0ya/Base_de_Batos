@@ -10,10 +10,12 @@ import { rep02ChartData } from './rep02Data';
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   useRep02: vi.fn(),
+  exportToPdf: vi.fn(),
 }));
 
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('../api/useReports', () => ({ useRep02: mocks.useRep02 }));
+vi.mock('../../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
 vi.mock('./ReportFilters', () => ({
   ProgramReportFilters: ({
     onApply,
@@ -73,6 +75,8 @@ function renderView() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.exportToPdf.mockReset();
+  mocks.exportToPdf.mockResolvedValue(undefined);
   mocks.useAuth.mockReturnValue({
     user: { id: '7', email: 'admin@forjafit.demo', role: 'administrator', capabilities: {} },
   });
@@ -211,5 +215,126 @@ describe('REP-02 view', () => {
     });
     renderView();
     expect(screen.getByRole('alert')).toHaveTextContent(messages.auth.notAuthorized);
+  });
+
+  it('shows the export button when results are ready', async () => {
+    mocks.useRep02.mockReturnValue({
+      data: rows,
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      fetchStatus: 'idle',
+      refetch: vi.fn(),
+    });
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+
+    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeEnabled();
+  });
+
+  it('does not show the export button when there are no rows', async () => {
+    mocks.useRep02.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      fetchStatus: 'idle',
+      refetch: vi.fn(),
+    });
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+
+    expect(screen.queryByRole('button', { name: 'Exportar PDF' })).not.toBeInTheDocument();
+  });
+
+  it('exports the visible rows in the active order', async () => {
+    mocks.useRep02.mockReturnValue({
+      data: rows,
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      fetchStatus: 'idle',
+      refetch: vi.fn(),
+    });
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+
+    const options = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(options.title).toBe('Ejercicios más utilizados');
+    expect(options.fileName).toBe('ejercicios-utilizados-por-programa');
+    expect(options.table.head).toEqual([
+      'Ejercicio',
+      'Intensidad objetivo',
+      'Grupo muscular',
+      'Número de usos',
+    ]);
+    const body = options.table.body;
+    expect(body.map((cells: string[]) => cells[0] ?? '')).toEqual(['Sentadilla', 'Sentadilla']);
+    expect(body.map((cells: string[]) => cells[3] ?? '')).toEqual(['4', '3']);
+  });
+
+  it('exports in the active sort order when the user changes the column', async () => {
+    mocks.useRep02.mockReturnValue({
+      data: rows,
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      fetchStatus: 'idle',
+      refetch: vi.fn(),
+    });
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+    expect(
+      mocks.exportToPdf.mock.calls[0]?.[0]?.table.body.map((cells: string[]) => cells[3] ?? ''),
+    ).toEqual(['4', '3']);
+
+    await userEvent.click(screen.getByRole('button', { name: /Número de usos/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+    expect(
+      mocks.exportToPdf.mock.calls[1]?.[0]?.table.body.map((cells: string[]) => cells[3] ?? ''),
+    ).toEqual(['3', '4']);
+  });
+
+  it('includes the applied program and date filters in the PDF subtitle', async () => {
+    mocks.useRep02.mockReturnValue({
+      data: rows,
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      fetchStatus: 'idle',
+      refetch: vi.fn(),
+    });
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+
+    const subtitle = mocks.exportToPdf.mock.calls[0]?.[0]?.subtitle;
+    expect(subtitle).toBeDefined();
+    expect(subtitle).toContain('Programa: 11');
+    expect(subtitle).toContain('Del 1 dic 2026');
+    expect(subtitle).toContain('al 31 dic 2026');
+  });
+
+  it('lets a trainer (room chief) access and export REP-02', async () => {
+    mocks.useAuth.mockReturnValue({
+      user: { id: '7', email: 'trainer@forjafit.demo', role: 'trainer', capabilities: {} },
+    });
+    mocks.useRep02.mockReturnValue({
+      data: rows,
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      fetchStatus: 'idle',
+      refetch: vi.fn(),
+    });
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+
+    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+    expect(mocks.exportToPdf).toHaveBeenCalledTimes(1);
   });
 });

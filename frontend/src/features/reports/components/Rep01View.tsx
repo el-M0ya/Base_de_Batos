@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { Alert } from '../../../shared/components/feedback/Alert';
-import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
+import { buildPdfTable } from '../../../shared/export/buildPdfTable';
+import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
+import { sortRows } from '../../../shared/components/DataTable/sortRows';
+import type { ColumnDef } from '../../../shared/components/DataTable/columns';
+import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { UserRole } from '../../../shared/types/roles';
 import { useAuth } from '../../../shared/auth/useAuth';
@@ -22,8 +26,8 @@ interface AppliedRep01Filters {
 }
 
 interface ActiveSort {
-  accessor: keyof Rep01Result | null;
-  direction: SortDirection;
+  accessor: keyof Rep01Result;
+  direction: 'asc' | 'desc';
 }
 
 const columns: ColumnDef<Rep01Result>[] = [
@@ -39,6 +43,7 @@ const columns: ColumnDef<Rep01Result>[] = [
     accessor: 'coveredMuscleGroupIds',
     header: t.columns.coveredMuscleGroupIds,
     render: (row) => row.coveredMuscleGroupIds.join(', '),
+    format: (value) => (Array.isArray(value) ? value.join(', ') : String(value ?? '')),
   },
 ];
 
@@ -47,9 +52,12 @@ export function Rep01View() {
   const { user } = useAuth();
   const report = findReport('rep-01');
   const [applied, setApplied] = useState<AppliedRep01Filters | null>(null);
-  const [_sort, setSort] = useState<ActiveSort>({
-    accessor: null,
-    direction: undefined,
+  // `DataTable` starts sorting by its first sortable column in ascending
+  // order, so the export sort mirrors that: the first PDF export reproduces
+  // the exact order the user sees before touching any header.
+  const [sort, setSort] = useState<ActiveSort>({
+    accessor: 'trainerName',
+    direction: 'asc',
   });
   const query = useRep01({
     programId: applied?.programId ?? null,
@@ -66,6 +74,8 @@ export function Rep01View() {
     return <Alert>{messages.auth.notAuthorized}</Alert>;
   }
 
+  const reportTitle = report.title;
+
   let state: 'loading' | 'error' | 'empty' | 'ready';
   if (query.isLoading) state = 'loading';
   else if (query.isError) state = 'error';
@@ -75,11 +85,24 @@ export function Rep01View() {
   const rows = query.data ?? [];
   const chartData = groupRep01ByIntensity(rows);
 
+  function getExport(): PdfExportOptions {
+    const subtitleParts = [`${t.pdfProgramLabel}: ${applied?.programId ?? ''}`];
+    if (applied?.startDate) subtitleParts.push(`Del ${formatDate(applied.startDate)}`);
+    if (applied?.endDate) subtitleParts.push(`al ${formatDate(applied.endDate)}`);
+    return {
+      title: reportTitle,
+      fileName: t.pdfFileName,
+      subtitle: subtitleParts.join(' · '),
+      table: buildPdfTable(columns, sortRows(rows, sort.accessor, sort.direction)),
+    };
+  }
+
   return (
     <ReportView
       report={report}
       state={state}
       filters={<ProgramReportFilters onApply={(filters) => setApplied(filters)} />}
+      getExport={getExport}
       onRetry={() => void query.refetch()}
     >
       {state === 'ready' && (
@@ -93,9 +116,9 @@ export function Rep01View() {
             columns={columns}
             rows={rows}
             tableLabel={t.tableLabel}
-            onSortChange={(accessor, direction) =>
-              setSort({ accessor: accessor as keyof Rep01Result | null, direction })
-            }
+            onSortChange={(accessor, direction) => {
+              if (accessor !== null && direction !== undefined) setSort({ accessor, direction });
+            }}
           />
         </div>
       )}

@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { Alert } from '../../../shared/components/feedback/Alert';
-import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
-import { useAuth } from '../../../shared/auth/useAuth';
+import { buildPdfTable } from '../../../shared/export/buildPdfTable';
+import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
+import { sortRows } from '../../../shared/components/DataTable/sortRows';
+import type { ColumnDef } from '../../../shared/components/DataTable/columns';
+import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { UserRole } from '../../../shared/types/roles';
+import { useAuth } from '../../../shared/auth/useAuth';
 import type { Rep02Result } from '../api/types';
 import { useRep02 } from '../api/useReports';
 import { findReport } from './reportsRegistry';
@@ -22,8 +26,8 @@ interface AppliedRep02Filters {
 }
 
 interface ActiveSort {
-  accessor: keyof Rep02Result | null;
-  direction: SortDirection;
+  accessor: keyof Rep02Result;
+  direction: 'asc' | 'desc';
 }
 
 const columns: ColumnDef<Rep02Result>[] = [
@@ -38,9 +42,9 @@ export function Rep02View() {
   const { user } = useAuth();
   const report = findReport('rep-02');
   const [applied, setApplied] = useState<AppliedRep02Filters | null>(null);
-  const [_sort, setSort] = useState<ActiveSort>({
-    accessor: null,
-    direction: undefined,
+  const [sort, setSort] = useState<ActiveSort>({
+    accessor: 'exerciseName',
+    direction: 'asc',
   });
   const query = useRep02({
     programId: applied?.programId ?? null,
@@ -57,6 +61,8 @@ export function Rep02View() {
     return <Alert>{messages.auth.notAuthorized}</Alert>;
   }
 
+  const reportTitle = report.title;
+
   let state: 'loading' | 'error' | 'empty' | 'ready';
   if (query.isLoading) state = 'loading';
   else if (query.isError) state = 'error';
@@ -66,11 +72,24 @@ export function Rep02View() {
   const rows = query.data ?? [];
   const chartData = rep02ChartData(rows);
 
+  function getExport(): PdfExportOptions {
+    const subtitleParts = [`${t.pdfProgramLabel}: ${applied?.programId ?? ''}`];
+    if (applied?.startDate) subtitleParts.push(`Del ${formatDate(applied.startDate)}`);
+    if (applied?.endDate) subtitleParts.push(`al ${formatDate(applied.endDate)}`);
+    return {
+      title: reportTitle,
+      fileName: t.pdfFileName,
+      subtitle: subtitleParts.join(' · '),
+      table: buildPdfTable(columns, sortRows(rows, sort.accessor, sort.direction)),
+    };
+  }
+
   return (
     <ReportView
       report={report}
       state={state}
       filters={<ProgramReportFilters onApply={(filters) => setApplied(filters)} />}
+      getExport={getExport}
       onRetry={() => void query.refetch()}
     >
       {state === 'ready' && (
@@ -84,9 +103,9 @@ export function Rep02View() {
             columns={columns}
             rows={rows}
             tableLabel={t.tableLabel}
-            onSortChange={(accessor, direction) =>
-              setSort({ accessor: accessor as keyof Rep02Result | null, direction })
-            }
+            onSortChange={(accessor, direction) => {
+              if (accessor !== null && direction !== undefined) setSort({ accessor, direction });
+            }}
           />
         </div>
       )}

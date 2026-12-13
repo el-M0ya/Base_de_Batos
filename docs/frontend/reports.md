@@ -2,7 +2,7 @@
 
 How the reporting foundation is organized (E3-09, #71), how to connect a real report once its backend query exists, and the known limitations.
 
-**Status:** REP-04 to REP-06 are connected to their real/mock data queries and available from the catalog. REP-01 to REP-03 remain **Próximamente**. REP-06b still displays its documented pending-definition state because exercise-level abandonment is not defined by the session data. PDF export works today and is used by the exercise list and reports.
+**Status:** all six reports (REP-01 to REP-06) are connected to their real/mock data queries and available from the catalog. REP-01 to REP-03 use `ReportView`, `ReportSectionPanel` and `DataTable` and support PDF export. REP-06b still displays its documented pending-definition state because exercise-level abandonment is not defined by the session data. PDF export works today and is used by the exercise list and all reports that present a result table.
 
 ## 1. Pieces
 
@@ -43,6 +43,12 @@ features/reports/
 | REP-04 | RF-38                 | Desempeño de clientes en una rutina    | administrator, trainer, **client** |
 | REP-05 | RF-39                 | Comparación de rutinas entre programas | administrator, trainer             |
 | REP-06 | RF-40 + RF-41 + RF-42 | Análisis de rendimiento y abandono     | administrator, trainer             |
+
+The "room chief" is not a separate persistent role: it is a trainer with
+`can_validate = true`, so it accesses exactly the reports a trainer may open.
+Client data stays restricted to the authenticated client (e.g. REP-04 shows only
+the client's own routine). PDF export and dynamic column sorting are available
+on every report the user's role may open.
 
 REP-06 has three independently loaded sections (intensity/performance correlation, highest abandonment, adjustments vs. site average) because the original item groups three queries. REP-06a charts calculated Pearson correlations only and keeps unavailable calculation statuses in its table. REP-06b shows a localized pending-definition state without fabricating ranking rows. REP-06c compares adjustment-client completion with the same program's site average. Each data section has its own table export, matching the sort order shown on screen.
 
