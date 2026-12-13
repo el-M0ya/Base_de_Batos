@@ -87,6 +87,13 @@
   min-width: 0;
 }
 
+/* Wrapper around a chart so it has a definite size for PDF capture. */
+.chartWrapper {
+  width: 100%;
+  max-height: 420px;
+  overflow: hidden;
+}
+
 .sectionTitle {
   display: flex;
   flex-wrap: wrap;

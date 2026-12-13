@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef, type RefObject } from 'react';
 import { Activity } from 'lucide-react';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
+import { captureChartAsPng } from '../../../shared/export/captureChart';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
 import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
 import { EmptyState } from '../../../shared/components/feedback/EmptyState';
@@ -142,6 +143,9 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
   // REP-06c filters; '' means "all".
   const [siteFilter, setSiteFilter] = useState('');
   const [programFilter, setProgramFilter] = useState('');
+  // Refs to the chart containers, used to capture them for PDF export.
+  const correlationChartRef = useRef<HTMLDivElement>(null);
+  const comparisonChartRef = useRef<HTMLDivElement>(null);
   const siteOptions = useMemo(
     () => optionsOf(comparisonRows, (row) => [row.siteId, row.siteName], t.adjustments.allSites),
     [comparisonRows],
@@ -169,19 +173,25 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
     (row) => row.adjustmentCohortCompletionRate !== null || row.siteAverageCompletionRate !== null,
   );
 
-  function exportSection<T extends object>(
+  async function buildExportOptions<T extends object>(
+    withChart: boolean,
     fileName: string,
     subtitle: string,
     columns: ColumnDef<T>[],
     rows: T[],
     sort: SortState<T>,
-  ): () => PdfExportOptions {
-    return () => ({
+    chartRef: RefObject<HTMLDivElement | null> | null,
+  ): Promise<PdfExportOptions> {
+    const options: PdfExportOptions = {
       title: report.title,
       fileName,
       subtitle,
       table: buildPdfTable(columns, sortRows(rows, sort.accessor, sort.direction)),
-    });
+    };
+    if (withChart && chartRef?.current != null) {
+      options.chartImage = await captureChartAsPng(chartRef.current);
+    }
+    return options;
   }
 
   function renderCorrelation() {
@@ -231,7 +241,9 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
               </strong>
             </div>
           </aside>
-          <CorrelationScaleChart rows={correlationRows} />
+          <div ref={correlationChartRef} className={styles.correlationChartWrapper}>
+            <CorrelationScaleChart rows={correlationRows} />
+          </div>
         </div>
         <div className={styles.tablePanel}>
           <ReportSectionPanel
@@ -240,13 +252,28 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
             tableLabel={t.correlation.tableLabel}
             actions={
               <ExportPdfButton
-                getExport={exportSection(
-                  t.correlation.pdfFileName,
-                  t.correlation.pdfSubtitle,
-                  correlationColumns,
-                  correlationRows,
-                  correlationSort,
-                )}
+                getExport={async () =>
+                  buildExportOptions(
+                    true,
+                    t.correlation.pdfFileName,
+                    t.correlation.pdfSubtitle,
+                    correlationColumns,
+                    correlationRows,
+                    correlationSort,
+                    correlationChartRef,
+                  )
+                }
+                getExportWithoutChart={async () =>
+                  buildExportOptions(
+                    false,
+                    t.correlation.pdfFileName,
+                    t.correlation.pdfSubtitle,
+                    correlationColumns,
+                    correlationRows,
+                    correlationSort,
+                    null,
+                  )
+                }
               />
             }
             onSortChange={(accessor, direction: SortDirection) => {
@@ -330,7 +357,9 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
         ) : (
           <>
             {chartComparisons.length > 0 ? (
-              <AdjustmentComparisonChart rows={chartComparisons} />
+              <div ref={comparisonChartRef} className={styles.comparisonChartWrapper}>
+                <AdjustmentComparisonChart rows={chartComparisons} />
+              </div>
             ) : (
               <EmptyState
                 title={t.adjustments.chartEmptyTitle}
@@ -344,16 +373,34 @@ export function ProgramPerformanceReport({ report }: { report: ReportDefinition 
                 tableLabel={t.adjustments.tableLabel}
                 actions={
                   <ExportPdfButton
-                    getExport={exportSection(
-                      t.adjustments.pdfFileName,
-                      `${t.adjustments.pdfSubtitle} · ${t.adjustments.pdfFilterSubtitle(
-                        selectedLabel(siteOptions, siteFilter),
-                        selectedLabel(programOptions, programFilter),
-                      )}`,
-                      comparisonColumns,
-                      visibleComparisons,
-                      comparisonSort,
-                    )}
+                    getExport={async () =>
+                      buildExportOptions(
+                        true,
+                        t.adjustments.pdfFileName,
+                        `${t.adjustments.pdfSubtitle} · ${t.adjustments.pdfFilterSubtitle(
+                          selectedLabel(siteOptions, siteFilter),
+                          selectedLabel(programOptions, programFilter),
+                        )}`,
+                        comparisonColumns,
+                        visibleComparisons,
+                        comparisonSort,
+                        comparisonChartRef,
+                      )
+                    }
+                    getExportWithoutChart={async () =>
+                      buildExportOptions(
+                        false,
+                        t.adjustments.pdfFileName,
+                        `${t.adjustments.pdfSubtitle} · ${t.adjustments.pdfFilterSubtitle(
+                          selectedLabel(siteOptions, siteFilter),
+                          selectedLabel(programOptions, programFilter),
+                        )}`,
+                        comparisonColumns,
+                        visibleComparisons,
+                        comparisonSort,
+                        null,
+                      )
+                    }
                   />
                 }
                 onSortChange={(accessor, direction: SortDirection) => {

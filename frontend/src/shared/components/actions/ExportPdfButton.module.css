@@ -1,6 +1,21 @@
-/* Stacks the button and its error alert, aligned to the right of the header. */
+/* Wrapper del botón y su panel de error asociado. */
 .wrapper {
-  display: grid;
-  justify-items: end;
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-2);
+}
+
+/* Panel de error mostrado cuando falla la captura o la generación del PDF. */
+.errorPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+/* Acciones del error: reintentar captura / exportar solo tabla. */
+.errorActions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
 }

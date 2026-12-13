@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   useProgramDistributions: vi.fn(),
   chart: vi.fn(),
   captureExport: vi.fn(),
+  captureChartAsPng: vi.fn(),
 }));
 
 vi.mock('../api/useReportsData', () => ({
@@ -24,8 +25,13 @@ vi.mock('../components/ChartPanel', () => ({
 }));
 vi.mock('../../../shared/components/actions/ExportPdfButton', () => ({
   ExportPdfButton: ({ getExport }: { getExport: () => unknown }) => (
-    <button onClick={() => mocks.captureExport(getExport())}>{messages.pdfExport.button}</button>
+    <button onClick={async () => mocks.captureExport(await getExport())}>
+      {messages.pdfExport.button}
+    </button>
   ),
+}));
+vi.mock('../../../shared/export/captureChart', () => ({
+  captureChartAsPng: mocks.captureChartAsPng,
 }));
 
 const rows: ProgramDistributionRow[] = [
@@ -86,6 +92,8 @@ function renderReport() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.captureChartAsPng.mockReset();
+  mocks.captureChartAsPng.mockResolvedValue('data:image/png;base64,abc');
   mocks.useProgramDistributions.mockReturnValue(idleQuery);
 });
 

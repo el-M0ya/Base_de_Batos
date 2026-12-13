@@ -82,6 +82,9 @@ export const messages = {
     exporting: 'Exportando…',
     hint: 'Exporta la vista activa respetando el orden actual de las columnas.',
     failed: 'No se pudo generar el PDF. Inténtalo de nuevo.',
+    captureFailed: 'No se pudo capturar el gráfico para el PDF.',
+    retryCapture: 'Reintentar captura',
+    exportTableOnly: 'Exportar solo la tabla',
     generatedOn: (date: string) => `Generado el ${date}`,
   },
   reports: {
@@ -133,6 +136,8 @@ export const messages = {
         flexibilityRatio: 'Proporción de flexibilidad',
         coveredMuscleGroupIds: 'IDs de grupos musculares cubiertos',
       },
+      pdfFileName: 'rutinas-generadas-por-programa',
+      pdfProgramLabel: 'Programa',
     },
     rep02: {
       tableLabel: 'Ejercicios utilizados por programa',
@@ -144,6 +149,8 @@ export const messages = {
         muscleGroupName: 'Grupo muscular',
         usageCount: 'Número de usos',
       },
+      pdfFileName: 'ejercicios-utilizados-por-programa',
+      pdfProgramLabel: 'Programa',
     },
     rep03: {
       tableLabel: 'Validaciones por revisor',
@@ -162,6 +169,8 @@ export const messages = {
         decision: 'Decisión',
         observations: 'Observaciones',
       },
+      pdfFileName: 'rutinas-validadas-por-revisor',
+      pdfReviewerLabel: 'Revisor',
     },
     viewReport: 'Ver informe',
     detail: {

@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   useProgramDistributions: vi.fn(),
   useRoutineOptionsForPrograms: vi.fn(),
   useRoutinePerformance: vi.fn(),
+  exportToPdf: vi.fn(),
+  captureChartAsPng: vi.fn(),
 }));
 
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
@@ -26,6 +28,10 @@ vi.mock('../api/useReportsData', () => ({
   useProgramDistributions: mocks.useProgramDistributions,
   useRoutineOptionsForPrograms: mocks.useRoutineOptionsForPrograms,
   useRoutinePerformance: mocks.useRoutinePerformance,
+}));
+vi.mock('../../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
+vi.mock('../../../shared/export/captureChart', () => ({
+  captureChartAsPng: mocks.captureChartAsPng,
 }));
 
 function getReportDefinition(id: string): ReportDefinition {
@@ -114,6 +120,10 @@ function renderResults() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.exportToPdf.mockReset();
+  mocks.exportToPdf.mockResolvedValue(undefined);
+  mocks.captureChartAsPng.mockReset();
+  mocks.captureChartAsPng.mockResolvedValue('data:image/png;base64,abc');
   mocks.useAuth.mockReturnValue({ user: { id: 'trainer-demo', role: 'trainer' } });
   mocks.useActiveRoutine.mockReturnValue(idleQuery);
   mocks.useAuthorizedPrograms.mockReturnValue({
@@ -261,5 +271,34 @@ describe('RoutinePerformanceReport', () => {
     const rowAtThreshold = within(table).getByText('Carlos Mendieta').closest('tr');
     expect(rowAboveThreshold?.querySelector('td:last-child span')).toHaveClass('success');
     expect(rowAtThreshold?.querySelector('td:last-child span')).toHaveClass('info');
+  });
+
+  it('includes the captured chart image in the PDF export options', async () => {
+    mocks.useRoutinePerformance.mockReturnValue({ ...idleQuery, data: performanceRows });
+    renderResults();
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+
+    const options = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(options).toBeDefined();
+    expect(options.chartImage).toBe('data:image/png;base64,abc');
+    expect(mocks.captureChartAsPng).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers table-only export when chart capture fails', async () => {
+    mocks.useRoutinePerformance.mockReturnValue({ ...idleQuery, data: performanceRows });
+    mocks.captureChartAsPng.mockRejectedValue(new Error('chart-capture: boom'));
+    renderResults();
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudo capturar el gráfico para el PDF.',
+    );
+    expect(screen.getByRole('button', { name: 'Reintentar captura' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Exportar solo la tabla' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar solo la tabla' }));
+    const options = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(options).toBeDefined();
+    expect(options.chartImage).toBeUndefined();
   });
 });

@@ -15,12 +15,18 @@ const mocks = vi.hoisted(() => ({
   useIntensityPerformanceCorrelations: vi.fn(),
   useExerciseAbandonmentReport: vi.fn(),
   useAdjustmentCohortComparisons: vi.fn(),
+  exportToPdf: vi.fn(),
+  captureChartAsPng: vi.fn(),
 }));
 
 vi.mock('../api/useReportsData', () => ({
   useIntensityPerformanceCorrelations: mocks.useIntensityPerformanceCorrelations,
   useExerciseAbandonmentReport: mocks.useExerciseAbandonmentReport,
   useAdjustmentCohortComparisons: mocks.useAdjustmentCohortComparisons,
+}));
+vi.mock('../../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
+vi.mock('../../../shared/export/captureChart', () => ({
+  captureChartAsPng: mocks.captureChartAsPng,
 }));
 
 const correlations: IntensityPerformanceCorrelation[] = [
@@ -91,6 +97,10 @@ function renderReport() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.exportToPdf.mockReset();
+  mocks.exportToPdf.mockResolvedValue(undefined);
+  mocks.captureChartAsPng.mockReset();
+  mocks.captureChartAsPng.mockResolvedValue('data:image/png;base64,abc');
   mocks.useIntensityPerformanceCorrelations.mockReturnValue({ ...idleQuery, data: correlations });
   mocks.useExerciseAbandonmentReport.mockReturnValue({ ...idleQuery, data: pendingAbandonment });
   mocks.useAdjustmentCohortComparisons.mockReturnValue({ ...idleQuery, data: comparisons });
@@ -262,5 +272,47 @@ describe('ProgramPerformanceReport', () => {
         name: messages.reports.programPerformance.correlation.tableLabel,
       }),
     ).toBeInTheDocument();
+  });
+
+  it('includes the correlation chart image in the REP-06a PDF export options', async () => {
+    renderReport();
+    const buttons = screen.getAllByRole('button', { name: 'Exportar PDF' });
+    expect(buttons.length).toBeGreaterThan(0);
+    await userEvent.click(buttons[0] as HTMLElement);
+
+    const options = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(options).toBeDefined();
+    expect(options.chartImage).toBe('data:image/png;base64,abc');
+    expect(mocks.captureChartAsPng).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers table-only export when correlation chart capture fails', async () => {
+    renderReport();
+    mocks.captureChartAsPng.mockRejectedValue(new Error('chart-capture: boom'));
+    const buttons = screen.getAllByRole('button', { name: 'Exportar PDF' });
+    expect(buttons.length).toBeGreaterThan(0);
+    await userEvent.click(buttons[0] as HTMLElement);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudo capturar el gráfico para el PDF.',
+    );
+    expect(screen.getByRole('button', { name: 'Reintentar captura' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Exportar solo la tabla' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar solo la tabla' }));
+    const options = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(options).toBeDefined();
+    expect(options.chartImage).toBeUndefined();
+  });
+
+  it('includes the adjustments chart image in the REP-06c PDF export options', async () => {
+    renderReport();
+    const buttons = screen.getAllByRole('button', { name: 'Exportar PDF' });
+    expect(buttons.length).toBeGreaterThan(0);
+    await userEvent.click(buttons[buttons.length - 1] as HTMLElement);
+    const options = mocks.exportToPdf.mock.calls[mocks.exportToPdf.mock.calls.length - 1]?.[0];
+    expect(options).toBeDefined();
+    expect(options.chartImage).toBe('data:image/png;base64,abc');
+    expect(mocks.captureChartAsPng).toHaveBeenCalledTimes(1);
   });
 });
