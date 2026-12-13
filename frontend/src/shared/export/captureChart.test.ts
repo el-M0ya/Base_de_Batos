@@ -34,17 +34,13 @@ describe('captureChartAsPng', () => {
   });
 
   it('throws when the element is null', async () => {
-    await expect(captureChartAsPng(null)).rejects.toThrow(
-      'elemento del gráfico no encontrado',
-    );
+    await expect(captureChartAsPng(null)).rejects.toThrow('elemento del gráfico no encontrado');
   });
 
   it('throws when the element is not visible', async () => {
     const div = document.createElement('div');
     div.style.display = 'none';
     vi.spyOn(div, 'getBoundingClientRect').mockReturnValue(rect(100, 50));
-    // jsdom may not honor inline display:none in getComputedStyle for
-    // unmounted elements; mount it to make the check reliable.
     document.body.appendChild(div);
     try {
       await expect(captureChartAsPng(div)).rejects.toThrow('no es visible');
@@ -56,13 +52,13 @@ describe('captureChartAsPng', () => {
   it('throws when the element has no dimensions', async () => {
     const div = document.createElement('div');
     vi.spyOn(div, 'getBoundingClientRect').mockReturnValue(rect(0, 0));
-    await expect(captureChartAsPng(div)).rejects.toThrow(
-      'no tiene dimensiones válidas',
-    );
+    await expect(captureChartAsPng(div)).rejects.toThrow('no tiene dimensiones válidas');
   });
 
   it('uses html2canvas for non-canvas elements', async () => {
-    const html2canvas = (await import('html2canvas')).default as unknown as vi.Mock;
+    const html2canvas = (await import('html2canvas')).default as unknown as ReturnType<
+      typeof vi.fn
+    >;
     const mockCanvas = document.createElement('canvas');
     vi.spyOn(mockCanvas, 'toDataURL').mockReturnValue('data:image/png;base64,mocked');
     html2canvas.mockResolvedValue(mockCanvas);

@@ -130,13 +130,16 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 ```
 
 - `getExport` runs **at click time**, so the PDF contains exactly what is on screen (active filters and order).
+- `getExport` may be asynchronous: when a report shows a chart, it captures the chart image before returning the export options. The export button stays busy during capture and generation.
 - Reuse the same `ColumnDef` list as the table, so headers and formatting match. Mark visual-only columns with `exportable: false`.
 - The file is named `<fileName>-YYYY-MM-DD.pdf`; the document is landscape, with the FORJA purple table header.
 - The exercise list (`features/exercises/ExercisesView.tsx`) is the reference implementation.
+- When a chart is included, it is drawn between the generation date and the table, respecting its aspect ratio and limited in height. If there is not enough room, the table starts on a new page.
+- If chart capture fails, the user can retry or export **only the table** through clearly identified actions.
 
 ## 6. Known limitations
 
-- **The PDF does not include the chart.** The issue makes it optional; only the table, title, subtitle and generation date are exported. The same data is always in the table.
-- **One table per export.** `exportToPdf` draws one table. REP-06 exports each data section separately.
-- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). Recharts is lazy-loaded through `ChartPanel` and is used by REP-05; REP-06 draws its two charts (correlation scale and cohort-vs-site bars) with plain HTML and CSS, so it does not load Recharts.
+- **One table per export.** `exportToPdf` draws one table. REP-06 exports each data section separately, each with its own chart.
+- **REP-06b has no exportable chart.** Exercise abandonment is not defined by the session data, so it shows a localized pending-definition state without fabricating rows or a chart.
+- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). `html2canvas` is also loaded lazily only when a chart needs to be captured. Recharts is lazy-loaded through `ChartPanel` and is used by REP-05; REP-06 draws its charts with plain HTML and CSS.
 - **Standard PDF font.** jsPDF's built-in Helvetica covers Spanish characters (accents, ñ, —, …), which was checked with a generated file; characters outside Latin-1 would need an embedded font.

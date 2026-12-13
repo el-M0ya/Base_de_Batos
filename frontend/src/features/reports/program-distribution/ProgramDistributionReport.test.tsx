@@ -25,9 +25,7 @@ vi.mock('../components/ChartPanel', () => ({
 }));
 vi.mock('../../../shared/components/actions/ExportPdfButton', () => ({
   ExportPdfButton: ({ getExport }: { getExport: () => unknown }) => (
-    <button
-      onClick={async () => mocks.captureExport(await getExport())}
-    >
+    <button onClick={async () => mocks.captureExport(await getExport())}>
       {messages.pdfExport.button}
     </button>
   ),
