@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import { Clock } from 'lucide-react';
 import { messages } from '../../../shared/i18n/messages';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
+import { captureChartAsPng } from '../../../shared/export/captureChart';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
 import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
 import { Badge } from '../../../shared/components/badges/Badge';
@@ -121,6 +122,8 @@ export function ProgramDistributionReport({ report }: { report: ReportDefinition
   const [sort, setSort] = useState<SortState>({ accessor: 'programName', direction: 'asc' });
   // `null` until the user touches a chip: every program is compared by default.
   const [chosen, setChosen] = useState<ReadonlySet<number> | null>(null);
+  // Ref to the chart container, used to capture it for PDF export.
+  const chartRef = useRef<HTMLDivElement>(null);
 
   const programs = useMemo(() => programsOf(rows), [rows]);
   const selected = useMemo(
@@ -139,17 +142,29 @@ export function ProgramDistributionReport({ report }: { report: ReportDefinition
   else if (query.isError) state = 'error';
   else if (rows.length === 0) state = 'empty';
 
-  function getExport(): PdfExportOptions {
+  async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
     const programNames = programs
       .filter((program) => selected.has(program.id))
       .map((program) => program.label)
       .join(', ');
-    return {
+    const options: PdfExportOptions = {
       title: report.title,
       fileName: t.pdfFileName,
       subtitle: `${t.pdfSubtitle} · ${t.pdfProgramsSubtitle(programNames)}`,
       table: buildPdfTable(columns, sortRows(visibleRows, sort.accessor, sort.direction)),
     };
+    if (withChart && chartRef.current !== null) {
+      options.chartImage = await captureChartAsPng(chartRef.current);
+    }
+    return options;
+  }
+
+  async function getExport(): Promise<PdfExportOptions> {
+    return buildExportOptions(true);
+  }
+
+  async function getExportWithoutChart(): Promise<PdfExportOptions> {
+    return buildExportOptions(false);
   }
 
   return (
@@ -169,7 +184,7 @@ export function ProgramDistributionReport({ report }: { report: ReportDefinition
             ),
           }
         : {})}
-      {...(visibleRows.length > 0 ? { getExport } : {})}
+      {...(visibleRows.length > 0 ? { getExport, getExportWithoutChart } : {})}
     >
       {state === 'ready' &&
         (visibleRows.length === 0 ? (
@@ -184,8 +199,11 @@ export function ProgramDistributionReport({ report }: { report: ReportDefinition
             )}
             <ReportSectionPanel
               {...(hasChartData
-                ? { chart: { title: t.chartTitle, valueLabel: t.chartValueLabel, data: chartData } }
-                : {})}
+                ? {
+                    chart: { title: t.chartTitle, valueLabel: t.chartValueLabel, data: chartData },
+                    chartRef,
+                  }
+                : { chartRef })}
               columns={columns}
               rows={visibleRows}
               tableLabel={t.tableLabel}

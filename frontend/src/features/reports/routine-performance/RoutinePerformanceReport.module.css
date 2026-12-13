@@ -133,3 +133,10 @@
     width: 100%;
   }
 }
+
+/* Wrapper around the completion chart so it has a definite size for PDF capture. */
+.completionChartWrapper {
+  width: 100%;
+  max-height: 420px;
+  overflow: hidden;
+}

@@ -82,6 +82,9 @@ export const messages = {
     exporting: 'Exportando…',
     hint: 'Exporta la vista activa respetando el orden actual de las columnas.',
     failed: 'No se pudo generar el PDF. Inténtalo de nuevo.',
+    captureFailed: 'No se pudo capturar el gráfico para el PDF.',
+    retryCapture: 'Reintentar captura',
+    exportTableOnly: 'Exportar solo la tabla',
     generatedOn: (date: string) => `Generado el ${date}`,
   },
   reports: {

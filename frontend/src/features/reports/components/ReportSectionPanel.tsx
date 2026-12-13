@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { DataTable } from '../../../shared/components/DataTable/DataTable';
 import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
 import { ChartPanel, type ChartPanelProps } from './ChartPanel';
@@ -14,6 +14,8 @@ export interface ReportSectionPanelProps<T extends object> {
   requirement?: string;
   /** Optional chart drawn above the table. */
   chart?: ChartPanelProps;
+  /** Optional ref to the chart container, used to capture it for PDF export. */
+  chartRef?: RefObject<HTMLDivElement | null>;
   /** Table columns (also used for the PDF). */
   columns: ColumnDef<T>[];
   /** Rows to show. */
@@ -33,6 +35,7 @@ export function ReportSectionPanel<T extends object>({
   actions,
   requirement,
   chart,
+  chartRef,
   columns,
   rows,
   tableLabel,
@@ -51,7 +54,11 @@ export function ReportSectionPanel<T extends object>({
           {actions}
         </div>
       )}
-      {chart !== undefined && <ChartPanel {...chart} />}
+      {chart !== undefined && (
+        <div ref={chartRef} className={styles.chartWrapper}>
+          <ChartPanel {...chart} />
+        </div>
+      )}
       <DataTable columns={columns} data={rows} ariaLabel={tableLabel} onSortChange={onSortChange} />
     </section>
   );

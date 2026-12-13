@@ -7,6 +7,9 @@ const doc = {
   setFontSize: vi.fn(),
   setTextColor: vi.fn(),
   save: vi.fn(),
+  addImage: vi.fn(),
+  getImageProperties: vi.fn(() => ({ width: 100, height: 50 })),
+  internal: { pageSize: { height: 210, width: 297 } },
 };
 const jsPdfConstructor = vi.fn();
 const autoTable = vi.fn();
@@ -67,5 +70,31 @@ describe('exportToPdf', () => {
     await exportToPdf({ title: 'Ejercicios', fileName: 'ejercicios', table }, NOW);
 
     expect(writtenTexts()).toEqual(['Ejercicios', 'Generado el 15/11/2026 09:05']);
+  });
+
+  it('draws the chart image before the table when chartImage is provided', async () => {
+    await exportToPdf(
+      {
+        title: 'Informe',
+        fileName: 'informe',
+        table,
+        chartImage: 'data:image/png;base64,abc',
+      },
+      NOW,
+    );
+
+    expect(doc.addImage).toHaveBeenCalledWith(
+      'data:image/png;base64,abc',
+      'PNG',
+      14,
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(Number),
+    );
+    // The table starts after the chart.
+    expect(autoTable).toHaveBeenCalledWith(
+      doc,
+      expect.objectContaining({ head: [table.head], body: table.body }),
+    );
   });
 });

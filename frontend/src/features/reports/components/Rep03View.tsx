@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Alert } from '../../../shared/components/feedback/Alert';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
+import { captureChartAsPng } from '../../../shared/export/captureChart';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
@@ -57,6 +58,8 @@ export function Rep03View() {
     accessor: 'idRoutine',
     direction: 'asc',
   });
+  // Ref to the chart container, used to capture it for PDF export.
+  const chartRef = useRef<HTMLDivElement>(null);
   const query = useRep03({
     reviewerId: applied?.reviewerId ?? null,
     startDate: applied?.startDate,
@@ -83,16 +86,28 @@ export function Rep03View() {
   const rows = query.data ?? [];
   const chartData = rep03ChartData(rows);
 
-  function getExport(): PdfExportOptions {
+  async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
     const subtitleParts = [`${t.pdfReviewerLabel}: ${applied?.reviewerId ?? ''}`];
     if (applied?.startDate) subtitleParts.push(`Del ${formatDate(applied.startDate)}`);
     if (applied?.endDate) subtitleParts.push(`al ${formatDate(applied.endDate)}`);
-    return {
+    const options: PdfExportOptions = {
       title: reportTitle,
       fileName: t.pdfFileName,
       subtitle: subtitleParts.join(' · '),
       table: buildPdfTable(columns, sortRows(rows, sort.accessor, sort.direction)),
     };
+    if (withChart && chartRef.current !== null) {
+      options.chartImage = await captureChartAsPng(chartRef.current);
+    }
+    return options;
+  }
+
+  async function getExport(): Promise<PdfExportOptions> {
+    return buildExportOptions(true);
+  }
+
+  async function getExportWithoutChart(): Promise<PdfExportOptions> {
+    return buildExportOptions(false);
   }
 
   return (
@@ -101,6 +116,7 @@ export function Rep03View() {
       state={state}
       filters={<ReviewerReportFilters onApply={(filters) => setApplied(filters)} />}
       getExport={getExport}
+      getExportWithoutChart={getExportWithoutChart}
       onRetry={() => void query.refetch()}
     >
       {state === 'ready' && (
@@ -111,6 +127,7 @@ export function Rep03View() {
               valueLabel: t.chartValueLabel,
               data: chartData,
             }}
+            chartRef={chartRef}
             columns={columns}
             rows={rows}
             tableLabel={t.tableLabel}

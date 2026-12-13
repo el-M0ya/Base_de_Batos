@@ -11,11 +11,15 @@ const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   useRep03: vi.fn(),
   exportToPdf: vi.fn(),
+  captureChartAsPng: vi.fn(),
 }));
 
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('../api/useReports', () => ({ useRep03: mocks.useRep03 }));
 vi.mock('../../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
+vi.mock('../../../shared/export/captureChart', () => ({
+  captureChartAsPng: mocks.captureChartAsPng,
+}));
 vi.mock('./ReportFilters', () => ({
   ReviewerReportFilters: ({
     onApply,
@@ -88,6 +92,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.exportToPdf.mockReset();
   mocks.exportToPdf.mockResolvedValue(undefined);
+  mocks.captureChartAsPng.mockReset();
+  mocks.captureChartAsPng.mockResolvedValue('data:image/png;base64,abc');
   mocks.useAuth.mockReturnValue({
     user: { id: '7', email: 'admin@forjafit.demo', role: 'administrator', capabilities: {} },
   });
@@ -376,5 +382,50 @@ describe('REP-03 view', () => {
     expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeEnabled();
     await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
     expect(mocks.exportToPdf).toHaveBeenCalledTimes(1);
+  });
+
+  it('includes the captured chart image in the PDF export options', async () => {
+    mocks.useRep03.mockReturnValue({
+      data: rows,
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      fetchStatus: 'idle',
+      refetch: vi.fn(),
+    });
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-03' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+
+    const options = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(options).toBeDefined();
+    expect(options.chartImage).toBe('data:image/png;base64,abc');
+    expect(mocks.captureChartAsPng).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers table-only export when chart capture fails', async () => {
+    mocks.useRep03.mockReturnValue({
+      data: rows,
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      fetchStatus: 'idle',
+      refetch: vi.fn(),
+    });
+    mocks.captureChartAsPng.mockRejectedValue(new Error('chart-capture: boom'));
+    renderView();
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-03' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudo capturar el gráfico para el PDF.',
+    );
+    expect(screen.getByRole('button', { name: 'Reintentar captura' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Exportar solo la tabla' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exportar solo la tabla' }));
+    const options = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(options).toBeDefined();
+    expect(options.chartImage).toBeUndefined();
   });
 });

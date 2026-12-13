@@ -1,6 +1,7 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, useRef, type ReactNode } from 'react';
 import { Dumbbell } from 'lucide-react';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
+import { captureChartAsPng } from '../../../shared/export/captureChart';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
 import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
@@ -80,14 +81,28 @@ export function RoutinePerformanceResults({
     exerciseNames.length > 0 ? exerciseNames : (rows[0]?.exerciseNames ?? []);
   const visibleExerciseCount = exerciseCount ?? resolvedExerciseNames.length;
   const canExport = !query.isPending && !query.isError && rows.length > 0;
+  // Ref to the chart container, used to capture it for PDF export.
+  const chartRef = useRef<HTMLDivElement>(null);
 
-  function getExport(): PdfExportOptions {
-    return {
+  async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
+    const options: PdfExportOptions = {
       title: report.title,
       fileName: t.pdfFileName,
       subtitle: `${t.pdfSubtitle} · ${t.routineId} #${routineIdText}`,
       table: buildPdfTable(columns, sortRows(rows, sort.accessor, sort.direction)),
     };
+    if (withChart && chartRef.current !== null) {
+      options.chartImage = await captureChartAsPng(chartRef.current);
+    }
+    return options;
+  }
+
+  async function getExport(): Promise<PdfExportOptions> {
+    return buildExportOptions(true);
+  }
+
+  async function getExportWithoutChart(): Promise<PdfExportOptions> {
+    return buildExportOptions(false);
   }
 
   return (
@@ -95,8 +110,8 @@ export function RoutinePerformanceResults({
       report={report}
       state="ready"
       filters={filters}
+      {...(canExport ? { getExport, getExportWithoutChart } : {})}
       onRetry={() => void query.refetch()}
-      {...(canExport ? { getExport } : {})}
     >
       <section className={styles.summary} aria-label={t.summaryLabel}>
         <div className={styles.summaryHeader}>
@@ -142,7 +157,9 @@ export function RoutinePerformanceResults({
       ) : (
         <>
           {chartRows.length > 0 ? (
-            <RoutineCompletionChart rows={chartRows} />
+            <div ref={chartRef} className={styles.completionChartWrapper}>
+              <RoutineCompletionChart rows={chartRows} />
+            </div>
           ) : (
             <EmptyState title={t.chartEmptyTitle} description={t.chartEmptyDescription} />
           )}
