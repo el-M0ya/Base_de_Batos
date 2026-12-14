@@ -1,19 +1,9 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import type { AuthenticatedUser } from '../../../shared/types/roles';
+import { describe, expect, it } from 'vitest';
+import { screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { renderWithProviders } from '../../../test/test-utils';
 import type { RoutineSummary } from '../../../shared/types/routine';
 import { RoutineCreatorView } from './RoutineCreatorView';
-
-const mocks = vi.hoisted(() => ({
-  useAuth: vi.fn(),
-  useResubmitRoutine: vi.fn(),
-}));
-
-vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
-vi.mock('../../routines-review/api/useRoutineReview', () => ({
-  useResubmitRoutine: mocks.useResubmitRoutine,
-}));
 
 const routines: RoutineSummary[] = [
   {
@@ -32,67 +22,61 @@ const routines: RoutineSummary[] = [
   },
 ];
 
-const trainer = (id: string): AuthenticatedUser => ({
-  id,
-  email: `${id}@example.com`,
-  role: 'trainer',
-  capabilities: { can_generate: true, can_validate: false },
-});
+const creatorNames = new Map([[10, 'Carlos Gómez']]);
 
-const mutationState = {
-  error: null as Error | null,
-  isPending: false,
-  mutateAsync: vi.fn().mockResolvedValue(undefined),
-};
-
-beforeEach(() => {
-  mutationState.error = null;
-  mutationState.isPending = false;
-  mutationState.mutateAsync.mockReset();
-});
-
-function renderView(user: AuthenticatedUser | null = trainer('10')) {
-  mocks.useAuth.mockReturnValue({ user });
-  mocks.useResubmitRoutine.mockReturnValue(mutationState);
-  return render(<RoutineCreatorView routines={routines} loading={false} error={null} />);
+function renderView(props: {
+  routines: readonly RoutineSummary[];
+  creatorNames: ReadonlyMap<number, string>;
+  isLoading: boolean;
+  hasLoadError: boolean;
+  canCreate: boolean;
+}) {
+  return renderWithProviders(
+    <MemoryRouter>
+      <RoutineCreatorView {...props} />
+    </MemoryRouter>,
+  );
 }
 
 describe('RoutineCreatorView', () => {
-  it('renders creator routines list', () => {
-    renderView();
-    expect(screen.getByText('Rutinas')).toBeInTheDocument();
-    expect(screen.getAllByText(/#1001/)[0]).toBeInTheDocument();
-    expect(screen.getAllByText(/#1004/)[0]).toBeInTheDocument();
+  it('renders header with training eyebrow, title and subtitle', () => {
+    renderView({ routines, creatorNames, isLoading: false, hasLoadError: false, canCreate: true });
+
+    expect(screen.getByText('Entrenamiento')).toBeInTheDocument(); // eyebrow
+    expect(screen.getByText('Mis rutinas')).toBeInTheDocument(); // title
+    expect(screen.getByText('Consulta el estado de las rutinas que creaste.')).toBeInTheDocument(); // subtitle
   });
 
-  it('shows resubmit button only for rejected routines', async () => {
-    const user = userEvent.setup();
-    renderView();
+  it('renders the card list with routines', () => {
+    renderView({ routines, creatorNames, isLoading: false, hasLoadError: false, canCreate: true });
 
-    // La rutina 1001 (pendiente) no debe tener botón de reenvío
-    const pendingRow = screen.getAllByText(/#1001/)[0]?.closest('tr');
-    expect(pendingRow?.querySelector('button')).toBeNull();
-
-    // La rutina 1004 (rechazada) debe tener botón de reenvío
-    await user.click(screen.getByText('Reenviar para revisión'));
-    expect(screen.getByText('Confirmar reenvío')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Rutinas creadas por ti' })).toBeInTheDocument();
+    expect(screen.getByText('Rutina #1001')).toBeInTheDocument();
+    expect(screen.getByText('Rutina #1004')).toBeInTheDocument();
   });
 
-  it('submits resubmission on confirm', async () => {
-    const user = userEvent.setup();
-    renderView();
-    await user.click(screen.getByText('Reenviar para revisión'));
-    await user.click(screen.getByText('Confirmar reenvío'));
+  it('shows loading state when isLoading is true', () => {
+    renderView({ routines: [], creatorNames, isLoading: true, hasLoadError: false, canCreate: true });
 
-    await expect(mutationState.mutateAsync).toHaveBeenCalledWith({
-      id: 1004,
-      input: { id: 1004, observations: '' },
-    });
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando tus rutinas…');
   });
 
-  it('shows not authorized for non-trainer users', () => {
-    const user = { ...trainer('10'), role: 'client' as const };
-    renderView(user);
+  it('shows error alert when hasLoadError is true', () => {
+    renderView({ routines: [], creatorNames, isLoading: false, hasLoadError: true, canCreate: true });
+
+    expect(screen.getByText('No se pudieron cargar tus rutinas.')).toBeInTheDocument();
+  });
+
+  it('shows empty state when no routines and not loading', () => {
+    renderView({ routines: [], creatorNames, isLoading: false, hasLoadError: false, canCreate: true });
+
+    expect(screen.getByText('Aún no has creado rutinas')).toBeInTheDocument();
+    expect(screen.getByText('Tus rutinas generadas aparecerán aquí.')).toBeInTheDocument();
+  });
+
+  it('shows not authorized when canCreate is false', () => {
+    renderView({ routines, creatorNames, isLoading: false, hasLoadError: false, canCreate: false });
+
     expect(screen.getByText('No tienes permiso para acceder a esta página.')).toBeInTheDocument();
   });
 });
