@@ -946,9 +946,24 @@ export const messages = {
   exercises: {
     title: 'Ejercicios',
     subtitle: 'Consulta y reclasifica los ejercicios que has creado.',
-    tableLabel: 'Tabla de ejercicios',
     loadError: 'No se pudieron cargar los ejercicios.',
     pdfFileName: 'ejercicios',
+    cards: {
+      listLabel: 'Ejercicios',
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
+      loading: 'Cargando ejercicios…',
+      emptyTitle: 'Todavía no hay ejercicios',
+      emptyDescription: 'Los ejercicios registrados aparecerán aquí.',
+      // Only the creating trainer may reclassify, so only their cards get the menu.
+      reclassify: 'Reclasificar',
+      createdByYou: 'Creado por ti',
+      createdBy: (name: string) => `Creado por ${name}`,
+      trainerFallback: (trainerId: string) => `Entrenador #${trainerId}`,
+      // The date arrives already formatted.
+      registered: (date: string) => `Registrado el ${date}`,
+    },
+    // Column headers of the PDF export.
     table: {
       muscleGroup: 'Grupo muscular',
       type: 'Tipo',
