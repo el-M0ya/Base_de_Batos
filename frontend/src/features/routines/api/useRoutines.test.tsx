@@ -64,6 +64,7 @@ function createMockApi(): RoutineApi {
     listAuthorizedPrograms: mocks.listAuthorizedPrograms,
     listByProgram: mocks.listByProgram,
     listPending: mocks.listPending,
+    listByCreator: vi.fn(),
     getRoutine: mocks.getRoutine,
     getActiveRoutineForClient: mocks.getActiveRoutineForClient,
     generateRoutine: vi.fn(),

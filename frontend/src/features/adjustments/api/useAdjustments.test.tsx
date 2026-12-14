@@ -88,6 +88,7 @@ function createRoutineApi(): RoutineApi {
     listAuthorizedPrograms: vi.fn(),
     listByProgram: vi.fn(),
     listPending: vi.fn(),
+    listByCreator: vi.fn(),
     getRoutine: vi.fn(),
     getActiveRoutineForClient: mocks.getActiveRoutineForClient,
     generateRoutine: vi.fn(),
