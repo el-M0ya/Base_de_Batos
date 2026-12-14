@@ -1035,6 +1035,18 @@ export const messages = {
       confirm: 'Confirmar reenvío',
       cancel: 'Cancelar',
     },
+    creator: {
+      title: 'Mis rutinas',
+      subtitle: 'Consulta el estado de las rutinas que creaste.',
+      loadError: 'No se pudieron cargar tus rutinas.',
+      cards: {
+        listLabel: 'Rutinas creadas por ti',
+        count: (count: number) => `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
+        loading: 'Cargando tus rutinas…',
+        emptyTitle: 'Aún no has creado rutinas',
+        emptyDescription: 'Tus rutinas generadas aparecerán aquí.',
+      },
+    },
   },
   routineReview: {
     title: 'Revisión de rutinas',
