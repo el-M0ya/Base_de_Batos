@@ -21,6 +21,7 @@ export function ReportsIndexPage() {
 
   const visible = useMemo(() => reportsForRole(user?.role), [user?.role]);
   const shown = filterReports(visible, query, tab);
+  const availableCount = visible.filter((report) => report.status === 'available').length;
 
   // Tab counters follow the search text, so they always match what each tab shows.
   const tabs: { id: ReportTab; label: string }[] = [
@@ -44,7 +45,11 @@ export function ReportsIndexPage() {
           </h1>
           <p className={styles.subtitle}>{t.subtitle}</p>
         </div>
-        <p className={styles.summary}>{t.summary(visible.length)}</p>
+        <div className={styles.summary} aria-label={t.summaryLabel}>
+          <span>{t.catalogCount(visible.length)}</span>
+          <span className={styles.summaryDivider} aria-hidden="true" />
+          <span className={styles.availableCount}>{t.availableCount(availableCount)}</span>
+        </div>
       </header>
 
       <div className={styles.toolbar}>

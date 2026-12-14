@@ -1,5 +1,7 @@
 import { ArrowRight, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Badge } from '../../../shared/components/badges/Badge';
+import { Button } from '../../../shared/components/forms/Button';
 import { messages } from '../../../shared/i18n/messages';
 import { reportPath, type ReportDefinition } from '../components/reportsRegistry';
 import styles from './ReportCard.module.css';
@@ -28,12 +30,9 @@ export function ReportCard({ report }: ReportCardProps) {
         </span>
         <div className={styles.codes}>
           <span className={styles.code}>{report.code}</span>
-          {report.sections === undefined &&
-            report.requirements.map((requirement) => (
-              <span key={requirement} className={styles.requirement}>
-                {requirement}
-              </span>
-            ))}
+          <Badge tone={report.status === 'available' ? 'success' : 'neutral'} compact>
+            {report.status === 'available' ? t.status.available : t.status.comingSoon}
+          </Badge>
         </div>
       </div>
 
@@ -53,6 +52,15 @@ export function ReportCard({ report }: ReportCardProps) {
         </ul>
       )}
 
+      <div className={styles.meta}>
+        {report.requirements.map((requirement) => (
+          <span key={requirement} className={styles.requirement}>
+            {requirement}
+          </span>
+        ))}
+        {report.format !== undefined && <span className={styles.format}>{report.format}</span>}
+      </div>
+
       <div className={styles.footer}>
         {report.status === 'available' ? (
           <Link to={reportPath(report)} className={styles.link}>
@@ -60,10 +68,9 @@ export function ReportCard({ report }: ReportCardProps) {
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         ) : (
-          <span className={styles.comingSoon}>
-            <Clock size={14} aria-hidden="true" />
+          <Button variant="ghost" disabled icon={<Clock size={14} />} iconPosition="start">
             {t.status.comingSoon}
-          </span>
+          </Button>
         )}
       </div>
     </article>
