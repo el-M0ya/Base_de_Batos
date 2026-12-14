@@ -687,6 +687,29 @@ export const messages = {
   // Configuración page (frontend_models/settings); its title is `nav.settings`.
   settings: {
     subtitle: 'Tu cuenta y tus preferencias en este navegador',
+    account: {
+      title: 'Mi cuenta',
+      // Accessible name of the trainer's capability chips.
+      capabilities: 'Permisos de rutinas',
+      canGenerate: 'Puede generar rutinas',
+      canValidate: 'Puede validar rutinas',
+      note: 'Para cambiar tus datos, contacta con un administrador.',
+    },
+    accessibility: {
+      title: 'Accesibilidad',
+      textSize: 'Tamaño del texto',
+      textSizes: {
+        normal: 'Normal',
+        large: 'Grande',
+      },
+    },
+    about: {
+      title: 'Acerca de',
+      version: 'Versión',
+      mode: 'Modo',
+      demoMode: 'Demostración',
+      realMode: 'Conectado al servidor',
+    },
   },
   comingSoon: {
     title: 'Próximamente',

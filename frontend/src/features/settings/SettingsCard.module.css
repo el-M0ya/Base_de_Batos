@@ -1,0 +1,26 @@
+/* The app's card: rounded like DashboardCard and Modal (the desktop prototype had square corners). */
+.card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.title {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-xl);
+}
+
+/* A line between consecutive rows. */
+.body > * + * {
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 40rem) {
+  .title {
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-lg);
+  }
+}

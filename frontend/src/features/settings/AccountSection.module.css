@@ -1,0 +1,36 @@
+.account {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Long emails wrap instead of widening the card on phones. */
+.email {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 40rem) {
+  .account {
+    padding: var(--space-4);
+  }
+}
