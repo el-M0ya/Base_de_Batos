@@ -9,22 +9,15 @@
  * contenedor mediante `setBackendError`.
  */
 import { useState, useCallback } from 'react';
-import type { CreateUserInput, UpdateUserInput } from '../../shared/types/users';
+import {
+  USER_NAME_MAX_LENGTH,
+  type CreateUserInput,
+  type UpdateUserInput,
+  type UserFormFieldErrors,
+} from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
 
 const v = messages.users.validation;
-
-/**
- * Errores de campo del formulario.
- */
-export interface UserFormFieldErrors {
-  email?: string;
-  password?: string;
-  role?: string;
-  specialty?: string;
-  age?: string;
-  idSite?: string;
-}
 
 /**
  * Valor devuelto por `useUserForm`.
@@ -75,11 +68,18 @@ export function useUserForm(): UseUserFormReturn {
    * Valida los datos de creación de una cuenta.
    *
    * @remarks
-   * Requiere correo con formato válido, contraseña no vacía, rol válido, y
+   * Requiere nombre no vacío (máx. 150 caracteres), correo con formato válido, contraseña no vacía, rol válido, y
    * para clientes: edad positiva e identificador de sede.
    */
   const validateCreate = useCallback((input: CreateUserInput): boolean => {
     const errors: UserFormFieldErrors = {};
+
+    const name = input.name.trim();
+    if (name === '') {
+      errors.name = v.nameRequired;
+    } else if (name.length > USER_NAME_MAX_LENGTH) {
+      errors.name = v.nameTooLong(USER_NAME_MAX_LENGTH);
+    }
 
     const email = input.email.trim();
     if (email === '') {

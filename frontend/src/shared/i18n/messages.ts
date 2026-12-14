@@ -775,8 +775,13 @@ export const messages = {
       createFailed: 'No se pudo crear la cuenta.',
       updateFailed: 'No se pudo modificar la cuenta.',
       deactivateFailed: 'No se pudo desactivar la cuenta.',
+      duplicateEmail: (email: string) => `Ya existe una cuenta con el correo "${email}".`,
+      notFound: 'No se encontró la cuenta. Puede que ya no exista.',
+      invalidInput: 'Revisa los datos de la cuenta.',
     },
     validation: {
+      nameRequired: 'Escribe el nombre completo.',
+      nameTooLong: (max: number) => `El nombre puede tener como máximo ${max} caracteres.`,
       emailRequired: 'Introduce tu correo electrónico.',
       emailInvalid: 'El correo no tiene un formato válido.',
       passwordRequired: 'Introduce una contraseña.',
@@ -790,6 +795,8 @@ export const messages = {
     form: {
       createTitle: 'Nueva cuenta',
       createHint: 'Completa los datos para registrar una cuenta nueva.',
+      nameLabel: 'Nombre completo',
+      namePlaceholder: 'Ej. Laura Pérez',
       emailLabel: 'Correo electrónico',
       emailPlaceholder: 'correo@ejemplo.com',
       passwordLabel: 'Contraseña',

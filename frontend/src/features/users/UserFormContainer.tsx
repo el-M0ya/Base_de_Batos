@@ -2,7 +2,7 @@
  * Contenedor del formulario de creación de usuarios (E4-06).
  *
  * @remarks
- * Orquesta `useUserForm` (validación) y `usersApi.createUser` (creación) con
+ * Orquesta `useUserForm` (validación) y `createUser` of the users API (creación) con
  * `UserFormView` (presentación). Solo se usa para crear cuentas nuevas; la
  * edición simple se hace desde `UsersContainer`.
  *
@@ -12,7 +12,8 @@
  */
 import { useState } from 'react';
 import { useUserForm } from './useUserForm';
-import { getApiErrorMessage, usersApi } from './api/api';
+import { getApiErrorMessage } from './api/apiErrorMessage';
+import { getUsersApi } from './api/usersApiSelector';
 import { UserFormView } from './UserFormView';
 import type { CreateUserInput } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
@@ -35,6 +36,7 @@ export function UserFormContainer({
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [values, setValues] = useState<CreateUserInput>({
+    name: '',
     email: '',
     password: '',
     role: 'client',
@@ -70,9 +72,10 @@ export function UserFormContainer({
 
     setSubmitting(true);
     try {
-      const result = await usersApi.createUser(values);
+      const result = await getUsersApi().createUser(values);
       if (result.ok) {
         setValues({
+          name: '',
           email: '',
           password: '',
           role: 'client',
@@ -91,6 +94,7 @@ export function UserFormContainer({
   return (
     <UserFormView
       creating
+      name={values.name}
       email={values.email}
       password={values.password}
       role={values.role}
@@ -100,6 +104,7 @@ export function UserFormContainer({
       fieldErrors={fieldErrors}
       backendError={backendError}
       submitting={submitting}
+      onNameChange={(value) => void handleFieldChange('name', value)}
       onEmailChange={(value) => void handleFieldChange('email', value)}
       onPasswordChange={(value) => void handleFieldChange('password', value)}
       onRoleChange={handleRoleChange}

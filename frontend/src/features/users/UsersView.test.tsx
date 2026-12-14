@@ -4,8 +4,8 @@ import type { UserAccount } from '../../shared/types/users';
 import { UsersView, type UsersViewProps } from './UsersView';
 
 const users: UserAccount[] = [
-  { id: 1, email: 'ana@x.demo', role: 'trainer', status: 'active' },
-  { id: 2, email: 'luis@x.demo', role: 'client', status: 'inactive' },
+  { id: 1, name: 'Ana Lorente', email: 'ana@x.demo', role: 'trainer', status: 'active' },
+  { id: 2, name: 'Luis Pardo', email: 'luis@x.demo', role: 'client', status: 'inactive' },
 ];
 
 /** Renders the view with the two accounts and spies for the actions. */

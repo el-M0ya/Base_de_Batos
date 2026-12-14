@@ -7,7 +7,11 @@
  * sede) y muestra errores de campo y de backend. El contenedor
  * (`UserFormContainer`) provee los valores, manejadores y validación.
  */
-import type { UserRole, UserFormFieldErrors } from '../../shared/types/users';
+import {
+  USER_NAME_MAX_LENGTH,
+  type UserRole,
+  type UserFormFieldErrors,
+} from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
 import { TextField } from '../../shared/components/forms/TextField';
 import { SelectField } from '../../shared/components/forms/SelectField';
@@ -21,6 +25,8 @@ import styles from './UserFormView.module.css';
 export interface UserFormViewProps {
   /** `true` si se está creando una cuenta; `false` si se está editando. */
   creating: boolean;
+  /** Full name. */
+  name: string;
   /** Correo electrónico. */
   email: string;
   /** Contraseña (solicitada solo al crear). */
@@ -39,6 +45,8 @@ export interface UserFormViewProps {
   backendError: string | null;
   /** `true` mientras se envía el formulario. */
   submitting: boolean;
+  /** Called when the full name changes. */
+  onNameChange: (value: string) => void;
   /** Manejador de cambio de correo. */
   onEmailChange: (value: string) => void;
   /** Manejador de cambio de contraseña. */
@@ -74,6 +82,7 @@ const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
  */
 export function UserFormView({
   creating,
+  name,
   email,
   password,
   role,
@@ -83,6 +92,7 @@ export function UserFormView({
   fieldErrors,
   backendError,
   submitting,
+  onNameChange,
   onEmailChange,
   onPasswordChange,
   onRoleChange,
@@ -103,6 +113,17 @@ export function UserFormView({
           void onSubmit();
         }}
       >
+        <TextField
+          label={messages.users.form.nameLabel}
+          placeholder={messages.users.form.namePlaceholder}
+          value={name}
+          onChange={(event) => onNameChange(event.target.value)}
+          error={fieldErrors.name}
+          maxLength={USER_NAME_MAX_LENGTH}
+          autoComplete="off"
+          required
+        />
+
         <TextField
           label={messages.users.form.emailLabel}
           placeholder={messages.users.form.emailPlaceholder}
