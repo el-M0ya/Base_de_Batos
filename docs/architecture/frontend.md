@@ -50,16 +50,31 @@ features/<feature>/
 
 `shared/components/` agrupa los componentes por su función:
 
-| Carpeta      | Contenido                                                                                            |
-| ------------ | ---------------------------------------------------------------------------------------------------- |
-| `forms/`     | `Button`, `TextField`, `TextArea`, `SelectField`, `ClientPicker`, `ChoiceChips`                      |
-| `feedback/`  | `Alert`, `EmptyState`, `ErrorState`, `LoadingState`, `Modal`                                         |
-| `badges/`    | `Badge`, `BadgeList`, `StatusBadge`, `RoutineStatusBadge`, `IntensityLabel`, `ExerciseTypeLabel`     |
-| `actions/`   | `ActionsMenu`, `RowActions`, `ExportPdfButton`                                                       |
-| `dashboard/` | `DashboardCard`, `DashboardStat`, `dashboardCardStatus`, `SummaryCards`                              |
-| `identity/`  | `Avatar`, `ProgramIcon`, `roleIcon`, `RoleName`                                                      |
-| `lists/`     | `ListCard`: fila clicable en forma de tarjeta, alternativa a la tabla en listas que abren un detalle |
-| `DataTable/` | La tabla ordenable y sus columnas                                                                    |
+| Carpeta      | Contenido                                                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `forms/`     | `Button`, `TextField`, `TextArea`, `SelectField`, `ClientPicker`, `ChoiceChips`                                              |
+| `feedback/`  | `Alert`, `EmptyState`, `ErrorState`, `LoadingState`, `Modal`                                                                 |
+| `badges/`    | `Badge`, `BadgeList`, `StatusBadge`, `RoutineStatusBadge`, `IntensityLabel`, `ExerciseTypeLabel`                             |
+| `actions/`   | `ActionsMenu`, `RowActions`, `ExportPdfButton`                                                                               |
+| `dashboard/` | `DashboardCard`, `DashboardStat`, `dashboardCardStatus`, `SummaryCards`                                                      |
+| `identity/`  | `Avatar`, `ProgramIcon`, `RoundIcon` (círculo con cualquier icono), `roleIcon`, `RoleName`                                   |
+| `lists/`     | `ListCard` (tarjeta clicable que abre un detalle), `RecordList` y `RecordCard` (lista de registros en tarjetas con menú "⋯") |
+| `DataTable/` | La tabla ordenable y sus columnas                                                                                            |
+
+### Listas en tarjetas
+
+Las pantallas de gestión muestran sus registros como una columna de tarjetas, una debajo de
+otra, con el mismo diseño en escritorio y en el teléfono: Usuarios, Sedes, Programas de
+entrenamiento, Grupos musculares, Ejercicios, Autorizaciones, Inscripciones y Asignaciones.
+Las tablas (`DataTable`) quedan para los informes y otras vistas de datos.
+
+- `RecordList` pone el contador ("3 sedes") sobre la lista; los estados de carga y vacío
+  los decide cada pantalla.
+- `RecordCard` tiene icono o avatar, texto principal con el secundario en gris debajo, el
+  menú "⋯" o una insignia a la derecha, una nota gris (normalmente una fecha) en la esquina
+  inferior derecha y una fila opcional de detalles (chips, rol).
+- Editar y Eliminar usan `RowActions`; el orden alfabético usa
+  `shared/utils/sortAlphabetically` (español, sin distinguir mayúsculas ni tildes).
 
 ## Capa de API
 
