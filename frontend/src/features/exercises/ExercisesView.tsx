@@ -2,60 +2,50 @@ import { useState } from 'react';
 import { useAuth } from '../../shared/auth/useAuth';
 import { Alert } from '../../shared/components/feedback/Alert';
 import { ExportPdfButton } from '../../shared/components/actions/ExportPdfButton';
-import type { SortDirection } from '../../shared/components/DataTable/columns';
-import { sortRows } from '../../shared/components/DataTable/sortRows';
+import { useAccountNames } from '../../shared/hooks/useAccountNames';
 import { buildPdfTable } from '../../shared/export/buildPdfTable';
 import type { PdfExportOptions } from '../../shared/export/exportToPdf';
 import { Modal } from '../../shared/components/feedback/Modal';
 import { ExerciseForm } from './ExerciseForm';
-import { ExerciseTable } from './ExerciseTable';
+import { ExerciseCardList } from './ExerciseCardList';
 import { exerciseColumns } from './exerciseColumns';
 import { useExercises, useUpdateExerciseClassification } from './api/useExercises';
 import type { Exercise, ExerciseClassificationInput } from './api/types';
 import { messages } from '../../shared/i18n/messages';
+import { sortAlphabetically } from '../../shared/utils/sortAlphabetically';
 import styles from './ExercisesView.module.css';
 
 const t = messages.exercises;
-
-/** Active sort of the table, mirrored here so the PDF keeps the same order. */
-interface ExerciseSort {
-  accessor: keyof Exercise;
-  direction: 'asc' | 'desc';
-}
-
-// Same starting sort as DataTable: first sortable column, ascending.
-const INITIAL_SORT: ExerciseSort = {
-  accessor: exerciseColumns.find((column) => column.sortable !== false)?.accessor ?? 'name',
-  direction: 'asc',
-};
 
 function isExerciseOwner(exercise: Exercise, user: ReturnType<typeof useAuth>['user']) {
   return user?.role === 'trainer' && String(exercise.trainerId) === String(user.id);
 }
 
-/** Coordinates the exercise list, reclassification modal and update mutation. */
+/**
+ * Coordinates the exercise cards, reclassification modal and update mutation.
+ *
+ * @remarks
+ * The cards and the PDF export share one order (A–Z by name), so the PDF
+ * always matches the screen. Creator names come from the shared account name
+ * lookup; ids that are not numbers (mock data) simply keep the fallback.
+ */
 export function ExercisesView() {
   const { user } = useAuth();
   const exercisesQuery = useExercises();
   const updateMutation = useUpdateExerciseClassification();
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
-  const [sort, setSort] = useState<ExerciseSort>(INITIAL_SORT);
 
-  const exercises = exercisesQuery.data ?? [];
+  const exercises = sortAlphabetically(exercisesQuery.data ?? [], (exercise) => exercise.name);
+  const creatorNames = useAccountNames(
+    exercises.map((exercise) => Number(exercise.trainerId)).filter(Number.isInteger),
+  );
 
-  function handleSortChange(accessor: keyof Exercise | null, direction: SortDirection) {
-    if (accessor !== null) {
-      setSort({ accessor, direction: direction ?? 'asc' });
-    }
-  }
-
-  // Called at click time: exports the rows in the order currently on screen.
+  // Called at click time: exports the exercises in the order shown on screen.
   function getExport(): PdfExportOptions {
-    const rows = sortRows(exercises, sort.accessor, sort.direction);
     return {
       title: t.title,
       fileName: t.pdfFileName,
-      table: buildPdfTable(exerciseColumns, rows),
+      table: buildPdfTable(exerciseColumns, exercises),
     };
   }
 
@@ -102,11 +92,11 @@ export function ExercisesView() {
         <Alert>{exercisesQuery.error.message || t.loadError}</Alert>
       )}
 
-      <ExerciseTable
+      <ExerciseCardList
         exercises={exercises}
-        loading={exercisesQuery.isLoading}
+        isLoading={exercisesQuery.isLoading}
+        creatorNames={creatorNames}
         onReclassify={handleReclassify}
-        onSortChange={handleSortChange}
       />
 
       <Modal isOpen={selectedExercise !== null} onClose={closeForm} title={t.form.title}>

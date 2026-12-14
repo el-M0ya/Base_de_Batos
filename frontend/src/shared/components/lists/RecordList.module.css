@@ -1,0 +1,20 @@
+/* Count line above a single column of cards, on every screen size. */
+.records {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

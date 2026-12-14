@@ -1,49 +1,54 @@
-import { ProgramIcon } from '../../shared/components/identity/ProgramIcon';
 import { RoutineStatusBadge } from '../../shared/components/badges/RoutineStatusBadge';
+import { ProgramIcon } from '../../shared/components/identity/ProgramIcon';
+import { RecordCard } from '../../shared/components/lists/RecordCard';
+import { RecordList } from '../../shared/components/lists/RecordList';
 import { messages } from '../../shared/i18n/messages';
 import type { AssignmentRow } from './api/types';
 import { validityText } from './components/validityText';
-import styles from './AssignmentCardList.module.css';
 
 const t = messages.routineAssignment;
 
+/** Sorts the assignments by routine number, like the table it replaces ("#998" before "#1001"). */
+function byRoutine(assignments: readonly AssignmentRow[]): AssignmentRow[] {
+  return [...assignments].sort((a, b) => Number(a.routineId) - Number(b.routineId));
+}
+
 /** Props of the assignment cards. */
 export interface AssignmentCardListProps {
-  /** Active assignments of the selected client, newest first. */
+  /** Active assignments of the selected client. */
   assignments: readonly AssignmentRow[];
 }
 
 /**
- * Phone layout of a client's assignments: one card each (mobile prototype).
+ * A client's active assignments as a column of cards, one below the other, on every screen.
  *
  * @remarks
- * Program icon, "Rutina #id" and the program, the status badge on the right,
- * then a strip with the period. The cards keep the API order (newest first),
- * which reads like a timeline on a phone.
+ * Program icon, "Rutina #id" with its program under it, and the period in
+ * gray in the bottom-right corner. Approved is the normal case, so only other
+ * routine statuses get a badge on the right. Without the routine data (the
+ * routine list failed) the program and badge are left out. Read-only: the
+ * backend has no endpoints to change or close an assignment, so there is no
+ * "⋯" menu.
  *
  * @param props - List properties.
  */
 export function AssignmentCardList({ assignments }: AssignmentCardListProps) {
   return (
-    <div className={styles.cards}>
-      <p className={styles.count}>{t.heading(assignments.length)}</p>
-      <ul className={styles.list} aria-label={t.cards.listLabel}>
-        {assignments.map(({ id, routineId, routine, startDate, endDate }) => (
-          <li key={id} className={styles.card}>
-            <div className={styles.cardHeader}>
-              <ProgramIcon />
-              <div className={styles.titles}>
-                <span className={styles.title}>{t.routineLabel(routineId)}</span>
-                <span className={styles.subtitle}>
-                  {routine?.programName ?? messages.common.emptyValue}
-                </span>
-              </div>
-              {routine !== undefined && <RoutineStatusBadge status={routine.status} />}
-            </div>
-            <p className={styles.meta}>{validityText(startDate, endDate)}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <RecordList label={t.cards.listLabel} count={t.heading(assignments.length)}>
+      {byRoutine(assignments).map(({ id, routineId, routine, startDate, endDate }) => (
+        <RecordCard
+          key={id}
+          leading={<ProgramIcon />}
+          title={t.routineLabel(routineId)}
+          subtitle={routine?.programName}
+          trailing={
+            routine !== undefined && routine.status !== 'APPROVED' ? (
+              <RoutineStatusBadge status={routine.status} />
+            ) : undefined
+          }
+          note={validityText(startDate, endDate)}
+        />
+      ))}
+    </RecordList>
   );
 }

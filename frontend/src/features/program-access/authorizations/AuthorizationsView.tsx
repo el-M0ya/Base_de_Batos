@@ -5,7 +5,6 @@ import { Button } from '../../../shared/components/forms/Button';
 import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
-import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../../shared/hooks/useMediaQuery';
 import { messages } from '../../../shared/i18n/messages';
 import type { AuthorizationFilter, TrainerAuthorization } from '../api/types';
 import { useAuthorizations, useProgramAccessOptions } from '../api/useProgramAccess';
@@ -13,7 +12,6 @@ import styles from '../components/ProgramAccessView.module.css';
 import { AuthorizationCardList } from './AuthorizationCardList';
 import { AuthorizationDialog, type AuthorizationSaveKind } from './AuthorizationDialog';
 import { AuthorizationFilters } from './AuthorizationFilters';
-import { AuthorizationTable } from './AuthorizationTable';
 import { DeleteAuthorizationDialog } from './DeleteAuthorizationDialog';
 
 const t = messages.programAccess.authorizations;
@@ -27,8 +25,8 @@ type FormState =
  *
  * @remarks
  * Lists the authorizations with trainer and program filters, and lets the
- * administrator create, edit and delete them. Phones get one card per
- * authorization instead of the table. Each change refreshes the list
+ * administrator create, edit and delete them, one card per authorization on
+ * every screen size. Each change refreshes the list
  * through the hooks' cache invalidation. The route is administrator-only;
  * see `docs/frontend/program-access.md` for the pending confirmation of that
  * assumption.
@@ -44,7 +42,6 @@ export function AuthorizationsView() {
     [trainerId, programId],
   );
   const isFiltered = trainerId !== '' || programId !== '';
-  const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
 
   const optionsQuery = useProgramAccessOptions();
   const authorizationsQuery = useAuthorizations(filter);
@@ -103,21 +100,11 @@ export function AuthorizationsView() {
       );
     }
     return (
-      <section className={styles.content} aria-label={t.listLabel}>
-        {isPhone ? (
-          <AuthorizationCardList
-            authorizations={authorizationsQuery.data}
-            onEdit={openEdit}
-            onDelete={openDelete}
-          />
-        ) : (
-          <AuthorizationTable
-            authorizations={authorizationsQuery.data}
-            onEdit={openEdit}
-            onDelete={openDelete}
-          />
-        )}
-      </section>
+      <AuthorizationCardList
+        authorizations={authorizationsQuery.data}
+        onEdit={openEdit}
+        onDelete={openDelete}
+      />
     );
   }
 

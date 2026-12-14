@@ -13,7 +13,7 @@ The frame around every signed-in page: the menu, the top bar and, on phones, the
 | Session | Card at the bottom of the sidebar: avatar, email, role, logout                  | The same card at the bottom of the drawer, with a "Configuración" link above it |
 | Bottom  | —                                                                               | Tab bar with the four most used screens of the role                             |
 
-Only one layout is rendered at a time (`useMediaQuery`), like the phone cards of program access and routine assignment, because the prototypes show different components.
+Only one layout is rendered at a time (`useMediaQuery`), because the prototypes show different components.
 
 The role under the email uses the role colors of Usuarios and the Inicio chip (shared `RoleName`, also used by Configuración): green for clients, blue for trainers and room chiefs ("Jefe de sala", a trainer with `can_validate`), bold violet for administrators. Administrators use `--color-primary-hover` instead of `--color-primary`: small `#8a4bff` text on the sidebar has 3.9:1 contrast (fails WCAG AA), `#9d66ff` has 4.9:1.
 
