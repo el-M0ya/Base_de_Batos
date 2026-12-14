@@ -34,6 +34,8 @@ export const routineQueryKeys = {
     [...routineQueryKeys.lists(), normalizeRoutineId(programId)] as const,
   /** Cache key for routines pending review. */
   pending: () => [...routineQueryKeys.all, 'pending'] as const,
+  /** Cache key for routines created by the authenticated trainer. */
+  myRoutines: () => [...routineQueryKeys.all, 'my-routines'] as const,
   /** Prefix shared by all routine detail queries. */
   details: () => [...routineQueryKeys.all, 'detail'] as const,
   /** Cache key for one routine's detail. */
@@ -130,5 +132,13 @@ export function useClientActiveRoutine(clientId?: EntityId | null): UseQueryResu
       }
       return getRoutineApi().getActiveRoutineForClient(normalizedClientId);
     },
+  });
+}
+
+/** Loads all routines created by the authenticated trainer (for /routines/creator). */
+export function useMyRoutines(): UseQueryResult<RoutineSummary[], Error> {
+  return useQuery({
+    queryKey: routineQueryKeys.myRoutines(),
+    queryFn: () => getRoutineApi().listByCreator(),
   });
 }
