@@ -11,12 +11,6 @@
   color: var(--color-text);
 }
 
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
 /* Purple "ENTRENAMIENTO" above the title. */
 .eyebrow {
   margin: 0 0 var(--space-2);
@@ -39,73 +33,56 @@
   color: var(--color-text-muted);
 }
 
-.programSelector {
+/* Filter card: program select and status chips side by side on wide screens. */
+.filters {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: min(100%, 24rem);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
 }
 
-.programSelector label {
-  color: var(--color-text-muted);
-  font-weight: var(--weight-semibold);
-}
-
-.programSelector select {
-  min-height: var(--control-height);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border-input);
-  border-radius: var(--radius-md);
-  background: var(--color-input);
+.programField {
+  width: min(100%, 18rem);
 }
 
 .content {
   min-width: 0;
 }
 
-.tableScroller {
-  max-width: 100%;
-  overflow-x: auto;
-  border-radius: var(--radius-md);
-  overscroll-behavior-inline: contain;
-}
-
-/* Dates are secondary: subtle gray, like the other tables. */
-.date {
+.count {
+  margin: 0 0 var(--space-3);
   color: var(--color-text-subtle);
-  white-space: nowrap;
+  font-size: var(--text-sm);
 }
 
-.routineCell {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.list {
+  display: grid;
   gap: var(--space-3);
-  min-width: 12rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-@media (min-width: 48rem) {
-  .header {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
-  .programSelector {
-    flex-shrink: 0;
-  }
-}
-
-@media (max-width: 40rem) {
+@media (max-width: 39.99rem) {
   .view {
     padding: var(--space-4);
+    gap: var(--space-4);
   }
 
   .title {
     font-size: var(--text-2xl);
   }
 
-  .tableScroller table {
-    min-width: 42rem;
+  .filters {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+
+  .programField {
+    width: 100%;
   }
 }

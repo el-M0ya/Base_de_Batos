@@ -1,27 +1,31 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
+import { useAccountNames } from '../../../shared/hooks/useAccountNames';
 import { messages } from '../../../shared/i18n/messages';
 import { useAuthorizedRoutinePrograms, useRoutinesForPrograms } from '../api/useRoutines';
+import {
+  countRoutinesByStatus,
+  routinesOfProgram,
+  visibleRoutines,
+  type RoutineStatusFilter,
+} from './routineListFilter';
 import { RoutineListView } from './RoutineListView';
 
 /**
- * Loads the routines of every authorized program and applies the optional program filter.
+ * Loads the routines of every authorized program and applies the program and status filters.
  */
 export function RoutineListContainer() {
   // Empty string = all programs.
   const [selectedProgramId, setSelectedProgramId] = useState('');
-  const navigate = useNavigate();
+  const [selectedStatus, setSelectedStatus] = useState<RoutineStatusFilter>('ALL');
   const programsQuery = useAuthorizedRoutinePrograms();
   const authorizedPrograms = programsQuery.data ?? [];
   const routinesQuery = useRoutinesForPrograms(authorizedPrograms.map((program) => program.id));
-  const routines =
-    selectedProgramId === ''
-      ? routinesQuery.data
-      : routinesQuery.data.filter(
-          (routine) => String(routine.idWorkoutProgram) === selectedProgramId,
-        );
+  const programRoutines = routinesOfProgram(routinesQuery.data, selectedProgramId);
+  const creatorNames = useAccountNames(
+    routinesQuery.data.map((routine) => routine.idTrainerCreator),
+  );
 
   if (programsQuery.isLoading) {
     return <LoadingState message={messages.routineList.loadingPrograms} />;
@@ -40,12 +44,16 @@ export function RoutineListContainer() {
     <RoutineListView
       authorizedPrograms={authorizedPrograms}
       selectedProgramId={selectedProgramId}
-      routines={routines}
+      selectedStatus={selectedStatus}
+      routines={visibleRoutines(programRoutines, selectedStatus)}
+      totalCount={programRoutines.length}
+      statusCounts={countRoutinesByStatus(programRoutines)}
+      creatorNames={creatorNames}
       isLoading={routinesQuery.isLoading}
       isError={routinesQuery.isError}
       onProgramChange={setSelectedProgramId}
+      onStatusChange={setSelectedStatus}
       onRetry={routinesQuery.refetch}
-      onOpenDetail={(routineId) => navigate(`/routines/${encodeURIComponent(routineId)}`)}
     />
   );
 }

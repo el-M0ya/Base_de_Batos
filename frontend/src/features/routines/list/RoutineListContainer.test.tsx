@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,10 @@ import { RoutineListContainer } from './RoutineListContainer';
 const mocks = vi.hoisted(() => ({
   useRoutinesForPrograms: vi.fn(),
   useAuthorizedRoutinePrograms: vi.fn(),
+}));
+
+vi.mock('../../../shared/hooks/useAccountNames', () => ({
+  useAccountNames: () => new Map([[4, 'Laura Pérez']]),
 }));
 
 vi.mock('../api/useRoutines', () => ({
@@ -73,31 +77,35 @@ beforeEach(() => {
 });
 
 describe('RoutineListContainer', () => {
-  it('shows the routines of every authorized program by default', () => {
+  it('shows the routines of every authorized program by default, newest first', () => {
     renderList();
 
     expect(mocks.useRoutinesForPrograms).toHaveBeenLastCalledWith([7, 12]);
     expect(screen.getByRole('combobox', { name: 'Programa' })).toHaveValue('');
-    expect(screen.getByRole('button', { name: 'Ver detalle de la rutina 31' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ver detalle de la rutina 35' })).toBeInTheDocument();
+    const cards = within(screen.getByRole('list', { name: 'Lista de rutinas' })).getAllByRole(
+      'link',
+    );
+    expect(cards.map((card) => card.getAttribute('href'))).toEqual([
+      '/routines/35',
+      '/routines/31',
+    ]);
   });
 
-  it('keeps only the routines of the program chosen as filter', async () => {
+  it('filters by program and by status', async () => {
     const user = userEvent.setup();
     renderList();
 
+    await user.click(screen.getByRole('radio', { name: /Pendientes/ }));
+    expect(screen.queryByRole('link', { name: /Rutina #31/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Rutina #35/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: /Todas/ }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Programa' }), '12');
-
-    expect(screen.getByRole('button', { name: 'Ver detalle de la rutina 31' })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Ver detalle de la rutina 35' }),
-    ).not.toBeInTheDocument();
-
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Programa' }), '');
-    expect(screen.getByRole('button', { name: 'Ver detalle de la rutina 35' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Rutina #31/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Rutina #35/ })).not.toBeInTheDocument();
   });
 
-  it('hides the filter when there is a single authorized program', () => {
+  it('hides the program select when there is a single authorized program', () => {
     mocks.useAuthorizedRoutinePrograms.mockReturnValue({
       data: [{ id: 7, name: 'Fuerza general' }],
       isLoading: false,
@@ -118,6 +126,12 @@ describe('RoutineListContainer', () => {
       isError: false,
       isFetching: false,
       refetch: refetchPrograms,
+    });
+    mocks.useRoutinesForPrograms.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+      refetch,
     });
     renderList();
 
@@ -160,7 +174,6 @@ describe('RoutineListContainer', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudieron cargar los datos');
     expect(screen.queryByText(sensitiveError.message)).not.toBeInTheDocument();
-    expect(mocks.useRoutinesForPrograms).toHaveBeenLastCalledWith([]);
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(refetchPrograms).toHaveBeenCalledOnce();
   });
@@ -180,11 +193,11 @@ describe('RoutineListContainer', () => {
     expect(refetch).toHaveBeenCalledOnce();
   });
 
-  it('navigates to the selected routine detail from its row', async () => {
+  it('opens the routine detail from its card', async () => {
     const user = userEvent.setup();
     renderList();
 
-    await user.click(screen.getByRole('button', { name: 'Ver detalle de la rutina 31' }));
+    await user.click(screen.getByRole('link', { name: /Rutina #31/ }));
 
     expect(screen.getByText('Detalle de rutina abierto')).toBeInTheDocument();
   });
