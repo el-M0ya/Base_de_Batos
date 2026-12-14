@@ -6,7 +6,7 @@ import { Button } from '../../shared/components/forms/Button';
 import { Modal } from '../../shared/components/feedback/Modal';
 import { useMuscleGroups } from '../../shared/hooks/useMuscleGroups';
 import { TrainingProgramForm } from './TrainingProgramForm';
-import { TrainingProgramTable } from './TrainingProgramTable';
+import { TrainingProgramCardList } from './TrainingProgramCardList';
 import {
   useCreateTrainingProgram,
   useDeleteTrainingProgram,
@@ -25,7 +25,8 @@ const common = messages.common;
  *
  * @remarks
  * The view coordinates program mutations and the muscle-group options query,
- * while form, association editor and table remain reusable components.
+ * while form, association editor and cards remain reusable components. The
+ * same muscle-group query names each program's groups on its card.
  */
 export function TrainingProgramsView() {
   const programsQuery = useTrainingPrograms();
@@ -98,9 +99,10 @@ export function TrainingProgramsView() {
         <Alert onDismiss={() => setOperationError(undefined)}>{operationError}</Alert>
       )}
 
-      <section className={styles.content} aria-label={t.listLabel}>
-        <TrainingProgramTable
-          data={programs}
+      <section className={styles.content}>
+        <TrainingProgramCardList
+          programs={programs}
+          muscleGroups={muscleGroupsQuery.data ?? []}
           isLoading={programsQuery.isLoading}
           onEdit={openEditForm}
           onDelete={setDeletingProgram}

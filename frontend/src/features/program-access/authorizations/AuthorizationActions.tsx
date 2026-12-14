@@ -20,7 +20,7 @@ export interface AuthorizationActionsProps {
  * @remarks
  * Shared by the desktop table and the phone cards, so both offer exactly the
  * same actions. An authorization has no single name, so it names the menu
- * after the trainer and the program instead of using `actionsColumn`.
+ * after the trainer and the program instead of `messages.common.rowActions`.
  *
  * @param props - Menu properties.
  */

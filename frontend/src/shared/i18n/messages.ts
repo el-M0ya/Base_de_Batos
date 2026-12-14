@@ -873,16 +873,21 @@ export const messages = {
     title: 'Programas de entrenamiento',
     subtitle: 'Gestiona objetivos y grupos musculares cubiertos por cada programa.',
     createButton: 'Nuevo programa',
-    listLabel: 'Listado de programas de entrenamiento',
-    tableLabel: 'Catálogo de programas de entrenamiento',
     loadError: 'No se pudo cargar el catálogo de programas.',
     deleteError: 'No se pudo eliminar el programa.',
     saveError: 'No se pudo guardar el programa. Inténtalo nuevamente.',
-    table: {
-      objective: 'Objetivo',
-      muscleGroups: 'Grupos musculares',
-      configuredCount: (count: number) =>
-        `${count} ${plural(count, { one: 'configurado', other: 'configurados' })}`,
+    cards: {
+      listLabel: 'Programas de entrenamiento',
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'programa', other: 'programas' })}`,
+      loading: 'Cargando programas…',
+      emptyTitle: 'Todavía no hay programas',
+      emptyDescription: 'Crea el primero con «Nuevo programa».',
+      // Accessible name of the green chips of one program.
+      muscleGroupsLabel: (program: string) => `Grupos musculares de ${program}`,
+      // Shown instead of the chips when the group names are not available.
+      muscleGroupCount: (count: number) =>
+        `${count} ${plural(count, { one: 'grupo muscular', other: 'grupos musculares' })}`,
     },
     form: {
       createTitle: 'Nuevo programa',

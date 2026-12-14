@@ -2,13 +2,13 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { messages } from '../../i18n/messages';
 import { ActionsMenu } from './ActionsMenu';
 
-/** Props of a row's actions menu. */
+/** Props of a record's actions menu. */
 export interface RowActionsProps {
-  /** Accessible name naming the row, e.g. "Acciones de Pecho". */
+  /** Accessible name naming the record, e.g. "Acciones de Pecho". */
   label: string;
-  /** Opens the edit form for the row. */
+  /** Opens the edit form for the record. */
   onEdit: () => void;
-  /** Asks to confirm the row's deletion. */
+  /** Asks to confirm the record's deletion. */
   onDelete: () => void;
 }
 
@@ -16,9 +16,10 @@ export interface RowActionsProps {
  * "⋯" menu with Editar and Eliminar for one record.
  *
  * @remarks
- * The standard actions of an administration list (sites, programs, muscle
- * groups, authorizations). Eliminar uses the danger tone. The menu is named
- * after the row, so screen readers can tell the menus of a table apart.
+ * The standard actions of an administration record (sites, programs, muscle
+ * groups, authorizations), on its card or table row. Eliminar uses the danger
+ * tone. The menu is named after the record, so screen readers can tell the
+ * menus of a list apart.
  *
  * @param props - Menu properties.
  */
