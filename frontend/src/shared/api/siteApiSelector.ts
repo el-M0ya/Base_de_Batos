@@ -1,6 +1,6 @@
 import { siteApi } from './siteApi';
 import { siteApiMock } from './siteApi.mock';
-import type { SiteApi } from './types';
+import type { SiteApi } from '../types/site';
 
 /**
  * Selects the real or in-memory site API for the current environment.

@@ -126,6 +126,11 @@ export class HttpClient {
     return this.request<T>('PUT', path, { ...options, body });
   }
 
+  /** Executes a PATCH request (partial update). */
+  patch<T>(path: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    return this.request<T>('PATCH', path, { ...options, body });
+  }
+
   /** Executes a DELETE request. */
   delete<T>(path: string, options?: RequestOptions): Promise<T> {
     return this.request<T>('DELETE', path, options);

@@ -7,8 +7,8 @@ import { Modal } from '../../shared/components/feedback/Modal';
 import { messages } from '../../shared/i18n/messages';
 import { SiteForm } from './SiteForm';
 import { SiteTable } from './SiteTable';
-import { useCreateSite, useDeleteSite, useSites, useUpdateSite } from './api/useSites';
-import type { Site, SiteInput } from './api/types';
+import { useCreateSite, useDeleteSite, useSites, useUpdateSite } from '../../shared/hooks/useSites';
+import type { Site, SiteInput } from '../../shared/types/site';
 import styles from './SitesView.module.css';
 
 const t = messages.sites;

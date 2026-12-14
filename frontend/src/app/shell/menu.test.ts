@@ -35,8 +35,8 @@ describe('groupMenuEntries', () => {
   it('builds the administrator menu of the app shell prototype', () => {
     expect(menuOf(administrator)).toEqual([
       ['General', ['Inicio']],
-      ['Gestión', ['Usuarios', 'Sedes', 'Programas', 'Grupos musculares']],
-      ['Entrenamiento', ['Autorizaciones', 'Inscripciones', 'Asignación de rutinas', 'Ejercicios']],
+      ['Gestión', ['Usuarios', 'Sedes', 'Programas', 'Grupos musculares', 'Autorizaciones']],
+      ['Entrenamiento', ['Inscripciones', 'Asignación de rutinas', 'Ejercicios']],
       ['Análisis', ['Informes']],
     ]);
   });

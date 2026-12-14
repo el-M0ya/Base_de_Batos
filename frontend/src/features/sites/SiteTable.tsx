@@ -2,7 +2,7 @@ import { DataTable } from '../../shared/components/DataTable/DataTable';
 import { actionsColumn } from '../../shared/components/DataTable/actionsColumn';
 import type { ColumnDef } from '../../shared/components/DataTable/columns';
 import { messages } from '../../shared/i18n/messages';
-import type { Site } from './api/types';
+import type { Site } from '../../shared/types/site';
 import styles from './SiteTable.module.css';
 
 const t = messages.sites;

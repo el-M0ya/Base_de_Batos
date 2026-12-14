@@ -1,21 +1,37 @@
-import { ApiError } from '../../../shared/api/apiError';
-import type { Site, SiteApi, SiteInput } from './types';
+import { ApiError } from './apiError';
+import type { Site, SiteApi, SiteInput } from '../types/site';
 
-/** Demo sites used when the application runs without a backend. */
-let records: Site[] = [
+/**
+ * Demo sites used when the application runs without a backend.
+ *
+ * @remarks
+ * Ids are numbers as text, like the backend's `id_site`: the demo clients of
+ * the users mock point to sites 1 and 2.
+ */
+const INITIAL_SITES: readonly Site[] = [
   {
-    id: 'site-1',
+    id: '1',
     name: 'Sede Vedado',
     address: 'Calle 23, Vedado, La Habana',
     registrationDate: '2026-01-01',
   },
   {
-    id: 'site-2',
+    id: '2',
     name: 'Sede Miramar',
     address: 'Avenida 5ta, Miramar, La Habana',
     registrationDate: '2026-01-02',
   },
 ];
+
+/** Sites of the running demo; changes are lost on reload. */
+let records: Site[] = structuredClone([...INITIAL_SITES]);
+
+/**
+ * Restores the demo sites, so each test starts from the same data.
+ */
+export function resetSiteApiMock(): void {
+  records = structuredClone([...INITIAL_SITES]);
+}
 
 /** Returns a copied value asynchronously to mimic a network request. */
 function resolve<T>(value: T): Promise<T> {
@@ -48,7 +64,7 @@ export const siteApiMock: SiteApi = {
   async create(input: SiteInput): Promise<Site> {
     ensureUniqueName(input.name);
     const record: Site = {
-      id: `site-${Date.now()}`,
+      id: String(Math.max(0, ...records.map((site) => Number(site.id))) + 1),
       name: input.name.trim(),
       address: input.address.trim(),
       registrationDate: new Date().toISOString().slice(0, 10),
