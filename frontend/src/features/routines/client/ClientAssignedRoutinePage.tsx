@@ -3,6 +3,7 @@ import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { useAuth } from '../../../shared/auth/useAuth';
+import { useAccountNames } from '../../../shared/hooks/useAccountNames';
 import { useMuscleGroups } from '../../../shared/hooks/useMuscleGroups';
 import { messages } from '../../../shared/i18n/messages';
 import { useExercises } from '../../exercises/api/useExercises';
@@ -22,6 +23,11 @@ export function ClientAssignedRoutinePage() {
   const exercisesQuery = useExercises();
   const muscleGroupsQuery = useMuscleGroups();
   const activeAssignmentId = findActiveAssignmentId(routineQuery.data?.id, assignmentsQuery.data);
+  const activeAssignment = assignmentsQuery.data?.find(
+    (assignment) => assignment.id === activeAssignmentId,
+  );
+  const creatorId = routineQuery.data?.idTrainerCreator;
+  const accountNames = useAccountNames(creatorId === undefined ? [] : [creatorId]);
   const assignmentStatus = assignmentsQuery.isLoading
     ? 'loading'
     : assignmentsQuery.isError
@@ -67,6 +73,8 @@ export function ClientAssignedRoutinePage() {
   return (
     <ClientAssignedRoutineView
       routine={routineQuery.data}
+      creatorName={accountNames.get(routineQuery.data.idTrainerCreator)}
+      assignmentPeriod={activeAssignment}
       activeAssignmentId={activeAssignmentId}
       assignmentStatus={assignmentStatus}
       onAssignmentRetry={() => void assignmentsQuery.refetch()}

@@ -157,11 +157,12 @@ export const routes: RouteDefinition[] = [
   },
   {
     // Trainer authorizations per program (RF-16). Administrator-only pending
-    // confirmation with the instructors (see docs/frontend/program-access.md).
+    // confirmation with the instructors (see docs/frontend/program-access.md),
+    // so it sits with the other admin-managed records under Gestión.
     path: '/authorizations',
     element: AuthorizationsPage,
     label: messages.nav.authorizations,
-    group: 'training',
+    group: 'management',
     icon: ShieldCheck,
     roles: ['administrator'],
   },

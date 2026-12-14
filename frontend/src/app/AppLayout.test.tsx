@@ -140,7 +140,7 @@ describe('AppLayout - app shell', () => {
       within(management)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Usuarios', 'Sedes', 'Programas', 'Grupos musculares']);
+    ).toEqual(['Usuarios', 'Sedes', 'Programas', 'Grupos musculares', 'Autorizaciones']);
     expect(screen.getByRole('list', { name: 'Análisis' })).toBeInTheDocument();
   });
 

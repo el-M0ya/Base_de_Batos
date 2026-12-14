@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { ApiError } from '../../../shared/api/apiError';
 import { getRoutineApi } from '../../../shared/api/routinesApiSelector';
 import {
@@ -51,19 +51,43 @@ export function useAuthorizedRoutinePrograms(): UseQueryResult<AuthorizedRoutine
   });
 }
 
-/** Loads routines associated with a selected training program. */
-export function useRoutines(programId?: EntityId | null): UseQueryResult<RoutineSummary[], Error> {
-  const normalizedProgramId = normalizeRoutineId(programId);
+/** Combined state of the routine lists of several programs. */
+export interface ProgramsRoutinesResult {
+  /** Routines of every program whose list has loaded. */
+  data: RoutineSummary[];
+  /** True while any program list is loading for the first time. */
+  isLoading: boolean;
+  /** True when any program list failed. */
+  isError: boolean;
+  /** Refetches only the program lists that failed. */
+  refetch: () => void;
+}
 
-  return useQuery({
-    queryKey: routineQueryKeys.listByProgram(programId),
-    enabled: normalizedProgramId !== null,
-    queryFn: () => {
-      if (normalizedProgramId === null) {
-        throw new Error('Se requiere un identificador válido del programa.');
-      }
-      return getRoutineApi().listByProgram(normalizedProgramId);
-    },
+/**
+ * Loads the routines of several training programs in parallel and merges them.
+ *
+ * @remarks
+ * The backend only lists routines per program (`GET /training-programs/{id}/routines`),
+ * so "all routines" is one query per program. Each query reuses the per-program cache key.
+ */
+export function useRoutinesForPrograms(programIds: EntityId[]): ProgramsRoutinesResult {
+  const validIds = programIds
+    .map(normalizeRoutineId)
+    .filter((programId): programId is number => programId !== null);
+
+  return useQueries({
+    queries: validIds.map((programId) => ({
+      queryKey: routineQueryKeys.listByProgram(programId),
+      queryFn: () => getRoutineApi().listByProgram(programId),
+    })),
+    combine: (results) => ({
+      data: results.flatMap((result) => result.data ?? []),
+      isLoading: results.some((result) => result.isLoading),
+      isError: results.some((result) => result.isError),
+      refetch: () => {
+        results.filter((result) => result.isError).forEach((result) => void result.refetch());
+      },
+    }),
   });
 }
 

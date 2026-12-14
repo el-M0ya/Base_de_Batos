@@ -1,14 +1,19 @@
-import { useMemo } from 'react';
-import { Eye } from 'lucide-react';
-import { Button } from '../../../shared/components/forms/Button';
-import { DataTable } from '../../../shared/components/DataTable/DataTable';
-import type { ColumnDef } from '../../../shared/components/DataTable/columns';
 import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
+import { ChoiceChips, type ChoiceChipOption } from '../../../shared/components/forms/ChoiceChips';
+import { SelectField } from '../../../shared/components/forms/SelectField';
+import { ProgramIcon } from '../../../shared/components/identity/ProgramIcon';
+import { ListCard } from '../../../shared/components/lists/ListCard';
 import { RoutineStatusBadge } from '../../../shared/components/badges/RoutineStatusBadge';
+import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
-import type { AuthorizedRoutineProgram, RoutineSummary } from '../../../shared/types/routine';
+import type {
+  AuthorizedRoutineProgram,
+  RoutineStatus,
+  RoutineSummary,
+} from '../../../shared/types/routine';
+import { ROUTINE_STATUS_FILTER_ORDER, type RoutineStatusFilter } from './routineListFilter';
 import styles from './RoutineListView.module.css';
 
 const t = messages.routineList;
@@ -16,133 +21,160 @@ const t = messages.routineList;
 /** Props for the presentational routine list. */
 export interface RoutineListViewProps {
   authorizedPrograms: AuthorizedRoutineProgram[];
+  /** Program used as filter; empty string shows the routines of all programs. */
   selectedProgramId: string;
+  selectedStatus: RoutineStatusFilter;
+  /** Routines to show, already filtered and sorted. */
   routines: RoutineSummary[];
+  /** Routines of the selected program(s) before the status filter. */
+  totalCount: number;
+  /** Routines per status in the selected program(s), for the chip counters. */
+  statusCounts: Record<RoutineStatus, number>;
+  /** Names of the creator trainers by id; a missing name falls back to "Entrenador #id". */
+  creatorNames: ReadonlyMap<number, string>;
   isLoading: boolean;
   isError: boolean;
   onProgramChange: (programId: string) => void;
+  onStatusChange: (status: RoutineStatusFilter) => void;
   onRetry: () => void;
-  onOpenDetail: (routineId: string) => void;
 }
 
-function formatCreationDate(value: string): string {
-  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
-  const date = new Date(dateOnly ? `${value}T00:00:00` : value);
-  if (Number.isNaN(date.getTime())) {
-    return messages.common.emptyValue;
-  }
-
-  return new Intl.DateTimeFormat('es-ES', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(date);
+/** "Todas" plus the statuses that have routines (or are selected), with their counters. */
+function statusChipOptions(
+  selectedStatus: RoutineStatusFilter,
+  totalCount: number,
+  statusCounts: Record<RoutineStatus, number>,
+): ChoiceChipOption[] {
+  return [
+    { value: 'ALL', label: t.statusFilter.ALL, count: totalCount },
+    ...ROUTINE_STATUS_FILTER_ORDER.filter(
+      (status) => statusCounts[status] > 0 || status === selectedStatus,
+    ).map((status) => ({
+      value: status,
+      label: t.statusFilter[status],
+      count: statusCounts[status],
+    })),
+  ];
 }
 
 /**
- * Renders routine results and query states without owning data fetching.
+ * Renders the routine filters and the routines as clickable cards, without owning data fetching.
  */
 export function RoutineListView({
   authorizedPrograms,
   selectedProgramId,
+  selectedStatus,
   routines,
+  totalCount,
+  statusCounts,
+  creatorNames,
   isLoading,
   isError,
   onProgramChange,
+  onStatusChange,
   onRetry,
-  onOpenDetail,
 }: RoutineListViewProps) {
-  const columns = useMemo<ColumnDef<RoutineSummary>[]>(
-    () => [
-      {
-        accessor: 'id',
-        header: t.columns.routineId,
-        render: (routine) => (
-          <div className={styles.routineCell}>
-            <span>{routine.id}</span>
-            <Button
-              variant="ghost"
-              onClick={() => onOpenDetail(String(routine.id))}
-              aria-label={t.openDetailAccessibleName(String(routine.id))}
-              icon={<Eye size={16} aria-hidden="true" />}
-            >
-              {t.openDetail}
-            </Button>
-          </div>
-        ),
-      },
-      {
-        accessor: 'idTrainerCreator',
-        header: t.columns.trainerCreatorId,
-      },
-      {
-        accessor: 'creationDate',
-        header: t.columns.creationDate,
-        // Secondary information in subtle gray, like the dates of the other tables.
-        render: (routine) => (
-          <span className={styles.date}>{formatCreationDate(routine.creationDate)}</span>
-        ),
-      },
-      {
-        accessor: 'status',
-        header: t.columns.status,
-        // Same status look as the routine assignment screen.
-        render: (routine) => <RoutineStatusBadge status={routine.status} />,
-      },
-    ],
-    [onOpenDetail],
-  );
-
   const hasMultiplePrograms = authorizedPrograms.length > 1;
-  const hasSelectedProgram = selectedProgramId !== '';
+  const isProgramFiltered = selectedProgramId !== '';
+  // The program name only helps when routines of several programs are mixed.
+  const showProgramName = hasMultiplePrograms && !isProgramFiltered;
+  const programNames = new Map(authorizedPrograms.map((program) => [program.id, program.name]));
+  // A single program with no routines leaves nothing to filter.
+  const showFilters = !isLoading && !isError && (hasMultiplePrograms || totalCount > 0);
+
+  function renderContent() {
+    if (authorizedPrograms.length === 0) {
+      return <EmptyState title={t.noProgramsTitle} description={t.noProgramsDescription} />;
+    }
+    if (isLoading) {
+      return <LoadingState message={t.loading} />;
+    }
+    if (isError) {
+      return <ErrorState onRetry={onRetry} />;
+    }
+    if (totalCount === 0) {
+      return isProgramFiltered ? (
+        <EmptyState title={t.noProgramRoutinesTitle} description={t.noProgramRoutinesDescription} />
+      ) : (
+        <EmptyState title={t.noRoutinesTitle} description={t.noRoutinesDescription} />
+      );
+    }
+    if (routines.length === 0) {
+      return (
+        <EmptyState title={t.noStatusRoutinesTitle} description={t.noStatusRoutinesDescription} />
+      );
+    }
+
+    return (
+      <>
+        <p className={styles.count}>{t.count(routines.length)}</p>
+        <ul className={styles.list} aria-label={t.listLabel}>
+          {routines.map((routine) => (
+            <li key={routine.id}>
+              <ListCard
+                to={`/routines/${routine.id}`}
+                title={messages.routineDetail.title(String(routine.id))}
+                leading={<ProgramIcon />}
+                meta={[
+                  ...(showProgramName
+                    ? [
+                        programNames.get(routine.idWorkoutProgram) ??
+                          messages.routineDetail.programReference(String(routine.idWorkoutProgram)),
+                      ]
+                    : []),
+                  creatorNames.get(routine.idTrainerCreator) ??
+                    messages.routineDetail.trainerReference(String(routine.idTrainerCreator)),
+                  t.createdOn(formatDate(routine.creationDate)),
+                ]}
+                trailing={<RoutineStatusBadge status={routine.status} />}
+              />
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  }
 
   return (
     <section className={styles.view} aria-labelledby="routine-list-title">
-      <header className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
-          <h1 id="routine-list-title" className={styles.title}>
-            {t.title}
-          </h1>
-          <p className={styles.subtitle}>{t.subtitle}</p>
-        </div>
-
-        {hasMultiplePrograms && (
-          <div className={styles.programSelector}>
-            <label htmlFor="routine-program">{t.programLabel}</label>
-            <select
-              id="routine-program"
-              value={selectedProgramId}
-              onChange={(event) => onProgramChange(event.target.value)}
-            >
-              <option value="">{t.programPlaceholder}</option>
-              {authorizedPrograms.map((program) => (
-                <option key={program.id} value={program.id}>
-                  {program.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+      <header>
+        <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
+        <h1 id="routine-list-title" className={styles.title}>
+          {t.title}
+        </h1>
+        <p className={styles.subtitle}>{t.subtitle}</p>
       </header>
 
-      <div className={styles.content}>
-        {authorizedPrograms.length === 0 ? (
-          <EmptyState title={t.noProgramsTitle} description={t.noProgramsDescription} />
-        ) : !hasSelectedProgram ? (
-          <EmptyState title={t.selectProgramTitle} description={t.selectProgramDescription} />
-        ) : isLoading ? (
-          <LoadingState message={t.loading} />
-        ) : isError ? (
-          <ErrorState onRetry={onRetry} />
-        ) : routines.length === 0 ? (
-          <EmptyState title={t.noRoutinesTitle} description={t.noRoutinesDescription} />
-        ) : (
-          <div className={styles.tableScroller}>
-            <DataTable columns={columns} data={routines} ariaLabel={t.tableLabel} />
-          </div>
-        )}
-      </div>
+      {showFilters && (
+        <div className={styles.filters}>
+          {hasMultiplePrograms && (
+            <SelectField
+              className={styles.programField}
+              label={t.programLabel}
+              options={[
+                { value: '', label: t.allPrograms },
+                ...authorizedPrograms.map((program) => ({
+                  value: String(program.id),
+                  label: program.name,
+                })),
+              ]}
+              value={selectedProgramId}
+              onChange={(event) => onProgramChange(event.target.value)}
+            />
+          )}
+          {totalCount > 0 && (
+            <ChoiceChips
+              legend={t.statusLabel}
+              hideLegend
+              options={statusChipOptions(selectedStatus, totalCount, statusCounts)}
+              value={selectedStatus}
+              onChange={(value) => onStatusChange(value as RoutineStatusFilter)}
+            />
+          )}
+        </div>
+      )}
+
+      <div className={styles.content}>{renderContent()}</div>
     </section>
   );
 }

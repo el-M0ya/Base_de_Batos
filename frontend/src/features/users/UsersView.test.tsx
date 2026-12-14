@@ -4,13 +4,14 @@ import type { UserAccount } from '../../shared/types/users';
 import { UsersView, type UsersViewProps } from './UsersView';
 
 const users: UserAccount[] = [
-  { id: 1, email: 'ana@x.demo', role: 'trainer', status: 'active' },
-  { id: 2, email: 'luis@x.demo', role: 'client', status: 'inactive' },
+  { id: 1, name: 'Ana Lorente', email: 'ana@x.demo', role: 'trainer', status: 'active' },
+  { id: 2, name: 'Luis Pardo', email: 'luis@x.demo', role: 'client', status: 'inactive' },
 ];
 
 /** Renders the view with the two accounts and spies for the actions. */
 function renderView(props: Partial<UsersViewProps> = {}) {
   const onEdit = vi.fn();
+  const onResetPassword = vi.fn();
   const onDeactivate = vi.fn();
   const onCreate = vi.fn();
   const result = renderWithProviders(
@@ -18,14 +19,24 @@ function renderView(props: Partial<UsersViewProps> = {}) {
       users={users}
       loading={false}
       error={null}
+      notice={null}
+      onDismissNotice={vi.fn()}
       onReload={vi.fn()}
       onEdit={onEdit}
+      onResetPassword={onResetPassword}
       onDeactivate={onDeactivate}
       onCreate={onCreate}
       {...props}
     />,
   );
-  return { onEdit, onDeactivate, onCreate, ...result };
+  return { onEdit, onResetPassword, onDeactivate, onCreate, ...result };
+}
+
+/** The card (list item) that shows the account with this name. */
+function cardOf(name: string): HTMLElement {
+  const card = screen.getByText(name).closest('li');
+  if (!card) throw new Error(`No card for ${name}`);
+  return card;
 }
 
 describe('UsersView: header', () => {
@@ -40,51 +51,112 @@ describe('UsersView: header', () => {
   });
 });
 
-describe('UsersView: row actions', () => {
-  it('lists each account once, with its actions inside the table', () => {
+describe('UsersView: account cards', () => {
+  it('shows one card per account, sorted by name, and never a table', () => {
     renderView();
 
-    expect(screen.getAllByText('ana@x.demo')).toHaveLength(1);
-    const table = screen.getByRole('table');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Cuentas' });
+    const cards = within(list).getAllByRole('listitem');
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveTextContent('Ana Lorente');
+    expect(cards[0]).toHaveTextContent('ana@x.demo');
+    expect(cards[0]).toHaveTextContent('Entrenador');
+    expect(screen.getByText('2 cuentas')).toBeInTheDocument();
+  });
+
+  it('shows the name as the main text with the email under it', () => {
+    renderView();
+
+    const name = screen.getByText('Ana Lorente');
+    expect(name).toHaveClass('title');
+    expect(name.nextElementSibling).toHaveTextContent('ana@x.demo');
+  });
+
+  it('writes each role after its colored icon, like the dashboard', () => {
+    renderView();
+
+    const trainer = screen.getByText('Entrenador');
+    expect(trainer).toHaveClass('role');
+    expect(trainer.querySelector('svg')).toHaveClass('roleIcon', 'trainer');
+    expect(trainer.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Cliente').querySelector('svg')).toHaveClass('client');
+  });
+
+  it('marks only deactivated accounts with an "Inactiva" badge', () => {
+    renderView();
+
+    const cards = within(screen.getByRole('list', { name: 'Cuentas' })).getAllByRole('listitem');
+    expect(cards[0]).not.toHaveTextContent('Inactiva');
+    expect(cards[1]).toHaveTextContent('Inactiva');
+  });
+
+  it('shows a spinner on the first load and a message when there are no accounts', () => {
+    const { rerender } = renderView({ users: [], loading: true });
+    expect(screen.getByText('Cargando cuentas…')).toBeInTheDocument();
+
+    rerender(
+      <UsersView
+        users={[]}
+        loading={false}
+        error={null}
+        notice={null}
+        onDismissNotice={vi.fn()}
+        onReload={vi.fn()}
+        onEdit={vi.fn()}
+        onResetPassword={vi.fn()}
+        onDeactivate={vi.fn()}
+        onCreate={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Todavía no hay cuentas')).toBeInTheDocument();
+  });
+});
+
+describe('UsersView: card actions', () => {
+  it('puts the "⋯" menu of each account on its card', () => {
+    renderView();
+
     expect(
-      within(table).getByRole('button', { name: 'Acciones de ana@x.demo' }),
+      within(cardOf('Ana Lorente')).getByRole('button', { name: 'Acciones de Ana Lorente' }),
     ).toBeInTheDocument();
     expect(
-      within(table).getByRole('button', { name: 'Acciones de luis@x.demo' }),
+      within(cardOf('Luis Pardo')).getByRole('button', { name: 'Acciones de Luis Pardo' }),
     ).toBeInTheDocument();
   });
 
   it('edits and deactivates an active account from its "⋯" menu', async () => {
     const { user, onEdit, onDeactivate } = renderView();
 
-    await user.click(screen.getByRole('button', { name: 'Acciones de ana@x.demo' }));
+    await user.click(screen.getByRole('button', { name: 'Acciones de Ana Lorente' }));
     await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
     expect(onEdit).toHaveBeenCalledWith(users[0]);
 
-    await user.click(screen.getByRole('button', { name: 'Acciones de ana@x.demo' }));
+    await user.click(screen.getByRole('button', { name: 'Acciones de Ana Lorente' }));
     await user.click(screen.getByRole('menuitem', { name: 'Desactivar' }));
     expect(onDeactivate).toHaveBeenCalledWith(1);
   });
 
   it('only offers Editar for an inactive account', async () => {
-    const { user } = renderView();
+    const { user, onEdit } = renderView();
 
-    await user.click(screen.getByRole('button', { name: 'Acciones de luis@x.demo' }));
+    await user.click(screen.getByRole('button', { name: 'Acciones de Luis Pardo' }));
 
-    expect(screen.getByRole('menuitem', { name: 'Editar' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Desactivar' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Restablecer contraseña' }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
+    expect(onEdit).toHaveBeenCalledWith(users[1]);
   });
-});
 
-describe('UsersView: role column', () => {
-  it('writes each role after its colored icon, like the dashboard', () => {
-    renderView();
+  it('opens the password reset of an active account and shows its confirmation', async () => {
+    const { user, onResetPassword } = renderView({ notice: 'Contraseña actualizada.' });
 
-    const table = screen.getByRole('table');
-    const trainer = within(table).getByText('Entrenador');
-    expect(trainer).toHaveClass('role');
-    expect(trainer.querySelector('svg')).toHaveClass('roleIcon', 'trainer');
-    expect(trainer.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(within(table).getByText('Cliente').querySelector('svg')).toHaveClass('client');
+    await user.click(screen.getByRole('button', { name: 'Acciones de Ana Lorente' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Restablecer contraseña' }));
+
+    expect(onResetPassword).toHaveBeenCalledWith(users[0]);
+    expect(screen.getByRole('status')).toHaveTextContent('Contraseña actualizada.');
   });
 });

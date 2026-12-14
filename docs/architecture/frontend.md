@@ -36,25 +36,30 @@ features/<feature>/
 ```
 
 - Si la feature tiene **una sola pantalla**, sus archivos (Page, View, Form, Table…) quedan
-  en la raíz de la feature, junto a `api/` (p. ej. `sites/`).
+  en la raíz de la feature, junto a `api/` (p. ej. `users/`).
+- Si otra feature necesita los mismos datos, la capa de datos se mueve a `shared/`
+  (`shared/types`, `shared/api` y `shared/hooks`) en vez de importar de la otra feature. Así
+  están los grupos musculares, los nombres de cuentas y las sedes: `sites/` solo conserva su
+  pantalla y el formulario de Usuarios usa `useSites` para elegir la sede de un cliente.
 - Un flujo grande dentro de una pantalla puede tener su propia carpeta
   (p. ej. `routine-assignment/assign/` para el diálogo "Asignar rutina").
 - Referencias: `adjustments/` (varias pantallas), `reports/` (catálogo, detalle y un informe
-  por carpeta) y `sites/` (una pantalla).
+  por carpeta) y `users/` (una pantalla).
 
 ## Componentes compartidos
 
 `shared/components/` agrupa los componentes por su función:
 
-| Carpeta      | Contenido                                                                                        |
-| ------------ | ------------------------------------------------------------------------------------------------ |
-| `forms/`     | `Button`, `TextField`, `TextArea`, `SelectField`, `ClientPicker`                                 |
-| `feedback/`  | `Alert`, `EmptyState`, `ErrorState`, `LoadingState`, `Modal`                                     |
-| `badges/`    | `Badge`, `BadgeList`, `StatusBadge`, `RoutineStatusBadge`, `IntensityLabel`, `ExerciseTypeLabel` |
-| `actions/`   | `ActionsMenu`, `RowActions`, `ExportPdfButton`                                                   |
-| `dashboard/` | `DashboardCard`, `DashboardStat`, `dashboardCardStatus`, `SummaryCards`                          |
-| `identity/`  | `Avatar`, `ProgramIcon`, `roleIcon`, `RoleName`                                                  |
-| `DataTable/` | La tabla ordenable y sus columnas                                                                |
+| Carpeta      | Contenido                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `forms/`     | `Button`, `TextField`, `TextArea`, `SelectField`, `ClientPicker`, `ChoiceChips`                      |
+| `feedback/`  | `Alert`, `EmptyState`, `ErrorState`, `LoadingState`, `Modal`                                         |
+| `badges/`    | `Badge`, `BadgeList`, `StatusBadge`, `RoutineStatusBadge`, `IntensityLabel`, `ExerciseTypeLabel`     |
+| `actions/`   | `ActionsMenu`, `RowActions`, `ExportPdfButton`                                                       |
+| `dashboard/` | `DashboardCard`, `DashboardStat`, `dashboardCardStatus`, `SummaryCards`                              |
+| `identity/`  | `Avatar`, `ProgramIcon`, `roleIcon`, `RoleName`                                                      |
+| `lists/`     | `ListCard`: fila clicable en forma de tarjeta, alternativa a la tabla en listas que abren un detalle |
+| `DataTable/` | La tabla ordenable y sus columnas                                                                    |
 
 ## Capa de API
 
