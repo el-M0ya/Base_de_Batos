@@ -778,6 +778,7 @@ export const messages = {
       duplicateEmail: (email: string) => `Ya existe una cuenta con el correo "${email}".`,
       notFound: 'No se encontró la cuenta. Puede que ya no exista.',
       invalidInput: 'Revisa los datos de la cuenta.',
+      forbidden: 'Solo un administrador puede gestionar cuentas.',
     },
     validation: {
       nameRequired: 'Escribe el nombre completo.',

@@ -54,6 +54,18 @@ describe('HttpClient', () => {
     expect(sentHeaders(fetchMock).has('Authorization')).toBe(false);
   });
 
+  it('sends a PATCH with the JSON body', async () => {
+    const fetchMock = mockFetch(jsonResponse(200, { id_user: 4 }));
+    const client = new HttpClient();
+
+    await expect(client.patch('/users/4', { name: 'Ana' })).resolves.toEqual({ id_user: 4 });
+
+    const requestInit = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(requestInit.method).toBe('PATCH');
+    expect(requestInit.body).toBe(JSON.stringify({ name: 'Ana' }));
+    expect(sentHeaders(fetchMock).get('Content-Type')).toBe('application/json');
+  });
+
   it('usa el campo detail de FastAPI como mensaje de error', async () => {
     mockFetch(jsonResponse(401, { detail: 'The account is inactive.' }));
     const client = new HttpClient();

@@ -215,14 +215,11 @@ export const usersApiMock: UsersApi = {
     if (input.status !== undefined) {
       user.status = input.status;
     }
-    if (input.specialty !== undefined && user.trainerProfile) {
-      user.trainerProfile.specialty = input.specialty;
+    if (input.trainerProfile !== undefined && user.role === 'trainer') {
+      user.trainerProfile = { ...input.trainerProfile };
     }
-    if (input.age !== undefined && user.clientProfile) {
-      user.clientProfile.age = input.age;
-    }
-    if (input.idSite !== undefined && user.clientProfile) {
-      user.clientProfile.idSite = input.idSite;
+    if (input.clientProfile !== undefined && user.role === 'client') {
+      user.clientProfile = { ...input.clientProfile };
     }
 
     return withDelay({ ok: true, data: user });

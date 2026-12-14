@@ -57,14 +57,11 @@ export function UsersContainer() {
     }
 
     const input: UpdateUserInput = {};
-    if (editingUser.trainerProfile?.specialty !== undefined) {
-      input.specialty = editingUser.trainerProfile.specialty;
+    if (editingUser.trainerProfile !== undefined) {
+      input.trainerProfile = editingUser.trainerProfile;
     }
-    if (editingUser.clientProfile?.age !== undefined) {
-      input.age = editingUser.clientProfile.age;
-    }
-    if (editingUser.clientProfile?.idSite !== undefined) {
-      input.idSite = editingUser.clientProfile.idSite;
+    if (editingUser.clientProfile !== undefined) {
+      input.clientProfile = editingUser.clientProfile;
     }
 
     const saved = await updateUser(editingUser.id, input);

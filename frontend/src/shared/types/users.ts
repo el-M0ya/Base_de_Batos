@@ -120,18 +120,20 @@ export interface UserFormFieldErrors {
 
 /**
  * Editable data of an existing account. Every field is optional.
+ *
+ * @remarks
+ * Profiles travel whole, as the backend expects them: a client profile always
+ * carries both age and site. Send only the profile of the account's role.
  */
 export interface UpdateUserInput {
   /** New full name (trimmed before sending). */
   name?: string;
   /** New account status (`active` or `inactive`). */
   status?: AccountStatus;
-  /** New trainer specialty. */
-  specialty?: string;
-  /** New client age. */
-  age?: number;
-  /** New identifier of the client's site. */
-  idSite?: number;
+  /** New trainer profile (trainer accounts only). */
+  trainerProfile?: TrainerProfile;
+  /** New client profile (client accounts only). */
+  clientProfile?: ClientProfile;
 }
 
 /**

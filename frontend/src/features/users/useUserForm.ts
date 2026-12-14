@@ -120,19 +120,19 @@ export function useUserForm(): UseUserFormReturn {
     const errors: UserFormFieldErrors = {};
 
     const hasAnyField =
+      input.name !== undefined ||
       input.status !== undefined ||
-      input.specialty !== undefined ||
-      input.age !== undefined ||
-      input.idSite !== undefined;
+      input.trainerProfile !== undefined ||
+      input.clientProfile !== undefined;
 
     if (!hasAnyField) {
       errors.role = v.noChanges;
     }
 
-    if (input.age !== undefined && input.age <= 0) {
+    if (input.clientProfile !== undefined && input.clientProfile.age <= 0) {
       errors.age = v.agePositive;
     }
-    if (input.idSite !== undefined && input.idSite <= 0) {
+    if (input.clientProfile !== undefined && input.clientProfile.idSite <= 0) {
       errors.idSite = v.siteInvalid;
     }
 
