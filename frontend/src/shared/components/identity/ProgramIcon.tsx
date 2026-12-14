@@ -1,5 +1,5 @@
 import { Dumbbell } from 'lucide-react';
-import styles from './ProgramIcon.module.css';
+import { RoundIcon } from './RoundIcon';
 
 /** Props of the program icon. */
 export interface ProgramIconProps {
@@ -20,9 +20,5 @@ export interface ProgramIconProps {
  * @param props - Icon properties.
  */
 export function ProgramIcon({ size = 'medium' }: ProgramIconProps) {
-  return (
-    <span className={`${styles.icon} ${styles[size]}`} aria-hidden="true">
-      <Dumbbell size={size === 'small' ? 14 : 18} />
-    </span>
-  );
+  return <RoundIcon icon={Dumbbell} size={size} />;
 }

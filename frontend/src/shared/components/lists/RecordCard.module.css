@@ -1,0 +1,48 @@
+/* Surface card with the FORJA border, like the authorization phone cards. */
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* Icon or avatar, the titles, and the "⋯" menu or badge pushed to the right. */
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.titles {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Long names wrap instead of being cut, so nothing is hidden on phones. */
+.title {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* A long email or address may break anywhere instead of widening the card. */
+.subtitle {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Chips, role or badges, then the gray note (usually a date). */
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.note {
+  color: var(--color-text-subtle);
+}
