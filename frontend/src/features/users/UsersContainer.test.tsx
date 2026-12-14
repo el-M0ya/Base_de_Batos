@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { renderWithProviders, screen, waitFor, within } from '../../test/test-utils';
+import { renderWithQueryClient, screen, waitFor, within } from '../../test/test-utils';
+import { resetSiteApiMock } from '../../shared/api/siteApi.mock';
 import { resetUsersApiMock, usersApiMock } from './api/usersApi.mock';
 import { UsersContainer } from './UsersContainer';
 
@@ -8,11 +9,12 @@ const SLOW = { timeout: 3000 };
 
 beforeEach(() => {
   resetUsersApiMock();
+  resetSiteApiMock();
 });
 
 describe('UsersContainer: creating an account', () => {
   it('creates the account in a dialog, closes it and shows it in the list', async () => {
-    const { user } = renderWithProviders(<UsersContainer />);
+    const { user } = renderWithQueryClient(<UsersContainer />);
     await screen.findAllByRole('button', { name: /^Acciones de / }, SLOW);
 
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
@@ -30,7 +32,7 @@ describe('UsersContainer: creating an account', () => {
   });
 
   it('keeps the dialog open and shows the server error for a duplicate email', async () => {
-    const { user } = renderWithProviders(<UsersContainer />);
+    const { user } = renderWithQueryClient(<UsersContainer />);
     await screen.findAllByRole('button', { name: /^Acciones de / }, SLOW);
 
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
@@ -47,8 +49,44 @@ describe('UsersContainer: creating an account', () => {
     expect(screen.getByRole('dialog', { name: 'Nueva cuenta' })).toBeInTheDocument();
   });
 
+  it('creates a client in the site picked by name', async () => {
+    const { user } = renderWithQueryClient(<UsersContainer />);
+    await screen.findAllByRole('button', { name: /^Acciones de / }, SLOW);
+
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva cuenta' });
+    await user.type(within(dialog).getByLabelText('Nombre completo'), 'Nueva Clienta');
+    await user.type(within(dialog).getByLabelText('Correo electrónico'), 'nueva@forjafit.demo');
+    await user.type(within(dialog).getByLabelText('Contraseña'), 'clave-segura-2026');
+    await user.type(within(dialog).getByLabelText('Edad'), '30');
+    const site = within(dialog).getByLabelText('Sede');
+    await waitFor(() => expect(site).toBeEnabled());
+    await user.selectOptions(site, 'Sede Miramar');
+    await user.click(within(dialog).getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), SLOW);
+    const list = await usersApiMock.listUsers();
+    const created = list.ok ? list.data.find((u) => u.email === 'nueva@forjafit.demo') : undefined;
+    expect(created?.clientProfile).toEqual({ age: 30, idSite: 2 });
+  });
+
+  it('asks for a site before creating a client', async () => {
+    const { user } = renderWithQueryClient(<UsersContainer />);
+    await screen.findAllByRole('button', { name: /^Acciones de / }, SLOW);
+
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva cuenta' });
+    await user.type(within(dialog).getByLabelText('Nombre completo'), 'Nueva Clienta');
+    await user.type(within(dialog).getByLabelText('Correo electrónico'), 'nueva@forjafit.demo');
+    await user.type(within(dialog).getByLabelText('Contraseña'), 'clave-segura-2026');
+    await user.type(within(dialog).getByLabelText('Edad'), '30');
+    await user.click(within(dialog).getByRole('button', { name: 'Crear cuenta' }));
+
+    expect(within(dialog).getByText('Selecciona una sede.')).toBeInTheDocument();
+  });
+
   it('asks for the full name before sending anything', async () => {
-    const { user } = renderWithProviders(<UsersContainer />);
+    const { user } = renderWithQueryClient(<UsersContainer />);
     await screen.findAllByRole('button', { name: /^Acciones de / }, SLOW);
 
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
@@ -63,7 +101,7 @@ describe('UsersContainer: creating an account', () => {
   });
 
   it('closes the dialog without creating anything on Cancelar', async () => {
-    const { user } = renderWithProviders(<UsersContainer />);
+    const { user } = renderWithQueryClient(<UsersContainer />);
     await screen.findAllByRole('button', { name: /^Acciones de / }, SLOW);
 
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
@@ -82,7 +120,7 @@ async function storedName(id: number): Promise<string | undefined> {
 
 describe('UsersContainer: editing an account', () => {
   it('renames a trainer and changes the specialty from the "⋯" menu', async () => {
-    const { user } = renderWithProviders(<UsersContainer />);
+    const { user } = renderWithQueryClient(<UsersContainer />);
 
     await user.click(
       await screen.findByRole('button', { name: 'Acciones de Marcos García' }, SLOW),
@@ -107,7 +145,7 @@ describe('UsersContainer: editing an account', () => {
   });
 
   it('keeps the dialog open while the name is empty', async () => {
-    const { user } = renderWithProviders(<UsersContainer />);
+    const { user } = renderWithQueryClient(<UsersContainer />);
 
     await user.click(
       await screen.findByRole('button', { name: 'Acciones de Rodrigo Ramos' }, SLOW),
@@ -115,6 +153,7 @@ describe('UsersContainer: editing an account', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
     const dialog = await screen.findByRole('dialog', { name: 'Editar cuenta' });
     expect(within(dialog).getByLabelText('Edad')).toHaveValue(28);
+    expect(within(dialog).getByLabelText('Sede')).toHaveDisplayValue('Sede Vedado');
     await user.clear(within(dialog).getByLabelText('Nombre completo'));
     await user.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
 

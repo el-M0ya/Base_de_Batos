@@ -3,6 +3,7 @@ import type { UserAccount } from '../../shared/types/users';
 import {
   emptyUserForm,
   hasErrors,
+  siteOptions,
   specialtyLabel,
   specialtyOptions,
   toCreateInput,
@@ -94,7 +95,7 @@ describe('validateUserForm: profiles', () => {
     const errors = validateUserForm(createValues({ age: '13', idSite: '0' }), 'create');
 
     expect(errors.age).toBe('Escribe una edad entre 14 y 100 años.');
-    expect(errors.idSite).toBe('Escribe el número de la sede.');
+    expect(errors.idSite).toBe('Selecciona una sede.');
     expect(validateUserForm(createValues({ age: '101' }), 'create').age).toBeDefined();
     expect(validateUserForm(createValues({ age: '30.5' }), 'create').age).toBeDefined();
     expect(validateUserForm(createValues({ age: '14' }), 'create').age).toBeUndefined();
@@ -136,6 +137,25 @@ describe('specialties', () => {
       value: 'ROUTINE_EDITOR',
       label: 'Editor de rutinas',
     });
+  });
+});
+
+describe('siteOptions', () => {
+  const sites = [
+    { id: '1', name: 'Sede Vedado', address: 'Calle 23' },
+    { id: '2', name: 'Sede Miramar', address: 'Avenida 5ta' },
+  ];
+
+  it('offers each site by name, with its id as the value', () => {
+    expect(siteOptions(sites, '')).toEqual([
+      { value: '1', label: 'Sede Vedado' },
+      { value: '2', label: 'Sede Miramar' },
+    ]);
+  });
+
+  it('adds the current site as "Sede #id" when it is not in the list', () => {
+    expect(siteOptions(sites, '9').at(-1)).toEqual({ value: '9', label: 'Sede #9' });
+    expect(siteOptions(sites, '2')).toHaveLength(2);
   });
 });
 

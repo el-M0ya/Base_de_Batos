@@ -7,6 +7,7 @@ import {
   type UserFormFieldErrors,
   type UserRole,
 } from '../../shared/types/users';
+import type { Site } from '../../shared/types/site';
 
 const v = messages.users.validation;
 
@@ -125,6 +126,29 @@ export function specialtyOptions(current: string): { value: string; label: strin
     ? SELECTABLE_SPECIALTIES
     : [...SELECTABLE_SPECIALTIES, current];
   return values.map((value) => ({ value, label: specialtyLabel(value) }));
+}
+
+/**
+ * Options of the site select: every site by name, plus the client's current
+ * site when it is not in the list.
+ *
+ * @remarks
+ * The option value is the site id as text, the same as `UserFormValues.idSite`.
+ * A client may point to a site that no longer exists; it is offered as
+ * "Sede #id" so the select still shows what the account has.
+ *
+ * @param sites - Sites from `GET /sites`.
+ * @param currentIdSite - Site currently in the form, or `''`.
+ */
+export function siteOptions(
+  sites: readonly Site[],
+  currentIdSite: string,
+): { value: string; label: string }[] {
+  const options = sites.map((site) => ({ value: site.id, label: site.name }));
+  if (currentIdSite !== '' && !sites.some((site) => site.id === currentIdSite)) {
+    options.push({ value: currentIdSite, label: messages.users.form.missingSite(currentIdSite) });
+  }
+  return options;
 }
 
 /** Checks the client age: whole number within {@link CLIENT_AGE}. */

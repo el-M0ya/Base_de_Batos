@@ -19,6 +19,16 @@ import styles from './UserFormView.module.css';
 
 const form = messages.users.form;
 
+/** Sites offered in the client's "Sede" select. */
+export interface SiteChoices {
+  /** Options built by `siteOptions` (value = site id as text). */
+  options: { value: string; label: string }[];
+  /** `true` while the sites load. */
+  loading: boolean;
+  /** `true` when the sites could not be loaded. */
+  failed: boolean;
+}
+
 /**
  * Props of `UserFormView`.
  */
@@ -27,6 +37,8 @@ export interface UserFormViewProps {
   mode: UserFormMode;
   /** Current values. In edit mode, email and role are shown read-only. */
   values: UserFormValues;
+  /** Sites for the client's "Sede" select. */
+  sites: SiteChoices;
   /** Field errors. */
   fieldErrors: UserFormFieldErrors;
   /** Server error, or `null`. */
@@ -60,12 +72,15 @@ const ROLE_OPTIONS = (Object.keys(ROLE_LABEL) as UserRole[]).map((value) => ({
  * @remarks
  * It is shown inside a `Modal`, which already carries the title ("Nueva
  * cuenta" or "Editar cuenta"). In edit mode the email and role cannot change,
- * so they appear as a grey line instead of disabled inputs. Buttons on the
+ * so they appear as a grey line instead of disabled inputs. A client's site
+ * is picked by name; the select stays disabled while the sites load or when
+ * there are none. Buttons on the
  * right, like the Sedes form: Cancelar, then the main action.
  */
 export function UserFormView({
   mode,
   values,
+  sites,
   fieldErrors,
   backendError,
   submitting,
@@ -74,6 +89,8 @@ export function UserFormView({
   onCancel,
 }: UserFormViewProps) {
   const creating = mode === 'create';
+  // Loaded fine but empty: a client cannot be saved until a site exists.
+  const noSites = !sites.loading && !sites.failed && sites.options.length === 0;
 
   return (
     <>
@@ -162,14 +179,15 @@ export function UserFormView({
               error={fieldErrors.age}
               required
             />
-            <TextField
+            <SelectField
               label={form.siteLabel}
-              type="number"
-              inputMode="numeric"
-              min={1}
+              options={sites.options}
               value={values.idSite}
               onChange={(event) => onFieldChange('idSite', event.target.value)}
-              error={fieldErrors.idSite}
+              placeholder={sites.loading ? form.sitesLoading : form.siteSelect}
+              error={fieldErrors.idSite ?? (sites.failed ? form.sitesFailed : undefined)}
+              hint={noSites ? form.noSites : undefined}
+              disabled={sites.loading || sites.options.length === 0}
               required
             />
           </>

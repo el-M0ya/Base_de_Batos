@@ -12,10 +12,12 @@
 import { useState } from 'react';
 import { getApiErrorMessage } from './api/apiErrorMessage';
 import { getUsersApi } from './api/usersApiSelector';
+import { useSites } from '../../shared/hooks/useSites';
 import { UserFormView } from './UserFormView';
 import {
   emptyUserForm,
   hasErrors,
+  siteOptions,
   toCreateInput,
   toUpdateInput,
   userFormValuesFrom,
@@ -51,6 +53,8 @@ export function UserFormContainer({ account, onCancel, onSaved }: UserFormContai
   const [fieldErrors, setFieldErrors] = useState<UserFormFieldErrors>({});
   const [backendError, setBackendError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Shared with Sedes (same query key), so a site created there shows up here.
+  const sitesQuery = useSites();
 
   function handleFieldChange(field: keyof UserFormValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -100,6 +104,11 @@ export function UserFormContainer({ account, onCancel, onSaved }: UserFormContai
     <UserFormView
       mode={mode}
       values={values}
+      sites={{
+        options: siteOptions(sitesQuery.data ?? [], values.idSite),
+        loading: sitesQuery.isLoading,
+        failed: sitesQuery.isError,
+      }}
       fieldErrors={fieldErrors}
       backendError={backendError}
       submitting={submitting}
