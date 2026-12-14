@@ -9,7 +9,7 @@ function trainerInput(overrides: Partial<CreateUserInput> = {}): CreateUserInput
     email: 'nuevo.entrenador@forjafit.demo',
     password: 'entrenador2026',
     role: 'trainer',
-    specialty: 'Fuerza',
+    specialty: 'CARDIO',
     ...overrides,
   };
 }
@@ -57,7 +57,7 @@ describe('usersApiMock: create', () => {
       email: 'laura.nueva@forjafit.demo',
       role: 'trainer',
       status: 'active',
-      trainerProfile: { specialty: 'Fuerza' },
+      trainerProfile: { specialty: 'CARDIO' },
     });
   });
 

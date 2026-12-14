@@ -1,185 +1,176 @@
 /**
- * Vista presentacional del formulario de usuario (E4-06).
+ * Presentational user form, for creating and editing accounts (E4-06).
  *
  * @remarks
- * Recibe todo por `props`: no llama a la API ni usa rutas. Renderiza los
- * campos según el rol seleccionado (entrenador: especialidad; cliente: edad y
- * sede) y muestra errores de campo y de backend. El contenedor
- * (`UserFormContainer`) provee los valores, manejadores y validación.
+ * Receives everything through props: it does not call the API. It shows the
+ * fields of the selected role (trainer: specialty; client: age and site) and
+ * the field and server errors. `UserFormContainer` owns the values and the
+ * validation (`userForm.ts`).
  */
-import {
-  USER_NAME_MAX_LENGTH,
-  type UserRole,
-  type UserFormFieldErrors,
-} from '../../shared/types/users';
+import type { UserRole, UserFormFieldErrors } from '../../shared/types/users';
+import { USER_NAME_MAX_LENGTH } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
 import { TextField } from '../../shared/components/forms/TextField';
 import { SelectField } from '../../shared/components/forms/SelectField';
 import { Alert } from '../../shared/components/feedback/Alert';
 import { Button } from '../../shared/components/forms/Button';
+import { CLIENT_AGE, specialtyOptions, type UserFormMode, type UserFormValues } from './userForm';
 import styles from './UserFormView.module.css';
 
+const form = messages.users.form;
+
 /**
- * Props de `UserFormView`.
+ * Props of `UserFormView`.
  */
 export interface UserFormViewProps {
-  /** `true` si se está creando una cuenta; `false` si se está editando. */
-  creating: boolean;
-  /** Full name. */
-  name: string;
-  /** Correo electrónico. */
-  email: string;
-  /** Contraseña (solicitada solo al crear). */
-  password: string;
-  /** Rol seleccionado. */
-  role: UserRole | '';
-  /** Especialidad (solo entrenador). */
-  specialty: string;
-  /** Edad (solo cliente). */
-  age: string;
-  /** Identificador de sede (solo cliente). */
-  idSite: string;
-  /** Errores de campo. */
+  /** Create a new account or edit an existing one. */
+  mode: UserFormMode;
+  /** Current values. In edit mode, email and role are shown read-only. */
+  values: UserFormValues;
+  /** Field errors. */
   fieldErrors: UserFormFieldErrors;
-  /** Error de backend o `null`. */
+  /** Server error, or `null`. */
   backendError: string | null;
-  /** `true` mientras se envía el formulario. */
+  /** `true` while the form is being sent. */
   submitting: boolean;
-  /** Called when the full name changes. */
-  onNameChange: (value: string) => void;
-  /** Manejador de cambio de correo. */
-  onEmailChange: (value: string) => void;
-  /** Manejador de cambio de contraseña. */
-  onPasswordChange: (value: string) => void;
-  /** Manejador de cambio de rol. */
-  onRoleChange: (value: UserRole) => void;
-  /** Manejador de cambio de especialidad. */
-  onSpecialtyChange: (value: string) => void;
-  /** Manejador de cambio de edad. */
-  onAgeChange: (value: string) => void;
-  /** Manejador de cambio de sede. */
-  onIdSiteChange: (value: string) => void;
-  /** Manejador de envío del formulario. */
+  /** Called when a field changes. */
+  onFieldChange: (field: keyof UserFormValues, value: string) => void;
+  /** Sends the form. */
   onSubmit: () => void;
-  /** Manejador para cerrar el formulario. */
+  /** Closes the form. */
   onCancel: () => void;
 }
 
-/** Opciones del rol para el selector. */
-const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
-  { value: 'administrator', label: messages.users.form.roleAdministrator },
-  { value: 'trainer', label: messages.users.form.roleTrainer },
-  { value: 'client', label: messages.users.form.roleClient },
-];
+/** Label of each role. */
+const ROLE_LABEL: Record<UserRole, string> = {
+  administrator: form.roleAdministrator,
+  trainer: form.roleTrainer,
+  client: form.roleClient,
+};
+
+/** Role options of the select. */
+const ROLE_OPTIONS = (Object.keys(ROLE_LABEL) as UserRole[]).map((value) => ({
+  value,
+  label: ROLE_LABEL[value],
+}));
 
 /**
- * Vista del formulario de usuario.
+ * User form.
  *
  * @remarks
- * Se muestra dentro de un `Modal`, que ya lleva el título ("Nueva cuenta"),
- * así que el formulario no repite el encabezado. Botones a la derecha, como
- * en el formulario de sedes: Cancelar y luego la acción principal.
+ * It is shown inside a `Modal`, which already carries the title ("Nueva
+ * cuenta" or "Editar cuenta"). In edit mode the email and role cannot change,
+ * so they appear as a grey line instead of disabled inputs. Buttons on the
+ * right, like the Sedes form: Cancelar, then the main action.
  */
 export function UserFormView({
-  creating,
-  name,
-  email,
-  password,
-  role,
-  specialty,
-  age,
-  idSite,
+  mode,
+  values,
   fieldErrors,
   backendError,
   submitting,
-  onNameChange,
-  onEmailChange,
-  onPasswordChange,
-  onRoleChange,
-  onSpecialtyChange,
-  onAgeChange,
-  onIdSiteChange,
+  onFieldChange,
   onSubmit,
   onCancel,
 }: UserFormViewProps) {
+  const creating = mode === 'create';
+
   return (
     <>
       {backendError && <Alert>{backendError}</Alert>}
 
       <form
         className={styles.form}
-        onSubmit={(event: React.FormEvent) => {
+        noValidate
+        onSubmit={(event) => {
           event.preventDefault();
-          void onSubmit();
+          onSubmit();
         }}
       >
+        {!creating && values.role !== '' && (
+          <p className={styles.account}>
+            {values.email} · {ROLE_LABEL[values.role]}
+          </p>
+        )}
+
         <TextField
-          label={messages.users.form.nameLabel}
-          placeholder={messages.users.form.namePlaceholder}
-          value={name}
-          onChange={(event) => onNameChange(event.target.value)}
+          label={form.nameLabel}
+          placeholder={form.namePlaceholder}
+          value={values.name}
+          onChange={(event) => onFieldChange('name', event.target.value)}
           error={fieldErrors.name}
           maxLength={USER_NAME_MAX_LENGTH}
           autoComplete="off"
           required
         />
 
-        <TextField
-          label={messages.users.form.emailLabel}
-          placeholder={messages.users.form.emailPlaceholder}
-          value={email}
-          onChange={(event) => onEmailChange(event.target.value)}
-          error={fieldErrors.email}
-          required
-        />
-
         {creating && (
-          <TextField
-            label={messages.users.form.passwordLabel}
-            placeholder={messages.users.form.passwordPlaceholder}
-            type="password"
-            value={password}
-            onChange={(event) => onPasswordChange(event.target.value)}
-            error={fieldErrors.password}
+          <>
+            <TextField
+              label={form.emailLabel}
+              placeholder={form.emailPlaceholder}
+              type="email"
+              value={values.email}
+              onChange={(event) => onFieldChange('email', event.target.value)}
+              error={fieldErrors.email}
+              autoComplete="off"
+              required
+            />
+            <TextField
+              label={form.passwordLabel}
+              placeholder={form.passwordPlaceholder}
+              type="password"
+              value={values.password}
+              onChange={(event) => onFieldChange('password', event.target.value)}
+              error={fieldErrors.password}
+              autoComplete="new-password"
+              required
+            />
+            <SelectField
+              label={form.roleLabel}
+              options={ROLE_OPTIONS}
+              value={values.role}
+              onChange={(event) => onFieldChange('role', event.target.value)}
+              error={fieldErrors.role}
+              required
+              placeholder={form.roleSelect}
+            />
+          </>
+        )}
+
+        {values.role === 'trainer' && (
+          <SelectField
+            label={form.specialtyLabel}
+            options={specialtyOptions(values.specialty)}
+            value={values.specialty}
+            onChange={(event) => onFieldChange('specialty', event.target.value)}
+            error={fieldErrors.specialty}
             required
           />
         )}
 
-        <SelectField
-          label={messages.users.form.roleLabel}
-          options={ROLE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-          value={role}
-          onChange={(event) => onRoleChange(event.target.value as UserRole)}
-          error={fieldErrors.role}
-          required
-          placeholder={messages.users.form.roleSelect}
-        />
-
-        {role === 'trainer' && (
-          <TextField
-            label={messages.users.form.specialtyLabel}
-            placeholder={messages.users.form.specialtyPlaceholder}
-            value={specialty}
-            onChange={(event) => onSpecialtyChange(event.target.value)}
-            error={fieldErrors.specialty}
-          />
-        )}
-
-        {role === 'client' && (
+        {values.role === 'client' && (
           <>
             <TextField
-              label={messages.users.form.ageLabel}
+              label={form.ageLabel}
               type="number"
-              value={age}
-              onChange={(event) => onAgeChange(event.target.value)}
+              inputMode="numeric"
+              min={CLIENT_AGE.min}
+              max={CLIENT_AGE.max}
+              value={values.age}
+              onChange={(event) => onFieldChange('age', event.target.value)}
               error={fieldErrors.age}
+              required
             />
             <TextField
-              label={messages.users.form.siteLabel}
+              label={form.siteLabel}
               type="number"
-              value={idSite}
-              onChange={(event) => onIdSiteChange(event.target.value)}
+              inputMode="numeric"
+              min={1}
+              value={values.idSite}
+              onChange={(event) => onFieldChange('idSite', event.target.value)}
               error={fieldErrors.idSite}
+              required
             />
           </>
         )}
@@ -189,7 +180,7 @@ export function UserFormView({
             {messages.common.cancel}
           </Button>
           <Button variant="primary" type="submit" disabled={submitting}>
-            {creating ? messages.users.form.createButton : messages.common.saveChanges}
+            {creating ? form.createButton : messages.common.saveChanges}
           </Button>
         </div>
       </form>

@@ -44,24 +44,24 @@ describe('UsersView: row actions', () => {
   it('lists each account once, with its actions inside the table', () => {
     renderView();
 
-    expect(screen.getAllByText('ana@x.demo')).toHaveLength(1);
+    expect(screen.getAllByText('Ana Lorente')).toHaveLength(1);
     const table = screen.getByRole('table');
     expect(
-      within(table).getByRole('button', { name: 'Acciones de ana@x.demo' }),
+      within(table).getByRole('button', { name: 'Acciones de Ana Lorente' }),
     ).toBeInTheDocument();
     expect(
-      within(table).getByRole('button', { name: 'Acciones de luis@x.demo' }),
+      within(table).getByRole('button', { name: 'Acciones de Luis Pardo' }),
     ).toBeInTheDocument();
   });
 
   it('edits and deactivates an active account from its "⋯" menu', async () => {
     const { user, onEdit, onDeactivate } = renderView();
 
-    await user.click(screen.getByRole('button', { name: 'Acciones de ana@x.demo' }));
+    await user.click(screen.getByRole('button', { name: 'Acciones de Ana Lorente' }));
     await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
     expect(onEdit).toHaveBeenCalledWith(users[0]);
 
-    await user.click(screen.getByRole('button', { name: 'Acciones de ana@x.demo' }));
+    await user.click(screen.getByRole('button', { name: 'Acciones de Ana Lorente' }));
     await user.click(screen.getByRole('menuitem', { name: 'Desactivar' }));
     expect(onDeactivate).toHaveBeenCalledWith(1);
   });
@@ -69,10 +69,23 @@ describe('UsersView: row actions', () => {
   it('only offers Editar for an inactive account', async () => {
     const { user } = renderView();
 
-    await user.click(screen.getByRole('button', { name: 'Acciones de luis@x.demo' }));
+    await user.click(screen.getByRole('button', { name: 'Acciones de Luis Pardo' }));
 
     expect(screen.getByRole('menuitem', { name: 'Editar' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Desactivar' })).not.toBeInTheDocument();
+  });
+});
+
+describe('UsersView: account column', () => {
+  it('shows the name as the main text with the email under it', () => {
+    renderView();
+
+    const table = screen.getByRole('table');
+    const name = within(table).getByText('Ana Lorente');
+    expect(name).toHaveClass('accountName');
+    expect(name.nextElementSibling).toHaveTextContent('ana@x.demo');
+    expect(within(table).getByRole('columnheader', { name: /Nombre/ })).toBeInTheDocument();
+    expect(within(table).queryByRole('columnheader', { name: /Correo/ })).not.toBeInTheDocument();
   });
 });
 

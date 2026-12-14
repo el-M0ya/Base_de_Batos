@@ -9,3 +9,11 @@
   justify-content: flex-end;
   gap: var(--space-3);
 }
+
+/* Email and role of the edited account: they cannot change, so plain grey text. */
+.account {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}

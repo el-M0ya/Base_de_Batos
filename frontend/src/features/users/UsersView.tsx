@@ -3,9 +3,9 @@
  *
  * @remarks
  * Recibe todo por `props`: no llama a la API, no usa rutas ni contexto global.
- * Renderiza una tabla ordenable con `DataTable`; cada fila tiene un menú "⋯"
- * con Editar y Desactivar. El contenedor (`UsersContainer`) provee los datos y
- * manejadores.
+ * Renderiza una tabla ordenable con `DataTable`; cada fila muestra el nombre
+ * con el correo debajo y tiene un menú "⋯" con Editar y Desactivar. El
+ * contenedor (`UsersContainer`) provee los datos y manejadores.
  */
 import { Pencil, Plus, UserX } from 'lucide-react';
 import type { UserAccount, UserRole } from '../../shared/types/users';
@@ -80,6 +80,22 @@ function formatStatus(value: string | number | undefined): string {
   return labels[String(value)] ?? String(value ?? '');
 }
 
+/**
+ * Account cell: the name as the main text and the email under it, in grey.
+ *
+ * @remarks
+ * The email tells apart people with the same name, so it stays visible
+ * without needing a column of its own.
+ */
+function AccountCell({ user }: { user: UserAccount }) {
+  return (
+    <span className={styles.account}>
+      <span className={styles.accountName}>{user.name}</span>
+      <span className={styles.accountEmail}>{user.email}</span>
+    </span>
+  );
+}
+
 /** Props of a row's actions menu. */
 interface UserActionsProps {
   /** Account the actions apply to. */
@@ -96,7 +112,7 @@ interface UserActionsProps {
  * @remarks
  * There is no endpoint to reactivate an account, so an inactive one only
  * offers Editar. Desactivar uses the danger tone, like Eliminar elsewhere.
- * The menu is named after the account's email.
+ * The menu is named after the account's name.
  */
 function UserActions({ user, onEdit, onDeactivate }: UserActionsProps) {
   const items: ActionsMenuItem[] = [
@@ -110,7 +126,7 @@ function UserActions({ user, onEdit, onDeactivate }: UserActionsProps) {
       tone: 'danger',
     });
   }
-  return <ActionsMenu label={messages.common.rowActions(user.email)} items={items} />;
+  return <ActionsMenu label={messages.common.rowActions(user.name)} items={items} />;
 }
 
 /**
@@ -127,9 +143,11 @@ export function UsersView({
 }: UsersViewProps) {
   const columns: ColumnDef<UserAccount>[] = [
     {
-      accessor: 'email',
-      header: messages.users.table.email,
+      // First sortable column: DataTable sorts the accounts by name.
+      accessor: 'name',
+      header: messages.users.table.name,
       sortable: true,
+      render: (user) => <AccountCell user={user} />,
     },
     {
       accessor: 'role',

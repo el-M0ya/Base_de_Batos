@@ -1,91 +1,96 @@
 /**
- * Contenedor del formulario de creación de usuarios (E4-06).
+ * Container of the user form: creates an account or edits one (E4-06).
  *
  * @remarks
- * Orquesta `useUserForm` (validación) y `createUser` of the users API (creación) con
- * `UserFormView` (presentación). Solo se usa para crear cuentas nuevas; la
- * edición simple se hace desde `UsersContainer`.
+ * Owns the form values, validates them with the pure helpers of `userForm.ts`
+ * and calls the users API; `UserFormView` only renders.
  *
  * It calls the API directly instead of `useUsers`: that hook loads the whole
- * list on mount, which disabled "Crear cuenta" for a moment every time the
+ * list on mount, which disabled the main button for a moment every time the
  * dialog opened, and kept the server error (e.g. duplicate email) out of the form.
  */
 import { useState } from 'react';
-import { useUserForm } from './useUserForm';
 import { getApiErrorMessage } from './api/apiErrorMessage';
 import { getUsersApi } from './api/usersApiSelector';
 import { UserFormView } from './UserFormView';
-import type { CreateUserInput } from '../../shared/types/users';
+import {
+  emptyUserForm,
+  hasErrors,
+  toCreateInput,
+  toUpdateInput,
+  userFormValuesFrom,
+  validateUserForm,
+  type UserFormValues,
+} from './userForm';
+import type { UserAccount, UserFormFieldErrors } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
 
+/** Props of `UserFormContainer`. */
+export interface UserFormContainerProps {
+  /** Account to edit; without it the form creates a new account. */
+  account?: UserAccount | undefined;
+  /** Closes the form without saving. */
+  onCancel: () => void;
+  /** Called once the account is saved, so the list can refresh. */
+  onSaved: () => void;
+}
+
 /**
- * Contenedor del formulario de creación de usuarios.
+ * Container of the user form.
  *
  * @remarks
- * Valida los datos antes de enviar al backend y muestra los errores del
- * backend (por ejemplo, correo duplicado) gracias a `setBackendError`.
+ * Editing sends only what changed (`toUpdateInput`); when nothing changed the
+ * form just closes. Server errors stay inside the form so the administrator
+ * can fix the data.
  */
-export function UserFormContainer({
-  onCancel,
-  onCreated,
-}: {
-  /** Manejador para cerrar el formulario. */
-  onCancel: () => void;
-  /** Called once the account exists, so the list can refresh. */
-  onCreated: () => void;
-}) {
+export function UserFormContainer({ account, onCancel, onSaved }: UserFormContainerProps) {
+  const mode = account === undefined ? 'create' : 'edit';
+  const [values, setValues] = useState<UserFormValues>(() =>
+    account === undefined ? emptyUserForm() : userFormValuesFrom(account),
+  );
+  const [fieldErrors, setFieldErrors] = useState<UserFormFieldErrors>({});
+  const [backendError, setBackendError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [values, setValues] = useState<CreateUserInput>({
-    name: '',
-    email: '',
-    password: '',
-    role: 'client',
-  } as CreateUserInput);
-  const { fieldErrors, backendError, setBackendError, validateCreate, clearErrors } = useUserForm();
 
-  function handleFieldChange(field: keyof CreateUserInput, value: string) {
-    setValues((prev: CreateUserInput) => {
-      const next = { ...prev } as Record<string, unknown>;
-      if (field === 'age' || field === 'idSite') {
-        next[field] = value === '' ? undefined : Number(value);
-      } else {
-        next[field] = value;
-      }
-      return next as unknown as CreateUserInput;
-    });
+  function handleFieldChange(field: keyof UserFormValues, value: string) {
+    setValues((prev) => ({ ...prev, [field]: value }));
     setBackendError(null);
   }
 
-  function handleRoleChange(value: string) {
-    setValues((prev: CreateUserInput) => ({
-      ...prev,
-      role: value as CreateUserInput['role'],
-    }));
-    setBackendError(null);
+  /** Creates or updates the account; returns the error text, or `null` on success. */
+  async function save(): Promise<string | null> {
+    if (account === undefined) {
+      const result = await getUsersApi().createUser(toCreateInput(values));
+      return result.ok ? null : (getApiErrorMessage(result) ?? messages.users.errors.createFailed);
+    }
+    const result = await getUsersApi().updateUser(account.id, toUpdateInput(values, account));
+    return result.ok ? null : (getApiErrorMessage(result) ?? messages.users.errors.updateFailed);
   }
 
   async function handleSubmit() {
-    clearErrors();
-    if (!validateCreate(values)) {
+    const errors = validateUserForm(values, mode);
+    setFieldErrors(errors);
+    setBackendError(null);
+    if (hasErrors(errors)) {
+      return;
+    }
+    if (account !== undefined && Object.keys(toUpdateInput(values, account)).length === 0) {
+      onCancel();
       return;
     }
 
     setSubmitting(true);
     try {
-      const result = await getUsersApi().createUser(values);
-      if (result.ok) {
-        setValues({
-          name: '',
-          email: '',
-          password: '',
-          role: 'client',
-        } as CreateUserInput);
-        onCreated();
+      const error = await save();
+      if (error === null) {
+        onSaved();
       } else {
-        setBackendError(getApiErrorMessage(result) ?? messages.users.errors.createFailed);
+        setBackendError(error);
       }
     } catch {
-      setBackendError(messages.users.errors.createFailed);
+      setBackendError(
+        mode === 'create' ? messages.users.errors.createFailed : messages.users.errors.updateFailed,
+      );
     } finally {
       setSubmitting(false);
     }
@@ -93,25 +98,13 @@ export function UserFormContainer({
 
   return (
     <UserFormView
-      creating
-      name={values.name}
-      email={values.email}
-      password={values.password}
-      role={values.role}
-      specialty={values.specialty ?? ''}
-      age={String(values.age ?? '')}
-      idSite={String(values.idSite ?? '')}
+      mode={mode}
+      values={values}
       fieldErrors={fieldErrors}
       backendError={backendError}
       submitting={submitting}
-      onNameChange={(value) => void handleFieldChange('name', value)}
-      onEmailChange={(value) => void handleFieldChange('email', value)}
-      onPasswordChange={(value) => void handleFieldChange('password', value)}
-      onRoleChange={handleRoleChange}
-      onSpecialtyChange={(value) => void handleFieldChange('specialty', value)}
-      onAgeChange={(value) => void handleFieldChange('age', value)}
-      onIdSiteChange={(value) => void handleFieldChange('idSite', value)}
-      onSubmit={handleSubmit}
+      onFieldChange={handleFieldChange}
+      onSubmit={() => void handleSubmit()}
       onCancel={onCancel}
     />
   );

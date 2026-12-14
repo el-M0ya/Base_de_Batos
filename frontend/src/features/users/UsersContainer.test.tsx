@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { renderWithProviders, screen, within } from '../../test/test-utils';
-import { resetUsersApiMock } from './api/usersApi.mock';
+import { renderWithProviders, screen, waitFor, within } from '../../test/test-utils';
+import { resetUsersApiMock, usersApiMock } from './api/usersApi.mock';
 import { UsersContainer } from './UsersContainer';
 
 // Real hooks against the in-memory users API, which answers after 400 ms.
@@ -24,7 +24,7 @@ describe('UsersContainer: creating an account', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Crear cuenta' }));
 
     expect(
-      await screen.findByRole('button', { name: 'Acciones de nuevo@forjafit.demo' }, SLOW),
+      await screen.findByRole('button', { name: 'Acciones de Nuevo Entrenador' }, SLOW),
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -71,5 +71,54 @@ describe('UsersContainer: creating an account', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+/** Name stored in the demo data for an account. */
+async function storedName(id: number): Promise<string | undefined> {
+  const result = await usersApiMock.listUsers();
+  return result.ok ? result.data.find((account) => account.id === id)?.name : undefined;
+}
+
+describe('UsersContainer: editing an account', () => {
+  it('renames a trainer and changes the specialty from the "⋯" menu', async () => {
+    const { user } = renderWithProviders(<UsersContainer />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Acciones de Marcos García' }, SLOW),
+    );
+    await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Editar cuenta' });
+
+    expect(within(dialog).getByText('trainer@forjafit.demo · Entrenador')).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Contraseña')).not.toBeInTheDocument();
+    const name = within(dialog).getByLabelText('Nombre completo');
+    expect(name).toHaveValue('Marcos García');
+    expect(within(dialog).getByLabelText('Especialidad')).toHaveDisplayValue('Hipertrofia');
+
+    await user.clear(name);
+    await user.type(name, 'Marcos García Soto');
+    await user.selectOptions(within(dialog).getByLabelText('Especialidad'), 'CARDIO');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), SLOW);
+    expect(await storedName(2)).toBe('Marcos García Soto');
+    expect(await screen.findByText('Marcos García Soto', {}, SLOW)).toBeInTheDocument();
+  });
+
+  it('keeps the dialog open while the name is empty', async () => {
+    const { user } = renderWithProviders(<UsersContainer />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Acciones de Rodrigo Ramos' }, SLOW),
+    );
+    await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Editar cuenta' });
+    expect(within(dialog).getByLabelText('Edad')).toHaveValue(28);
+    await user.clear(within(dialog).getByLabelText('Nombre completo'));
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(within(dialog).getByText('Escribe el nombre completo.')).toBeInTheDocument();
+    expect(await storedName(4)).toBe('Rodrigo Ramos');
   });
 });

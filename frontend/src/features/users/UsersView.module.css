@@ -41,6 +41,24 @@
   min-width: 0;
 }
 
+/* Name over the email, the email in subtle grey like other secondary data. */
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.accountName {
+  font-weight: var(--weight-semibold);
+}
+
+.accountEmail {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
 /* Role: colored icon, then the name in the normal text color. */
 .role {
   display: inline-flex;

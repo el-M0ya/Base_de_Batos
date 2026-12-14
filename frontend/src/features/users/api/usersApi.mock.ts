@@ -17,6 +17,7 @@ import type { UsersApi } from './types';
  *   (`trainer@` Marcos García, `chief@` Ana Lorente, `client@` Rodrigo Ramos...);
  * - by id, the trainers and the reviewer of `shared/api/accountNamesApi.mock.ts`
  *   (10, 11, 12 and 20), who sign the demo routines.
+ * Specialties use the backend `TrainerSpecialty` values.
  */
 const INITIAL_USERS: readonly UserAccount[] = [
   {
@@ -32,7 +33,7 @@ const INITIAL_USERS: readonly UserAccount[] = [
     email: 'trainer@forjafit.demo',
     role: 'trainer',
     status: 'active',
-    trainerProfile: { specialty: 'Fuerza y acondicionamiento' },
+    trainerProfile: { specialty: 'HIPERTROFIA' },
   },
   {
     id: 3,
@@ -40,7 +41,7 @@ const INITIAL_USERS: readonly UserAccount[] = [
     email: 'chief@forjafit.demo',
     role: 'trainer',
     status: 'active',
-    trainerProfile: { specialty: 'Rehabilitación' },
+    trainerProfile: { specialty: 'REHABILITACION' },
   },
   {
     id: 4,
@@ -80,7 +81,7 @@ const INITIAL_USERS: readonly UserAccount[] = [
     email: 'luis.pardo@forjafit.demo',
     role: 'trainer',
     status: 'inactive',
-    trainerProfile: { specialty: 'Movilidad' },
+    trainerProfile: { specialty: 'FUNCIONAL' },
   },
   {
     id: 10,
@@ -88,7 +89,7 @@ const INITIAL_USERS: readonly UserAccount[] = [
     email: 'laura.perez@forjafit.demo',
     role: 'trainer',
     status: 'active',
-    trainerProfile: { specialty: 'Hipertrofia' },
+    trainerProfile: { specialty: 'HIPERTROFIA' },
   },
   {
     id: 11,
@@ -96,7 +97,7 @@ const INITIAL_USERS: readonly UserAccount[] = [
     email: 'carlos.gomez@forjafit.demo',
     role: 'trainer',
     status: 'active',
-    trainerProfile: { specialty: 'Resistencia' },
+    trainerProfile: { specialty: 'CARDIO' },
   },
   {
     id: 12,
@@ -104,7 +105,7 @@ const INITIAL_USERS: readonly UserAccount[] = [
     email: 'marta.diaz@forjafit.demo',
     role: 'trainer',
     status: 'active',
-    trainerProfile: { specialty: 'Entrenamiento funcional' },
+    trainerProfile: { specialty: 'FUNCIONAL' },
   },
   {
     id: 20,
@@ -112,7 +113,7 @@ const INITIAL_USERS: readonly UserAccount[] = [
     email: 'andres.rivero@forjafit.demo',
     role: 'trainer',
     status: 'active',
-    trainerProfile: { specialty: 'Fuerza' },
+    trainerProfile: { specialty: 'GENERAL' },
   },
 ];
 
