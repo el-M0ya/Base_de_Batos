@@ -843,14 +843,17 @@ export const messages = {
     title: 'Sedes',
     subtitle: 'Gestiona las sedes donde se desarrollan los entrenamientos.',
     createButton: 'Nueva sede',
-    listLabel: 'Listado de sedes',
-    tableLabel: 'Catálogo de sedes',
     loadError: 'No se pudo cargar el catálogo de sedes.',
     deleteError: 'No se pudo eliminar la sede.',
     saveError: 'No se pudo guardar la sede. Inténtalo nuevamente.',
-    table: {
-      address: 'Dirección',
-      registered: 'Registrado',
+    cards: {
+      listLabel: 'Sedes',
+      count: (count: number) => `${count} ${plural(count, { one: 'sede', other: 'sedes' })}`,
+      loading: 'Cargando sedes…',
+      emptyTitle: 'Todavía no hay sedes',
+      emptyDescription: 'Crea la primera con «Nueva sede».',
+      // The date arrives already formatted.
+      registered: (date: string) => `Registrada el ${date}`,
     },
     form: {
       createTitle: 'Nueva sede',
