@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { authApiMock, resetAuthApiMock } from '../../shared/auth/authApi.mock';
 import { resetPreferencesStore } from '../../shared/preferences/preferencesStore';
 import { stubMatchMedia } from '../../test/matchMedia';
-import { act, renderWithProviders, screen } from '../../test/test-utils';
+import { act, renderWithQueryClient, screen, within } from '../../test/test-utils';
 import { SettingsPage } from './SettingsPage';
 
 /** Signs in the room chief demo account, as a page reload would find it. */
@@ -31,12 +32,13 @@ beforeEach(() => {
 afterEach(() => {
   localStorage.clear();
   resetPreferencesStore();
+  resetAuthApiMock();
   document.documentElement.removeAttribute('data-text-size');
 });
 
 describe('SettingsPage', () => {
   it('shows the signed-in account, the build version and the demo mode', async () => {
-    renderWithProviders(<SettingsPage />);
+    renderWithQueryClient(<SettingsPage />);
     await waitForSession();
 
     expect(screen.getByText('chief@forjafit.demo')).toBeInTheDocument();
@@ -48,7 +50,7 @@ describe('SettingsPage', () => {
   });
 
   it('applies and remembers the text size the user picks', async () => {
-    const { user } = renderWithProviders(<SettingsPage />);
+    const { user } = renderWithQueryClient(<SettingsPage />);
     await waitForSession();
 
     await user.click(screen.getByRole('radio', { name: 'Grande' }));
@@ -61,10 +63,80 @@ describe('SettingsPage', () => {
   it('starts from the text size saved in this browser', async () => {
     localStorage.setItem('forjafit:preferences', '{"textSize":"large"}');
 
-    renderWithProviders(<SettingsPage />);
+    renderWithQueryClient(<SettingsPage />);
     await waitForSession();
 
     expect(screen.getByRole('radio', { name: 'Grande' })).toBeChecked();
+  });
+});
+
+describe('SettingsPage - change password', () => {
+  /** Opens the dialog and returns it. */
+  async function openDialog(user: ReturnType<typeof renderWithQueryClient>['user']) {
+    await user.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
+    return screen.getByRole('dialog', { name: 'Cambiar contraseña' });
+  }
+
+  it('checks the fields before sending anything', async () => {
+    const { user } = renderWithQueryClient(<SettingsPage />);
+    await waitForSession();
+    const dialog = await openDialog(user);
+
+    await user.type(within(dialog).getByLabelText('Contraseña actual'), 'chief2026');
+    await user.type(within(dialog).getByLabelText('Nueva contraseña'), 'nueva-clave');
+    await user.type(within(dialog).getByLabelText('Repetir nueva contraseña'), 'otra-clave');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar contraseña' }));
+
+    expect(within(dialog).getByText('Las contraseñas no coinciden.')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Repetir nueva contraseña')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+  });
+
+  it('keeps the dialog open and explains a wrong current password', async () => {
+    const { user } = renderWithQueryClient(<SettingsPage />);
+    await waitForSession();
+    const dialog = await openDialog(user);
+
+    await user.type(within(dialog).getByLabelText('Contraseña actual'), 'equivocada');
+    await user.type(within(dialog).getByLabelText('Nueva contraseña'), 'nueva-clave');
+    await user.type(within(dialog).getByLabelText('Repetir nueva contraseña'), 'nueva-clave');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar contraseña' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'La contraseña actual no es correcta.',
+    );
+    expect(screen.getByRole('dialog', { name: 'Cambiar contraseña' })).toBeInTheDocument();
+  });
+
+  it('changes the password, closes the dialog and keeps the user signed in', async () => {
+    const { user } = renderWithQueryClient(<SettingsPage />);
+    await waitForSession();
+    const dialog = await openDialog(user);
+
+    await user.type(within(dialog).getByLabelText('Contraseña actual'), 'chief2026');
+    await user.type(within(dialog).getByLabelText('Nueva contraseña'), 'nueva-clave');
+    await user.type(within(dialog).getByLabelText('Repetir nueva contraseña'), 'nueva-clave');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar contraseña' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Contraseña actualizada');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('chief@forjafit.demo')).toBeInTheDocument();
+    expect(sessionStorage.getItem('forjafit:token')).toBe('demo:chief@forjafit.demo');
+    await expect(authApiMock.login('chief@forjafit.demo', 'nueva-clave')).resolves.toBeDefined();
+  });
+
+  it('opens clean again after cancelling', async () => {
+    const { user } = renderWithQueryClient(<SettingsPage />);
+    await waitForSession();
+    let dialog = await openDialog(user);
+    await user.type(within(dialog).getByLabelText('Contraseña actual'), 'algo');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    dialog = await openDialog(user);
+
+    expect(within(dialog).getByLabelText('Contraseña actual')).toHaveValue('');
   });
 });
 
@@ -80,7 +152,7 @@ describe('SettingsPage - phone', () => {
   });
 
   it('stretches the text size control under its label', async () => {
-    renderWithProviders(<SettingsPage />);
+    renderWithQueryClient(<SettingsPage />);
     await waitForSession();
 
     expect(screen.getByRole('radiogroup', { name: 'Tamaño del texto' })).toHaveClass('fullWidth');

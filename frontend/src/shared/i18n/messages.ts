@@ -694,6 +694,38 @@ export const messages = {
       canGenerate: 'Puede generar rutinas',
       canValidate: 'Puede validar rutinas',
       note: 'Para cambiar tus datos, contacta con un administrador.',
+      adminNote: 'Puedes cambiar tus datos en Usuarios.',
+    },
+    security: {
+      title: 'Seguridad',
+      password: 'Contraseña',
+      // The one wording of the length rule: row help, field hint and field error.
+      passwordRule: 'Usa al menos 8 caracteres',
+      changePassword: 'Cambiar contraseña',
+      passwordChanged: 'Contraseña actualizada',
+    },
+    changePassword: {
+      title: 'Cambiar contraseña',
+      currentPassword: 'Contraseña actual',
+      newPassword: 'Nueva contraseña',
+      repeatPassword: 'Repetir nueva contraseña',
+      cancel: 'Cancelar',
+      save: 'Guardar contraseña',
+      errors: {
+        currentRequired: 'Introduce tu contraseña actual.',
+        newRequired: 'Introduce la nueva contraseña.',
+        tooShort: 'Usa al menos 8 caracteres.',
+        tooLong: 'Usa como máximo 256 caracteres.',
+        sameAsCurrent: 'La nueva contraseña debe ser distinta de la actual.',
+        repeatRequired: 'Repite la nueva contraseña.',
+        mismatch: 'Las contraseñas no coinciden.',
+        // Server answers (changePasswordErrorMessage).
+        wrongCurrent: 'La contraseña actual no es correcta.',
+        invalidNew:
+          'La nueva contraseña no es válida: usa entre 8 y 256 caracteres y que sea distinta de la actual.',
+        unavailable: 'El servidor todavía no permite cambiar la contraseña.',
+        failed: 'No se pudo cambiar la contraseña. Inténtalo de nuevo.',
+      },
     },
     accessibility: {
       title: 'Accesibilidad',

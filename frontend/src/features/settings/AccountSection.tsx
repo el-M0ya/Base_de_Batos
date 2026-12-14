@@ -33,8 +33,9 @@ function capabilityChips(user: AuthenticatedUser): BadgeListItem[] {
  *
  * @remarks
  * Avatar, email and the role in its color (as in the sidebar session card).
- * Trainers also see green chips for what they can do with routines. The
- * account is managed by administrators, so the card ends with that note.
+ * Trainers also see green chips for what they can do with routines. Accounts
+ * are managed by administrators, so the card ends with that note; an
+ * administrator is pointed to Usuarios instead.
  *
  * @param props - Card properties.
  */
@@ -51,7 +52,7 @@ export function AccountSection({ user }: AccountSectionProps) {
           </div>
         </div>
         {chips.length > 0 && <BadgeList label={t.capabilities} items={chips} />}
-        <p className={styles.note}>{t.note}</p>
+        <p className={styles.note}>{user.role === 'administrator' ? t.adminNote : t.note}</p>
       </div>
     </SettingsCard>
   );
