@@ -7,12 +7,12 @@ import type { RoutineSummary } from '../../../shared/types/routine';
 import { RoutineListContainer } from './RoutineListContainer';
 
 const mocks = vi.hoisted(() => ({
-  useRoutines: vi.fn(),
+  useRoutinesForPrograms: vi.fn(),
   useAuthorizedRoutinePrograms: vi.fn(),
 }));
 
 vi.mock('../api/useRoutines', () => ({
-  useRoutines: mocks.useRoutines,
+  useRoutinesForPrograms: mocks.useRoutinesForPrograms,
   useAuthorizedRoutinePrograms: mocks.useAuthorizedRoutinePrograms,
 }));
 
@@ -28,6 +28,13 @@ const routines: RoutineSummary[] = [
     idTrainerCreator: 4,
     creationDate: '2025-11-12',
     status: 'APPROVED',
+  },
+  {
+    id: 35,
+    idWorkoutProgram: 7,
+    idTrainerCreator: 9,
+    creationDate: '2025-11-15',
+    status: 'PENDING_REVIEW',
   },
 ];
 
@@ -48,9 +55,9 @@ function renderList() {
 beforeEach(() => {
   refetch.mockReset();
   refetchPrograms.mockReset();
-  mocks.useRoutines.mockReset();
+  mocks.useRoutinesForPrograms.mockReset();
   mocks.useAuthorizedRoutinePrograms.mockReset();
-  mocks.useRoutines.mockReturnValue({
+  mocks.useRoutinesForPrograms.mockReturnValue({
     data: routines,
     isLoading: false,
     isError: false,
@@ -66,18 +73,31 @@ beforeEach(() => {
 });
 
 describe('RoutineListContainer', () => {
-  it('queries only the program explicitly selected from authorized options', async () => {
+  it('shows the routines of every authorized program by default', () => {
+    renderList();
+
+    expect(mocks.useRoutinesForPrograms).toHaveBeenLastCalledWith([7, 12]);
+    expect(screen.getByRole('combobox', { name: 'Programa' })).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Ver detalle de la rutina 31' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver detalle de la rutina 35' })).toBeInTheDocument();
+  });
+
+  it('keeps only the routines of the program chosen as filter', async () => {
     const user = userEvent.setup();
     renderList();
 
-    expect(mocks.useRoutines).toHaveBeenLastCalledWith(null);
     await user.selectOptions(screen.getByRole('combobox', { name: 'Programa' }), '12');
 
-    expect(mocks.useRoutines).toHaveBeenLastCalledWith(12);
-    expect(screen.getByRole('table', { name: 'Tabla de rutinas' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver detalle de la rutina 31' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Ver detalle de la rutina 35' }),
+    ).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Programa' }), '');
+    expect(screen.getByRole('button', { name: 'Ver detalle de la rutina 35' })).toBeInTheDocument();
   });
 
-  it('automatically selects the sole authorized program', () => {
+  it('hides the filter when there is a single authorized program', () => {
     mocks.useAuthorizedRoutinePrograms.mockReturnValue({
       data: [{ id: 7, name: 'Fuerza general' }],
       isLoading: false,
@@ -87,7 +107,7 @@ describe('RoutineListContainer', () => {
     });
     renderList();
 
-    expect(mocks.useRoutines).toHaveBeenLastCalledWith(7);
+    expect(mocks.useRoutinesForPrograms).toHaveBeenLastCalledWith([7]);
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
@@ -101,7 +121,7 @@ describe('RoutineListContainer', () => {
     });
     renderList();
 
-    expect(mocks.useRoutines).toHaveBeenLastCalledWith(null);
+    expect(mocks.useRoutinesForPrograms).toHaveBeenLastCalledWith([]);
     expect(screen.getByText('No hay programas autorizados')).toBeInTheDocument();
   });
 
@@ -117,7 +137,7 @@ describe('RoutineListContainer', () => {
     renderList();
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando programas autorizados');
-    expect(mocks.useRoutines).toHaveBeenLastCalledWith(null);
+    expect(mocks.useRoutinesForPrograms).toHaveBeenLastCalledWith([]);
   });
 
   it('retries authorized-program failures without exposing protected program details', async () => {
@@ -140,37 +160,22 @@ describe('RoutineListContainer', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudieron cargar los datos');
     expect(screen.queryByText(sensitiveError.message)).not.toBeInTheDocument();
-    expect(mocks.useRoutines).toHaveBeenLastCalledWith(null);
+    expect(mocks.useRoutinesForPrograms).toHaveBeenLastCalledWith([]);
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(refetchPrograms).toHaveBeenCalledOnce();
   });
 
-  it('retries a failed routine query without exposing authorization details', async () => {
+  it('retries failed routine queries with a generic error', async () => {
     const user = userEvent.setup();
-    const sensitiveError = new ApiError(
-      403,
-      'No autorizado para consultar el programa 99.',
-      'FORBIDDEN',
-    );
-    mocks.useRoutines.mockReturnValue({
-      data: undefined,
+    mocks.useRoutinesForPrograms.mockReturnValue({
+      data: [],
       isLoading: false,
       isError: true,
-      error: sensitiveError,
       refetch,
-    });
-
-    mocks.useAuthorizedRoutinePrograms.mockReturnValue({
-      data: [{ id: 7, name: 'Fuerza general' }],
-      isLoading: false,
-      isError: false,
-      isFetching: false,
-      refetch: refetchPrograms,
     });
     renderList();
 
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudieron cargar los datos');
-    expect(screen.queryByText(sensitiveError.message)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(refetch).toHaveBeenCalledOnce();
   });
@@ -179,7 +184,6 @@ describe('RoutineListContainer', () => {
     const user = userEvent.setup();
     renderList();
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Programa' }), '12');
     await user.click(screen.getByRole('button', { name: 'Ver detalle de la rutina 31' }));
 
     expect(screen.getByText('Detalle de rutina abierto')).toBeInTheDocument();

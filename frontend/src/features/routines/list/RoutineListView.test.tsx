@@ -138,6 +138,42 @@ describe('RoutineListView', () => {
     expect(screen.getByText('No hay rutinas para este programa')).toBeInTheDocument();
   });
 
+  it('shows a program column and an "all programs" option when no filter is set', () => {
+    renderView({
+      selectedProgramId: '',
+      routines: [
+        ...routines,
+        {
+          id: 40,
+          idWorkoutProgram: 12,
+          idTrainerCreator: 5,
+          creationDate: '2025-11-20',
+          status: 'DRAFT',
+        },
+      ],
+    });
+
+    expect(screen.getByRole('combobox', { name: 'Programa' })).toHaveDisplayValue(
+      'Todos los programas',
+    );
+    const table = screen.getByRole('table', { name: 'Tabla de rutinas' });
+    expect(within(table).getByRole('columnheader', { name: 'Programa' })).toBeInTheDocument();
+    expect(within(table).getByText('Fuerza general')).toBeInTheDocument();
+    expect(within(table).getByText('Movilidad')).toBeInTheDocument();
+  });
+
+  it('hides the program column once a program is chosen', () => {
+    renderView();
+
+    const table = screen.getByRole('table', { name: 'Tabla de rutinas' });
+    expect(within(table).queryByRole('columnheader', { name: 'Programa' })).toBeNull();
+  });
+
+  it('shows a general empty state when no program has routines', () => {
+    renderView({ selectedProgramId: '', routines: [] });
+    expect(screen.getByText('No hay rutinas')).toBeInTheDocument();
+  });
+
   it('shows a generic error state and invokes retry', async () => {
     const user = userEvent.setup();
     const props = renderView({ isError: true });
