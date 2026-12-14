@@ -213,6 +213,14 @@ describe('usersApi: update and deactivate', () => {
     expect(result).toMatchObject({ ok: true, data: { id: 5, status: 'inactive' } });
   });
 
+  it('sends a new password set by the administrator', async () => {
+    const patch = vi.spyOn(httpClient, 'patch').mockResolvedValue(rawTrainer);
+
+    await usersApi.updateUser(10, { password: 'nueva-clave-2026' });
+
+    expect(patch).toHaveBeenCalledWith('/users/10', { password: 'nueva-clave-2026' });
+  });
+
   it('sends the trainer profile alone when only the specialty changes', async () => {
     const patch = vi.spyOn(httpClient, 'patch').mockResolvedValue(rawTrainer);
 

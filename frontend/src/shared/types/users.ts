@@ -130,6 +130,8 @@ export interface UpdateUserInput {
   name?: string;
   /** New account status (`active` or `inactive`). */
   status?: AccountStatus;
+  /** New password, set by an administrator when the person forgot theirs. */
+  password?: string;
   /** New trainer profile (trainer accounts only). */
   trainerProfile?: TrainerProfile;
   /** New client profile (client accounts only). */

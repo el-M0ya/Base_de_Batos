@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithQueryClient, screen, waitFor, within } from '../../test/test-utils';
 import { resetSiteApiMock } from '../../shared/api/siteApi.mock';
 import { resetUsersApiMock, usersApiMock } from './api/usersApi.mock';
@@ -10,6 +10,10 @@ const SLOW = { timeout: 3000 };
 beforeEach(() => {
   resetUsersApiMock();
   resetSiteApiMock();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('UsersContainer: creating an account', () => {
@@ -159,5 +163,38 @@ describe('UsersContainer: editing an account', () => {
 
     expect(within(dialog).getByText('Escribe el nombre completo.')).toBeInTheDocument();
     expect(await storedName(4)).toBe('Rodrigo Ramos');
+  });
+});
+
+describe('UsersContainer: resetting a password', () => {
+  it('checks both fields, sends only the new password and confirms it', async () => {
+    const update = vi.spyOn(usersApiMock, 'updateUser');
+    const { user } = renderWithQueryClient(<UsersContainer />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Acciones de Marcos García' }, SLOW),
+    );
+    await user.click(screen.getByRole('menuitem', { name: 'Restablecer contraseña' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Restablecer contraseña' });
+    expect(within(dialog).getByText('Marcos García · trainer@forjafit.demo')).toBeInTheDocument();
+
+    await user.type(within(dialog).getByLabelText('Nueva contraseña'), 'nueva-clave-2026');
+    await user.type(within(dialog).getByLabelText('Repite la nueva contraseña'), 'otra-clave');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar contraseña' }));
+    expect(within(dialog).getByText('Las contraseñas no coinciden.')).toBeInTheDocument();
+    expect(update).not.toHaveBeenCalled();
+
+    await user.clear(within(dialog).getByLabelText('Repite la nueva contraseña'));
+    await user.type(
+      within(dialog).getByLabelText('Repite la nueva contraseña'),
+      'nueva-clave-2026',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar contraseña' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), SLOW);
+    expect(update).toHaveBeenCalledWith(2, { password: 'nueva-clave-2026' });
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Contraseña de Marcos García actualizada. Comunícasela por un medio seguro.',
+    );
   });
 });

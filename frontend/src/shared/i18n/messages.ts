@@ -793,6 +793,10 @@ export const messages = {
       emailRequired: 'Escribe el correo de la cuenta.',
       emailInvalid: 'El correo no tiene un formato válido.',
       passwordRequired: 'Escribe una contraseña.',
+      passwordTooShort: (min: number) => `Usa al menos ${min} caracteres.`,
+      passwordTooLong: (max: number) => `Usa como máximo ${max} caracteres.`,
+      repeatPasswordRequired: 'Repite la nueva contraseña.',
+      passwordMismatch: 'Las contraseñas no coinciden.',
       roleInvalid: 'Selecciona un rol válido.',
       specialtyInvalid: 'Selecciona una especialidad de la lista.',
       ageInvalid: (min: number, max: number) => `Escribe una edad entre ${min} y ${max} años.`,
@@ -822,6 +826,16 @@ export const messages = {
       noSites: 'Todavía no hay sedes. Primero crea una en Sedes.',
       missingSite: (id: string) => `Sede #${id}`,
       createButton: 'Crear cuenta',
+    },
+    resetPassword: {
+      menuItem: 'Restablecer contraseña',
+      title: 'Restablecer contraseña',
+      newPassword: 'Nueva contraseña',
+      repeatPassword: 'Repite la nueva contraseña',
+      save: 'Guardar contraseña',
+      failed: 'No se pudo cambiar la contraseña. Inténtalo de nuevo.',
+      done: (name: string) =>
+        `Contraseña de ${name} actualizada. Comunícasela por un medio seguro.`,
     },
   },
   sites: {

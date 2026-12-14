@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { Modal } from '../../shared/components/feedback/Modal';
 import { useUsers } from './api/useUsers';
+import { ResetPasswordContainer } from './ResetPasswordContainer';
 import { UserFormContainer } from './UserFormContainer';
 import { UsersView } from './UsersView';
 import type { UserAccount } from '../../shared/types/users';
@@ -21,14 +22,18 @@ const t = messages.users;
  *
  * @remarks
  * "Crear cuenta" and "Editar" open `UserFormContainer` in a modal, like the
- * Sedes screen. The form saves through the API on its own, so once it saves
- * the dialog closes and the list reloads.
+ * Sedes screen; "Restablecer contraseña" opens `ResetPasswordContainer`.
+ * Each form saves through the API on its own: after creating or editing, the
+ * dialog closes and the list reloads; after a reset, a green notice confirms
+ * it (nothing in the list changes).
  */
 export function UsersContainer() {
   const { users, loading, error, reload, deactivateUser } = useUsers();
 
   const [editingUser, setEditingUser] = useState<UserAccount | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [resettingUser, setResettingUser] = useState<UserAccount | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   /** Closes the create dialog and shows the new account in the list. */
   function handleCreated() {
@@ -40,6 +45,12 @@ export function UsersContainer() {
   function handleEdited() {
     setEditingUser(null);
     void reload();
+  }
+
+  /** Closes the reset dialog and confirms the change on the page. */
+  function handlePasswordReset(user: UserAccount) {
+    setResettingUser(null);
+    setNotice(t.resetPassword.done(user.name));
   }
 
   async function handleDeactivate(id: number) {
@@ -55,9 +66,12 @@ export function UsersContainer() {
         users={users}
         loading={loading}
         error={error}
+        notice={notice}
+        onDismissNotice={() => setNotice(null)}
         onReload={reload}
         onDeactivate={handleDeactivate}
         onEdit={setEditingUser}
+        onResetPassword={setResettingUser}
         onCreate={() => setIsCreateOpen(true)}
       />
 
@@ -80,6 +94,21 @@ export function UsersContainer() {
             account={editingUser}
             onCancel={() => setEditingUser(null)}
             onSaved={handleEdited}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={resettingUser !== null}
+        onClose={() => setResettingUser(null)}
+        title={t.resetPassword.title}
+      >
+        {resettingUser !== null && (
+          <ResetPasswordContainer
+            key={resettingUser.id}
+            account={resettingUser}
+            onCancel={() => setResettingUser(null)}
+            onSaved={() => handlePasswordReset(resettingUser)}
           />
         )}
       </Modal>

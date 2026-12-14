@@ -83,6 +83,12 @@ describe('validateUserForm: create-only fields', () => {
     });
   });
 
+  it('asks for a password of at least 8 characters, like Configuración', () => {
+    expect(validateUserForm(createValues({ password: 'corta' }), 'create').password).toBe(
+      'Usa al menos 8 caracteres.',
+    );
+  });
+
   it('ignores email and password when editing, since they are not sent', () => {
     const values = { ...userFormValuesFrom(trainer), email: '', password: '' };
 

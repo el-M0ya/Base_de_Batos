@@ -7,7 +7,7 @@
  * con el correo debajo y tiene un menú "⋯" con Editar y Desactivar. El
  * contenedor (`UsersContainer`) provee los datos y manejadores.
  */
-import { Pencil, Plus, UserX } from 'lucide-react';
+import { KeyRound, Pencil, Plus, UserX } from 'lucide-react';
 import type { UserAccount, UserRole } from '../../shared/types/users';
 import { ActionsMenu, type ActionsMenuItem } from '../../shared/components/actions/ActionsMenu';
 import { Alert } from '../../shared/components/feedback/Alert';
@@ -28,12 +28,18 @@ export interface UsersViewProps {
   loading: boolean;
   /** Mensaje de error o `null`. */
   error: string | null;
+  /** Confirmation of the last action (e.g. a password reset), or `null`. */
+  notice: string | null;
+  /** Hides the confirmation. */
+  onDismissNotice: () => void;
   /** Manejador para recargar la lista. */
   onReload: () => void;
   /** Manejador para desactivar una cuenta. */
   onDeactivate: (id: number) => void;
   /** Manejador para abrir el formulario de edición. */
   onEdit: (user: UserAccount) => void;
+  /** Opens the "Restablecer contraseña" dialog. */
+  onResetPassword: (user: UserAccount) => void;
   /** Opens the create account dialog. */
   onCreate: () => void;
 }
@@ -102,23 +108,31 @@ interface UserActionsProps {
   user: UserAccount;
   /** Opens the edit panel. */
   onEdit: (user: UserAccount) => void;
+  /** Opens the password reset dialog. */
+  onResetPassword: (user: UserAccount) => void;
   /** Deactivates the account (the container asks for confirmation). */
   onDeactivate: (id: number) => void;
 }
 
 /**
- * "⋯" menu of one account: Editar, plus Desactivar while the account is active.
+ * "⋯" menu of one account: Editar, plus Restablecer contraseña and Desactivar
+ * while the account is active.
  *
  * @remarks
  * There is no endpoint to reactivate an account, so an inactive one only
- * offers Editar. Desactivar uses the danger tone, like Eliminar elsewhere.
+ * offers Editar (it cannot sign in, so a new password would not help). Desactivar uses the danger tone, like Eliminar elsewhere.
  * The menu is named after the account's name.
  */
-function UserActions({ user, onEdit, onDeactivate }: UserActionsProps) {
+function UserActions({ user, onEdit, onResetPassword, onDeactivate }: UserActionsProps) {
   const items: ActionsMenuItem[] = [
     { label: messages.common.edit, icon: <Pencil size={16} />, onSelect: () => onEdit(user) },
   ];
   if (user.status === 'active') {
+    items.push({
+      label: messages.users.resetPassword.menuItem,
+      icon: <KeyRound size={16} />,
+      onSelect: () => onResetPassword(user),
+    });
     items.push({
       label: messages.users.deactivateButton,
       icon: <UserX size={16} />,
@@ -136,9 +150,12 @@ export function UsersView({
   users,
   loading,
   error,
+  notice,
+  onDismissNotice,
   onReload,
   onDeactivate,
   onEdit,
+  onResetPassword,
   onCreate,
 }: UsersViewProps) {
   const columns: ColumnDef<UserAccount>[] = [
@@ -169,7 +186,14 @@ export function UsersView({
       exportable: false,
       // The "⋯" explains itself; screen readers still hear "Acciones".
       hideHeader: true,
-      render: (user) => <UserActions user={user} onEdit={onEdit} onDeactivate={onDeactivate} />,
+      render: (user) => (
+        <UserActions
+          user={user}
+          onEdit={onEdit}
+          onResetPassword={onResetPassword}
+          onDeactivate={onDeactivate}
+        />
+      ),
     },
   ];
 
@@ -187,6 +211,11 @@ export function UsersView({
       </header>
 
       {error && <Alert onDismiss={onReload}>{error}</Alert>}
+      {notice && (
+        <Alert variant="success" onDismiss={onDismissNotice}>
+          {notice}
+        </Alert>
+      )}
 
       <section className={styles.content}>
         <DataTable

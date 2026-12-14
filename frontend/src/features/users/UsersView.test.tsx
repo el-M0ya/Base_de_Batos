@@ -11,6 +11,7 @@ const users: UserAccount[] = [
 /** Renders the view with the two accounts and spies for the actions. */
 function renderView(props: Partial<UsersViewProps> = {}) {
   const onEdit = vi.fn();
+  const onResetPassword = vi.fn();
   const onDeactivate = vi.fn();
   const onCreate = vi.fn();
   const result = renderWithProviders(
@@ -18,14 +19,17 @@ function renderView(props: Partial<UsersViewProps> = {}) {
       users={users}
       loading={false}
       error={null}
+      notice={null}
+      onDismissNotice={vi.fn()}
       onReload={vi.fn()}
       onEdit={onEdit}
+      onResetPassword={onResetPassword}
       onDeactivate={onDeactivate}
       onCreate={onCreate}
       {...props}
     />,
   );
-  return { onEdit, onDeactivate, onCreate, ...result };
+  return { onEdit, onResetPassword, onDeactivate, onCreate, ...result };
 }
 
 describe('UsersView: header', () => {
@@ -73,6 +77,19 @@ describe('UsersView: row actions', () => {
 
     expect(screen.getByRole('menuitem', { name: 'Editar' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Desactivar' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Restablecer contraseña' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens the password reset of an active account and shows its confirmation', async () => {
+    const { user, onResetPassword } = renderView({ notice: 'Contraseña actualizada.' });
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de Ana Lorente' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Restablecer contraseña' }));
+
+    expect(onResetPassword).toHaveBeenCalledWith(users[0]);
+    expect(screen.getByRole('status')).toHaveTextContent('Contraseña actualizada.');
   });
 });
 

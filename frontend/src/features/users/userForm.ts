@@ -8,6 +8,7 @@ import {
   type UserRole,
 } from '../../shared/types/users';
 import type { Site } from '../../shared/types/site';
+import { passwordLengthError } from './resetPasswordForm';
 
 const v = messages.users.validation;
 
@@ -172,7 +173,8 @@ function isValidSiteId(idSite: string): boolean {
  * Both modes check the name (not empty once trimmed, at most
  * {@link USER_NAME_MAX_LENGTH} characters) and the profile of the role: a
  * specialty for trainers, an age of 14–100 and a site id for clients.
- * Only creation checks email, password and role, which edit mode does not send.
+ * Only creation checks email, password (8–256 characters, like every password
+ * in the app) and role, which edit mode does not send.
  *
  * @param values - Form values.
  * @param mode - Create or edit.
@@ -195,8 +197,9 @@ export function validateUserForm(values: UserFormValues, mode: UserFormMode): Us
     } else if (!EMAIL_PATTERN.test(email)) {
       errors.email = v.emailInvalid;
     }
-    if (values.password === '') {
-      errors.password = v.passwordRequired;
+    const passwordError = passwordLengthError(values.password);
+    if (passwordError !== undefined) {
+      errors.password = passwordError;
     }
     if (!ROLES.includes(values.role)) {
       errors.role = v.roleInvalid;

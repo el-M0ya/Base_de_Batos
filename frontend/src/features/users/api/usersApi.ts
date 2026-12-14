@@ -41,6 +41,7 @@ interface RawCreateUser {
 interface RawUpdateUser {
   name?: string;
   active?: boolean;
+  password?: string;
   trainer?: { specialty: string };
   client?: { age: number; id_site: number };
 }
@@ -125,6 +126,9 @@ function toUpdateBody(input: UpdateUserInput): RawUpdateUser {
   }
   if (input.status !== undefined) {
     body.active = input.status === 'active';
+  }
+  if (input.password !== undefined) {
+    body.password = input.password;
   }
   if (input.trainerProfile !== undefined) {
     body.trainer = { specialty: input.trainerProfile.specialty };
