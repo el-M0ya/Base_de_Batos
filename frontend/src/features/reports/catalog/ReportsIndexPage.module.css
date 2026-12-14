@@ -148,6 +148,35 @@
   }
 }
 
+@media (min-width: 40.001rem) and (max-width: 48rem) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .summary {
+    margin-top: 0;
+  }
+
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .search {
+    flex-basis: var(--control-height);
+    width: 100%;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tab {
+    min-width: 0;
+  }
+}
+
 @media (max-width: 40rem) {
   .page {
     padding: var(--space-4);
