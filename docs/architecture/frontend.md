@@ -53,7 +53,7 @@ features/<feature>/
 | `badges/`    | `Badge`, `BadgeList`, `StatusBadge`, `RoutineStatusBadge`, `IntensityLabel`, `ExerciseTypeLabel` |
 | `actions/`   | `ActionsMenu`, `RowActions`, `ExportPdfButton`                                                   |
 | `dashboard/` | `DashboardCard`, `DashboardStat`, `dashboardCardStatus`, `SummaryCards`                          |
-| `identity/`  | `Avatar`, `ProgramIcon`, `roleIcon`                                                              |
+| `identity/`  | `Avatar`, `ProgramIcon`, `roleIcon`, `RoleName`                                                  |
 | `DataTable/` | La tabla ordenable y sus columnas                                                                |
 
 ## Capa de API
@@ -72,3 +72,12 @@ y capacidades permitidos y, para el menú, su grupo e icono.
 Las rutas con sesión se muestran dentro de `app/AppLayout.tsx`, la estructura de la app:
 barra lateral y barra superior en escritorio; barra superior, menú lateral y barra inferior
 en teléfonos. Sus piezas viven en `app/shell/` (ver `docs/frontend/app-shell.md`).
+
+## Almacenamiento en el navegador
+
+- La sesión (token y usuario) se guarda solo en `sessionStorage` (`shared/auth/sessionStore.ts`):
+  no debe sobrevivir a la pestaña (E3-06).
+- Las preferencias de visualización (tamaño del texto) se guardan en `localStorage`
+  (`shared/preferences/`), porque son inofensivas y deben recordarse entre visitas. Todo acceso
+  va en try/catch y, si el almacenamiento está bloqueado, se usan los valores por defecto
+  (ver `docs/frontend/settings.md`).
