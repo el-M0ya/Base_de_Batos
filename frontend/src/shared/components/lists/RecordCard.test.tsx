@@ -42,13 +42,13 @@ describe('RecordCard', () => {
     ).toBeInTheDocument();
   });
 
-  it('puts the details and the gray note in the row below', () => {
+  it('puts the gray note in the header, under the element on the right', () => {
     renderWithProviders(
       <ul>
         <RecordCard
           leading={<span>icono</span>}
-          title="Fuerza"
-          details={<span>Pecho</span>}
+          title="Pecho"
+          trailing={<button type="button">Acciones de Pecho</button>}
           note="Creado el 1 ene 2026"
         />
       </ul>,
@@ -56,11 +56,25 @@ describe('RecordCard', () => {
 
     const note = screen.getByText('Creado el 1 ene 2026');
     expect(note).toHaveClass('note');
-    expect(note.parentElement).toHaveClass('details');
-    expect(note.parentElement).toHaveTextContent('Pecho');
+    expect(note.parentElement).toHaveClass('cardHeader', 'withNote');
+    expect(note.previousElementSibling).toContainElement(
+      screen.getByRole('button', { name: 'Acciones de Pecho' }),
+    );
   });
 
-  it('leaves out the subtitle and the details row when there is nothing to show', () => {
+  it('shows the details in a row below the header', () => {
+    renderWithProviders(
+      <ul>
+        <RecordCard leading={<span>icono</span>} title="Fuerza" details={<span>Pecho</span>} />
+      </ul>,
+    );
+
+    const details = screen.getByText('Pecho').parentElement;
+    expect(details).toHaveClass('details');
+    expect(details?.previousElementSibling).toHaveClass('cardHeader');
+  });
+
+  it('leaves out the subtitle, the note and the details row when there is nothing to show', () => {
     renderWithProviders(
       <ul>
         <RecordCard leading={<span>icono</span>} title="Solo título" />
@@ -69,6 +83,8 @@ describe('RecordCard', () => {
 
     const card = screen.getByRole('listitem');
     expect(card.querySelector('.subtitle')).not.toBeInTheDocument();
+    expect(card.querySelector('.note')).not.toBeInTheDocument();
+    expect(card.querySelector('.withNote')).not.toBeInTheDocument();
     expect(card.querySelector('.details')).not.toBeInTheDocument();
   });
 });
