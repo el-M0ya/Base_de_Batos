@@ -9,6 +9,22 @@
   white-space: nowrap;
 }
 
+.iconOnly {
+  gap: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* 28px square with 8px corners, as the prototype's `w-7 h-7 rounded-lg`. */
 .square {
   display: inline-flex;

@@ -1,19 +1,42 @@
 import { useState } from 'react';
-import { useAuth } from '../../shared/auth/useAuth';
 import { Alert } from '../../shared/components/feedback/Alert';
 import { Button } from '../../shared/components/forms/Button';
 import { Modal } from '../../shared/components/feedback/Modal';
-import { RoutineStatusBadge } from '../../shared/components/badges/RoutineStatusBadge';
 import { ROUTINE_STATUS_LOOK } from '../../shared/components/badges/routineStatusLook';
 import { SummaryCard, SummaryCards } from '../../shared/components/dashboard/SummaryCards';
 import { TextArea } from '../../shared/components/forms/TextArea';
 import { messages } from '../../shared/i18n/messages';
-import type { RoutineDecision } from '../../shared/types/routine';
-import { usePendingReviews, useReplaceRoutine, useReviewRoutine } from './api/useRoutineReview';
+import type { RoutineDecision, RoutineSummary } from '../../shared/types/routine';
+import { RoutineReviewCardList } from './RoutineReviewCardList';
 import styles from './RoutineReviewView.module.css';
 
 const t = messages.routineReview;
-const dataTableMessages = messages.dataTable;
+
+/** Props for the routine review screen. */
+export interface RoutineReviewViewProps {
+  /** Routines waiting for a decision. */
+  routines: RoutineSummary[];
+  /** Names of the trainers who created the routines. */
+  creatorNames: ReadonlyMap<number, string>;
+  /** Whether the pending-routine query is loading. */
+  isLoading: boolean;
+  /** Whether the pending-routine query failed. */
+  hasLoadError: boolean;
+  /** Whether the current user can validate routines. */
+  canValidate: boolean;
+  /** Routine currently selected for a decision. */
+  selectedRoutine: { id: number; status: string } | null;
+  /** Opens the decision modal for one routine. */
+  onReview: (routine: RoutineSummary) => void;
+  /** Closes the decision modal. */
+  onCloseDecision: () => void;
+  /** Submits the chosen decision. */
+  onSubmitDecision: (decision: RoutineDecision, observations: string) => void;
+  /** Whether a review or replacement request is in flight. */
+  isSubmitting: boolean;
+  /** Error from the review or replacement mutation. */
+  backendError: Error | null;
+}
 
 /** Props for the review decision modal. */
 interface DecisionModalProps {
@@ -111,40 +134,19 @@ function DecisionModal({
 }
 
 /** Coordinates the review list, decision modal, and replacement flow. */
-export function RoutineReviewView() {
-  const { user } = useAuth();
-
-  const canValidate = user?.capabilities.can_validate === true;
-
-  const pendingQuery = usePendingReviews();
-  const reviewMutation = useReviewRoutine();
-  const replaceMutation = useReplaceRoutine();
-
-  const [selectedRoutine, setSelectedRoutine] = useState<{
-    id: number;
-    status: string;
-  } | null>(null);
-
-  const pending = pendingQuery.data ?? [];
-
-  function handleReview(routine: { id: number; status: string }) {
-    if (!canValidate) return;
-    setSelectedRoutine(routine);
-  }
-
-  async function handleSubmitDecision(decision: RoutineDecision, observations: string) {
-    if (selectedRoutine === null) return;
-    try {
-      await reviewMutation.mutateAsync({
-        id: selectedRoutine.id,
-        input: { decision, observations },
-      });
-      setSelectedRoutine(null);
-    } catch {
-      // Error is surfaced via mutation.error
-    }
-  }
-
+export function RoutineReviewView({
+  routines,
+  creatorNames,
+  isLoading,
+  hasLoadError,
+  canValidate,
+  selectedRoutine,
+  onReview,
+  onCloseDecision,
+  onSubmitDecision,
+  isSubmitting,
+  backendError,
+}: RoutineReviewViewProps) {
   return (
     <section className={styles.view} aria-labelledby="routine-review-title">
       <div className={styles.header}>
@@ -157,9 +159,7 @@ export function RoutineReviewView() {
         </div>
       </div>
 
-      {pendingQuery.error !== null && pendingQuery.error !== undefined && (
-        <Alert>{pendingQuery.error.message || t.errors.serverError}</Alert>
-      )}
+      {hasLoadError && <Alert>{t.loadError}</Alert>}
 
       {!canValidate && <Alert>{t.errors.forbidden}</Alert>}
 
@@ -167,7 +167,7 @@ export function RoutineReviewView() {
       <SummaryCards label={t.kpi.label}>
         <SummaryCard
           label={t.kpi.pending}
-          value={pending.length}
+          value={routines.length}
           {...ROUTINE_STATUS_LOOK.PENDING_REVIEW}
         />
         <SummaryCard
@@ -190,57 +190,21 @@ export function RoutineReviewView() {
       <h2 className={styles.sectionTitle}>{t.list.title}</h2>
       <p className={styles.sectionSubtitle}>{t.list.subtitle}</p>
 
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>{t.list.columns.id}</th>
-            <th>{t.list.columns.name}</th>
-            <th>{t.list.columns.creator}</th>
-            <th>{t.list.columns.decision}</th>
-            <th>{t.list.columns.date}</th>
-            <th>{t.list.columns.reviewer}</th>
-            <th className={styles.actionsTh}>{dataTableMessages.actions}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pending.map((routine) => (
-            <tr key={routine.id} className={styles.row}>
-              <td>#{routine.id}</td>
-              <td>Rutina #{routine.id}</td>
-              <td>Entrenador #{routine.idTrainerCreator}</td>
-              <td>
-                {/* Same status look as Rutinas and the assignment screen. */}
-                <RoutineStatusBadge status={routine.status} />
-              </td>
-              <td>
-                <span className={styles.date}>{routine.creationDate}</span>
-              </td>
-              <td>&mdash;</td>
-              <td className={styles.actionsTd}>
-                <Button
-                  variant="primary"
-                  onClick={() => handleReview(routine)}
-                  disabled={!canValidate}
-                >
-                  {t.list.auditRoutine}
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      {pending.length === 0 && pendingQuery.isLoading === false && (
-        <div className={styles.empty}>No hay rutinas pendientes de revisión.</div>
-      )}
+      <RoutineReviewCardList
+        routines={routines}
+        creatorNames={creatorNames}
+        isLoading={isLoading}
+        canValidate={canValidate}
+        onReview={onReview}
+      />
 
       <DecisionModal
         isOpen={selectedRoutine !== null}
-        onClose={() => setSelectedRoutine(null)}
+        onClose={onCloseDecision}
         routine={selectedRoutine}
-        onSubmit={handleSubmitDecision}
-        isSubmitting={reviewMutation.isPending || replaceMutation.isPending}
-        backendError={reviewMutation.error ?? replaceMutation.error ?? null}
+        onSubmit={onSubmitDecision}
+        isSubmitting={isSubmitting}
+        backendError={backendError}
       />
     </section>
   );

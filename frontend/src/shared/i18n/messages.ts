@@ -1039,7 +1039,6 @@ export const messages = {
   routineReview: {
     title: 'Revisión de rutinas',
     subtitle: 'Revisa, aprueba o solicita una nueva generación para las rutinas pendientes.',
-    tableLabel: 'Bandeja de revisiones pendientes',
     loadError: 'No se pudieron cargar las rutinas pendientes.',
     pdfFileName: 'revisiones-rutinas',
     kpi: {
@@ -1061,14 +1060,13 @@ export const messages = {
       subtitle: 'Orden de prioridad por tiempo en espera.',
       reviewNow: 'En auditoría ahora',
       auditRoutine: 'Auditar rutina',
-      columns: {
-        id: 'ID Rutina',
-        name: 'Nombre de la Rutina',
-        creator: 'Entrenador Responsable',
-        decision: 'Dictamen Técnico',
-        date: 'Fecha y Hora',
-        reviewer: 'Revisor Oficial',
-      },
+    },
+    cards: {
+      listLabel: 'Rutinas pendientes de revisión',
+      count: (count: number) => `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
+      loading: 'Cargando rutinas pendientes…',
+      emptyTitle: 'No hay rutinas pendientes de revisión',
+      emptyDescription: 'Las rutinas que requieran revisión aparecerán aquí.',
     },
     decision: {
       title: 'Dictamen Técnico',
