@@ -13,8 +13,8 @@ export interface RawAccountName {
  *
  * @remarks
  * Targets the proposed `GET /users/names?ids=4,10` endpoint (backend issue
- * "Let any signed-in user read account names"). Until it exists the request
- * fails and screens keep showing "Entrenador #id".
+ * #223). Until it exists the request fails and screens keep showing
+ * "Entrenador #id".
  */
 export const accountNamesApi: AccountNamesApi = {
   /** Resolves the names of the given account ids in one request. */

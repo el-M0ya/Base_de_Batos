@@ -4,7 +4,7 @@ The trainer's routine list and detail, and the client's active routine. All thre
 
 **Status:** works end to end in mock mode (`VITE_API_MODE=mock` or unset).
 
-**Backend status:** people's names need a lookup endpoint that does not exist yet (`GET /api/v1/users/names`, section 5). Until it lands, real mode shows "Entrenador #id" / "Revisor #id" instead of names. Everything else works in both modes.
+**Backend status:** people's names need a lookup endpoint that does not exist yet (`GET /api/v1/users/names`, section 5); it is requested in backend issue #223. Until it lands, real mode shows "Entrenador #id" / "Revisor #id" instead of names. Everything else works in both modes.
 
 ## 1. Rutinas (`/routines`, trainers)
 
