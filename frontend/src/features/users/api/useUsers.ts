@@ -1,60 +1,55 @@
 /**
- * Hook para consultar y gestionar cuentas de usuario (E4-06).
+ * Hook to read and manage user accounts (E4-06).
  *
  * @remarks
- * Encapsula el acceso a la API de usuarios a través de `usersApi`, de modo
- * que los componentes solo dependen de este hook y no de la implementación
- * concreta (mock o real). Maneja estados de carga, datos y errores.
- *
- * Toda la lógica de acceso a datos vive en este hook, respetando la regla de
- * que los componentes `*View` reciben todo por `props` y no llaman a la API.
+ * Wraps the users API chosen by `getUsersApi()`, so components depend on this
+ * hook and not on the mock or real implementation. It keeps the loading,
+ * data and error state; `*View` components receive everything through props.
  */
 import { useState, useEffect } from 'react';
-import { usersApi, getApiErrorMessage } from './api';
-import type { UserAccount } from '../../../shared/types/users';
+import { getUsersApi } from './usersApiSelector';
+import { getApiErrorMessage } from './apiErrorMessage';
+import type { CreateUserInput, UpdateUserInput, UserAccount } from '../../../shared/types/users';
 import { messages } from '../../../shared/i18n/messages';
 
 const errorTexts = messages.users.errors;
 
 /**
- * Valor devuelto por `useUsers`.
+ * Value returned by `useUsers`.
  */
 export interface UseUsersReturn {
-  /** Lista de cuentas de usuario. */
+  /** User accounts. */
   users: UserAccount[];
-  /** `true` mientras se carga o guarda información. */
+  /** `true` while loading or saving. */
   loading: boolean;
-  /** Mensaje de error de la última operación, o `null`. */
+  /** Error of the last operation, or `null`. */
   error: string | null;
-  /** Recarga la lista de usuarios desde la API. */
+  /** Reloads the list from the API. */
   reload: () => Promise<void>;
-  /** Crea una nueva cuenta. */
-  createUser: (input: Parameters<typeof usersApi.createUser>[0]) => Promise<UserAccount | null>;
-  /** Modifica una cuenta existente. */
-  updateUser: (
-    id: number,
-    input: Parameters<typeof usersApi.updateUser>[1],
-  ) => Promise<UserAccount | null>;
-  /** Desactiva una cuenta (baja lógica). */
+  /** Creates an account. */
+  createUser: (input: CreateUserInput) => Promise<UserAccount | null>;
+  /** Changes an existing account. */
+  updateUser: (id: number, input: UpdateUserInput) => Promise<UserAccount | null>;
+  /** Deactivates an account (soft delete). */
   deactivateUser: (id: number) => Promise<boolean>;
 }
 
 /**
- * Hook para consultar y gestionar cuentas de usuario.
+ * Hook to read and manage user accounts.
  *
- * @returns Estado y operaciones para administrar usuarios.
+ * @returns State and operations to manage the accounts.
  */
 export function useUsers(): UseUsersReturn {
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  /** Carga la lista de usuarios desde la API. */
+  /** Loads the account list from the API. */
   async function loadUsers(): Promise<void> {
     setLoading(true);
     setError(null);
     try {
-      const result = await usersApi.listUsers();
+      const result = await getUsersApi().listUsers();
       if (result.ok) {
         setUsers(result.data);
       } else {
@@ -67,19 +62,17 @@ export function useUsers(): UseUsersReturn {
     }
   }
 
-  // Carga los usuarios al montar el hook.
+  // Loads the accounts on mount.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadUsers();
   }, []);
 
-  async function createUser(
-    input: Parameters<typeof usersApi.createUser>[0],
-  ): Promise<UserAccount | null> {
+  async function createUser(input: CreateUserInput): Promise<UserAccount | null> {
     setLoading(true);
     setError(null);
     try {
-      const result = await usersApi.createUser(input);
+      const result = await getUsersApi().createUser(input);
       if (result.ok) {
         setUsers((prev) => [...prev, result.data]);
         return result.data;
@@ -94,14 +87,11 @@ export function useUsers(): UseUsersReturn {
     }
   }
 
-  async function updateUser(
-    id: number,
-    input: Parameters<typeof usersApi.updateUser>[1],
-  ): Promise<UserAccount | null> {
+  async function updateUser(id: number, input: UpdateUserInput): Promise<UserAccount | null> {
     setLoading(true);
     setError(null);
     try {
-      const result = await usersApi.updateUser(id, input);
+      const result = await getUsersApi().updateUser(id, input);
       if (result.ok) {
         setUsers((prev) => prev.map((u) => (u.id === id ? result.data : u)));
         return result.data;
@@ -120,7 +110,7 @@ export function useUsers(): UseUsersReturn {
     setLoading(true);
     setError(null);
     try {
-      const result = await usersApi.deactivateUser(id);
+      const result = await getUsersApi().deactivateUser(id);
       if (result.ok) {
         setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, status: 'inactive' } : u)));
         return true;

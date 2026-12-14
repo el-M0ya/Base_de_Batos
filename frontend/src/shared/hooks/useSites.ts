@@ -5,8 +5,8 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query';
-import { getSiteApi } from './siteApiSelector';
-import type { Site, SiteInput } from './types';
+import { getSiteApi } from '../api/siteApiSelector';
+import type { Site, SiteInput } from '../types/site';
 
 /** Stable cache key for the gym-site catalog. */
 export const sitesQueryKey = ['sites'] as const;

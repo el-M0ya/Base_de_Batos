@@ -2,15 +2,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { renderWithQueryClient, screen } from '../../../test/test-utils';
 import type { UserAccount } from '../../../shared/types/users';
-import { usersApi } from '../api/api';
+import { usersApiMock } from '../api/usersApi.mock';
 import { UserTotalsCard } from './UserTotalsCard';
 
 const accounts: UserAccount[] = [
-  { id: 1, email: 'admin@forjafit.cu', role: 'administrator', status: 'active' },
-  { id: 2, email: 'marcos@forjafit.cu', role: 'trainer', status: 'active' },
-  { id: 3, email: 'ana@forjafit.cu', role: 'client', status: 'active' },
-  { id: 4, email: 'rodrigo@forjafit.cu', role: 'client', status: 'active' },
-  { id: 5, email: 'baja@forjafit.cu', role: 'client', status: 'inactive' },
+  {
+    id: 1,
+    name: 'Valeria Ortiz',
+    email: 'admin@forjafit.cu',
+    role: 'administrator',
+    status: 'active',
+  },
+  { id: 2, name: 'Marcos García', email: 'marcos@forjafit.cu', role: 'trainer', status: 'active' },
+  { id: 3, name: 'Ana Lorente', email: 'ana@forjafit.cu', role: 'client', status: 'active' },
+  { id: 4, name: 'Rodrigo Ramos', email: 'rodrigo@forjafit.cu', role: 'client', status: 'active' },
+  { id: 5, name: 'Sofía Herrera', email: 'baja@forjafit.cu', role: 'client', status: 'inactive' },
 ];
 
 function renderCard() {
@@ -27,7 +33,7 @@ afterEach(() => {
 
 describe('UserTotalsCard', () => {
   it('muestra las cuentas activas por rol y las desactivadas', async () => {
-    vi.spyOn(usersApi, 'listUsers').mockResolvedValue({ ok: true, data: accounts });
+    vi.spyOn(usersApiMock, 'listUsers').mockResolvedValue({ ok: true, data: accounts });
     renderCard();
 
     expect(await screen.findByText('cuentas activas')).toBeInTheDocument();
@@ -40,7 +46,7 @@ describe('UserTotalsCard', () => {
   });
 
   it('no menciona las desactivadas cuando no hay ninguna', async () => {
-    vi.spyOn(usersApi, 'listUsers').mockResolvedValue({
+    vi.spyOn(usersApiMock, 'listUsers').mockResolvedValue({
       ok: true,
       data: accounts.filter((account) => account.status === 'active'),
     });
@@ -51,7 +57,7 @@ describe('UserTotalsCard', () => {
   });
 
   it('muestra el error cuando la API responde con un fallo', async () => {
-    vi.spyOn(usersApi, 'listUsers').mockResolvedValue({
+    vi.spyOn(usersApiMock, 'listUsers').mockResolvedValue({
       ok: false,
       error: { code: 'server', message: 'Error del servidor.' },
     });

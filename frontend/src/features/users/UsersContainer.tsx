@@ -1,41 +1,39 @@
 /**
- * Contenedor del listado de usuarios (E4-06).
+ * Container of the user list (E4-06).
  *
  * @remarks
- * Orquesta `useUsers` (acceso a datos) y `UsersView` (presentación). Es el
- * único componente de esta pantalla que conoce la API y los manejadores de
- * eventos; la vista recibe todo por `props`. Respeta la arquitectura
- * Container / Presentational y la regla de que una feature no importa de otra.
- *
- * Solo el administrador debe renderizar este contenedor (el route guard lo
- * impone en `app/routes.tsx`).
+ * Joins `useUsers` (data) with `UsersView` (presentation) and opens the
+ * create and edit dialogs. Only the administrator reaches it (the route guard
+ * in `app/routes.tsx` enforces it).
  */
 import { useState } from 'react';
 import { Modal } from '../../shared/components/feedback/Modal';
 import { useUsers } from './api/useUsers';
+import { ResetPasswordContainer } from './ResetPasswordContainer';
 import { UserFormContainer } from './UserFormContainer';
 import { UsersView } from './UsersView';
-import type { UserAccount, UpdateUserInput } from '../../shared/types/users';
+import type { UserAccount } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
 
 const t = messages.users;
-const common = messages.common;
 
 /**
- * Contenedor del listado de usuarios.
+ * Container of the user list.
  *
  * @remarks
- * Gestiona la edición de cuentas a través del hook `useUsers`. La edición se
- * muestra en un panel lateral dentro del mismo contenedor. "Crear cuenta"
- * abre `UserFormContainer` en un modal, como "Nueva sede"; al crear la cuenta
- * se cierra y se recarga la lista (el formulario usa su propia instancia de
- * `useUsers`, así que la lista no se entera sola).
+ * "Crear cuenta" and "Editar" open `UserFormContainer` in a modal, like the
+ * Sedes screen; "Restablecer contraseña" opens `ResetPasswordContainer`.
+ * Each form saves through the API on its own: after creating or editing, the
+ * dialog closes and the list reloads; after a reset, a green notice confirms
+ * it (nothing in the list changes).
  */
 export function UsersContainer() {
-  const { users, loading, error, reload, updateUser, deactivateUser } = useUsers();
+  const { users, loading, error, reload, deactivateUser } = useUsers();
 
   const [editingUser, setEditingUser] = useState<UserAccount | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [resettingUser, setResettingUser] = useState<UserAccount | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   /** Closes the create dialog and shows the new account in the list. */
   function handleCreated() {
@@ -43,34 +41,16 @@ export function UsersContainer() {
     void reload();
   }
 
-  function handleEdit(user: UserAccount) {
-    setEditingUser(user);
-  }
-
-  function handleCancel() {
+  /** Closes the edit dialog and shows the saved changes in the list. */
+  function handleEdited() {
     setEditingUser(null);
+    void reload();
   }
 
-  async function handleSave() {
-    if (!editingUser) {
-      return;
-    }
-
-    const input: UpdateUserInput = {};
-    if (editingUser.trainerProfile?.specialty !== undefined) {
-      input.specialty = editingUser.trainerProfile.specialty;
-    }
-    if (editingUser.clientProfile?.age !== undefined) {
-      input.age = editingUser.clientProfile.age;
-    }
-    if (editingUser.clientProfile?.idSite !== undefined) {
-      input.idSite = editingUser.clientProfile.idSite;
-    }
-
-    const saved = await updateUser(editingUser.id, input);
-    if (saved) {
-      setEditingUser(null);
-    }
+  /** Closes the reset dialog and confirms the change on the page. */
+  function handlePasswordReset(user: UserAccount) {
+    setResettingUser(null);
+    setNotice(t.resetPassword.done(user.name));
   }
 
   async function handleDeactivate(id: number) {
@@ -81,38 +61,57 @@ export function UsersContainer() {
   }
 
   return (
-    <section className="users-container">
+    <>
       <UsersView
         users={users}
         loading={loading}
         error={error}
+        notice={notice}
+        onDismissNotice={() => setNotice(null)}
         onReload={reload}
         onDeactivate={handleDeactivate}
-        onEdit={handleEdit}
+        onEdit={setEditingUser}
+        onResetPassword={setResettingUser}
         onCreate={() => setIsCreateOpen(true)}
       />
 
       <Modal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title={messages.users.form.createTitle}
+        title={t.form.createTitle}
       >
-        <UserFormContainer onCancel={() => setIsCreateOpen(false)} onCreated={handleCreated} />
+        <UserFormContainer onCancel={() => setIsCreateOpen(false)} onSaved={handleCreated} />
       </Modal>
 
-      {editingUser && (
-        <aside className="users-container__edit-panel">
-          <h2>{t.editPanelTitle(editingUser.email)}</h2>
-          <p>{editingUser.role}</p>
-          <p>{editingUser.status === 'active' ? t.status.active : t.status.inactive}</p>
-          <button className="save-button" onClick={handleSave} disabled={loading}>
-            {common.saveChanges}
-          </button>
-          <button className="cancel-button" onClick={handleCancel}>
-            {common.cancel}
-          </button>
-        </aside>
-      )}
-    </section>
+      <Modal
+        isOpen={editingUser !== null}
+        onClose={() => setEditingUser(null)}
+        title={t.form.editTitle}
+      >
+        {editingUser !== null && (
+          <UserFormContainer
+            key={editingUser.id}
+            account={editingUser}
+            onCancel={() => setEditingUser(null)}
+            onSaved={handleEdited}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={resettingUser !== null}
+        onClose={() => setResettingUser(null)}
+        title={t.resetPassword.title}
+      >
+        {resettingUser !== null && (
+          <ResetPasswordContainer
+            key={resettingUser.id}
+            account={resettingUser}
+            onCancel={() => setResettingUser(null)}
+            onSaved={() => handlePasswordReset(resettingUser)}
+          />
+        )}
+      </Modal>
+    </>
   );
 }

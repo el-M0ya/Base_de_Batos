@@ -4,7 +4,7 @@ import type { UserRole } from '../../../shared/types/roles';
 import { countUsers } from './userTotals';
 
 function account(id: number, role: UserRole, status: AccountStatus = 'active'): UserAccount {
-  return { id, email: `user${id}@forjafit.cu`, role, status };
+  return { id, name: `Usuario ${id}`, email: `user${id}@forjafit.cu`, role, status };
 }
 
 describe('countUsers', () => {
