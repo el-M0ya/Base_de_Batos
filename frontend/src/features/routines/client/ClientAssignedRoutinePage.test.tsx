@@ -32,6 +32,10 @@ vi.mock('../../routine-assignment/api/useRoutineAssignment', () => ({
   useClientAssignments: mocks.useClientAssignments,
 }));
 
+vi.mock('../../../shared/hooks/useAccountNames', () => ({
+  useAccountNames: () => new Map([[7, 'Laura Pérez']]),
+}));
+
 vi.mock('../../exercises/api/useExercises', () => ({
   useExercises: mocks.useExercises,
 }));
@@ -155,36 +159,44 @@ describe('ClientAssignedRoutinePage', () => {
     expect(mocks.useClientActiveRoutine).toHaveBeenCalledWith('401');
   });
 
-  it('presents the active routine parameters, ordered composition, and nested circuits', () => {
+  it('presents the routine with creator, assignment dates, numbers and its training plan', () => {
     render(<ClientAssignedRoutinePage />);
 
-    expect(screen.getByRole('heading', { name: 'Tu rutina activa' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tu rutina activa' })).toBeInTheDocument();
     expect(screen.getByText('Rutina #51')).toBeInTheDocument();
-    expect(screen.getByText('01/06/2026')).toBeInTheDocument();
-    expect(screen.getAllByText('Aprobada')).toHaveLength(2);
-    expect(screen.getByText('Alta')).toBeInTheDocument();
-    expect(screen.getByText('75.00%')).toBeInTheDocument();
-    expect(screen.getByText('25.00%')).toBeInTheDocument();
-    expect(screen.getByText('Pecho')).toBeInTheDocument();
+    expect(screen.getByText('Creada por Laura Pérez')).toBeInTheDocument();
+    // The active assignment is the one of routine 51, which has no end date.
+    expect(screen.getByText('Desde el 2 dic 2026')).toBeInTheDocument();
+    expect(screen.getAllByText('Aprobada')).toHaveLength(1);
+    expect(within(screen.getByLabelText('Resumen de la rutina')).getByText('Alto')).toBeVisible();
 
-    const composition = screen.getByRole('table', { name: 'Composición de ejercicios' });
-    const compositionRows = within(composition).getAllByRole('row');
-    expect(compositionRows).toHaveLength(3);
-    const firstRoutineRow = compositionRows[1];
-    const secondRoutineRow = compositionRows[2];
-    if (firstRoutineRow === undefined || secondRoutineRow === undefined) {
-      throw new Error('Expected two exercise rows in the composition table');
-    }
-    expect(within(firstRoutineRow).getByText('Press de banca')).toBeInTheDocument();
-    expect(within(secondRoutineRow).getByText('Remo sentado')).toBeInTheDocument();
-    expect(within(firstRoutineRow).getByText('3')).toBeInTheDocument();
-    expect(within(firstRoutineRow).getByText('8')).toBeInTheDocument();
-    expect(within(firstRoutineRow).getByText('45 s')).toBeInTheDocument();
+    const mix = within(screen.getByRole('list', { name: 'Reparto por tipo de ejercicio' }));
+    expect(mix.getByText('Fuerza').nextSibling?.textContent?.replace(/\s/g, ' ')).toBe('75 %');
+    expect(
+      within(screen.getByRole('region', { name: 'Grupos musculares' })).getByText('Pecho'),
+    ).toBeInTheDocument();
 
-    const structure = screen.getByRole('region', { name: 'Estructura de bloques' });
-    expect(within(structure).getByRole('heading', { name: '1. Circuito' })).toBeInTheDocument();
-    expect(within(structure).getByText('2 rondas')).toBeInTheDocument();
-    expect(within(structure).getByRole('heading', { name: '1. Serie' })).toBeInTheDocument();
+    // The circuit from the block structure, with its exercise numbered inside.
+    const plan = within(screen.getByRole('region', { name: 'Plan de entrenamiento' }));
+    expect(plan.getByRole('heading', { name: 'Circuito' })).toBeInTheDocument();
+    expect(plan.getByText('2 rondas')).toBeInTheDocument();
+    const exercise = within(plan.getByRole('article'));
+    expect(exercise.getByText('Press de banca')).toBeInTheDocument();
+    expect(exercise.getByText('3 series × 8 repeticiones')).toBeInTheDocument();
+    expect(exercise.getByText('45 s de descanso')).toBeInTheDocument();
+  });
+
+  it('shows an end date when the assignment has one', () => {
+    mocks.useClientAssignments.mockReturnValue({
+      data: [{ id: '901', routineId: '51', startDate: '2026-12-02', endDate: '2026-12-31' }],
+      isLoading: false,
+      isError: false,
+      refetch: mocks.refetchAssignments,
+    });
+
+    render(<ClientAssignedRoutinePage />);
+
+    expect(screen.getByText('Del 2 dic 2026 al 31 dic 2026')).toBeInTheDocument();
   });
 
   it('shows the loading state while the active routine is being fetched', () => {
