@@ -56,6 +56,45 @@ const pendingSummaries: RoutineSummary[] = [
   },
 ];
 
+/** All demo routines created by trainer 10 (the demo creator) for "Mis rutinas". */
+const myRoutinesSummaries: RoutineSummary[] = [
+  {
+    id: 1001,
+    idWorkoutProgram: 1,
+    idTrainerCreator: 10,
+    creationDate: '2026-11-25',
+    status: 'PENDING_REVIEW',
+  },
+  {
+    id: 1004,
+    idWorkoutProgram: 2,
+    idTrainerCreator: 10,
+    creationDate: '2026-11-20',
+    status: 'REJECTED',
+  },
+  {
+    id: 1005,
+    idWorkoutProgram: 1,
+    idTrainerCreator: 10,
+    creationDate: '2026-11-15',
+    status: 'APPROVED',
+  },
+  {
+    id: 1006,
+    idWorkoutProgram: 3,
+    idTrainerCreator: 10,
+    creationDate: '2026-11-10',
+    status: 'DRAFT',
+  },
+  {
+    id: 1007,
+    idWorkoutProgram: 1,
+    idTrainerCreator: 10,
+    creationDate: '2026-11-05',
+    status: 'REPLACED',
+  },
+];
+
 /** Full routine detail for id 1001 (mirrors the STITCH jefe-de-sala panel). */
 const routine1001: Routine = {
   id: 1001,
@@ -359,6 +398,7 @@ export const routineApiMock: {
   listAuthorizedPrograms(): Promise<AuthorizedRoutineProgram[]>;
   listByProgram(programId: number): Promise<RoutineSummary[]>;
   listPending(): Promise<RoutineSummary[]>;
+  listByCreator(): Promise<RoutineSummary[]>;
   getRoutine(id: number): Promise<Routine>;
   getActiveRoutineForClient(clientId: string): Promise<Routine>;
   generateRoutine(input: GenerateRoutineInput): Promise<Routine>;
@@ -390,6 +430,11 @@ export const routineApiMock: {
   /** Returns the deterministic pending-review list. */
   async listPending(): Promise<RoutineSummary[]> {
     return resolve(pendingSummaries);
+  },
+
+  /** Returns all routines created by the authenticated trainer (demo: trainer 10). */
+  async listByCreator(): Promise<RoutineSummary[]> {
+    return resolve(myRoutinesSummaries);
   },
 
   /** Returns the demo routine detail for known ids, 404 otherwise. */
