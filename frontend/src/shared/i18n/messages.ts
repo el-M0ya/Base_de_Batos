@@ -649,6 +649,8 @@ export const messages = {
     authorizations: 'Autorizaciones',
     enrollments: 'Inscripciones',
     routineAssignment: 'Asignación de rutinas',
+    // Not in the menu: top bar gear (desktop) and drawer link (phones).
+    settings: 'Configuración',
     logout: 'Cerrar sesión',
     // Menu group headings (shown uppercase by CSS).
     groups: {
@@ -681,6 +683,10 @@ export const messages = {
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
     quickNavigation: 'Accesos rápidos',
+  },
+  // Configuración page (frontend_models/settings); its title is `nav.settings`.
+  settings: {
+    subtitle: 'Tu cuenta y tus preferencias en este navegador',
   },
   comingSoon: {
     title: 'Próximamente',

@@ -17,10 +17,10 @@ export interface MenuSection {
   entries: MenuEntry[];
 }
 
-/** Breadcrumb of the current page: menu group › page. */
+/** Breadcrumb of the current page: menu group › page, or just the page. */
 export interface Breadcrumb {
-  /** Heading of the page's menu group (e.g. "Gestión"). */
-  group: string;
+  /** Heading of the page's menu group (e.g. "Gestión"); missing for pages outside the menu. */
+  group?: string;
   /** Page label (e.g. "Usuarios"). */
   page: string;
 }
@@ -91,17 +91,21 @@ export function activeMenuPath(pathname: string, entries: MenuEntry[]): string |
 /**
  * Breadcrumb of the current page, from the route that matches the URL.
  *
+ * @remarks
+ * A route without a menu group (Configuración) gets only its page label.
+ *
  * @param pathname - Current URL path.
- * @returns `undefined` when no grouped route matches (e.g. the 404 page).
+ * @returns `undefined` when no signed-in route matches (the 404 page).
  */
 export function breadcrumbFor(pathname: string): Breadcrumb | undefined {
-  const candidates = routes.filter((route) => route.group !== undefined);
+  const candidates = routes.filter((route) => route.public !== true && route.path !== '*');
   // React Router ranks the paths, so `/routines/review` beats `/routines/:id`.
   const matchedPath = matchRoutes(
     candidates.map((route) => ({ path: route.path })),
     pathname,
   )?.at(-1)?.route.path;
   const route = candidates.find((candidate) => candidate.path === matchedPath);
-  if (route?.group === undefined) return undefined;
+  if (route === undefined) return undefined;
+  if (route.group === undefined) return { page: route.label };
   return { group: messages.nav.groups[route.group], page: route.label };
 }

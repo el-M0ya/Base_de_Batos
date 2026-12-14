@@ -13,6 +13,7 @@ import { RoutineListContainer } from '../features/routines/list/RoutineListConta
 import { RoutineDetailContainer } from '../features/routines/detail/RoutineDetailContainer';
 import { RoutineGenerationPage } from '../features/routine-generation/RoutineGenerationPage';
 import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 
 function sessionWith(
   role: UserRole,
@@ -253,5 +254,17 @@ describe('routine assignment route (E8-03)', () => {
     expect(isMenuEntryVisible(entryFor('/routine-assignments'), hasRole, hasCapability)).toBe(
       expected,
     );
+  });
+});
+
+describe('settings route', () => {
+  it('is open to every signed-in user and stays out of the menu', () => {
+    const route = routes.find((candidate) => candidate.path === '/settings');
+
+    expect(route?.element).toBe(SettingsPage);
+    expect(route?.roles).toBeUndefined();
+    expect(route?.capabilities).toBeUndefined();
+    expect(route?.public).toBeUndefined();
+    expect(menuEntries.map((entry) => entry.path)).not.toContain('/settings');
   });
 });

@@ -53,6 +53,13 @@ describe('groupMenuEntries', () => {
     const training = menuOf(plainTrainer).find(([title]) => title === 'Entrenamiento');
     expect(training).toEqual(['Entrenamiento', ['Ajustes asignados', 'Ejercicios']]);
   });
+
+  it.each([administrator, generatorTrainer, plainTrainer, client])(
+    'leaves Configuración out of the menu of %o',
+    (user) => {
+      expect(visibleMenuEntries(user).map((entry) => entry.path)).not.toContain('/settings');
+    },
+  );
 });
 
 describe('bottomNavEntries', () => {
@@ -91,6 +98,10 @@ describe('breadcrumbFor', () => {
     ['/reports/REP-04', { group: 'Análisis', page: 'Informes' }],
   ])('names the group and page of %s', (pathname, expected) => {
     expect(breadcrumbFor(pathname)).toEqual(expected);
+  });
+
+  it('shows only the page name for Configuración, which has no menu group', () => {
+    expect(breadcrumbFor('/settings')).toEqual({ page: 'Configuración' });
   });
 
   it('has no breadcrumb on the not found page', () => {

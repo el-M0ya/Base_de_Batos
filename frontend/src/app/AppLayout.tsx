@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../shared/auth/useAuth';
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '../shared/hooks/useMediaQuery';
 import { roleLabel } from '../shared/i18n/roleLabel';
+import { SETTINGS_PATH } from './routes';
 import { BottomNav } from './shell/BottomNav';
 import {
   activeMenuPath,
@@ -30,9 +31,9 @@ import styles from './AppLayout.module.css';
  * component with hooks. It reads the session, the URL and the screen size,
  * builds the menu with the pure helpers of `shell/menu.ts` and renders one
  * layout only, as the prototypes differ:
- * - desktop: `Sidebar` + `TopBar` (breadcrumb);
+ * - desktop: `Sidebar` + `TopBar` (breadcrumb and settings gear);
  * - phone (`PHONE_MEDIA_QUERY`): `MobileTopBar` (☰) + `NavDrawer` with the
- *   full menu + `BottomNav` with four tabs.
+ *   full menu and the "Configuración" link + `BottomNav` with four tabs.
  *
  * The router only renders it with a session, so `user` is never `null` here.
  */
@@ -46,6 +47,7 @@ export function AppLayout() {
   const entries = visibleMenuEntries(user);
   const sections = groupMenuEntries(entries);
   const activePath = activeMenuPath(pathname, entries);
+  const isSettingsActive = pathname === SETTINGS_PATH;
   const session = {
     email: user.email,
     role: user.role,
@@ -66,6 +68,7 @@ export function AppLayout() {
           onClose={() => setIsDrawerOpen(false)}
           sections={sections}
           activePath={activePath}
+          isSettingsActive={isSettingsActive}
           {...session}
         />
       </div>
@@ -76,7 +79,7 @@ export function AppLayout() {
     <div className={styles.layout}>
       <Sidebar sections={sections} activePath={activePath} {...session} />
       <div className={styles.main}>
-        <TopBar breadcrumb={breadcrumbFor(pathname)} />
+        <TopBar breadcrumb={breadcrumbFor(pathname)} isSettingsActive={isSettingsActive} />
         <main className={styles.content}>
           <Outlet />
         </main>
