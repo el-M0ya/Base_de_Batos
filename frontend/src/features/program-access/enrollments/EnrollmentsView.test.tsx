@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../shared/api/apiError';
-import { stubMatchMedia } from '../../../test/matchMedia';
+import { formatDate } from '../../../shared/i18n/formatDate';
 import { renderWithQueryClient, screen, waitFor, within } from '../../../test/test-utils';
 import { programAccessApiMock, resetProgramAccessApiMock } from '../api/programAccessApi.mock';
 import { EnrollmentsView } from './EnrollmentsView';
@@ -10,10 +10,10 @@ import { EnrollmentsView } from './EnrollmentsView';
 const RODRIGO = 'user-client@forjafit.demo';
 const ELENA = 'client-3';
 
-/** Returns the data rows of the enrollment table, without the header row. */
-async function dataRows(): Promise<HTMLElement[]> {
-  const table = await screen.findByRole('table', { name: 'Tabla de inscripciones' });
-  return within(table).getAllByRole('row').slice(1);
+/** Returns the enrollment cards, in the order shown. */
+async function cards(): Promise<HTMLElement[]> {
+  const list = await screen.findByRole('list', { name: 'Lista de inscripciones' });
+  return within(list).getAllByRole('listitem');
 }
 
 beforeEach(() => {
@@ -21,32 +21,43 @@ beforeEach(() => {
 });
 
 describe('EnrollmentsView: list', () => {
-  it('selects the first client and lists their enrollments', async () => {
+  it('selects the first client and lists their enrollments as cards, never a table', async () => {
     renderWithQueryClient(<EnrollmentsView />);
 
-    expect(await dataRows()).toHaveLength(1);
+    const [card] = await cards();
     expect(screen.getByLabelText('Cliente')).toHaveDisplayValue(
       'Carlos Mendieta · carlos@forjafit.demo',
     );
-    expect(screen.getByText('Hipertrofia general')).toBeInTheDocument();
+    expect(screen.getByText('1 inscripción')).toBeInTheDocument();
+    expect(card).toHaveTextContent('Hipertrofia general');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('shows the enrollment date in gray, without the old program label', async () => {
+    renderWithQueryClient(<EnrollmentsView />);
+
+    const [card] = await cards();
+    if (card === undefined) throw new Error('No enrollment card');
+    expect(within(card).getByText(`Inscripción: ${formatDate('2026-09-10')}`)).toHaveClass('note');
+    expect(card).not.toHaveTextContent('Programa');
   });
 
   it("shows the chosen client's enrollments, sorted by program", async () => {
     const { user } = renderWithQueryClient(<EnrollmentsView />);
-    await dataRows();
+    await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
 
-    // DataTable sorts by its first column (Programa) unless the admin clicks another header.
-    await waitFor(async () => expect(await dataRows()).toHaveLength(2));
-    const [first, second] = await dataRows();
+    // Sorted by program name, not by the API's newest-first order.
+    await waitFor(async () => expect(await cards()).toHaveLength(2));
+    const [first, second] = await cards();
     expect(first).toHaveTextContent('Fuerza de tren superior');
     expect(second).toHaveTextContent('Movilidad y recuperación');
   });
 
   it('explains when the client has no enrollments', async () => {
     const { user } = renderWithQueryClient(<EnrollmentsView />);
-    await dataRows();
+    await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), ELENA);
 
@@ -64,14 +75,14 @@ describe('EnrollmentsView: list', () => {
     expect(await screen.findByText('No se pudieron cargar las inscripciones')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await dataRows()).toHaveLength(1);
+    expect(await cards()).toHaveLength(1);
   });
 });
 
 describe('EnrollmentsView: enrolling', () => {
   it('enrolls the selected client and refreshes the list', async () => {
     const { user } = renderWithQueryClient(<EnrollmentsView />);
-    await dataRows();
+    await cards();
     await user.selectOptions(screen.getByLabelText('Cliente'), ELENA);
     await screen.findByText('Este cliente aún no tiene inscripciones registradas.');
 
@@ -83,14 +94,14 @@ describe('EnrollmentsView: enrolling', () => {
 
     expect(await screen.findByText('Inscripción registrada.')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(await dataRows()).toHaveLength(1);
+    expect(await cards()).toHaveLength(1);
   });
 
   it('only offers the programs the client is not in yet', async () => {
     const { user } = renderWithQueryClient(<EnrollmentsView />);
-    await dataRows();
+    await cards();
     await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
-    await waitFor(async () => expect(await dataRows()).toHaveLength(2));
+    await waitFor(async () => expect(await cards()).toHaveLength(2));
 
     await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
     const dialog = await screen.findByRole('dialog');
@@ -112,7 +123,7 @@ describe('EnrollmentsView: enrolling', () => {
       });
     }
     const { user } = renderWithQueryClient(<EnrollmentsView />);
-    await waitFor(async () => expect(await dataRows()).toHaveLength(4));
+    await waitFor(async () => expect(await cards()).toHaveLength(4));
 
     await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
 
@@ -126,7 +137,7 @@ describe('EnrollmentsView: enrolling', () => {
       new ApiError(409, 'Duplicate', 'DUPLICATE'),
     );
     const { user } = renderWithQueryClient(<EnrollmentsView />);
-    await dataRows();
+    await cards();
 
     await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
     const dialog = await screen.findByRole('dialog');
@@ -136,26 +147,5 @@ describe('EnrollmentsView: enrolling', () => {
     expect(
       await within(dialog).findByText('Este cliente ya está inscrito en este programa.'),
     ).toBeInTheDocument();
-  });
-});
-
-describe('EnrollmentsView: phone layout', () => {
-  let restoreMatchMedia: () => void = () => undefined;
-
-  beforeEach(() => {
-    restoreMatchMedia = stubMatchMedia(true);
-  });
-
-  afterEach(() => {
-    restoreMatchMedia();
-  });
-
-  it('shows one card per enrollment instead of the table', async () => {
-    renderWithQueryClient(<EnrollmentsView />);
-
-    const list = await screen.findByRole('list', { name: 'Lista de inscripciones' });
-    expect(screen.getByText('1 inscripción')).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(within(list).getByText('Hipertrofia general')).toBeInTheDocument();
   });
 });

@@ -1308,8 +1308,6 @@ export const messages = {
       clientsErrorTitle: 'No se pudieron cargar los clientes',
       noClientsTitle: 'Aún no hay clientes activos',
       noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder inscribirla.',
-      listLabel: 'Inscripciones del cliente',
-      tableLabel: 'Tabla de inscripciones',
       loading: 'Cargando inscripciones…',
       loadErrorTitle: 'No se pudieron cargar las inscripciones',
       loadErrorDescription:
@@ -1317,17 +1315,13 @@ export const messages = {
       emptyTitle: 'Este cliente aún no tiene inscripciones registradas.',
       emptyDescription: 'Inscríbelo con «Inscribir en programa».',
       created: 'Inscripción registrada.',
-      columns: {
-        program: 'Programa',
-        enrollmentDate: 'Fecha de inscripción',
-      },
-      // Phone layout (frontend_models/enrollments mobile_view): one card per enrollment.
+      // One card per enrollment, on every screen size.
       cards: {
         listLabel: 'Lista de inscripciones',
         count: (count: number) =>
           `${count} ${plural(count, { one: 'inscripción', other: 'inscripciones' })}`,
-        programLabel: 'Programa',
-        dateLabel: 'Fecha de inscripción',
+        // The date arrives already formatted; neutral wording (no "inscrito/inscrita").
+        enrolledOn: (date: string) => `Inscripción: ${date}`,
       },
       form: {
         title: 'Inscribir en programa',
