@@ -1,15 +1,6 @@
-import { usePendingRoutines } from '../api/useRoutines';
-import { RoutineCreatorView } from './RoutineCreatorView';
+import { RoutineCreatorContainer } from './RoutineCreatorContainer';
 
-/** Page entry point for the trainer creator to view and resubmit their own routines. */
+/** Page entry point for the trainer creator to view their own routines. */
 export function RoutineCreatorPage() {
-  const routinesQuery = usePendingRoutines();
-
-  return (
-    <RoutineCreatorView
-      routines={routinesQuery.data ?? []}
-      loading={routinesQuery.isLoading}
-      error={routinesQuery.error ?? null}
-    />
-  );
+  return <RoutineCreatorContainer />;
 }
