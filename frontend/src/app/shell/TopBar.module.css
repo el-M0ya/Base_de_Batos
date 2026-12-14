@@ -33,3 +33,41 @@
 .page {
   color: var(--color-text);
 }
+
+/* Right side: settings gear now, the notifications bell later. `margin-left: auto`
+ * keeps it on the right on the 404 page, which has no breadcrumb. */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* Round icon button, as in the settings prototype. */
+.iconLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.iconLink:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* On /settings: violet gear on the purple band, like the active menu icon. */
+.active,
+.active:hover {
+  border-color: var(--color-primary);
+  background: var(--color-band);
+  color: var(--color-primary-hover);
+}

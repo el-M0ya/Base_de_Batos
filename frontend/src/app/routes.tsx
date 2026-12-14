@@ -54,6 +54,7 @@ import { AuthorizationsPage } from '../features/program-access/authorizations/Au
 import { EnrollmentsPage } from '../features/program-access/enrollments/EnrollmentsPage';
 import { ClientAssignedRoutinePage } from '../features/routines/client/ClientAssignedRoutinePage';
 import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 
 /** Section of the navigation menu, shown as a small uppercase heading. */
 export type MenuGroup = 'general' | 'management' | 'training' | 'analysis';
@@ -73,7 +74,10 @@ export interface RouteDefinition {
   label: string;
   /** Shorter label for the phone bottom bar, when `label` is too long for a tab. */
   shortLabel?: string;
-  /** Menu group of the route; detail routes use it for the breadcrumb. */
+  /**
+   * Menu group of the route; detail routes use it for the breadcrumb. Without
+   * it (Configuración), the breadcrumb shows only the label.
+   */
   group?: MenuGroup;
   /** Icon shown beside the label in the menu. */
   icon?: LucideIcon;
@@ -98,6 +102,9 @@ export interface MenuEntry {
   roles?: UserRole[] | undefined;
   capabilities?: (keyof UserCapabilities)[] | undefined;
 }
+
+/** Path of the Configuración page, linked from the top bar gear and the phone drawer. */
+export const SETTINGS_PATH = '/settings';
 
 /**
  * Rutas registradas. `*` es la ruta de no encontrado (404).
@@ -277,6 +284,14 @@ export const routes: RouteDefinition[] = [
     element: ReportContainer,
     label: messages.nav.reports,
     group: 'analysis',
+    hideInMenu: true,
+  },
+  {
+    // Account, security, accessibility and app info, for every signed-in user.
+    // No menu group: it is reached from the top bar gear and the phone drawer.
+    path: SETTINGS_PATH,
+    element: SettingsPage,
+    label: messages.nav.settings,
     hideInMenu: true,
   },
   {

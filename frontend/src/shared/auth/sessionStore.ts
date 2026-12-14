@@ -4,7 +4,9 @@
  * @remarks
  * The only place that knows the keys and format used to store the session.
  * `sessionStorage` survives a tab reload but is cleared when the tab closes.
- * `localStorage` is never used (E3-06).
+ * `localStorage` is never used for the session (E3-06): the token must not
+ * outlive the tab. Harmless display preferences (`shared/preferences`) do use
+ * it, so they are remembered across visits.
  */
 import type { AuthenticatedUser } from '../types/roles';
 

@@ -1,7 +1,9 @@
 import { useEffect, useRef, type MouseEvent, type SyntheticEvent } from 'react';
-import { X } from 'lucide-react';
+import { Settings, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { messages } from '../../shared/i18n/messages';
 import type { UserRole } from '../../shared/types/roles';
+import { SETTINGS_PATH } from '../routes';
 import type { MenuSection } from './menu';
 import { NavSections } from './NavSections';
 import { ShellBrand } from './ShellBrand';
@@ -18,6 +20,8 @@ export interface NavDrawerProps {
   sections: MenuSection[];
   /** Path of the entry to highlight. */
   activePath: string | undefined;
+  /** Whether the Configuración page is open (highlights its link). */
+  isSettingsActive: boolean;
   /** Email of the signed-in user. */
   email: string;
   /** Role of the session (color of the role name). */
@@ -39,6 +43,9 @@ export interface NavDrawerProps {
  * sets `isOpen` to false. Choosing a link also closes it, so the new page is
  * visible at once.
  *
+ * Phones have no top bar icons, so the "Configuración" link sits here, just
+ * above the session card.
+ *
  * @param props - Drawer properties.
  */
 export function NavDrawer({
@@ -46,6 +53,7 @@ export function NavDrawer({
   onClose,
   sections,
   activePath,
+  isSettingsActive,
   email,
   role,
   roleName,
@@ -106,6 +114,17 @@ export function NavDrawer({
             />
           </nav>
           <div className={styles.footer}>
+            <Link
+              to={SETTINGS_PATH}
+              className={
+                isSettingsActive ? `${styles.settingsLink} ${styles.active}` : styles.settingsLink
+              }
+              aria-current={isSettingsActive ? 'page' : undefined}
+              onClick={onClose}
+            >
+              <Settings className={styles.settingsIcon} size={20} aria-hidden="true" />
+              {messages.nav.settings}
+            </Link>
             <UserCard email={email} role={role} roleName={roleName} onLogout={onLogout} />
           </div>
         </div>

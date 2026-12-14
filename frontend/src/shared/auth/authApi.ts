@@ -40,6 +40,20 @@ export interface AuthApi {
    * @throws {@link ApiError} on network or server errors.
    */
   me(token: string): Promise<AuthenticatedUser | null>;
+
+  /**
+   * Changes the password of the session's own account. The token stays valid.
+   *
+   * @remarks
+   * Contract of `POST /auth/change-password`; the backend endpoint is pending
+   * (issue #219, see docs/frontend/settings.md), so only the mock works for now.
+   * @throws {@link ApiError} with `status = 400` and code
+   * `INVALID_CURRENT_PASSWORD` when the current password is wrong (not 401,
+   * which would end the session), `status = 422` and code `INVALID_INPUT` when
+   * the new password is too short, too long or equal to the current one, and
+   * `status = 401` when the token is not valid.
+   */
+  changePassword(token: string, currentPassword: string, newPassword: string): Promise<void>;
 }
 
 /** User as sent by the backend in `/auth/login` and `/auth/me`. */
@@ -103,6 +117,15 @@ export const authApiReal: AuthApi = {
       if (error instanceof ApiError && error.status === 401) return null;
       throw error;
     }
+  },
+
+  /** Sends both passwords to `POST /auth/change-password`; the backend answers 204. */
+  async changePassword(token: string, currentPassword: string, newPassword: string): Promise<void> {
+    await httpClient.post<undefined>(
+      '/auth/change-password',
+      { current_password: currentPassword, new_password: newPassword },
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
   },
 };
 

@@ -183,6 +183,40 @@ describe('AppLayout - app shell', () => {
 
     expect(screen.getByText('Jefe de sala')).toBeInTheDocument();
   });
+
+  it('has a settings gear in the top bar that links to Configuración', async () => {
+    setClientSession();
+    renderLayout(<AppLayout />);
+    await waitForSession();
+
+    const gear = screen.getByRole('link', { name: 'Configuración' });
+    expect(gear).toHaveAttribute('href', '/settings');
+    expect(gear).not.toHaveAttribute('aria-current');
+  });
+
+  it('highlights the gear and shows only the page name on Configuración', async () => {
+    setClientSession();
+    renderLayout(<AppLayout />, '/settings');
+    await waitForSession();
+
+    expect(screen.getByRole('link', { name: 'Configuración' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    const breadcrumb = screen.getByRole('navigation', { name: 'Ubicación' });
+    expect(
+      within(breadcrumb)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Configuración']);
+    // Not part of any menu group, so no menu entry is highlighted.
+    const menu = screen.getByRole('navigation', { name: 'Navegación principal' });
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('aria-current') === 'page'),
+    ).toEqual([]);
+  });
 });
 
 describe('AppLayout - phone', () => {
@@ -247,6 +281,40 @@ describe('AppLayout - phone', () => {
     await user.click(screen.getByRole('button', { name: 'Cerrar menú' }));
 
     expect(screen.queryByRole('list', { name: 'Gestión' })).not.toBeInTheDocument();
+  });
+
+  it('has no gear on phones; Configuración is a drawer link that closes it', async () => {
+    setClientSession();
+    const user = userEvent.setup();
+    renderLayout(<AppLayout />);
+    await waitForSession();
+
+    expect(screen.queryByRole('link', { name: 'Configuración' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Abrir menú' }));
+    const link = within(screen.getByRole('dialog', { name: 'Menú' })).getByRole('link', {
+      name: 'Configuración',
+    });
+    expect(link).toHaveAttribute('href', '/settings');
+
+    await user.click(link);
+
+    expect(screen.queryByRole('dialog', { name: 'Menú' })).not.toBeInTheDocument();
+  });
+
+  it('marks the drawer link as current on Configuración', async () => {
+    setClientSession();
+    const user = userEvent.setup();
+    renderLayout(<AppLayout />, '/settings');
+    await waitForSession();
+
+    await user.click(screen.getByRole('button', { name: 'Abrir menú' }));
+
+    expect(
+      within(screen.getByRole('dialog', { name: 'Menú' })).getByRole('link', {
+        name: 'Configuración',
+      }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   it('closes the drawer after choosing a page', async () => {

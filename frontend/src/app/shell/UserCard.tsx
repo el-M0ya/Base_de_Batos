@@ -1,5 +1,6 @@
 import { LogOut } from 'lucide-react';
 import { Avatar } from '../../shared/components/identity/Avatar';
+import { RoleName } from '../../shared/components/identity/RoleName';
 import { messages } from '../../shared/i18n/messages';
 import type { UserRole } from '../../shared/types/roles';
 import styles from './UserCard.module.css';
@@ -20,9 +21,9 @@ export interface UserCardProps {
  * Card at the bottom of the menu: who is signed in and the logout button.
  *
  * @remarks
- * Below the email, the role name in its role color (`--color-role-*`, as in
- * Usuarios and the Inicio chip): green for clients, blue for trainers and
- * room chiefs, bold violet for administrators. The logout button is
+ * Below the email, the role name in its role color (shared `RoleName`, also
+ * used by Configuración): green for clients, blue for trainers and room
+ * chiefs, bold violet for administrators. The logout button is
  * icon-only, so its name comes from `aria-label` and `title` shows it on hover.
  *
  * @param props - Card properties.
@@ -35,7 +36,7 @@ export function UserCard({ email, role, roleName, onLogout }: UserCardProps) {
         <span className={styles.email} title={email}>
           {email}
         </span>
-        <span className={`${styles.role} ${styles[role]}`}>{roleName}</span>
+        <RoleName role={role} name={roleName} className={styles.role} />
       </div>
       <button
         type="button"
