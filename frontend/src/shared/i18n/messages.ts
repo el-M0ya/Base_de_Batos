@@ -1217,8 +1217,6 @@ export const messages = {
       title: 'Autorizaciones',
       subtitle: 'Gestiona qué entrenadores pueden generar o validar rutinas en cada programa.',
       createButton: 'Nueva autorización',
-      listLabel: 'Listado de autorizaciones',
-      tableLabel: 'Tabla de autorizaciones',
       loading: 'Cargando autorizaciones…',
       loadErrorTitle: 'No se pudieron cargar las autorizaciones',
       loadErrorDescription: 'Ocurrió un problema de conexión con el servidor. Inténtalo de nuevo.',
@@ -1236,30 +1234,23 @@ export const messages = {
         programLabel: 'Programa',
         allPrograms: 'Todos los programas',
       },
-      columns: {
-        trainer: 'Entrenador',
-        program: 'Programa',
-        permissions: 'Permisos',
-        validity: 'Vigencia',
-      },
-      // Phone layout (frontend_models/authorizations/movil_view): one card per authorization.
+      // One card per authorization, on every screen size.
       cards: {
         listLabel: 'Lista de autorizaciones',
         count: (count: number) =>
           `${count} ${plural(count, { one: 'autorización', other: 'autorizaciones' })}`,
-        start: 'Inicio',
-        end: 'Fin',
-        noEnd: 'Sin definir',
       },
-      // Accessible name of each row's "⋯" menu.
+      // Accessible name of each card's "⋯" menu.
       actionsLabel: (trainer: string, program: string) =>
         `Acciones de la autorización de ${trainer} en ${program}`,
-      // Chips of the Permisos column: only the allowed operations are shown.
+      // Accessible name of a card's permission chips.
+      permissionsLabel: 'Permisos',
+      // Permission chips: only the allowed operations are shown.
       permission: {
         generate: 'Generar',
         validate: 'Validar',
       },
-      // Vigencia column; the dates arrive already formatted.
+      // Period of each card; the dates arrive already formatted.
       validity: {
         range: (start: string, end: string) => `${start} – ${end}`,
         openEnded: (start: string) => `Desde ${start}`,
@@ -1443,8 +1434,6 @@ export const messages = {
       loadError: 'No se pudieron cargar los programas del cliente.',
       none: 'Este cliente no está inscrito en ningún programa.',
     },
-    listLabel: 'Asignaciones del cliente',
-    tableLabel: 'Tabla de asignaciones',
     heading: (count: number) => `Asignaciones vigentes (${count})`,
     loading: 'Cargando asignaciones…',
     loadErrorTitle: 'No se pudieron cargar las asignaciones',
@@ -1455,18 +1444,12 @@ export const messages = {
     routinesLoadError:
       'No se pudieron cargar las rutinas, así que no se muestran su programa ni su estado.',
     routineLabel: (id: string) => `Rutina #${id}`,
-    columns: {
-      routine: 'Rutina',
-      program: 'Programa',
-      status: 'Estado de la rutina',
-      validity: 'Vigencia',
-    },
-    // Vigencia column and cards; the dates arrive already formatted.
+    // Period of each card; the dates arrive already formatted.
     validity: {
       range: (start: string, end: string) => `${start} – ${end}`,
       openEnded: (start: string) => `Desde ${start}`,
     },
-    // Phone layout (frontend_models/routine-assignment mobile_view): one card per assignment.
+    // One card per assignment, on every screen size.
     cards: {
       listLabel: 'Lista de asignaciones',
     },

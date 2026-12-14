@@ -18,9 +18,9 @@ export interface AuthorizationActionsProps {
  * "⋯" menu with Editar and Eliminar for one authorization.
  *
  * @remarks
- * Shared by the desktop table and the phone cards, so both offer exactly the
- * same actions. An authorization has no single name, so it names the menu
- * after the trainer and the program instead of `messages.common.rowActions`.
+ * Sits on the top right of each authorization card. An authorization has no
+ * single name, so it names the menu after the trainer and the program
+ * instead of using `messages.common.rowActions`.
  *
  * @param props - Menu properties.
  */
