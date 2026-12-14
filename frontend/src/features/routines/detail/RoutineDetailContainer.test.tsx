@@ -13,10 +13,16 @@ const mocks = vi.hoisted(() => ({
   useExercises: vi.fn(),
   useMuscleGroups: vi.fn(),
   useRoutineValidations: vi.fn(),
+  useAccountNames: vi.fn(),
 }));
 
 vi.mock('../api/useRoutines', () => ({
   useRoutineDetail: mocks.useRoutineDetail,
+  useAuthorizedRoutinePrograms: () => ({ data: [{ id: 12, name: 'Fuerza general' }] }),
+}));
+
+vi.mock('../../../shared/hooks/useAccountNames', () => ({
+  useAccountNames: mocks.useAccountNames,
 }));
 
 vi.mock('../../exercises/api/useExercises', () => ({
@@ -81,6 +87,8 @@ beforeEach(() => {
   mocks.useExercises.mockReset();
   mocks.useMuscleGroups.mockReset();
   mocks.useRoutineValidations.mockReset();
+  mocks.useAccountNames.mockReset();
+  mocks.useAccountNames.mockReturnValue(new Map([[7, 'Laura Pérez']]));
   mocks.useRoutineDetail.mockReturnValue({
     data: routine,
     isLoading: false,
@@ -105,7 +113,31 @@ describe('RoutineDetailContainer', () => {
     expect(mocks.useRoutineDetail).toHaveBeenCalledWith('41');
     expect(mocks.useRoutineValidations).toHaveBeenCalledWith(41);
     expect(screen.getByText('Press de banca')).toBeInTheDocument();
-    expect(screen.getByText('Pecho')).toBeInTheDocument();
+    expect(screen.getAllByText('Pecho').length).toBeGreaterThan(0);
+  });
+
+  it('shows the program name and resolves the creator and reviewer names', () => {
+    mocks.useRoutineValidations.mockReturnValue({
+      data: [
+        {
+          id: 1,
+          idRoutine: 41,
+          idReviewer: 20,
+          decision: 'APPROVED',
+          validationDate: '2026-03-02',
+        },
+      ],
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: refetchValidations,
+    });
+
+    render(detailRoute());
+
+    expect(screen.getByText('Fuerza general')).toBeInTheDocument();
+    expect(screen.getByText('Creada por Laura Pérez')).toBeInTheDocument();
+    expect(mocks.useAccountNames).toHaveBeenLastCalledWith([7, 20]);
   });
 
   it('shows loading and generic error states and retries the detail query', async () => {

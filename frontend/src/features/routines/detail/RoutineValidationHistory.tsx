@@ -1,48 +1,59 @@
-import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { RoutineStatusBadge } from '../../../shared/components/badges/RoutineStatusBadge';
+import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { RoutineValidation } from '../../../shared/types/routine';
 import styles from './RoutineValidationHistory.module.css';
 
-const t = messages.routines.detail;
+const t = messages.routineDetail;
 
 /** Props for the validation history component. */
 export interface RoutineValidationHistoryProps {
   /** Validation records for the routine. */
   validations: RoutineValidation[];
+  /** Reviewer names by id; a missing name falls back to "Revisor #id". */
+  reviewerNames: ReadonlyMap<number, string>;
 }
 
-/** Renders the validation history of a routine (RF-25). */
-export function RoutineValidationHistory({ validations }: RoutineValidationHistoryProps) {
+/**
+ * Renders the validation history of a routine (RF-25) as a vertical timeline, oldest first.
+ *
+ * @remarks
+ * The heading belongs to the panel that holds it.
+ */
+export function RoutineValidationHistory({
+  validations,
+  reviewerNames,
+}: RoutineValidationHistoryProps) {
   if (validations.length === 0) {
-    return <EmptyState title={t.noValidations} />;
+    return <p className={styles.empty}>{t.noValidations}</p>;
   }
 
+  const ordered = [...validations].sort(
+    (first, second) =>
+      first.validationDate.localeCompare(second.validationDate) || first.id - second.id,
+  );
+
   return (
-    <section className={styles.section} aria-labelledby="routine-validations-title">
-      <h2 id="routine-validations-title">{t.validations}</h2>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Fecha</th>
-            <th>Decisión</th>
-            <th>Observaciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {validations.map((validation) => (
-            <tr key={validation.id} className={styles.row}>
-              <td>#{validation.id}</td>
-              <td>{validation.validationDate}</td>
-              <td>
-                <RoutineStatusBadge status={validation.decision} />
-              </td>
-              <td>{validation.observations ?? <span className={styles.none}>—</span>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
+    <ol className={styles.timeline}>
+      {ordered.map((validation) => (
+        <li
+          key={validation.id}
+          className={`${styles.item} ${validation.decision === 'APPROVED' ? styles.approved : styles.rejected}`}
+        >
+          <RoutineStatusBadge status={validation.decision} />
+          <p className={styles.meta}>
+            {t.reviewedBy(
+              reviewerNames.get(validation.idReviewer) ??
+                t.reviewerReference(String(validation.idReviewer)),
+            )}
+            {' · '}
+            {formatDate(validation.validationDate)}
+          </p>
+          {validation.observations !== undefined && validation.observations.trim() !== '' && (
+            <blockquote className={styles.observations}>{validation.observations}</blockquote>
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }
