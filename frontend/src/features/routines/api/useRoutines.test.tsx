@@ -25,7 +25,7 @@ import {
   useClientActiveRoutine,
   usePendingRoutines,
   useRoutineDetail,
-  useRoutines,
+  useRoutinesForPrograms,
 } from './useRoutines';
 
 const summary: RoutineSummary = {
@@ -87,18 +87,40 @@ beforeEach(() => {
 });
 
 describe('routine query hooks', () => {
-  it('loads authorized programs and routines for the selected program', async () => {
+  it('loads authorized programs and merges the routines of several programs', async () => {
+    const otherSummary: RoutineSummary = { ...summary, id: 24, idWorkoutProgram: 15 };
+    mocks.listByProgram.mockImplementation((programId: number) =>
+      Promise.resolve(programId === 12 ? [summary] : [otherSummary]),
+    );
     const wrapper = createWrapper();
     const programs = renderHook(() => useAuthorizedRoutinePrograms(), { wrapper });
-    await waitFor(() => expect(programs.result.current.isSuccess).toBe(true));
+    await waitFor(() => expect(programs.result.current.data).toBeDefined());
 
-    const routines = renderHook(() => useRoutines(12), { wrapper });
-    await waitFor(() => expect(routines.result.current.isSuccess).toBe(true));
+    const routines = renderHook(() => useRoutinesForPrograms([12, '15']), { wrapper });
+    await waitFor(() => expect(routines.result.current.isLoading).toBe(false));
 
     expect(programs.result.current.data).toEqual([{ id: 12, name: 'Fuerza' }]);
-    expect(routines.result.current.data).toEqual([summary]);
+    expect(routines.result.current.data).toEqual([summary, otherSummary]);
+    expect(routines.result.current.isError).toBe(false);
     expect(mocks.listByProgram).toHaveBeenCalledWith(12);
+    expect(mocks.listByProgram).toHaveBeenCalledWith(15);
     expect(routineQueryKeys.listByProgram('12')).toEqual(['routines', 'list', 12]);
+  });
+
+  it('keeps the loaded programs when one fails and retries only the failed one', async () => {
+    mocks.listByProgram.mockImplementation((programId: number) =>
+      programId === 12 ? Promise.resolve([summary]) : Promise.reject(new Error('Fallo')),
+    );
+    const wrapper = createWrapper();
+    const routines = renderHook(() => useRoutinesForPrograms([12, 15]), { wrapper });
+    await waitFor(() => expect(routines.result.current.isError).toBe(true));
+
+    expect(routines.result.current.data).toEqual([summary]);
+    mocks.listByProgram.mockClear();
+    routines.result.current.refetch();
+
+    await waitFor(() => expect(mocks.listByProgram).toHaveBeenCalledOnce());
+    expect(mocks.listByProgram).toHaveBeenCalledWith(15);
   });
 
   it('loads routine detail and pending routines through the shared API', async () => {
@@ -142,19 +164,14 @@ describe('routine query hooks', () => {
     expect(activeRoutine.result.current.error).toBe(notFound);
   });
 
-  it('preserves API errors for the program list and detail queries', async () => {
-    const listError = new Error('El servidor no está disponible.');
+  it('preserves API errors for the detail query', async () => {
     const detailError = new Error('No tienes permiso para consultar esta rutina.');
-    mocks.listByProgram.mockRejectedValueOnce(listError);
     mocks.getRoutine.mockRejectedValueOnce(detailError);
     const wrapper = createWrapper();
-    const list = renderHook(() => useRoutines(12), { wrapper });
     const routine = renderHook(() => useRoutineDetail(23), { wrapper });
 
-    await waitFor(() => expect(list.result.current.isError).toBe(true));
     await waitFor(() => expect(routine.result.current.isError).toBe(true));
 
-    expect(list.result.current.error).toBe(listError);
     expect(routine.result.current.error).toBe(detailError);
   });
 
@@ -162,10 +179,17 @@ describe('routine query hooks', () => {
     'does not query for invalid identifiers: %s',
     async (identifier) => {
       const wrapper = createWrapper();
-      const list = renderHook(() => useRoutines(identifier), { wrapper });
+      const list = renderHook(
+        () =>
+          useRoutinesForPrograms(
+            identifier === undefined || identifier === null ? [] : [identifier],
+          ),
+        { wrapper },
+      );
       const routine = renderHook(() => useRoutineDetail(identifier), { wrapper });
 
-      expect(list.result.current.fetchStatus).toBe('idle');
+      expect(list.result.current.data).toEqual([]);
+      expect(list.result.current.isLoading).toBe(false);
       expect(routine.result.current.fetchStatus).toBe('idle');
       expect(mocks.listByProgram).not.toHaveBeenCalled();
       expect(mocks.getRoutine).not.toHaveBeenCalled();

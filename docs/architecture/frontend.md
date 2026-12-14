@@ -46,15 +46,16 @@ features/<feature>/
 
 `shared/components/` agrupa los componentes por su función:
 
-| Carpeta      | Contenido                                                                                        |
-| ------------ | ------------------------------------------------------------------------------------------------ |
-| `forms/`     | `Button`, `TextField`, `TextArea`, `SelectField`, `ClientPicker`                                 |
-| `feedback/`  | `Alert`, `EmptyState`, `ErrorState`, `LoadingState`, `Modal`                                     |
-| `badges/`    | `Badge`, `BadgeList`, `StatusBadge`, `RoutineStatusBadge`, `IntensityLabel`, `ExerciseTypeLabel` |
-| `actions/`   | `ActionsMenu`, `RowActions`, `ExportPdfButton`                                                   |
-| `dashboard/` | `DashboardCard`, `DashboardStat`, `dashboardCardStatus`, `SummaryCards`                          |
-| `identity/`  | `Avatar`, `ProgramIcon`, `roleIcon`, `RoleName`                                                  |
-| `DataTable/` | La tabla ordenable y sus columnas                                                                |
+| Carpeta      | Contenido                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `forms/`     | `Button`, `TextField`, `TextArea`, `SelectField`, `ClientPicker`, `ChoiceChips`                      |
+| `feedback/`  | `Alert`, `EmptyState`, `ErrorState`, `LoadingState`, `Modal`                                         |
+| `badges/`    | `Badge`, `BadgeList`, `StatusBadge`, `RoutineStatusBadge`, `IntensityLabel`, `ExerciseTypeLabel`     |
+| `actions/`   | `ActionsMenu`, `RowActions`, `ExportPdfButton`                                                       |
+| `dashboard/` | `DashboardCard`, `DashboardStat`, `dashboardCardStatus`, `SummaryCards`                              |
+| `identity/`  | `Avatar`, `ProgramIcon`, `roleIcon`, `RoleName`                                                      |
+| `lists/`     | `ListCard`: fila clicable en forma de tarjeta, alternativa a la tabla en listas que abren un detalle |
+| `DataTable/` | La tabla ordenable y sus columnas                                                                    |
 
 ## Capa de API
 

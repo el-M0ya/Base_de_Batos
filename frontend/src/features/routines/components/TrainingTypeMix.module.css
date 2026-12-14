@@ -1,0 +1,75 @@
+.mix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Stacked pill bar; segments grow in on load. */
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+}
+
+.segment {
+  min-width: 0.5rem;
+  transform-origin: left;
+  animation: grow 600ms ease-out both;
+}
+
+.fuerza {
+  background: var(--color-exercise-fuerza);
+}
+
+.cardio {
+  background: var(--color-exercise-cardio);
+}
+
+.flexibilidad {
+  background: var(--color-exercise-flexibilidad);
+}
+
+.legend {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.empty {
+  opacity: 0.5;
+}
+
+.dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.typeName {
+  flex: 1;
+  color: var(--color-text-muted);
+}
+
+.share {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}

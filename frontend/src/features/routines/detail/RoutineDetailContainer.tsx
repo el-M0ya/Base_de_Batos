@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { ApiError } from '../../../shared/api/apiError';
-import { useRoutineDetail } from '../api/useRoutines';
+import { useAccountNames } from '../../../shared/hooks/useAccountNames';
+import { useAuthorizedRoutinePrograms, useRoutineDetail } from '../api/useRoutines';
 import { useExercises } from '../../exercises/api/useExercises';
 import { useMuscleGroups } from '../../../shared/hooks/useMuscleGroups';
 import { useRoutineValidations } from '../../routines-review/api/useRoutineReview';
@@ -13,6 +14,20 @@ export function RoutineDetailContainer() {
   const validationsQuery = useRoutineValidations(Number(id));
   const exercisesQuery = useExercises();
   const muscleGroupsQuery = useMuscleGroups();
+  // Same cache as the routine list, so the program name is usually already there.
+  const programsQuery = useAuthorizedRoutinePrograms();
+  const routine = routineQuery.data;
+  const accountNames = useAccountNames(
+    routine === undefined
+      ? []
+      : [
+          routine.idTrainerCreator,
+          ...(validationsQuery.data ?? []).map((validation) => validation.idReviewer),
+        ],
+  );
+  const programName = programsQuery.data?.find(
+    (program) => program.id === routine?.idWorkoutProgram,
+  )?.name;
 
   const isMissingRoutine =
     routineQuery.error instanceof ApiError && routineQuery.error.status === 404;
@@ -29,7 +44,9 @@ export function RoutineDetailContainer() {
 
   return (
     <RoutineDetailView
-      routine={routineQuery.data}
+      routine={routine}
+      programName={programName}
+      accountNames={accountNames}
       exercises={exercisesQuery.data ?? []}
       muscleGroups={muscleGroupsQuery.data ?? []}
       validations={validationsQuery.data ?? []}
