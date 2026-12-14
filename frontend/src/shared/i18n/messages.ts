@@ -912,14 +912,18 @@ export const messages = {
     title: 'Grupos musculares',
     subtitle: 'Gestiona el catálogo utilizado por los programas de entrenamiento.',
     createButton: 'Nuevo grupo',
-    listLabel: 'Listado de grupos musculares',
-    tableLabel: 'Catálogo de grupos musculares',
     loadError: 'No se pudo cargar el catálogo de grupos musculares.',
     deleteError: 'No se pudo eliminar el grupo muscular.',
     saveError: 'No se pudo guardar el grupo muscular. Inténtalo nuevamente.',
-    table: {
-      description: 'Descripción',
-      created: 'Creado',
+    cards: {
+      listLabel: 'Grupos musculares',
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'grupo muscular', other: 'grupos musculares' })}`,
+      loading: 'Cargando grupos musculares…',
+      emptyTitle: 'Todavía no hay grupos musculares',
+      emptyDescription: 'Crea el primero con «Nuevo grupo».',
+      // The date arrives already formatted.
+      created: (date: string) => `Creado el ${date}`,
     },
     form: {
       createTitle: 'Nuevo grupo muscular',
