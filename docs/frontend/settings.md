@@ -4,7 +4,7 @@ The page where every signed-in user sees their account, changes their password, 
 
 **Status:** works end to end in mock mode (`VITE_API_MODE=mock` or unset).
 
-**Backend status:** the change password endpoint (`POST /api/v1/auth/change-password`, section 4) does not exist in the backend yet; a backend issue is pending (number to be added). In real mode the dialog fails with "El servidor todavía no permite cambiar la contraseña." until it lands. Everything else on the page works in both modes.
+**Backend status:** the change password endpoint (`POST /api/v1/auth/change-password`, section 4) does not exist in the backend yet; it is requested in backend issue #219. In real mode the dialog fails with "El servidor todavía no permite cambiar la contraseña." until it lands. Everything else on the page works in both modes.
 
 ## 1. Where it is
 
@@ -104,4 +104,4 @@ The same cards as on desktop (CSS plus `isPhone` from `useMediaQuery(PHONE_MEDIA
 
 ## 9. Open points
 
-- **Backend:** implement the endpoint of section 4 (issue pending).
+- **Backend:** implement the endpoint of section 4 (#219).

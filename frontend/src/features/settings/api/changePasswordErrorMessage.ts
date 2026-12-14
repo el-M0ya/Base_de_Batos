@@ -9,8 +9,8 @@ const t = messages.settings.changePassword.errors;
  *
  * @remarks
  * The error code wins; without one, the HTTP status decides. A 404 or 405
- * means the server does not have the endpoint yet (the backend issue is
- * pending, see docs/frontend/settings.md). A 401 ends the session in
+ * means the server does not have the endpoint yet (backend issue #219, see
+ * docs/frontend/settings.md). A 401 ends the session in
  * `httpClient`, so the user is already on the login page when it happens.
  *
  * @param error - Whatever the mutation threw.

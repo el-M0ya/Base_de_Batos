@@ -46,7 +46,7 @@ export interface AuthApi {
    *
    * @remarks
    * Contract of `POST /auth/change-password`; the backend endpoint is pending
-   * (see docs/frontend/settings.md), so only the mock works for now.
+   * (issue #219, see docs/frontend/settings.md), so only the mock works for now.
    * @throws {@link ApiError} with `status = 400` and code
    * `INVALID_CURRENT_PASSWORD` when the current password is wrong (not 401,
    * which would end the session), `status = 422` and code `INVALID_INPUT` when
