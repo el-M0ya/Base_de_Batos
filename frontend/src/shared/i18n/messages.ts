@@ -756,11 +756,12 @@ export const messages = {
   users: {
     title: 'Usuarios',
     subtitle: 'Crea cuentas y gestiona el acceso de administradores, entrenadores y clientes.',
-    table: {
-      name: 'Nombre',
-      role: 'Rol',
-      status: 'Estado',
-      actions: 'Acciones',
+    cards: {
+      listLabel: 'Cuentas',
+      count: (count: number) => `${count} ${plural(count, { one: 'cuenta', other: 'cuentas' })}`,
+      loading: 'Cargando cuentas…',
+      emptyTitle: 'Todavía no hay cuentas',
+      emptyDescription: 'Crea la primera con «Crear cuenta».',
     },
     createButton: 'Crear cuenta',
     deactivateButton: 'Desactivar',
