@@ -15,6 +15,7 @@ import type {
   GenerateRoutineInput,
   Routine,
   RoutineExerciseType,
+  RoutineStatus,
   RoutineSummary,
   RoutineTargetIntensity,
   RoutineValidation,
@@ -56,7 +57,8 @@ const pendingSummaries: RoutineSummary[] = [
   },
 ];
 
-/** All demo routines created by trainer 10 (the demo creator) for "Mis rutinas". */
+/** All demo routines created by trainer 10 (the demo creator) for "Mis rutinas".
+ *  Only includes programs where trainer 10 has can_generate (programs 1 and 3). */
 const myRoutinesSummaries: RoutineSummary[] = [
   {
     id: 1001,
@@ -64,13 +66,6 @@ const myRoutinesSummaries: RoutineSummary[] = [
     idTrainerCreator: 10,
     creationDate: '2026-11-25',
     status: 'PENDING_REVIEW',
-  },
-  {
-    id: 1004,
-    idWorkoutProgram: 2,
-    idTrainerCreator: 10,
-    creationDate: '2026-11-20',
-    status: 'REJECTED',
   },
   {
     id: 1005,
@@ -224,6 +219,50 @@ const activeClientRoutine: Routine = {
     ],
   },
 };
+
+/** Minimal routine detail for demo routines not fully defined. */
+function minimalRoutine(id: number, program: number, creator: number, date: string, status: string): Routine {
+  return {
+    id,
+    idWorkoutProgram: program,
+    idTrainerCreator: creator,
+    creationDate: date,
+    status: status as RoutineStatus,
+    parameters: {
+      totalExercises: 6,
+      intensityLevel: 'MEDIUM',
+      strengthRatio: 50,
+      cardioRatio: 30,
+      flexibilityRatio: 20,
+      coveredMuscleGroupIds: [1, 2],
+    },
+    composition: [
+      { idExercise: 1, executionOrder: 1, sets: 3, repetitions: 10, restSeconds: 60 },
+      { idExercise: 2, executionOrder: 2, sets: 3, repetitions: 12, restSeconds: 60 },
+    ],
+    structure: {
+      blocks: [
+        { type: 'warmup', order: 1, durationMin: 5 },
+        {
+          type: 'circuit',
+          order: 2,
+          rounds: 3,
+          restBetweenRoundsSec: 60,
+          blocks: [
+            { type: 'set', order: 1, exerciseId: 1, sets: 3, reps: 10, restSec: 60 },
+            { type: 'set', order: 2, exerciseId: 2, sets: 3, reps: 12, restSec: 60 },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+const routine1002 = minimalRoutine(1002, 2, 11, '2026-11-24', 'PENDING_REVIEW');
+const routine1003 = minimalRoutine(1003, 1, 12, '2026-11-23', 'PENDING_REVIEW');
+const routine1005 = minimalRoutine(1005, 1, 10, '2026-11-15', 'APPROVED');
+const routine1006 = minimalRoutine(1006, 3, 10, '2026-11-10', 'DRAFT');
+const routine1007 = minimalRoutine(1007, 1, 10, '2026-11-05', 'REPLACED');
 
 const validations1004: RoutineValidation[] = [
   {
@@ -414,8 +453,18 @@ export const routineApiMock: {
 
   /** Returns demo routines associated with the selected program. */
   async listByProgram(programId: number): Promise<RoutineSummary[]> {
+    // All demo routines across all programs
+    const allRoutines: RoutineSummary[] = [
+      { id: 1001, idWorkoutProgram: 1, idTrainerCreator: 10, creationDate: '2026-11-25', status: 'PENDING_REVIEW' },
+      { id: 1002, idWorkoutProgram: 2, idTrainerCreator: 11, creationDate: '2026-11-24', status: 'PENDING_REVIEW' },
+      { id: 1003, idWorkoutProgram: 1, idTrainerCreator: 12, creationDate: '2026-11-23', status: 'PENDING_REVIEW' },
+      { id: 1004, idWorkoutProgram: 2, idTrainerCreator: 10, creationDate: '2026-11-20', status: 'REJECTED' },
+      { id: 1005, idWorkoutProgram: 1, idTrainerCreator: 10, creationDate: '2026-11-15', status: 'APPROVED' },
+      { id: 1006, idWorkoutProgram: 3, idTrainerCreator: 10, creationDate: '2026-11-10', status: 'DRAFT' },
+      { id: 1007, idWorkoutProgram: 1, idTrainerCreator: 10, creationDate: '2026-11-05', status: 'REPLACED' },
+    ];
     return resolve(
-      [routine1001, routine1004]
+      allRoutines
         .filter((routine) => routine.idWorkoutProgram === programId)
         .map((routine) => ({
           id: routine.id,
@@ -440,7 +489,12 @@ export const routineApiMock: {
   /** Returns the demo routine detail for known ids, 404 otherwise. */
   async getRoutine(id: number): Promise<Routine> {
     if (id === 1001) return resolve(routine1001);
+    if (id === 1002) return resolve(routine1002);
+    if (id === 1003) return resolve(routine1003);
     if (id === 1004) return resolve(routine1004);
+    if (id === 1005) return resolve(routine1005);
+    if (id === 1006) return resolve(routine1006);
+    if (id === 1007) return resolve(routine1007);
     const generated = generatedRoutines.get(id);
     if (generated !== undefined) return resolve(generated);
     throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
