@@ -27,14 +27,16 @@ describe('ReportsIndexPage', () => {
     expect(screen.getAllByRole('article')).toHaveLength(6);
     expect(screen.queryAllByText('Próximamente')).toHaveLength(0);
     expect(screen.getAllByRole('link', { name: /ver informe/i })).toHaveLength(6);
-    expect(screen.getByText('6 informes para tu perfil')).toBeInTheDocument();
+    expect(screen.getByText('6 informes')).toBeInTheDocument();
+    expect(screen.getByText('6 disponibles')).toBeInTheDocument();
   });
 
   it('shows a client only the reports allowed for clients', () => {
     renderPage('client');
 
     expect(cardTitles()).toEqual(['Desempeño de clientes en una rutina']);
-    expect(screen.getByText('1 informe para tu perfil')).toBeInTheDocument();
+    expect(screen.getByText('1 informe')).toBeInTheDocument();
+    expect(screen.getByText('1 disponible')).toBeInTheDocument();
   });
 
   it('lists the three sections of REP-06', () => {

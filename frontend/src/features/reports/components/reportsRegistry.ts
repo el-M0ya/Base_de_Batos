@@ -22,6 +22,7 @@ import { messages } from '../../../shared/i18n/messages';
 import type { UserRole } from '../../../shared/types/roles';
 
 const t = messages.reports.items;
+const formats = messages.reports.formats;
 
 /** Whether a report can already be opened. */
 export type ReportStatus = 'available' | 'coming-soon';
@@ -52,6 +53,8 @@ export interface ReportDefinition {
   status: ReportStatus;
   /** Icon shown on the report card. */
   icon: LucideIcon;
+  /** Secondary format or visualization shown on the card. */
+  format?: string;
   /** Result groups, only for reports that combine several queries. */
   sections?: ReportSection[];
 }
@@ -69,6 +72,7 @@ export const reports: ReportDefinition[] = [
     roles: STAFF,
     status: 'available',
     icon: ClipboardList,
+    format: formats.tableAndChart,
   },
   {
     id: 'rep-02',
@@ -78,6 +82,7 @@ export const reports: ReportDefinition[] = [
     roles: STAFF,
     status: 'available',
     icon: Dumbbell,
+    format: formats.tableAndChart,
   },
   {
     id: 'rep-03',
@@ -87,6 +92,7 @@ export const reports: ReportDefinition[] = [
     roles: STAFF,
     status: 'available',
     icon: ShieldCheck,
+    format: formats.table,
   },
   {
     id: 'rep-04',
@@ -97,6 +103,7 @@ export const reports: ReportDefinition[] = [
     roles: [...STAFF, 'client'],
     status: 'available',
     icon: TrendingUp,
+    format: formats.tableAndChart,
   },
   {
     id: 'rep-05',
@@ -106,6 +113,7 @@ export const reports: ReportDefinition[] = [
     roles: STAFF,
     status: 'available',
     icon: ArrowLeftRight,
+    format: formats.tableAndChart,
   },
   {
     id: 'rep-06',
@@ -116,6 +124,7 @@ export const reports: ReportDefinition[] = [
     roles: STAFF,
     status: 'available',
     icon: ChartColumnStacked,
+    format: formats.comparativeTable,
     sections: [
       { requirement: 'RF-40', title: t.rep06.sections.correlation },
       { requirement: 'RF-41', title: t.rep06.sections.abandonment },

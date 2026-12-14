@@ -90,6 +90,11 @@ export const messages = {
   reports: {
     title: 'Informes',
     subtitle: 'Consulta las estadísticas del sistema y expórtalas a PDF.',
+    summaryLabel: 'Resumen de informes disponibles',
+    catalogCount: (count: number) =>
+      `${count} ${plural(count, { one: 'informe', other: 'informes' })}`,
+    availableCount: (count: number) =>
+      `${count} ${plural(count, { one: 'disponible', other: 'disponibles' })}`,
     summary: (count: number) =>
       `${count} ${plural(count, { one: 'informe', other: 'informes' })} para tu perfil`,
     searchLabel: 'Buscar informes',
@@ -119,7 +124,13 @@ export const messages = {
       optionsErrorDescription: 'Comprueba tu conexión e inténtalo de nuevo.',
     },
     status: {
+      available: 'Disponible',
       comingSoon: 'Próximamente',
+    },
+    formats: {
+      table: 'Tabla',
+      tableAndChart: 'Tabla y gráfico',
+      comparativeTable: 'Comparativa y tabla',
     },
     rep01: {
       tableLabel: 'Rutinas generadas por programa',
