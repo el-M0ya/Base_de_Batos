@@ -18,8 +18,10 @@ from typing import Sequence
 
 from app.domain.entities.routine import RoutineStatus
 from app.domain.entities.routine_structure import RoutineBlock, BlockType
+from app.domain.entities.adjustment_request import RequestStatus
 from app.domain.value_objects.exercise_type import ExerciseType
 from app.domain.value_objects.intensity_level import IntensityLevel as VOIntensityLevel
+from app.domain.value_objects.user_role import UserRole
 
 from backend.tests.testdata.builders import (
     build_site,
@@ -239,18 +241,34 @@ def create_exercises(trainer_ids: Sequence[int], muscle_groups: Sequence[MuscleG
     muscle_group_by_name = {mg.name: mg for mg in muscle_groups}
     
     exercise_id = 1
+    
+    # Calculate how many exercises per type to reach MIN_EXERCISES
+    # Distribute proportionally: fuerza ~60, cardio ~50, flexibilidad ~40
+    target_counts = {
+        "fuerza": 60,
+        "cardio": 50,
+        "flexibilidad": 40,
+    }
+    
     for ex_type, templates in exercise_templates.items():
+        target = target_counts[ex_type]
         intensities = intensity_by_type[ex_type]
-        for i, (name, mg_name) in enumerate(templates):
+        
+        # Repeat templates as needed to reach target count
+        for i in range(target):
             if exercise_id > MIN_EXERCISES:
                 break
+            
+            # Cycle through templates
+            template_idx = i % len(templates)
+            name, mg_name = templates[template_idx]
             
             # Distribute exercises among trainers
             trainer_id = trainer_ids[i % len(trainer_ids)]
             # Distribute intensities
             intensity = intensities[i % len(intensities)]
-            # Add variation to names to avoid duplicates
-            unique_name = f"{name} {exercise_id}" if exercise_id > len(templates) else name
+            # Add variation to names to avoid duplicates (U-12)
+            unique_name = f"{name} {exercise_id}"
             
             mg = muscle_group_by_name[mg_name]
             exercises.append(build_exercise(
@@ -484,14 +502,14 @@ def _build_routine_blocks(exercises: Sequence) -> list[RoutineBlock]:
             order=order,
             duration_seconds=480,
             children=[
-                RoutineBlock(block_type=BlockType.EXERCISE, order=1, id_exercise=ex.id_exercise)
-                for ex in warmup_exs
+                RoutineBlock(block_type=BlockType.EXERCISE, order=idx + 1, id_exercise=ex.id_exercise)
+                for idx, ex in enumerate(warmup_exs)
             ],
         ))
         order += 1
     
     # Main circuit block
-    strength_exs = [e for e in exercises if e.exercise_type == ExerciseType.FUERZA][:4]
+    strength_exs = [e for e in exercises if e.exercise_type == ExerciseType.STRENGTH][:4]
     cardio_exs = [e for e in exercises if e.exercise_type == ExerciseType.CARDIO][:2]
     main_exercises = strength_exs + cardio_exs
     
@@ -507,11 +525,12 @@ def _build_routine_blocks(exercises: Sequence) -> list[RoutineBlock]:
                 rest_seconds=60 + idx * 15,
             ))
         
+        import json
+        circuit_config = {"rounds": 3, "rest_between_rounds_sec": 90}
         blocks.append(RoutineBlock(
             block_type=BlockType.CIRCUIT,
             order=order,
-            rounds=3,
-            rest_between_rounds_sec=90,
+            notes=json.dumps(circuit_config),
             children=circuit_children,
         ))
         order += 1
@@ -545,57 +564,66 @@ def create_assignments(
     routine_ids: Sequence[int],
     client_ids: Sequence[int],
     program_ids: Sequence[int],
-) -> list[int]:
+) -> tuple[list[int], dict[int, date]]:
     """Create assignments for routines to clients.
 
     Only APPROVED routines can be assigned.
-    Each routine assigned to 1-2 clients.
+    Each routine assigned to 1-3 clients.
     No duplicate routine-client pairs.
-    Returns assignment IDs.
+    Returns (assignment_ids, assignment_dates_mapping).
     """
     assignment_ids = []
+    assignment_dates = {}
     aid = 1
     
     # Filter to routines that can be assigned (APPROVED)
     assignable_routines = routine_ids  # In real app, filter by status
     
-    for i, rid in enumerate(assignable_routines[:20]):  # Assign first 20 routines
-        num_clients = 1 + (i % 2)
+    for i, rid in enumerate(assignable_routines[:30]):  # Assign first 30 routines
+        num_clients = 1 + (i % 3)  # 1-3 clients per routine
         for j in range(num_clients):
-            cid = client_ids[(i * 2 + j) % len(client_ids)]
+            cid = client_ids[(i * 3 + j) % len(client_ids)]
             # Check client is enrolled in routine's program
             # For dataset, assume they are
+            assignment_date = date(2026, 4, 1) + timedelta(days=i * 2)
             assignment = build_assignment(
                 id_routine=rid,
                 id_client=cid,
-                assignment_date=date(2026, 4, 1) + timedelta(days=i * 3),
+                assignment_date=assignment_date,
                 id_assignment=aid,
             )
             assignment_ids.append(assignment.id_assignment)
+            assignment_dates[assignment.id_assignment] = assignment_date
             aid += 1
     
-    return assignment_ids
+    return assignment_ids, assignment_dates
 
 
-def create_sessions(assignment_ids: Sequence[int]) -> int:
+def create_sessions(assignment_ids: Sequence[int], assignment_dates: dict[int, date]) -> int:
     """Create 800+ sessions across assignments.
 
     Mix of completed and incomplete sessions.
     Multiple sessions per assignment on different dates.
+    Session dates are guaranteed to be on or after assignment date.
     """
     session_id = 1
     session_count = 0
     
+    # Calculate sessions needed per assignment to reach MIN_SESSIONS
+    sessions_per_assignment = max(15, (MIN_SESSIONS + len(assignment_ids) - 1) // len(assignment_ids))
+    
     for aid in assignment_ids:
-        # 5-15 sessions per assignment
-        num_sessions = 5 + (aid % 11)
-        base_date = date(2026, 4, 5)
+        if session_count >= MIN_SESSIONS:
+            break
+            
+        assignment_date = assignment_dates.get(aid, date(2026, 4, 5))
         
-        for i in range(num_sessions):
+        for i in range(15):
             if session_count >= MIN_SESSIONS:
                 break
             
-            session_date = base_date + timedelta(days=i * 2 + aid)
+            # Ensure session date is on or after assignment date
+            session_date = assignment_date + timedelta(days=i * 2 + 1)
             start_time = time(7, 0) if i % 2 == 0 else time(18, 30)
             end_time = time(8, 15) if i % 2 == 0 else time(19, 45)
             completed = i % 3 != 0  # ~66% completed
@@ -652,12 +680,14 @@ def create_adjustment_requests(
         
         # If resolved, create a result
         if status == RequestStatus.RESOLVED:
+            # Use an existing routine ID or None
+            resulting_routine = rid + 10 if i % 2 == 0 else None
             build_adjustment_result(
                 id_request=request.id_request,
                 id_trainer_resolver=tid,
                 adjustment_description=f"Ajuste realizado: se sustituyó ejercicio principal por alternativa de menor impacto",
                 response_date=date(2026, 5, 3) + timedelta(days=i * 2),
-                id_routine_resulting=rid + 100 if i % 2 == 0 else None,
+                id_routine_resulting=resulting_routine,
             )
     
     return request_ids
@@ -711,10 +741,10 @@ def create_official_dataset() -> dict:
     # 12. Validations (created implicitly by state transitions)
     
     # 13. Assignments
-    assignment_ids = create_assignments(routine_ids, client_ids, program_ids)
+    assignment_ids, assignment_dates = create_assignments(routine_ids, client_ids, program_ids)
     
     # 14. Sessions (800+)
-    session_count = create_sessions(assignment_ids)
+    session_count = create_sessions(assignment_ids, assignment_dates)
     
     # 15. Adjustment Requests (15)
     request_ids = create_adjustment_requests(routine_ids, client_ids, trainer_ids, assignment_ids)

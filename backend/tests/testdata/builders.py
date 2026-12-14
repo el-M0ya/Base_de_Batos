@@ -166,19 +166,22 @@ def build_user(
     id_user: Optional[int] = None,
     is_active: bool = True,
 ) -> User:
-    """Insert an app_user and return its domain entity."""
+    """Insert an app_user and return its domain entity.
+
+    Note: Physical column is 'is_active' per schema 001/010.
+    """
     conn = _connect()
     try:
         if id_user is not None:
             row = _execute_insert(
                 conn,
-                "INSERT INTO app_user (id_user, name, email, password_hash, role, active) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id_user, name, email, password_hash, role, registration_date, active",
+                "INSERT INTO app_user (id_user, name, email, password_hash, role, is_active) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id_user, name, email, password_hash, role, registration_date, is_active",
                 (id_user, name, email, password_hash, role.value, is_active),
             )
         else:
             row = _execute_insert(
                 conn,
-                "INSERT INTO app_user (name, email, password_hash, role, active) VALUES (%s, %s, %s, %s, %s) RETURNING id_user, name, email, password_hash, role, registration_date, active",
+                "INSERT INTO app_user (name, email, password_hash, role, is_active) VALUES (%s, %s, %s, %s, %s) RETURNING id_user, name, email, password_hash, role, registration_date, is_active",
                 (name, email, password_hash, role.value, is_active),
             )
         return User(
@@ -350,6 +353,10 @@ def build_exercise(
 ) -> Exercise:
     """Insert an exercise and return its domain entity.
 
+    Note: Physical table does not have intensity column (per schema-mapping.md,
+    intensity is routine-level, not exercise-level). The intensity is stored
+    in the returned domain entity only.
+
     Requires the referenced muscle group, exercise type and trainer to already
     exist in the database.
     """
@@ -363,12 +370,13 @@ def build_exercise(
                 conn,
                 """
                 INSERT INTO exercise (id_exercise, name, description, registration_date,
-                    id_exercise_type, id_muscle_group, id_trainer_creator, intensity)
+                    id_exercise_type, id_muscle_group, id_trainer_creator)
                 VALUES (%s, %s, %s, %s,
                     (SELECT id_exercise_type FROM exercise_type WHERE name = %s),
-                    %s, %s, %s)
+                    %s, %s)
                 RETURNING id_exercise, name, description, registration_date,
-                    id_exercise_type, id_muscle_group, id_trainer_creator, intensity
+                    (SELECT name FROM exercise_type WHERE id_exercise_type = exercise.id_exercise_type) AS exercise_type_name,
+                    id_muscle_group, id_trainer_creator
                 """,
                 (
                     id_exercise,
@@ -378,7 +386,6 @@ def build_exercise(
                     exercise_type,
                     muscle_group.id_muscle_group,
                     id_trainer_creator,
-                    intensity,
                 ),
             )
         else:
@@ -386,12 +393,13 @@ def build_exercise(
                 conn,
                 """
                 INSERT INTO exercise (name, description, registration_date,
-                    id_exercise_type, id_muscle_group, id_trainer_creator, intensity)
+                    id_exercise_type, id_muscle_group, id_trainer_creator)
                 VALUES (%s, %s, %s,
                     (SELECT id_exercise_type FROM exercise_type WHERE name = %s),
-                    %s, %s, %s)
+                    %s, %s)
                 RETURNING id_exercise, name, description, registration_date,
-                    id_exercise_type, id_muscle_group, id_trainer_creator, intensity
+                    (SELECT name FROM exercise_type WHERE id_exercise_type = exercise.id_exercise_type) AS exercise_type_name,
+                    id_muscle_group, id_trainer_creator
                 """,
                 (
                     name,
@@ -400,20 +408,21 @@ def build_exercise(
                     exercise_type,
                     muscle_group.id_muscle_group,
                     id_trainer_creator,
-                    intensity,
                 ),
             )
+        # Join with exercise_type to get the name instead of ID
+        exercise_type_name = row[4]
         return Exercise(
             id_exercise=row[0],
             name=row[1],
             description=row[2],
             registration_date=row[3],
-            exercise_type=ExerciseType.from_value(row[4]),
+            exercise_type=ExerciseType.from_value(exercise_type_name),
             muscle_group=MuscleGroup(
                 id_muscle_group=row[5], name=muscle_group.name
             ),
             id_trainer_creator=row[6],
-            intensity=VOIntensityLevel.from_value(row[7]),
+            intensity=VOIntensityLevel.from_value(intensity),
         )
     finally:
         conn.close()
@@ -468,12 +477,15 @@ def build_enrolment(
     id_workout_program: int,
     enrollment_date: Optional[date] = None,
 ) -> Enrolment:
-    """Insert a client enrolment in a workout program."""
+    """Insert a client enrolment in a workout program.
+
+    Note: Physical table is 'inscribed' per schema 003.
+    """
     conn = _connect()
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO enrolled (id_client, id_workout_program, enrollment_date) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
+                "INSERT INTO inscribed (id_client, id_workout_program, enrollment_date) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
                 (id_client, id_workout_program, enrollment_date or date.today()),
             )
     finally:
@@ -768,6 +780,11 @@ def build_training_session(
                 """,
                 (id_assignment, session_date, start_time, end_time, completed, intensity_perceived, observations),
             )
+        # Convert intensity_perceived to int if it's a string (DB column is VARCHAR)
+        intensity_val = row[6]
+        if isinstance(intensity_val, str) and intensity_val.isdigit():
+            intensity_val = int(intensity_val)
+        
         return TrainingSession(
             id_session=row[0],
             id_assignment=row[1],
@@ -775,7 +792,7 @@ def build_training_session(
             start_time=row[3],
             end_time=row[4],
             completed=row[5],
-            intensity_perceived=row[6],
+            intensity_perceived=intensity_val,
             observations=row[7],
         )
     finally:
