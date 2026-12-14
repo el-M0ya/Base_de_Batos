@@ -1,9 +1,8 @@
-import { ClipboardList } from 'lucide-react';
 import { RoutineStatusBadge } from '../../shared/components/badges/RoutineStatusBadge';
 import { EmptyState } from '../../shared/components/feedback/EmptyState';
 import { Button } from '../../shared/components/forms/Button';
 import { LoadingState } from '../../shared/components/feedback/LoadingState';
-import { RoundIcon } from '../../shared/components/identity/RoundIcon';
+import { ProgramIcon } from '../../shared/components/identity/ProgramIcon';
 import { RecordCard } from '../../shared/components/lists/RecordCard';
 import { RecordList } from '../../shared/components/lists/RecordList';
 import { formatDate } from '../../shared/i18n/formatDate';
@@ -62,7 +61,7 @@ export function RoutineReviewCardList({
         return (
           <RecordCard
             key={routine.id}
-            leading={<RoundIcon icon={ClipboardList} />}
+            leading={<ProgramIcon />}
             title={title}
             subtitle={messages.routineDetail.createdBy(creator)}
             trailing={
