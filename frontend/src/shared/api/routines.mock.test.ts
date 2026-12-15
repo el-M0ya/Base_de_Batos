@@ -147,6 +147,6 @@ describe('routine API mock: demo routines', () => {
     ).resolves.toMatchObject({ idRoutine: 1002, routineStatus: 'APPROVED' });
     await expect(
       routineApiMock.reviewRoutine(1005, { decision: 'APPROVED' }),
-    ).rejects.toMatchObject({ status: 404 });
+    ).rejects.toMatchObject({ status: 422, code: 'INVALID_INPUT' });
   });
 });

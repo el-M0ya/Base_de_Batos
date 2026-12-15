@@ -472,7 +472,7 @@ export const routineApiMock: {
   async getRoutine(id: number): Promise<Routine> {
     const routine = findRoutine(id);
     if (routine !== undefined) return resolve(routine);
-    throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+    throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
   },
 
   /** Returns the assigned routine only for the demo client that owns it. */
@@ -490,22 +490,18 @@ export const routineApiMock: {
 
   /** Records a demo review decision; rejection requires observations. */
   async reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput> {
-    if (findRoutine(id)?.status !== 'PENDING_REVIEW') {
-      throw new ApiError(
-        404,
-        'La rutina no existe o no está pendiente de revisión.',
-        'ROUTINE_NOT_FOUND',
-      );
+    const routine = findRoutine(id);
+    if (routine === undefined) {
+      throw new ApiError(404, 'routine not found.', 'RESOURCE_NOT_FOUND');
+    }
+    if (routine.status !== 'PENDING_REVIEW') {
+      throw new ApiError(422, 'the routine is not pending review.', 'INVALID_INPUT');
     }
     if (
       input.decision === 'REJECTED' &&
       (!input.observations || input.observations.trim() === '')
     ) {
-      throw new ApiError(
-        422,
-        'Las observaciones son obligatorias para rechazar una rutina.',
-        'OBSERVATIONS_REQUIRED',
-      );
+      throw new ApiError(422, 'observations are required to reject a routine.', 'INVALID_INPUT');
     }
     return {
       idValidation: 6000 + (Date.now() % 1000),
@@ -521,7 +517,7 @@ export const routineApiMock: {
   /** Requests a demo successor; marks the source as replaced. */
   async replaceRoutine(id: number, _input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput> {
     if (id !== 1001) {
-      throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+      throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
     }
     replacementCounter += 1;
     const successorId = 2000 + replacementCounter;
@@ -542,13 +538,13 @@ export const routineApiMock: {
     if (id === 1001) return resolve(validations1001);
     if (id === 1004) return resolve(validations1004);
     if (findRoutine(id) !== undefined) return resolve([]);
-    throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+    throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
   },
 
   /** Resubmits a rejected routine for a new review cycle. */
   async resubmitRoutine(id: number, _input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput> {
     if (id !== 1004) {
-      throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+      throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
     }
     return {
       idRoutine: id,
