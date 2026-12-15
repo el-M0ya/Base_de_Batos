@@ -27,7 +27,7 @@ type MockRep03Row = Rep03Result;
 
 const rep01Rows: readonly MockRep01Row[] = [
   {
-    programId: 11,
+    programId: 1,
     idRoutine: 1001,
     status: 'APPROVED',
     idTrainerCreator: 2,
@@ -35,13 +35,13 @@ const rep01Rows: readonly MockRep01Row[] = [
     creationDate: '2026-11-25',
     totalExercises: 8,
     intensityLevel: 'MEDIUM',
-    cardioRatio: 30,
-    strengthRatio: 50,
-    flexibilityRatio: 20,
+    cardioRatio: 0.3,
+    strengthRatio: 0.5,
+    flexibilityRatio: 0.2,
     coveredMuscleGroupIds: [1, 2, 3],
   },
   {
-    programId: 11,
+    programId: 1,
     idRoutine: 1007,
     status: 'APPROVED',
     idTrainerCreator: 3,
@@ -49,16 +49,16 @@ const rep01Rows: readonly MockRep01Row[] = [
     creationDate: '2026-11-29',
     totalExercises: 10,
     intensityLevel: 'HIGH',
-    cardioRatio: 20,
-    strengthRatio: 65,
-    flexibilityRatio: 15,
+    cardioRatio: 0.2,
+    strengthRatio: 0.65,
+    flexibilityRatio: 0.15,
     coveredMuscleGroupIds: [2, 4],
   },
 ];
 
 const rep02Rows: readonly MockRep02Row[] = [
   {
-    programId: 11,
+    programId: 1,
     usageDate: '2026-11-25',
     idExercise: 31,
     exerciseName: 'Sentadilla',
@@ -68,7 +68,7 @@ const rep02Rows: readonly MockRep02Row[] = [
     usageCount: 4,
   },
   {
-    programId: 11,
+    programId: 1,
     usageDate: '2026-11-29',
     idExercise: 18,
     exerciseName: 'Press de banca',
@@ -199,7 +199,7 @@ const programDistributions: ProgramDistributionRow[] = [
   },
   {
     programId: 2,
-    programName: 'Acondicionamiento',
+    programName: 'Movilidad y control articular',
     muscleGroupId: 3,
     muscleGroupName: 'Pecho',
     intensityLevel: 'LOW',
@@ -220,14 +220,14 @@ const intensityPerformanceCorrelations: IntensityPerformanceCorrelation[] = [
   },
   {
     programId: 2,
-    programName: 'Acondicionamiento',
+    programName: 'Movilidad y control articular',
     correlation: null,
     observationCount: 1,
     calculationStatus: 'INSUFFICIENT_DATA',
   },
   {
     programId: 3,
-    programName: 'Movilidad',
+    programName: 'Acondicionamiento general',
     correlation: null,
     observationCount: 4,
     calculationStatus: 'NO_VARIANCE',
@@ -255,7 +255,7 @@ const adjustmentCohortComparisons: AdjustmentCohortComparison[] = [
     siteId: 2,
     siteName: 'Sede Miramar',
     programId: 2,
-    programName: 'Acondicionamiento',
+    programName: 'Movilidad y control articular',
     adjustmentClientCount: 0,
     adjustmentCohortCompletionRate: null,
     siteAverageCompletionRate: 0.64,
