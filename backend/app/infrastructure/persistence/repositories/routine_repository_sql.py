@@ -338,6 +338,51 @@ class RoutineRepositorySql(RoutineRepository):
         except (ForeignKeyViolation, CheckViolation) as error:
             raise _translate_error(error) from error
 
+    async def list_by_creator(
+        self,
+        id_trainer: int,
+        status: RoutineStatus | None = None,
+        id_workout_program: int | None = None,
+    ) -> list[Routine]:
+        """Return routines created by a trainer, newest first.
+
+        Optional status and program filters are applied with parameterized SQL.
+        """
+        conditions = ["r.id_trainer_creator = %s"]
+        params: list[object] = [id_trainer]
+        if status is not None:
+            conditions.append("r.status = %s")
+            params.append(status.value)
+        if id_workout_program is not None:
+            conditions.append("r.id_workout_program = %s")
+            params.append(id_workout_program)
+
+        where_clause = " AND ".join(conditions)
+        cursor = await self._conn.execute(
+            f"""
+            SELECT r.id_routine, r.status, r.creation_date,
+                   r.id_workout_program, r.id_trainer_creator, r.id_client,
+                   r.id_routine_origin
+            FROM routine AS r
+            WHERE {where_clause}
+            ORDER BY r.creation_date DESC, r.id_routine DESC
+            """,
+            tuple(params),
+        )
+        rows = await cursor.fetchall()
+        return [
+            Routine(
+                id_workout_program=row["id_workout_program"],
+                id_trainer_creator=row["id_trainer_creator"],
+                id_routine=row["id_routine"],
+                status=RoutineStatus(row["status"]),
+                creation_date=row["creation_date"],
+                id_client=row["id_client"],
+                id_routine_origin=row["id_routine_origin"],
+            )
+            for row in rows
+        ]
+
     # ------------------------------------------------------------------
     # Validations
     # ------------------------------------------------------------------
