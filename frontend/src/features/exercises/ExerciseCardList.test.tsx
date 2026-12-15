@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { formatDate } from '../../shared/i18n/formatDate';
 import type { AuthenticatedUser } from '../../shared/types/roles';
 import { renderWithProviders, screen, within } from '../../test/test-utils';
-import type { Exercise } from './api/types';
+import type { Exercise } from '../../shared/types/exercise';
 import { ExerciseCardList, type ExerciseCardListProps } from './ExerciseCardList';
 
 const mocks = vi.hoisted(() => ({

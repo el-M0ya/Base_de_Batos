@@ -5,7 +5,7 @@ import { TextArea } from '../../shared/components/forms/TextArea';
 import { TextField } from '../../shared/components/forms/TextField';
 import { messages } from '../../shared/i18n/messages';
 import { exerciseErrorMessage } from './api/exerciseErrorMessage';
-import type { Exercise, ExerciseClassificationInput } from './api/types';
+import type { Exercise, ExerciseClassificationInput } from '../../shared/types/exercise';
 import { ExerciseClassificationFields } from './ExerciseClassificationFields';
 import { hasErrors, validateClassification, type ExerciseFormErrors } from './exerciseFormRules';
 import styles from './ExerciseForm.module.css';

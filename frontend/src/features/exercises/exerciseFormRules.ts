@@ -1,5 +1,5 @@
 import { messages } from '../../shared/i18n/messages';
-import type { ExerciseClassificationInput, ExerciseCreateInput } from './api/types';
+import type { ExerciseClassificationInput, ExerciseCreateInput } from '../../shared/types/exercise';
 
 const t = messages.exercises;
 

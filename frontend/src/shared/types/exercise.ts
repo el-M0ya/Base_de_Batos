@@ -1,4 +1,4 @@
-import type { MuscleGroup } from '../../../shared/types/muscleGroup';
+import type { MuscleGroup } from './muscleGroup';
 
 /** Exercise record exposed by the frontend exercise catalog. */
 export interface Exercise {

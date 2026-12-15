@@ -1,11 +1,11 @@
-import { httpClient } from '../../../shared/api/httpClient';
+import { httpClient } from './httpClient';
 import type {
   Exercise,
   ExerciseApi,
   ExerciseCatalogs,
   ExerciseClassificationInput,
   ExerciseCreateInput,
-} from './types';
+} from '../types/exercise';
 
 const EXERCISES_ENDPOINT = '/exercises';
 // The form catalogs live under `/catalogs`, not under `/exercises`.

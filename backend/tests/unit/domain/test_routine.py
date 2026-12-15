@@ -36,6 +36,25 @@ class RoutineCreationTests(unittest.TestCase):
         self.assertIsInstance(routine.creation_date, date)
         self.assertIsNone(routine.id_client)
         self.assertIsNone(routine.id_routine_origin)
+        self.assertIsInstance(routine.name, str)
+        self.assertTrue(routine.name.strip())
+
+    def test_name_is_trimmed_and_kept_as_a_label(self) -> None:
+        routine = build_routine(name="   Rutina   ")
+
+        self.assertEqual(routine.name, "Rutina")
+
+    def test_name_rejects_non_string_blank_and_too_long_values(self) -> None:
+        for value in (None, 123, "", "   ", "x" * 101):
+            with self.subTest(value=value):
+                with self.assertRaises(InvalidDomainValue):
+                    build_routine(name=value)
+
+    def test_names_are_not_required_to_be_unique(self) -> None:
+        first = build_routine(id_routine=1, name="Fuerza")
+        second = build_routine(id_routine=2, name="Fuerza")
+
+        self.assertEqual(first.name, second.name)
 
     def test_status_accepts_enum_members_and_strings(self) -> None:
         by_enum = build_routine(status=RoutineStatus.APPROVED)

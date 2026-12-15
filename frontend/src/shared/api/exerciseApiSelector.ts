@@ -1,6 +1,6 @@
 import { exerciseApi } from './exerciseApi';
 import { exerciseApiMock } from './exerciseApi.mock';
-import type { ExerciseApi } from './types';
+import type { ExerciseApi } from '../types/exercise';
 
 /**
  * Selects the exercise data source.

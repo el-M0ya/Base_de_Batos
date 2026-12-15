@@ -58,11 +58,11 @@ def _create_routine_direct() -> None:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                INSERT INTO routine (id_routine, status, creation_date,
+                INSERT INTO routine (id_routine, status, creation_date, name,
                     id_workout_program, id_trainer_creator)
-                VALUES (%s, 'DRAFT', %s, %s, %s)
+                VALUES (%s, 'DRAFT', %s, %s, %s, %s)
                 """,
-                (ROUTINE_ID, date(2026, 1, 1), PROGRAM_ID, TRAINER_ID),
+                (ROUTINE_ID, date(2026, 1, 1), "Rutina para asignar", PROGRAM_ID, TRAINER_ID),
             )
             cur.execute(
                 """

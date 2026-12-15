@@ -5,13 +5,13 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query';
-import { getExerciseApi } from './exerciseApiSelector';
+import { getExerciseApi } from '../api/exerciseApiSelector';
 import type {
   Exercise,
   ExerciseCatalogs,
   ExerciseClassificationInput,
   ExerciseCreateInput,
-} from './types';
+} from '../types/exercise';
 
 /** Cache key for the exercise list. */
 export const exercisesQueryKey = ['exercises'] as const;

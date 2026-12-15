@@ -114,14 +114,14 @@ const routine1001: Routine = {
     coveredMuscleGroupIds: [1, 2, 3, 4],
   },
   composition: [
-    { idExercise: 1, executionOrder: 1, sets: 4, repetitions: 6, restSeconds: 120 },
-    { idExercise: 2, executionOrder: 2, sets: 4, repetitions: 8, restSeconds: 120 },
-    { idExercise: 3, executionOrder: 3, sets: 3, repetitions: 12, restSeconds: 90 },
-    { idExercise: 4, executionOrder: 4, sets: 3, repetitions: 10, restSeconds: 90 },
-    { idExercise: 5, executionOrder: 5, sets: 3, repetitions: 15, restSeconds: 60 },
-    { idExercise: 6, executionOrder: 6, sets: 2, repetitions: 12, restSeconds: 60 },
-    { idExercise: 7, executionOrder: 7, sets: 3, repetitions: 10, restSeconds: 60 },
-    { idExercise: 8, executionOrder: 8, sets: 2, repetitions: 15, restSeconds: 45 },
+    { idExercise: 101, executionOrder: 1, sets: 4, repetitions: 6, restSeconds: 120 },
+    { idExercise: 103, executionOrder: 2, sets: 4, repetitions: 8, restSeconds: 120 },
+    { idExercise: 105, executionOrder: 3, sets: 3, repetitions: 12, restSeconds: 90 },
+    { idExercise: 102, executionOrder: 4, sets: 3, repetitions: 10, restSeconds: 90 },
+    { idExercise: 106, executionOrder: 5, sets: 3, repetitions: 15, restSeconds: 60 },
+    { idExercise: 107, executionOrder: 6, sets: 2, repetitions: 12, restSeconds: 60 },
+    { idExercise: 110, executionOrder: 7, sets: 3, repetitions: 10, restSeconds: 60 },
+    { idExercise: 111, executionOrder: 8, sets: 2, repetitions: 15, restSeconds: 45 },
   ],
   structure: {
     blocks: [
@@ -132,8 +132,8 @@ const routine1001: Routine = {
         rounds: 3,
         restBetweenRoundsSec: 60,
         blocks: [
-          { type: 'set', order: 1, exerciseId: 1, sets: 4, reps: 6, restSec: 120 },
-          { type: 'set', order: 2, exerciseId: 2, sets: 4, reps: 8, restSec: 120 },
+          { type: 'set', order: 1, exerciseId: 101, sets: 4, reps: 6, restSec: 120 },
+          { type: 'set', order: 2, exerciseId: 103, sets: 4, reps: 8, restSec: 120 },
         ],
       },
       {
@@ -142,8 +142,8 @@ const routine1001: Routine = {
         rounds: 3,
         restBetweenRoundsSec: 60,
         blocks: [
-          { type: 'set', order: 1, exerciseId: 3, sets: 3, reps: 12, restSec: 90 },
-          { type: 'set', order: 2, exerciseId: 4, sets: 3, reps: 10, restSec: 90 },
+          { type: 'set', order: 1, exerciseId: 105, sets: 3, reps: 12, restSec: 90 },
+          { type: 'set', order: 2, exerciseId: 102, sets: 3, reps: 10, restSec: 90 },
         ],
       },
       { type: 'rest', order: 4, durationSec: 120 },
@@ -179,8 +179,8 @@ const routine1004: Routine = {
     coveredMuscleGroupIds: [2, 3],
   },
   composition: [
-    { idExercise: 5, executionOrder: 1, sets: 3, repetitions: 10, restSeconds: 90 },
-    { idExercise: 6, executionOrder: 2, sets: 3, repetitions: 12, restSeconds: 60 },
+    { idExercise: 105, executionOrder: 1, sets: 3, repetitions: 10, restSeconds: 90 },
+    { idExercise: 112, executionOrder: 2, sets: 3, repetitions: 12, restSeconds: 60 },
   ],
   structure: {
     blocks: [
@@ -210,8 +210,8 @@ const activeClientRoutine: Routine = {
     coveredMuscleGroupIds: [1, 2],
   },
   composition: [
-    { idExercise: 1, executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 60 },
-    { idExercise: 2, executionOrder: 2, sets: 3, repetitions: 10, restSeconds: 60 },
+    { idExercise: 101, executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 60 },
+    { idExercise: 103, executionOrder: 2, sets: 3, repetitions: 10, restSeconds: 60 },
   ],
   structure: {
     blocks: [
@@ -222,8 +222,8 @@ const activeClientRoutine: Routine = {
         rounds: 3,
         restBetweenRoundsSec: 75,
         blocks: [
-          { type: 'set', order: 1, exerciseId: 1, sets: 3, reps: 8, restSec: 60 },
-          { type: 'set', order: 2, exerciseId: 2, sets: 3, reps: 10, restSec: 60 },
+          { type: 'set', order: 1, exerciseId: 101, sets: 3, reps: 8, restSec: 60 },
+          { type: 'set', order: 2, exerciseId: 103, sets: 3, reps: 10, restSec: 60 },
         ],
       },
     ],
@@ -243,8 +243,8 @@ function minimalRoutine(summary: RoutineSummary): Routine {
       coveredMuscleGroupIds: [1, 2],
     },
     composition: [
-      { idExercise: 1, executionOrder: 1, sets: 3, repetitions: 10, restSeconds: 60 },
-      { idExercise: 2, executionOrder: 2, sets: 3, repetitions: 12, restSeconds: 60 },
+      { idExercise: 101, executionOrder: 1, sets: 3, repetitions: 10, restSeconds: 60 },
+      { idExercise: 103, executionOrder: 2, sets: 3, repetitions: 12, restSeconds: 60 },
     ],
     structure: {
       blocks: [
@@ -255,8 +255,8 @@ function minimalRoutine(summary: RoutineSummary): Routine {
           rounds: 3,
           restBetweenRoundsSec: 60,
           blocks: [
-            { type: 'set', order: 1, exerciseId: 1, sets: 3, reps: 10, restSec: 60 },
-            { type: 'set', order: 2, exerciseId: 2, sets: 3, reps: 12, restSec: 60 },
+            { type: 'set', order: 1, exerciseId: 101, sets: 3, reps: 10, restSec: 60 },
+            { type: 'set', order: 2, exerciseId: 103, sets: 3, reps: 12, restSec: 60 },
           ],
         },
       ],

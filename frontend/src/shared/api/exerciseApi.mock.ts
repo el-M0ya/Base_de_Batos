@@ -1,5 +1,6 @@
-import { ApiError } from '../../../shared/api/apiError';
-import { sessionStore } from '../../../shared/auth/sessionStore';
+import { ApiError } from './apiError';
+import { DEMO_EXERCISES, DEMO_MUSCLE_GROUPS } from './routineCatalog.mock';
+import { sessionStore } from '../auth/sessionStore';
 import {
   EXERCISE_ERROR_CODES as CODES,
   type Exercise,
@@ -7,61 +8,49 @@ import {
   type ExerciseCatalogs,
   type ExerciseClassificationInput,
   type ExerciseCreateInput,
-} from './types';
+} from '../types/exercise';
 
 /** Longest name the backend accepts. */
 const MAX_NAME_LENGTH = 150;
 
 const catalogs: ExerciseCatalogs = {
-  muscleGroups: [
-    { id: '1', name: 'Pecho', description: '' },
-    { id: '2', name: 'Espalda', description: '' },
-    { id: '3', name: 'Piernas', description: '' },
-  ],
+  muscleGroups: DEMO_MUSCLE_GROUPS.map((group) => ({
+    id: String(group.id),
+    name: group.name,
+    description: '',
+  })),
   exerciseTypes: ['fuerza', 'cardio', 'flexibilidad'],
   intensityLevels: ['bajo', 'medio', 'alto'],
 };
 
-// Creator ids must match the demo users of `shared/auth/authApi.mock.ts`
-// (`user-<email>`); otherwise no demo trainer could reclassify anything.
-const SEED: readonly Exercise[] = [
-  {
-    id: 'exercise-1',
-    name: 'Press de banca',
-    description: 'Trabajo de fuerza para el pecho.',
-    registrationDate: '2026-01-10',
-    exerciseType: 'fuerza',
-    intensity: 'alto',
-    muscleGroupId: '1',
-    muscleGroupName: 'Pecho',
-    trainerId: 'user-trainer@forjafit.demo',
-  },
-  {
-    id: 'exercise-2',
-    name: 'Remo con barra',
-    description: 'Trabajo de fuerza para la espalda.',
-    registrationDate: '2026-01-11',
-    exerciseType: 'fuerza',
-    intensity: 'medio',
-    muscleGroupId: '2',
-    muscleGroupName: 'Espalda',
-    trainerId: 'user-chief@forjafit.demo',
-  },
-  {
-    id: 'exercise-3',
-    name: 'Caminata ligera',
-    description: 'Actividad cardiovascular de baja intensidad.',
-    registrationDate: '2026-01-12',
-    exerciseType: 'cardio',
-    intensity: 'bajo',
-    muscleGroupId: '3',
-    muscleGroupName: 'Piernas',
-    trainerId: 'user-trainer@forjafit.demo',
-  },
-];
+/** Demo trainers who registered the seed exercises, alternately. */
+const SEED_CREATORS = ['user-trainer@forjafit.demo', 'user-chief@forjafit.demo'] as const;
+
+/**
+ * Demo exercises: the shared catalog that the routine mocks also use, so the
+ * exercises of a demo or generated routine are found here by id.
+ *
+ * @remarks
+ * Creator ids must match the demo users of `shared/auth/authApi.mock.ts`
+ * (`user-<email>`); otherwise no demo trainer could reclassify anything.
+ */
+const SEED: readonly Exercise[] = DEMO_EXERCISES.map((exercise, index) => ({
+  id: String(exercise.id),
+  name: exercise.name,
+  registrationDate: '2026-01-10',
+  exerciseType: exercise.type,
+  intensity: exercise.intensity,
+  muscleGroupId: String(exercise.muscleGroupId),
+  muscleGroupName:
+    DEMO_MUSCLE_GROUPS.find((group) => group.id === exercise.muscleGroupId)?.name ?? '',
+  trainerId: SEED_CREATORS[index % SEED_CREATORS.length] ?? SEED_CREATORS[0],
+}));
+
+/** First id after the seed, like the table's identity column. */
+const FIRST_NEW_ID = Math.max(...DEMO_EXERCISES.map((exercise) => exercise.id)) + 1;
 
 let records: Exercise[] = structuredClone([...SEED]);
-let nextId = SEED.length + 1;
+let nextId = FIRST_NEW_ID;
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -152,7 +141,7 @@ export const exerciseApiMock: ExerciseApi = {
     const description = input.description?.trim();
     const group = catalogs.muscleGroups.find((item) => item.id === input.muscleGroupId);
     const created: Exercise = {
-      id: `exercise-${nextId++}`,
+      id: String(nextId++),
       name,
       ...(description === undefined || description === '' ? {} : { description }),
       registrationDate: today(),
@@ -191,5 +180,5 @@ export const exerciseApiMock: ExerciseApi = {
 /** Restores the demo exercises; for tests. */
 export function resetExerciseApiMock(): void {
   records = structuredClone([...SEED]);
-  nextId = SEED.length + 1;
+  nextId = FIRST_NEW_ID;
 }

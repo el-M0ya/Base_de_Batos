@@ -49,6 +49,7 @@ SCRIPT_FILES = [
     "012_routine_replacement.sql",
     "013_assignment_indexes.sql",
     "014_training_session_integrity.sql",
+    "015_routine_name.sql",
 ]
 
 _pool: Optional[AsyncConnectionPool] = None

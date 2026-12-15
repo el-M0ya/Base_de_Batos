@@ -66,6 +66,7 @@ class ClientActiveRoutineRepositorySql(ClientActiveRoutineRepository):
                     r.id_routine,
                     r.status,
                     r.creation_date,
+                    r.name,
                     r.id_workout_program,
                     r.id_trainer_creator,
                     r.id_client,
@@ -113,6 +114,7 @@ class ClientActiveRoutineRepositorySql(ClientActiveRoutineRepository):
             routine = Routine(
                 id_workout_program=first["id_workout_program"],
                 id_trainer_creator=first["id_trainer_creator"],
+                name=first["name"],
                 id_routine=first["id_routine"],
                 status=RoutineStatus(first["status"]),
                 creation_date=first["creation_date"],

@@ -22,6 +22,14 @@ export interface DemoExercise {
   muscleGroupId: number;
 }
 
+/** Every demo muscle group; the exercises mock offers them in its classification form. */
+export const DEMO_MUSCLE_GROUPS: readonly DemoMuscleGroup[] = [
+  { id: 1, name: 'Pecho' },
+  { id: 2, name: 'Espalda' },
+  { id: 3, name: 'Piernas' },
+  { id: 4, name: 'Core' },
+];
+
 /**
  * Muscle groups covered by each program of the routine mock.
  *
@@ -43,11 +51,12 @@ export const DEMO_PROGRAM_MUSCLE_GROUPS: Readonly<Record<number, readonly DemoMu
 };
 
 /**
- * Exercise catalog of the routine-generation mock.
+ * Exercise catalog of every demo mock.
  *
  * @remarks
- * Shared by the generation mock (which picks from it) and the lookup mock that
- * names the exercises of a generated routine, so both always agree. It has
+ * The generation mock picks from it, the demo routines reference its ids, and
+ * the exercises mock (Ejercicios screen, routine detail) starts with it, so a
+ * routine's exercises always have a name. It has
  * only two flexibility exercises: asking for more shows the "not enough
  * exercises of a type" error (CA-06).
  */

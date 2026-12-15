@@ -194,21 +194,21 @@ class AdjustmentsApiIntegrationTests(IntegrationTestCase):
         # Routine header.
         _execute(
             """
-            INSERT INTO routine (id_routine, status, creation_date,
+            INSERT INTO routine (id_routine, status, creation_date, name,
                 id_workout_program, id_trainer_creator)
-            VALUES (%s, 'APPROVED', %s, %s, %s)
+            VALUES (%s, 'APPROVED', %s, %s, %s, %s)
             """,
-            (ROUTINE_ID, date(2026, 1, 1), PROGRAM_ID, TRAINER_ID),
+            (ROUTINE_ID, date(2026, 1, 1), "Rutina solicitada", PROGRAM_ID, TRAINER_ID),
         )
 
         # Resulting routine (different from the requested one).
         _execute(
             """
-            INSERT INTO routine (id_routine, status, creation_date,
+            INSERT INTO routine (id_routine, status, creation_date, name,
                 id_workout_program, id_trainer_creator)
-            VALUES (%s, 'APPROVED', %s, %s, %s)
+            VALUES (%s, 'APPROVED', %s, %s, %s, %s)
             """,
-            (RESULTING_ROUTINE_ID, date(2026, 1, 1), PROGRAM_ID, TRAINER_ID),
+            (RESULTING_ROUTINE_ID, date(2026, 1, 1), "Rutina resultante", PROGRAM_ID, TRAINER_ID),
         )
 
         # Assignment: routine assigned to client.

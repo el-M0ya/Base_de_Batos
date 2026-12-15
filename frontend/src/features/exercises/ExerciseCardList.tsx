@@ -11,7 +11,7 @@ import { RecordCard } from '../../shared/components/lists/RecordCard';
 import { RecordList } from '../../shared/components/lists/RecordList';
 import { formatDate } from '../../shared/i18n/formatDate';
 import { messages } from '../../shared/i18n/messages';
-import type { Exercise } from './api/types';
+import type { Exercise } from '../../shared/types/exercise';
 
 const t = messages.exercises.cards;
 

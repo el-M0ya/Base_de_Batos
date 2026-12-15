@@ -5,7 +5,7 @@ import { TextArea } from '../../shared/components/forms/TextArea';
 import { TextField } from '../../shared/components/forms/TextField';
 import { messages } from '../../shared/i18n/messages';
 import { exerciseErrorMessage } from './api/exerciseErrorMessage';
-import type { ExerciseCreateInput } from './api/types';
+import type { ExerciseCreateInput } from '../../shared/types/exercise';
 import { ExerciseClassificationFields } from './ExerciseClassificationFields';
 import {
   EXERCISE_NAME_MAX_LENGTH,

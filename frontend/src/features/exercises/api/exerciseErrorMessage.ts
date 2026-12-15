@@ -1,6 +1,6 @@
 import { ApiError } from '../../../shared/api/apiError';
 import { messages } from '../../../shared/i18n/messages';
-import { EXERCISE_ERROR_CODES as CODES } from './types';
+import { EXERCISE_ERROR_CODES as CODES } from '../../../shared/types/exercise';
 
 const t = messages.exercises.errors;
 
