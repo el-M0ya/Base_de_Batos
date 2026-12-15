@@ -10,6 +10,8 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
+  /* The card is a link: undo the global bold of `a`; title and badge set their own weight. */
+  font-weight: var(--weight-regular);
   text-decoration: none;
   animation: card-in 240ms ease-out both;
   transition:
