@@ -544,6 +544,17 @@ export const messages = {
       review: 'Revisar rutinas',
       myRoutine: 'Ver mi rutina',
     },
+    shortcuts: {
+      label: 'Accesos rápidos',
+      assign: {
+        title: 'Asignar rutina',
+        description: 'Da a un cliente una rutina aprobada de tus programas.',
+      },
+      enroll: {
+        title: 'Inscribir cliente',
+        description: 'Apunta a un cliente en uno de tus programas.',
+      },
+    },
     card: {
       loadError: 'No se pudo cargar esta información.',
     },

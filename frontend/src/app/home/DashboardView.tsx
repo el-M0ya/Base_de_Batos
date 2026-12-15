@@ -12,7 +12,9 @@ import { messages } from '../../shared/i18n/messages';
 import { roleLabel } from '../../shared/i18n/roleLabel';
 import type { AuthenticatedUser } from '../../shared/types/roles';
 import { HomeHero } from './HomeHero';
+import { HomeShortcuts } from './HomeShortcuts';
 import { formatToday, greetingFor, heroActionFor } from './homeGreeting';
+import { homeShortcutsFor } from './shortcutsForRole';
 import styles from './DashboardView.module.css';
 
 const t = messages.dashboard;
@@ -66,8 +68,8 @@ function numericIds(id: string): number[] {
  *
  * @remarks
  * A hero with today's date, a greeting for the time of day, the account and
- * the role's main action, then the cards of the role (`roleCards`). The
- * greeting uses the account name when `GET /users/names` returns it and
+ * the role's main action; the quick links (trainers only); then the cards of
+ * the role (`roleCards`). The greeting uses the account name when `GET /users/names` returns it and
  * stays short ("Buenas tardes") otherwise; the email is always shown below.
  * The page lives in `app/` because it puts together pieces of several
  * features, like `routes.tsx`. The router only renders it with a session.
@@ -92,6 +94,7 @@ export function DashboardView() {
         subtitle={t.subtitle[user.role]}
         action={heroActionFor(user)}
       />
+      <HomeShortcuts shortcuts={homeShortcutsFor(user)} />
       <section
         className={user.role === 'client' ? `${styles.cards} ${styles.clientCards}` : styles.cards}
       >

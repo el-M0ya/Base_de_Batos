@@ -10,6 +10,8 @@ What the home page shows to each role, how its cards are organized, the backend 
 
 The greeting adds the account name ("Buenas tardes, Laura Pérez") when `GET /users/names` returns it, and stays short otherwise. Main action: administrator "Gestionar usuarios", trainer with `can_generate` "Generar rutina", room chief without it "Revisar rutinas", client "Ver mi rutina"; a trainer without capabilities gets none.
 
+Trainers also get two quick links under the hero, "Asignar rutina" (`/routine-assignments`) and "Inscribir cliente" (`/enrollments`), the screens #247 opens to them (`app/home/shortcutsForRole.ts`, `HomeShortcuts.tsx`). They are links, not cards, because nothing is waiting in them: a card like "Clientes sin rutina activa" would need one request per client, since active assignments are only listed per client. Administrators reach both screens from the menu.
+
 | Role                                     | Cards                                               |
 | ---------------------------------------- | --------------------------------------------------- |
 | Administrator                            | Usuarios activos, Cobertura de programas            |

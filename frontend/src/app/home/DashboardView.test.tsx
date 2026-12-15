@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { renderWithQueryClient, screen } from '../../test/test-utils';
+import { renderWithQueryClient, screen, within } from '../../test/test-utils';
 import type { AuthenticatedUser, UserCapabilities, UserRole } from '../../shared/types/roles';
 import { DashboardView } from './DashboardView';
 
@@ -87,6 +87,28 @@ describe('DashboardView', () => {
     renderDashboard();
 
     expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', path);
+  });
+
+  it('un entrenador tiene accesos rápidos para asignar rutinas e inscribir clientes', () => {
+    signIn('trainer', { can_generate: true });
+    renderDashboard();
+
+    const shortcuts = within(screen.getByRole('navigation', { name: 'Accesos rápidos' }));
+    expect(shortcuts.getByRole('link', { name: /Asignar rutina/ })).toHaveAttribute(
+      'href',
+      '/routine-assignments',
+    );
+    expect(shortcuts.getByRole('link', { name: /Inscribir cliente/ })).toHaveAttribute(
+      'href',
+      '/enrollments',
+    );
+  });
+
+  it.each(['administrator', 'client'] as const)('el rol %s no tiene accesos rápidos', (role) => {
+    signIn(role);
+    renderDashboard();
+
+    expect(screen.queryByRole('navigation', { name: 'Accesos rápidos' })).not.toBeInTheDocument();
   });
 
   it.each([
