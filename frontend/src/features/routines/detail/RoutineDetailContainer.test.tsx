@@ -18,6 +18,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../api/useRoutines', () => ({
   useRoutineDetail: mocks.useRoutineDetail,
+}));
+
+vi.mock('../../../shared/hooks/useAuthorizedRoutinePrograms', () => ({
   useAuthorizedRoutinePrograms: () => ({ data: [{ id: 12, name: 'Fuerza general' }] }),
 }));
 
@@ -170,6 +173,27 @@ describe('RoutineDetailContainer', () => {
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(refetch).toHaveBeenCalledOnce();
     expect(refetchValidations).toHaveBeenCalledOnce();
+  });
+
+  it('still shows the routine when only the review history fails, with a retry in its panel', async () => {
+    mocks.useRoutineValidations.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new ApiError(404, 'Not Found'),
+      isFetching: false,
+      refetch: refetchValidations,
+    });
+    const user = userEvent.setup();
+    render(detailRoute());
+
+    expect(screen.getByRole('heading', { name: /Rutina #/ })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'No se pudo cargar el historial de revisiones.',
+    );
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(refetchValidations).toHaveBeenCalledOnce();
+    expect(refetch).not.toHaveBeenCalled();
   });
 
   it('shows not found when the routine identifier has no result', () => {

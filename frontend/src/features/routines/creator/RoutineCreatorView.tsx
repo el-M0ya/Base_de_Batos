@@ -1,128 +1,90 @@
-import { useState } from 'react';
-import { useAuth } from '../../../shared/auth/useAuth';
 import { Alert } from '../../../shared/components/feedback/Alert';
-import { Button } from '../../../shared/components/forms/Button';
-import { RoutineStatusBadge } from '../../../shared/components/badges/RoutineStatusBadge';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
+import { RoutineCreatorCardList } from './RoutineCreatorCardList';
 import { messages } from '../../../shared/i18n/messages';
 import type { RoutineSummary } from '../../../shared/types/routine';
-import { useResubmitRoutine } from '../../routines-review/api/useRoutineReview';
 import styles from './RoutineCreatorView.module.css';
 
-const t = messages.routines;
-const resubmit = messages.routines.resubmit;
+const t = messages.routines.creator;
 
-/** Props for the creator routines view. */
+/** Props for the creator routines presentational view. */
 export interface RoutineCreatorViewProps {
-  /** Routines to display (already filtered for the creator). */
-  routines: RoutineSummary[];
-  /** Whether the list is being loaded. */
-  loading: boolean;
-  /** Error message if loading failed. */
-  error: Error | null;
+  /** All routines created by the authenticated trainer. */
+  routines: readonly RoutineSummary[];
+  /** Names of the creator trainers by id (falls back to "Entrenador #id"). */
+  creatorNames: ReadonlyMap<number, string>;
+  /** Names of the programs by id (falls back to "Programa #id"). */
+  programNames: ReadonlyMap<number, string>;
+  /** Whether the list request is in progress. */
+  isLoading: boolean;
+  /** Whether the list request failed. */
+  hasLoadError: boolean;
+  /** Whether the current user can create routines (trainer with can_generate). */
+  canCreate: boolean;
 }
 
-/** Coordinates the creator's routine list and resubmission flow. */
-export function RoutineCreatorView({ routines, loading, error }: RoutineCreatorViewProps) {
-  const { user } = useAuth();
-  const resubmitMutation = useResubmitRoutine();
-
-  const [selectedForResubmit, setSelectedForResubmit] = useState<number | null>(null);
-
-  const isCreator = user?.role === 'trainer';
-
-  const creatorRoutines = routines.filter(
-    (routine) => isCreator && String(routine.idTrainerCreator) === String(user?.id),
-  );
-
-  function handleResubmit(id: number) {
-    setSelectedForResubmit(id);
-  }
-
-  async function handleConfirmResubmit(id: number) {
-    try {
-      await resubmitMutation.mutateAsync({
-        id,
-        input: { id, observations: '' },
-      });
-      setSelectedForResubmit(null);
-    } catch {
-      // Error is surfaced via mutation.error
-    }
-  }
-
-  if (loading) return <Alert>{messages.states.loading}</Alert>;
-  if (error !== null) return <Alert>{error.message}</Alert>;
-
-  if (!isCreator) {
+/** Presentational screen: header, empty/loading/error states, and the card list. */
+export function RoutineCreatorView({
+  routines,
+  creatorNames,
+  programNames,
+  isLoading,
+  hasLoadError,
+  canCreate,
+}: RoutineCreatorViewProps) {
+  if (!canCreate) {
     return (
       <section className={styles.view} aria-labelledby="routine-creator-title">
-        <h1 id="routine-creator-title">{t.title}</h1>
+        <header>
+          <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
+          <h1 id="routine-creator-title" className={styles.title}>
+            {t.title}
+          </h1>
+          <p className={styles.subtitle}>{t.subtitle}</p>
+        </header>
         <Alert>{messages.auth.notAuthorized}</Alert>
+      </section>
+    );
+  }
+
+  if (hasLoadError) {
+    return (
+      <section className={styles.view} aria-labelledby="routine-creator-title">
+        <header>
+          <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
+          <h1 id="routine-creator-title" className={styles.title}>
+            {t.title}
+          </h1>
+          <p className={styles.subtitle}>{t.subtitle}</p>
+        </header>
+        <Alert>{t.loadError}</Alert>
       </section>
     );
   }
 
   return (
     <section className={styles.view} aria-labelledby="routine-creator-title">
-      <div className={styles.header}>
-        <h1 id="routine-creator-title">{t.title}</h1>
-        <p>{t.subtitle}</p>
-      </div>
+      <header>
+        <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
+        <h1 id="routine-creator-title" className={styles.title}>
+          {t.title}
+        </h1>
+        <p className={styles.subtitle}>{t.subtitle}</p>
+      </header>
 
-      {creatorRoutines.length === 0 && (
-        <div className={styles.empty}>No hay rutinas creadas por ti pendientes de revisión.</div>
-      )}
-
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>{t.table.creator}</th>
-            <th>{t.table.creationDate}</th>
-            <th>{t.table.status}</th>
-            <th className={styles.actionsTh}>{messages.dataTable.actions}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {creatorRoutines.map((routine) => (
-            <tr key={routine.id} className={styles.row}>
-              <td>#{routine.id}</td>
-              <td>Rutina #{routine.id}</td>
-              <td>{routine.creationDate}</td>
-              <td>
-                <RoutineStatusBadge status={routine.status} />
-              </td>
-              <td className={styles.actionsTd}>
-                {routine.status === 'REJECTED' && selectedForResubmit === null && (
-                  <Button variant="primary" onClick={() => handleResubmit(routine.id)}>
-                    {resubmit.button}
-                  </Button>
-                )}
-                {selectedForResubmit === routine.id && (
-                  <div className={styles.resubmitConfirm}>
-                    <Button
-                      variant="primary"
-                      onClick={() => handleConfirmResubmit(routine.id)}
-                      disabled={resubmitMutation.isPending}
-                    >
-                      {resubmit.confirm}
-                    </Button>
-                    <Button variant="ghost" onClick={() => setSelectedForResubmit(null)}>
-                      {messages.common.cancel}
-                    </Button>
-                  </div>
-                )}
-                {resubmitMutation.error !== null && (
-                  <span className={styles.errorText}>{resubmitMutation.error.message}</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      {resubmitMutation.isPending && (
-        <div className={styles.loading}>{messages.states.loading}</div>
+      {isLoading ? (
+        <LoadingState message={t.cards.loading} />
+      ) : routines.length === 0 ? (
+        <div className={styles.empty}>
+          <p>{t.cards.emptyTitle}</p>
+          <p>{t.cards.emptyDescription}</p>
+        </div>
+      ) : (
+        <RoutineCreatorCardList
+          routines={routines}
+          creatorNames={creatorNames}
+          programNames={programNames}
+        />
       )}
     </section>
   );

@@ -17,6 +17,9 @@ vi.mock('../../../shared/hooks/useAccountNames', () => ({
 
 vi.mock('../api/useRoutines', () => ({
   useRoutinesForPrograms: mocks.useRoutinesForPrograms,
+}));
+
+vi.mock('../../../shared/hooks/useAuthorizedRoutinePrograms', () => ({
   useAuthorizedRoutinePrograms: mocks.useAuthorizedRoutinePrograms,
 }));
 

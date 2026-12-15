@@ -9,12 +9,16 @@ export interface ListCardProps {
   to: string;
   /** Main text, e.g. "Rutina #31". */
   title: string;
+  /** Small lavender line above the title, e.g. the program name. */
+  eyebrow?: string | undefined;
   /** Secondary facts shown under the title, separated by "·". */
   meta?: readonly string[];
   /** Icon or avatar before the text, e.g. `ProgramIcon`. */
   leading?: ReactNode;
   /** Element at the end of the row, usually a status badge. */
   trailing?: ReactNode;
+  /** Small gray text under `trailing`, in the bottom-right corner, e.g. a date. */
+  note?: string | undefined;
 }
 
 /**
@@ -22,16 +26,28 @@ export interface ListCardProps {
  *
  * @remarks
  * Replaces table rows on screens that only open a detail page: the same card
- * works on desktop and phones (below 40rem the badge moves under the text), so
- * no separate phone layout is needed. Render it inside a `<li>`.
+ * works on desktop and phones (below 40rem the badge and the note move under
+ * the text), so no separate phone layout is needed. Render it inside a `<li>`.
  *
  * @param props - Card properties.
  */
-export function ListCard({ to, title, meta = [], leading, trailing }: ListCardProps) {
+export function ListCard({
+  to,
+  title,
+  eyebrow,
+  meta = [],
+  leading,
+  trailing,
+  note,
+}: ListCardProps) {
+  const cardClass = [styles.card, note === undefined ? '' : styles.withNote]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <Link to={to} className={styles.card}>
+    <Link to={to} className={cardClass}>
       {leading !== undefined && <span className={styles.leading}>{leading}</span>}
       <span className={styles.body}>
+        {eyebrow !== undefined && <span className={styles.eyebrow}>{eyebrow}</span>}
         <span className={styles.title}>{title}</span>
         {meta.length > 0 && (
           <span className={styles.meta}>
@@ -44,6 +60,7 @@ export function ListCard({ to, title, meta = [], leading, trailing }: ListCardPr
         )}
       </span>
       {trailing !== undefined && <span className={styles.trailing}>{trailing}</span>}
+      {note !== undefined && <span className={styles.note}>{note}</span>}
       <ChevronRight className={styles.chevron} size={18} aria-hidden="true" />
     </Link>
   );

@@ -116,12 +116,26 @@ describe('Router - RouteGuard protege las rutas', () => {
     expect(screen.getByText('Listado autorizado')).toBeInTheDocument();
   });
 
-  it('blocks a trainer with only can_validate from opening routine details', async () => {
+  it('lets a trainer with only can_validate open routine details from the review', async () => {
     const trainer: AuthenticatedUser = {
       id: 'validator-1',
       email: 'validator@example.test',
       role: 'trainer',
       capabilities: { can_generate: false, can_validate: true },
+    };
+
+    renderRegisteredRoutineRoute('/routines/41', trainer);
+
+    expect(await screen.findByText(trainer.id)).toBeInTheDocument();
+    expect(screen.getByText('Detalle autorizado')).toBeInTheDocument();
+  });
+
+  it('blocks a trainer without routine permissions from opening routine details', async () => {
+    const trainer: AuthenticatedUser = {
+      id: 'trainer-1',
+      email: 'trainer@example.test',
+      role: 'trainer',
+      capabilities: { can_generate: false, can_validate: false },
     };
 
     renderRegisteredRoutineRoute('/routines/41', trainer);

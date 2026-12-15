@@ -34,6 +34,13 @@
   grid-area: titles;
 }
 
+/* Soft lavender at normal weight: it names the program without competing with the title. */
+.eyebrow {
+  color: var(--color-info);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+}
+
 /* Long names wrap instead of being cut, so nothing is hidden on phones. */
 .title {
   font-weight: var(--weight-semibold);

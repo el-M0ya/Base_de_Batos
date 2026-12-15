@@ -1,0 +1,13 @@
+/* The global `a:hover` turns links blue and underlined; a button-looking link keeps its variant look. */
+.link:hover {
+  text-decoration: none;
+}
+
+.primary:hover {
+  color: var(--color-on-primary);
+}
+
+.secondary:hover,
+.ghost:hover {
+  color: var(--color-text);
+}

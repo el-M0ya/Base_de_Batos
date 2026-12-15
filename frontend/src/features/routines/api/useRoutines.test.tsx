@@ -21,7 +21,6 @@ vi.mock('../../../shared/api/routinesApiSelector', () => ({
 
 import {
   routineQueryKeys,
-  useAuthorizedRoutinePrograms,
   useClientActiveRoutine,
   usePendingRoutines,
   useRoutineDetail,
@@ -64,6 +63,7 @@ function createMockApi(): RoutineApi {
     listAuthorizedPrograms: mocks.listAuthorizedPrograms,
     listByProgram: mocks.listByProgram,
     listPending: mocks.listPending,
+    listByCreator: vi.fn(),
     getRoutine: mocks.getRoutine,
     getActiveRoutineForClient: mocks.getActiveRoutineForClient,
     generateRoutine: vi.fn(),
@@ -87,19 +87,15 @@ beforeEach(() => {
 });
 
 describe('routine query hooks', () => {
-  it('loads authorized programs and merges the routines of several programs', async () => {
+  it('merges the routines of several programs', async () => {
     const otherSummary: RoutineSummary = { ...summary, id: 24, idWorkoutProgram: 15 };
     mocks.listByProgram.mockImplementation((programId: number) =>
       Promise.resolve(programId === 12 ? [summary] : [otherSummary]),
     );
     const wrapper = createWrapper();
-    const programs = renderHook(() => useAuthorizedRoutinePrograms(), { wrapper });
-    await waitFor(() => expect(programs.result.current.data).toBeDefined());
-
     const routines = renderHook(() => useRoutinesForPrograms([12, '15']), { wrapper });
     await waitFor(() => expect(routines.result.current.isLoading).toBe(false));
 
-    expect(programs.result.current.data).toEqual([{ id: 12, name: 'Fuerza' }]);
     expect(routines.result.current.data).toEqual([summary, otherSummary]);
     expect(routines.result.current.isError).toBe(false);
     expect(mocks.listByProgram).toHaveBeenCalledWith(12);

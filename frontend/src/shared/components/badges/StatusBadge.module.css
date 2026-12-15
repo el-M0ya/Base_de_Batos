@@ -21,6 +21,13 @@
   border-radius: 0.5rem;
 }
 
+/* Bigger square for cards, where the status is the main fact on the right. */
+.large {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+}
+
 .success {
   background: var(--color-success-bg);
   color: var(--color-success);

@@ -114,19 +114,21 @@ export function RoutineListView({
               <ListCard
                 to={`/routines/${routine.id}`}
                 title={messages.routineDetail.title(String(routine.id))}
-                leading={<ProgramIcon />}
+                eyebrow={
+                  showProgramName
+                    ? (programNames.get(routine.idWorkoutProgram) ??
+                      messages.routineDetail.programReference(String(routine.idWorkoutProgram)))
+                    : undefined
+                }
+                leading={<ProgramIcon programId={routine.idWorkoutProgram} />}
                 meta={[
-                  ...(showProgramName
-                    ? [
-                        programNames.get(routine.idWorkoutProgram) ??
-                          messages.routineDetail.programReference(String(routine.idWorkoutProgram)),
-                      ]
-                    : []),
-                  creatorNames.get(routine.idTrainerCreator) ??
-                    messages.routineDetail.trainerReference(String(routine.idTrainerCreator)),
-                  t.createdOn(formatDate(routine.creationDate)),
+                  messages.routineDetail.createdBy(
+                    creatorNames.get(routine.idTrainerCreator) ??
+                      messages.routineDetail.trainerReference(String(routine.idTrainerCreator)),
+                  ),
                 ]}
-                trailing={<RoutineStatusBadge status={routine.status} />}
+                trailing={<RoutineStatusBadge status={routine.status} size="large" />}
+                note={t.createdOn(formatDate(routine.creationDate))}
               />
             </li>
           ))}

@@ -4,7 +4,11 @@ The trainer's routine list and detail, and the client's active routine. All thre
 
 **Status:** works end to end in mock mode (`VITE_API_MODE=mock` or unset).
 
-**Backend status:** people's names need a lookup endpoint that does not exist yet (`GET /api/v1/users/names`, section 5); it is requested in backend issue #223. Until it lands, real mode shows "Entrenador #id" / "Revisor #id" instead of names. Everything else works in both modes.
+**Backend status:** in real mode three things are still missing:
+
+- People's names need a lookup endpoint (`GET /api/v1/users/names`, section 5), requested in backend issue #223. Until it lands, real mode shows "Entrenador #id" / "Revisor #id" instead of names.
+- The detail calls `GET /routines/{id}/validations` for the review history; the backend has the use case but no route for it, so in real mode the history panel shows its own error with "Reintentar" while the rest of the routine loads normally (backend issue #234).
+- `GET /routines/{id}` only lets trainers with `can_generate` on the program read a routine, so a reviewer who only validates gets a 403 when opening it from Revisión de rutinas (section 2; backend issue #234).
 
 ## 1. Rutinas (`/routines`, trainers)
 
@@ -12,12 +16,15 @@ Code: `features/routines/list/`.
 
 - Shows the routines of **every** program the trainer is authorized for. The backend only lists routines per program (`GET /training-programs/{id}/routines`), so `useRoutinesForPrograms` runs one query per program in parallel (`useQueries`) and merges them. Each query keeps the per-program cache key.
 - Filter card: "Programa" select ("Todos los programas" by default; hidden with a single program) and status chips with counters (`ChoiceChips`). Only statuses that have routines get a chip; the selected one stays even at 0.
-- One `ListCard` per routine, newest first: program icon, "Rutina #id", "program · creator · Creada el date" (the program only while showing all programs) and the status badge. The whole card links to the detail.
+- One `ListCard` per routine, newest first: the program's own icon (`ProgramIcon programId`, colors from `programLook`), the program name as a small lavender eyebrow (only while showing all programs), "Rutina #id", "Creada por name", and on the right the large status badge with "Creada el date" under it. The whole card links to the detail.
+- Mis rutinas (`/routines/creator`) and Revisión de rutinas (`/routines/review`) use the same card layout; the review cards add "Ver rutina" (a `ButtonLink` to the detail) and "Auditar rutina".
 - Filtering and sorting are pure functions in `routineListFilter.ts`; `RoutineListContainer` holds the two filters.
 
 ## 2. Routine detail (`/routines/:id`, trainers)
 
 Code: `features/routines/detail/` + `features/routines/components/`.
+
+Open to trainers with `can_generate` or `can_validate`: reviewers reach it from "Ver rutina" in Revisión de rutinas to see what they audit. The backend still requires `can_generate` for `GET /routines/{id}` (see the backend status above).
 
 - `RoutineHero`: program name as eyebrow, "Rutina #id" with its status badge, "Creada por name" and the creation date; pill links "Sustituye a la rutina #x" / "Sustituida por la rutina #y" when the routine has an origin or a successor.
 - `RoutineOverview`, shared with the client screen:

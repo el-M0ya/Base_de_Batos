@@ -87,4 +87,15 @@ describe('RecordCard', () => {
     expect(card.querySelector('.withNote')).not.toBeInTheDocument();
     expect(card.querySelector('.details')).not.toBeInTheDocument();
   });
+
+  it('shows the eyebrow above the title', () => {
+    renderWithProviders(
+      <ul>
+        <RecordCard leading={<span>icono</span>} title="Rutina #1002" eyebrow="Fuerza" />
+      </ul>,
+    );
+
+    expect(screen.getByText('Fuerza')).toHaveClass('eyebrow');
+    expect(screen.getByText('Fuerza').nextElementSibling).toHaveTextContent('Rutina #1002');
+  });
 });

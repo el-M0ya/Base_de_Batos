@@ -1,19 +1,25 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import type { AuthenticatedUser } from '../../shared/types/roles';
 import type { RoutineSummary } from '../../shared/types/routine';
-import { RoutineReviewView } from './RoutineReviewView';
+import { RoutineReviewPage } from './RoutineReviewPage';
 
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
+  useAccountNames: vi.fn(),
   usePendingReviews: vi.fn(),
   useReviewRoutine: vi.fn(),
   useReplaceRoutine: vi.fn(),
 }));
 
 vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
+vi.mock('../../shared/hooks/useAccountNames', () => ({ useAccountNames: mocks.useAccountNames }));
+vi.mock('../../shared/hooks/useAuthorizedRoutinePrograms', () => ({
+  useAuthorizedRoutinePrograms: () => ({ data: [{ id: 1, name: 'Fuerza', canGenerate: false }] }),
+}));
 vi.mock('./api/useRoutineReview', () => ({
   usePendingReviews: mocks.usePendingReviews,
   useReviewRoutine: mocks.useReviewRoutine,
@@ -88,7 +94,7 @@ const reviewer = (): AuthenticatedUser => ({
 const queryState = {
   data: [routine],
   isLoading: false,
-  error: null,
+  error: null as Error | null,
 };
 
 const mutationState = {
@@ -108,26 +114,38 @@ beforeEach(() => {
 
 function renderView(user: AuthenticatedUser | null = reviewer()) {
   mocks.useAuth.mockReturnValue({ user });
+  mocks.useAccountNames.mockReturnValue(new Map([[10, 'Laura Pérez']]));
   mocks.usePendingReviews.mockReturnValue(queryState);
   mocks.useReviewRoutine.mockReturnValue(mutationState);
   mocks.useReplaceRoutine.mockReturnValue(mutationState);
-  return render(<RoutineReviewView />);
+  return render(
+    <MemoryRouter>
+      <RoutineReviewPage />
+    </MemoryRouter>,
+  );
 }
 
-describe('RoutineReviewView', () => {
+describe('RoutineReviewPage', () => {
   it('renders the pending reviews list', () => {
     renderView();
     expect(screen.getByText('Revisión de rutinas')).toBeInTheDocument();
-    expect(screen.getAllByText(/#1001/)[0]).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Rutinas pendientes de revisión' })).toHaveTextContent(
+      'Rutina #1001',
+    );
+    expect(screen.getByText('Fuerza')).toBeInTheDocument();
+    expect(screen.getByText('Creada por Laura Pérez')).toBeInTheDocument();
+    expect(screen.queryByText(/Entrenador #10/)).not.toBeInTheDocument();
+    expect(mocks.useAccountNames).toHaveBeenCalledWith([10]);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  it('shows the Entrenamiento label, the status badge and the date in gray', () => {
+  it('shows the Entrenamiento label and the date, without a status badge on the cards', () => {
     renderView();
 
     expect(screen.getByText('Entrenamiento')).toBeInTheDocument();
-    const status = screen.getByText('Pendiente de revisión');
-    expect(status.parentElement?.querySelector('.square')).toHaveClass('info');
-    expect(screen.getByText('2026-11-25')).toHaveClass('date');
+    const list = screen.getByRole('list', { name: 'Rutinas pendientes de revisión' });
+    expect(within(list).queryByText('Pendiente de revisión')).not.toBeInTheDocument();
+    expect(screen.getByText('Creada el 25 nov 2026')).toBeInTheDocument();
   });
 
   it('shows the summary cards with the colors of the status badges', () => {
@@ -154,28 +172,28 @@ describe('RoutineReviewView', () => {
   it('opens the decision modal when clicking audit', async () => {
     const user = userEvent.setup();
     renderView();
-    await user.click(screen.getByText('Auditar rutina'));
+    await user.click(screen.getByRole('button', { name: 'Auditar rutina' }));
     expect(screen.getByTestId('review-modal')).toBeInTheDocument();
   });
 
   it('requires observations when rejecting', async () => {
     const user = userEvent.setup();
     renderView();
-    await user.click(screen.getByText('Auditar rutina'));
+    await user.click(screen.getByRole('button', { name: 'Auditar rutina' }));
 
-    await user.click(screen.getByText('Pedir Nueva Generación'));
+    await user.click(screen.getByText('Pedir nueva generación'));
     expect(screen.getByTestId('observations-error')).toBeInTheDocument();
 
-    const submitButton = screen.getByTestId('button-Emitir Dictamen y Notificar al Entrenador');
+    const submitButton = screen.getByTestId('button-Emitir dictamen y notificar al entrenador');
     expect(submitButton).toBeDisabled();
   });
 
   it('allows submitting a rejection with observations', async () => {
     const user = userEvent.setup();
     renderView();
-    await user.click(screen.getByText('Auditar rutina'));
+    await user.click(screen.getByRole('button', { name: 'Auditar rutina' }));
 
-    await user.click(screen.getByText('Pedir Nueva Generación'));
+    await user.click(screen.getByText('Pedir nueva generación'));
     const textarea = screen.getByTestId('observations-input');
     await user.clear(textarea);
     await user.type(textarea, 'Observaciones de prueba para rechazo.');
@@ -190,7 +208,7 @@ describe('RoutineReviewView', () => {
       routineStatus: 'REJECTED',
     } as never);
 
-    await user.click(screen.getByTestId('button-Emitir Dictamen y Notificar al Entrenador'));
+    await user.click(screen.getByTestId('button-Emitir dictamen y notificar al entrenador'));
 
     await waitFor(() =>
       expect(mutationState.mutateAsync).toHaveBeenCalledWith({
@@ -203,7 +221,7 @@ describe('RoutineReviewView', () => {
   it('allows submitting an approval without observations', async () => {
     const user = userEvent.setup();
     renderView();
-    await user.click(screen.getByText('Auditar rutina'));
+    await user.click(screen.getByRole('button', { name: 'Auditar rutina' }));
 
     mutationState.mutateAsync.mockResolvedValue({
       idValidation: 6001,
@@ -214,7 +232,7 @@ describe('RoutineReviewView', () => {
       routineStatus: 'APPROVED',
     } as never);
 
-    await user.click(screen.getByTestId('button-Emitir Dictamen y Notificar al Entrenador'));
+    await user.click(screen.getByTestId('button-Emitir dictamen y notificar al entrenador'));
 
     await waitFor(() =>
       expect(mutationState.mutateAsync).toHaveBeenCalledWith({
@@ -227,6 +245,26 @@ describe('RoutineReviewView', () => {
   it('shows empty state when no pending reviews', () => {
     queryState.data = [];
     renderView();
-    expect(screen.getByText('No hay rutinas pendientes de revisión.')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'No hay rutinas pendientes de revisión' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows a loading state while pending reviews load', () => {
+    queryState.data = [];
+    queryState.isLoading = true;
+    renderView();
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando rutinas pendientes…');
+  });
+
+  it('shows a localized load error instead of a backend message', () => {
+    queryState.error = new Error('Internal server error');
+    renderView();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'No se pudieron cargar las rutinas pendientes.',
+    );
+    expect(screen.queryByText('Internal server error')).not.toBeInTheDocument();
   });
 });

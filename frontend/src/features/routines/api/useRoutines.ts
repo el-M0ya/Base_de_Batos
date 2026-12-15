@@ -5,11 +5,7 @@ import {
   activeClientRoutineQueryKey,
   normalizeRoutineClientId,
 } from '../../../shared/queryKeys/routines';
-import type {
-  AuthorizedRoutineProgram,
-  Routine,
-  RoutineSummary,
-} from '../../../shared/types/routine';
+import type { Routine, RoutineSummary } from '../../../shared/types/routine';
 
 type EntityId = string | number;
 
@@ -27,13 +23,13 @@ export const routineQueryKeys = {
   all: ['routines'] as const,
   /** Prefix shared by all program-specific list queries. */
   lists: () => [...routineQueryKeys.all, 'list'] as const,
-  /** Cache key for authorized program options. */
-  authorizedPrograms: () => [...routineQueryKeys.all, 'authorized-programs'] as const,
   /** Cache key for one program's routine list. */
   listByProgram: (programId: EntityId | null | undefined) =>
     [...routineQueryKeys.lists(), normalizeRoutineId(programId)] as const,
   /** Cache key for routines pending review. */
   pending: () => [...routineQueryKeys.all, 'pending'] as const,
+  /** Cache key for routines created by the authenticated trainer. */
+  myRoutines: () => [...routineQueryKeys.all, 'my-routines'] as const,
   /** Prefix shared by all routine detail queries. */
   details: () => [...routineQueryKeys.all, 'detail'] as const,
   /** Cache key for one routine's detail. */
@@ -42,14 +38,6 @@ export const routineQueryKeys = {
   /** Cache key for the routine assigned to one client. */
   activeClient: activeClientRoutineQueryKey,
 };
-
-/** Loads programs authorized for the authenticated trainer. */
-export function useAuthorizedRoutinePrograms(): UseQueryResult<AuthorizedRoutineProgram[], Error> {
-  return useQuery({
-    queryKey: routineQueryKeys.authorizedPrograms(),
-    queryFn: () => getRoutineApi().listAuthorizedPrograms(),
-  });
-}
 
 /** Combined state of the routine lists of several programs. */
 export interface ProgramsRoutinesResult {
@@ -130,5 +118,13 @@ export function useClientActiveRoutine(clientId?: EntityId | null): UseQueryResu
       }
       return getRoutineApi().getActiveRoutineForClient(normalizedClientId);
     },
+  });
+}
+
+/** Loads all routines created by the authenticated trainer (for /routines/creator). */
+export function useMyRoutines(): UseQueryResult<RoutineSummary[], Error> {
+  return useQuery({
+    queryKey: routineQueryKeys.myRoutines(),
+    queryFn: () => getRoutineApi().listByCreator(),
   });
 }
