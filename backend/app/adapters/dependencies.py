@@ -246,7 +246,7 @@ def _token_service() -> TokenService:
 
 
 def get_password_hasher() -> PasswordHasher:
-    return _password_hasher().hash
+    return _password_hasher()
 
 
 def get_token_service() -> TokenService:
