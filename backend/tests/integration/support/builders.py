@@ -91,14 +91,16 @@ def build_user(
     conn = _connect()
     try:
         with conn.cursor() as cur:
+            if isinstance(role, str):
+                role = UserRole.from_value(role)
             if id_user is not None:
                 cur.execute(
-                    "INSERT INTO app_user (id_user, name, email, password_hash, role) VALUES (%s, %s, %s, %s, %s) RETURNING id_user, name, email, password_hash, role, registration_date, active",
+                    "INSERT INTO app_user (id_user, name, email, password_hash, role) VALUES (%s, %s, %s, %s, %s) RETURNING id_user, name, email, password_hash, role, registration_date, is_active",
                     (id_user, name, email, password_hash, role.value),
                 )
             else:
                 cur.execute(
-                    "INSERT INTO app_user (name, email, password_hash, role) VALUES (%s, %s, %s, %s) RETURNING id_user, name, email, password_hash, role, registration_date, active",
+                    "INSERT INTO app_user (name, email, password_hash, role) VALUES (%s, %s, %s, %s) RETURNING id_user, name, email, password_hash, role, registration_date, is_active",
                     (name, email, password_hash, role.value),
                 )
             row = cur.fetchone()

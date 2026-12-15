@@ -378,7 +378,7 @@ class RoutineRepositorySql(RoutineRepository):
                 id_room_chief=row["id_room_chief"],
                 decision=ValidationDecision(row["decision"]),
                 id_validation=row["id_validation"],
-                validation_date=row["validation_date"],
+                validation_date=row["fecha_validacion"],
                 observations=row["observaciones"],
             )
             return saved

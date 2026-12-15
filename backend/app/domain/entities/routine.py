@@ -158,3 +158,11 @@ class Routine:
             f"Routine(id={self.id_routine}, program={self.id_workout_program}, "
             f"status={self.status.value})"
         )
+
+    @property
+    def _parameters(self):
+        return self.parameters
+
+    @property
+    def _contains(self):
+        return self.contains

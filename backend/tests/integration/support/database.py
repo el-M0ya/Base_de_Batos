@@ -177,8 +177,8 @@ async def init_test_pool() -> AsyncConnectionPool:
         kwargs={"row_factory": dict_row},
         name="basedebatos-test-pool",
     )
-    await _pool.open(wait=True, timeout=30)
     db_connection._pool = _pool
+    await _pool.open(wait=True, timeout=30)
     return _pool
 
 
@@ -211,6 +211,6 @@ async def clean_all_tables() -> None:
                 "TRUNCATE TABLE adjustment_result, request, session, assignment, "
                 "validate, contains, routine_structure, routine, parameters_routine, "
                 "inscribed, authorises, exercise, client, trainer, app_user, "
-                "muscle_group, exercise_type, workout_program, site, covers "
+                "muscle_group, workout_program, site, covers "
                 "RESTART IDENTITY CASCADE"
             )

@@ -8,6 +8,7 @@ nonexistent routines, missing authorization, and invalid transitions.
 from __future__ import annotations
 
 import asyncio
+import sys
 import unittest
 from contextlib import AsyncExitStack
 from datetime import date
@@ -107,6 +108,11 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
+        # psycopg_pool cannot open on the ProactorEventLoop that Windows uses by
+        # default. Force the SelectorEventLoop policy so the test pool opens on
+        # this platform (harmless no-op on other operating systems).
+        if sys.platform == "win32":
+            asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
         super().setUpClass()
         cls._test_pool = asyncio.run(get_test_pool())
 
@@ -320,10 +326,11 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
     def test_list_pending_reviews_empty_when_no_authorization(self) -> None:
         """Reviewer with no can_validate anywhere sees empty list."""
         self._seed_pending_routine(1, REVIEWER_ID, PROGRAM_ID)
-        # Remove the reviewer's can_validate for PROGRAM_ID
+        # Remove the reviewer's can_validate for PROGRAM_ID while keeping at
+        # least one permission TRUE (chk_authorises_at_least_one_permission).
         _execute(
             """
-            UPDATE authorises SET can_validate = FALSE
+            UPDATE authorises SET can_generate = TRUE, can_validate = FALSE
             WHERE id_trainer = %s AND id_workout_program = %s
             """,
             (REVIEWER_ID, PROGRAM_ID),
@@ -434,8 +441,15 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
                 ActorDTO(id_user=REVIEWER_ID, role=UserRole.TRAINER)
             )
 
-    def test_approve_already_approved_routine_returns_422(self) -> None:
+    def test_approve_already_approved_routine_returns_422(self, monkeypatch) -> None:
         """Approving an already APPROVED routine is an invalid transition."""
+        # Point the application at the test database (port 5433) so it finds
+        # routine 1 instead of connecting to the default port 5432 (404).
+        monkeypatch.setenv("POSTGRES_PORT", "5433")
+        monkeypatch.setenv("POSTGRES_DB", "basedebatos_test")
+        monkeypatch.setenv("POSTGRES_USER", "basedebatos")
+        monkeypatch.setenv("POSTGRES_PASSWORD", "basedebatos")
+        monkeypatch.setenv("POSTGRES_HOST", "localhost")
         _execute(
             """
             INSERT INTO routine (

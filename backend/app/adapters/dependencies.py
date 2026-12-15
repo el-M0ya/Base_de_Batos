@@ -241,7 +241,7 @@ def _token_service() -> TokenService:
 
 
 def get_password_hasher() -> PasswordHasher:
-    return _password_hasher()
+    return _password_hasher().hash
 
 
 def get_token_service() -> TokenService:
@@ -388,7 +388,7 @@ def get_user_router() -> APIRouter:
     return build_user_router(
         get_actor=get_current_actor,
         get_repository=get_user_repository,
-        hash_password=get_password_hasher,
+        hash_password=get_password_hasher(),
     )
 
 

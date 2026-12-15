@@ -27,7 +27,10 @@ from app.application.exceptions import (
     PermissionDenied,
     ResourceNotFound,
 )
-from app.domain.exceptions.domain_exceptions import DomainException
+from app.domain.exceptions.domain_exceptions import (
+    DomainException,
+    PendingRequestAlreadyExists,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -158,6 +161,11 @@ def to_http_exception(error: Exception) -> HTTPException:
         return HTTPException(
             status_code=UNPROCESSABLE_CONTENT,
             detail=_payload(error.detail, INVALID_INPUT),
+        )
+    if isinstance(error, PendingRequestAlreadyExists):
+        return HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=_payload(str(error), BUSINESS_RULE_VIOLATION),
         )
     if isinstance(error, DomainException):
         return HTTPException(

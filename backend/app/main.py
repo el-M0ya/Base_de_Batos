@@ -22,6 +22,7 @@ from app.adapters.routers.sites import router as sites_router
 from app.adapters.routers.training_programs import router as training_programs_router
 from app.adapters.routers.training_sessions import router as training_sessions_router
 from app.adapters.dependencies import get_user_router
+from app.adapters.routers.routine_consultation import router as routine_consultation_router
 from app.adapters.routers.routine_replacements import router as routine_replacements_router
 from app.adapters.routers.routine_reviews import router as routine_reviews_router
 from app.adapters.routers.routines import router as routines_router
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
     application.include_router(catalogs_router, prefix="/api/v1")
     application.include_router(muscle_groups_router, prefix="/api/v1")
     application.include_router(training_programs_router, prefix="/api/v1")
+    application.include_router(routine_consultation_router, prefix="/api/v1")
     application.include_router(get_user_router(), prefix="/api/v1")
     application.include_router(routine_replacements_router, prefix="/api/v1")
     application.include_router(routine_reviews_router, prefix="/api/v1")

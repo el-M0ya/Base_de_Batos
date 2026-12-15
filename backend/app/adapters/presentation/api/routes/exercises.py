@@ -12,11 +12,14 @@ from app.adapters.presentation.api.schemas.exercise_schema import (
     CreateExerciseRequest,
     ExerciseResponse,
 )
+from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
 from app.application.dto.exercise_dto import (
     CreateExerciseInputDTO,
     ListExercisesInputDTO,
 )
+from app.application.exceptions import ApplicationError
+from app.domain.exceptions.domain_exceptions import DomainException
 from app.infrastructure.dependencies import ExerciseDependencies
 
 router = APIRouter(prefix="/exercises", tags=["Exercises"])
@@ -28,16 +31,19 @@ async def create_exercise(
     actor: ActorDTO = Depends(get_current_actor),
     dependencies: ExerciseDependencies = Depends(get_exercise_dependencies),
 ) -> ExerciseResponse:
-    result = await dependencies.create_exercise.execute(
-        CreateExerciseInputDTO(
-            actor=actor,
-            name=payload.name,
-            exercise_type=payload.exercise_type,
-            muscle_group_id=payload.muscle_group_id,
-            description=payload.description,
-            registration_date=payload.registration_date,
+    try:
+        result = await dependencies.create_exercise.execute(
+            CreateExerciseInputDTO(
+                actor=actor,
+                name=payload.name,
+                exercise_type=payload.exercise_type,
+                muscle_group_id=payload.muscle_group_id,
+                description=payload.description,
+                registration_date=payload.registration_date,
+            )
         )
-    )
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
     return ExerciseResponse.from_dto(result)
 
 

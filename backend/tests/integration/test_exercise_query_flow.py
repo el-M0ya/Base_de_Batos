@@ -3,8 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import uuid
 from collections.abc import Iterator
+
+# En Windows el loop por defecto (ProactorEventLoop) no es compatible con el
+# modo asíncrono de psycopg, lo que provoca timeouts al inicializar el pool
+# de pruebas. Forzamos el selector de eventos para todo el módulo.
+if os.name == "nt":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 import psycopg
 import pytest
@@ -29,14 +36,56 @@ def _connection():
 
 @pytest.fixture(scope="module", autouse=True)
 def prepare_test_database() -> Iterator[None]:
+    # Forzar que la app use la base de datos de pruebas. El ciclo de vida de
+    # TestClient (init_db_pool / close_db_pool) abre y cierra su propio pool
+    # en el mismo event loop de anyio, en lugar de reusar el pool que se
+    # abría con asyncio.run en otro loop, lo que provocaba
+    # "ValueError: The future belongs to a different loop" al cerrar.
+    # Nota: se usa os.environ (no el fixture monkeypatch, que es
+    # function-scoped y no es inyectable aquí por ser scope="module").
+    os.environ["POSTGRES_HOST"] = database._settings.host
+    os.environ["POSTGRES_PORT"] = str(database._settings.port)
+    os.environ["POSTGRES_DB"] = database._settings.name
+    os.environ["POSTGRES_USER"] = database._settings.user
+    os.environ["POSTGRES_PASSWORD"] = database._settings.password.get_secret_value()
+
     try:
+        # Limpiar estado previo si la BD de pruebas ya existe (p. ej. por una
+        # ejecución anterior que no hizo teardown limpio), para que
+        # create_test_database() parta de una BD vacía y apply_schema_scripts()
+        # no falle con DuplicateTable.
+        with open("debug_fixture.txt", "a") as f:
+            f.write("PASO1: antes de drop_test_database\n")
+        asyncio.run(database.drop_test_database())
+        with open("debug_fixture.txt", "a") as f:
+            f.write("PASO2: despues de drop_test_database (OK)\n")
         asyncio.run(database.create_test_database())
+        with open("debug_fixture.txt", "a") as f:
+            f.write("PASO3: despues de create_test_database (OK)\n")
         asyncio.run(database.apply_schema_scripts())
+        with open("debug_fixture.txt", "a") as f:
+            f.write("PASO4: despues de apply_schema_scripts (OK)\n")
     except (psycopg.Error, OSError) as error:
-        pytest.skip(f"PostgreSQL test database is unavailable: {error}")
+        with open("debug_fixture.txt", "a") as f:
+            f.write(f"ERROR: port={database._settings.port} host={database._settings.host} name={database._settings.name} err={type(error).__name__}: {error}\n")
+        raise
     yield
-    asyncio.run(database.close_test_pool())
-    asyncio.run(database.drop_test_database())
+    async def _teardown() -> None:
+        try:
+            await database.close_test_pool()
+        except Exception:
+            # El pool se abrió en un event loop distinto (prepare_test_pool
+            # usa asyncio.run por test). Cerrarlo desde este loop en Windows
+            # lanza "The future belongs to a different loop"; no dejamos que
+            # el teardown falle el módulo por ello.
+            pass
+        await database.drop_test_database()
+
+    try:
+        asyncio.run(_teardown())
+    except Exception:
+        # El teardown nunca debe hacer fallar la sesión de pruebas.
+        pass
 
 
 @pytest.fixture(autouse=True)
@@ -96,25 +145,34 @@ def test_listing_filters_and_same_name_in_another_group(monkeypatch) -> None:
     monkeypatch.setenv("DEV_ACTOR_ID", str(trainer_id))
     monkeypatch.setenv("DEV_ACTOR_ROLE", "TRAINER")
 
-    try:
-        with TestClient(app) as client:
-            first = client.post(
-                "/api/v1/exercises",
-                json=_payload(first_group, "Shared Exercise", "strength"),
-            )
-            second = client.post(
-                "/api/v1/exercises",
-                json=_payload(second_group, "Shared Exercise", "cardio"),
-            )
-            filtered = client.get(
-                "/api/v1/exercises",
-                params={"muscle_group_id": first_group, "order_by": "name"},
-            )
+    async def _run() -> None:
+        # Reiniciar el pool de la app para que TestClient lo abra en su
+        # propio event loop y evitar "The future belongs to a different loop".
+        import app.infrastructure.persistence.connection as _db_conn
 
-        assert first.status_code == 201
-        assert second.status_code == 201
-        assert filtered.status_code == 200
-        assert [item["name"] for item in filtered.json()] == ["Shared Exercise"]
-        assert filtered.json()[0]["muscle_group_id"] == first_group
-    finally:
-        _cleanup(trainer_id, (first_group, second_group))
+        _db_conn._pool = None
+
+        try:
+            with TestClient(app) as client:
+                first = client.post(
+                    "/api/v1/exercises",
+                    json=_payload(first_group, "Shared Exercise", "strength"),
+                )
+                second = client.post(
+                    "/api/v1/exercises",
+                    json=_payload(second_group, "Shared Exercise", "cardio"),
+                )
+                filtered = client.get(
+                    "/api/v1/exercises",
+                    params={"muscle_group_id": first_group, "order_by": "name"},
+                )
+
+            assert first.status_code == 201
+            assert second.status_code == 201
+            assert filtered.status_code == 200
+            assert [item["name"] for item in filtered.json()] == ["Shared Exercise"]
+            assert filtered.json()[0]["muscle_group_id"] == first_group
+        finally:
+            _cleanup(trainer_id, (first_group, second_group))
+
+    asyncio.run(_run())
