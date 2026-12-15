@@ -962,8 +962,10 @@ export const messages = {
   },
   exercises: {
     title: 'Ejercicios',
-    subtitle: 'Consulta y reclasifica los ejercicios que has creado.',
+    subtitle: 'Consulta el banco de ejercicios con su grupo muscular, tipo e intensidad.',
     loadError: 'No se pudieron cargar los ejercicios.',
+    // Only trainers register exercises (RF-11); administrators only consult them.
+    createButton: 'Nuevo ejercicio',
     pdfFileName: 'ejercicios',
     cards: {
       listLabel: 'Ejercicios',
@@ -972,8 +974,10 @@ export const messages = {
       loading: 'Cargando ejercicios…',
       emptyTitle: 'Todavía no hay ejercicios',
       emptyDescription: 'Los ejercicios registrados aparecerán aquí.',
-      // Only the creating trainer may reclassify, so only their cards get the menu.
+      // Only the creating trainer may reclassify, so only their cards get the button.
       reclassify: 'Reclasificar',
+      // Accessible name: tells the buttons of different cards apart.
+      reclassifyLabel: (name: string) => `Reclasificar ${name}`,
       createdByYou: 'Creado por ti',
       createdBy: (name: string) => `Creado por ${name}`,
       trainerFallback: (trainerId: string) => `Entrenador #${trainerId}`,
@@ -1006,12 +1010,25 @@ export const messages = {
       intensityRequired: 'La intensidad es obligatoria.',
       saving: 'Guardando…',
     },
-    // Fallback texts by HTTP status, used when the server sends no message.
+    createForm: {
+      title: 'Nuevo ejercicio',
+      nameRequired: 'El nombre es obligatorio.',
+      nameTooLong: (max: number) => `El nombre admite como máximo ${max} caracteres.`,
+      descriptionHint: 'Opcional. Explica cómo se realiza.',
+      submit: 'Registrar ejercicio',
+    },
+    // Chosen by error code, then by HTTP status (exerciseErrorMessage).
     errors: {
       forbidden: 'No tienes permiso para reclasificar este ejercicio.',
-      conflict: 'La clasificación ya existe.',
-      invalid: 'La clasificación no es válida.',
+      createForbidden: 'Solo los entrenadores pueden registrar ejercicios.',
+      duplicate: 'Ya existe un ejercicio con ese nombre en ese grupo muscular.',
+      duplicateNamed: (name: string) =>
+        `Ya existe «${name}» en ese grupo muscular. Usa otro nombre u otro grupo.`,
+      muscleGroupNotFound: 'El grupo muscular seleccionado ya no existe.',
+      exerciseNotFound: 'El ejercicio ya no existe.',
+      invalid: 'Revisa los datos del ejercicio.',
       updateFailed: 'No se pudo actualizar el ejercicio.',
+      createFailed: 'No se pudo registrar el ejercicio.',
     },
   },
   routines: {

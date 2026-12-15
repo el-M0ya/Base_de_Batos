@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   useExercises: vi.fn(),
   useUpdateExerciseClassification: vi.fn(),
+  useCreateExercise: vi.fn(),
   exportToPdf: vi.fn(),
 }));
 
@@ -16,6 +17,7 @@ vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('./api/useExercises', () => ({
   useExercises: mocks.useExercises,
   useUpdateExerciseClassification: mocks.useUpdateExerciseClassification,
+  useCreateExercise: mocks.useCreateExercise,
 }));
 vi.mock('../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
 // No account names in these tests: the lookup needs a QueryClient.
@@ -102,6 +104,7 @@ const mutationState = {
   error: null as Error | null,
   isPending: false,
   mutateAsync: vi.fn().mockResolvedValue(exercise),
+  reset: vi.fn(),
 };
 
 beforeEach(() => {
@@ -117,6 +120,7 @@ function renderView(user: AuthenticatedUser | null = trainer('trainer-1')) {
   mocks.useAuth.mockReturnValue({ user });
   mocks.useExercises.mockReturnValue(queryState);
   mocks.useUpdateExerciseClassification.mockReturnValue(mutationState);
+  mocks.useCreateExercise.mockReturnValue(mutationState);
   return render(<ExercisesView />);
 }
 
@@ -132,6 +136,15 @@ describe('ExercisesView', () => {
 
     expect(screen.getByText('Entrenamiento')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Ejercicios' })).toBeInTheDocument();
+  });
+
+  it('offers "Nuevo ejercicio" to trainers only', () => {
+    const trainerView = renderView(trainer('trainer-1'));
+    expect(screen.getByRole('button', { name: 'Nuevo ejercicio' })).toBeInTheDocument();
+
+    trainerView.unmount();
+    renderView(trainer('admin-1', 'administrator'));
+    expect(screen.queryByRole('button', { name: 'Nuevo ejercicio' })).not.toBeInTheDocument();
   });
 
   it('opens the form only for the creating trainer', async () => {

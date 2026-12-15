@@ -135,12 +135,16 @@ The repository already contains the main project baseline and a significant part
   - Training session registration, listing, and resolution.
   - Informational and performance reports.
 - Unit and integration test suites under `backend/tests/`.
+- **Acceptance and regression test suites** under `backend/tests/acceptance/` covering all 4 user profiles and business rules.
+- **Reproducible test data loading** via `backend/scripts/load_test_data.py` with safety guard for `_test` databases.
+- **Backend CI pipeline** (GitHub Actions) with quality, integration, SQL validation, and e2e API jobs.
 
 ### Frontend
 - React + TypeScript + Vite SPA with feature-based modules.
 - Authenticated application shell, route guards, and API integration through a shared HTTP client.
 - Feature areas for auth/landing, users, sites, muscle groups, training programs, exercises, routine generation/review/assignment/consultation, active routine, adjustments, and reports.
 - Mock/demo support (`VITE_API_MODE=mock`) and automated tests with Vitest + Testing Library.
+- **Static demo deployment** to GitHub Pages with simulated data and visible disclaimer.
 
 ---
 

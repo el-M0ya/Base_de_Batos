@@ -1,6 +1,7 @@
 import { Activity, Pencil } from 'lucide-react';
 import { useAuth } from '../../shared/auth/useAuth';
-import { ActionsMenu } from '../../shared/components/actions/ActionsMenu';
+import { Badge } from '../../shared/components/badges/Badge';
+import { Button } from '../../shared/components/forms/Button';
 import { ExerciseTypeLabel } from '../../shared/components/badges/ExerciseTypeLabel';
 import { IntensityLabel } from '../../shared/components/badges/IntensityLabel';
 import { EmptyState } from '../../shared/components/feedback/EmptyState';
@@ -30,10 +31,11 @@ export interface ExerciseCardListProps {
  * The exercise catalog as a column of cards, one below the other, on every screen.
  *
  * @remarks
- * Icon, name with the muscle group and the creator under it, the type and
- * intensity labels below, and the registration date in gray in the
- * bottom-right corner. Only the trainer who created an exercise may
- * reclassify it, so only their cards get the "⋯" menu. The creator reads
+ * Icon, name with the creator under it, the type and intensity labels
+ * below followed by the muscle group as a soft lavender tag, and the
+ * registration date in gray in the bottom-right corner. Only the trainer who
+ * created an exercise may reclassify it, so only their cards get the "Reclasificar" button (its only
+ * action, so a button instead of a "⋯" menu). The creator reads
  * "Creado por ti" on one's own exercises; otherwise the account name, or
  * "Entrenador #id" until names are available.
  *
@@ -74,19 +76,17 @@ export function ExerciseCardList({
           key={exercise.id}
           leading={<RoundIcon icon={Activity} />}
           title={exercise.name}
-          subtitle={`${exercise.muscleGroupName} · ${creatorText(exercise)}`}
+          subtitle={creatorText(exercise)}
           trailing={
             isOwn(exercise) ? (
-              <ActionsMenu
-                label={messages.common.rowActions(exercise.name)}
-                items={[
-                  {
-                    label: t.reclassify,
-                    icon: <Pencil size={16} />,
-                    onSelect: () => onReclassify(exercise),
-                  },
-                ]}
-              />
+              <Button
+                variant="secondary"
+                icon={<Pencil size={16} aria-hidden="true" />}
+                aria-label={t.reclassifyLabel(exercise.name)}
+                onClick={() => onReclassify(exercise)}
+              >
+                {t.reclassify}
+              </Button>
             ) : undefined
           }
           note={
@@ -98,6 +98,10 @@ export function ExerciseCardList({
             <>
               <ExerciseTypeLabel type={exercise.exerciseType} />
               <IntensityLabel intensity={exercise.intensity} />
+              {/* Lavender without a dot: a plain tag, not a status like the green chips. */}
+              <Badge tone="info" dot={false}>
+                {exercise.muscleGroupName}
+              </Badge>
             </>
           }
         />
