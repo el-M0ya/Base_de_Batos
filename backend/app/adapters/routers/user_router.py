@@ -36,7 +36,9 @@ from app.application.use_cases.user.create_user import CreateUserUseCase
 from app.application.use_cases.user.deactivate_user import DeactivateUserUseCase
 from app.application.use_cases.user.list_users import ListUsersUseCase
 from app.application.use_cases.user.update_user import UpdateUserUseCase
+from app.domain.entities.user import User
 from app.domain.repositories.user_repository import UserRepository
+from app.domain.value_objects.user_role import UserRole
 
 ActorDependency = Callable[..., Awaitable[ActorDTO]]
 RepositoryDependency = Callable[..., Awaitable[UserRepository]]
@@ -49,6 +51,35 @@ class UserNameResponse(BaseModel):
     role: str
 
 
+def _filter_visible_users(
+    actor: ActorDTO,
+    by_id: dict[int, User],
+    requested_order: list[int],
+) -> list[User]:
+    """Return users from `by_id` that the `actor` is allowed to see, in `requested_order`."""
+    visible: list[User] = []
+    for user_id in requested_order:
+        user = by_id.get(user_id)
+        if user is None or user.id_user is None:
+            # Unknown IDs are silently dropped (per spec)
+            continue
+
+        # Visibility rules:
+        # - ADMIN: sees everyone
+        # - TRAINER: sees ADMIN, TRAINER, CLIENT (everyone)
+        # - CLIENT: sees ADMIN, TRAINER, and ONLY THEMSELF (not other clients)
+        if actor.is_admin() or actor.is_trainer():
+            visible.append(user)
+        elif actor.is_client():
+            if user.role == UserRole.ADMIN or user.role == UserRole.TRAINER:
+                visible.append(user)
+            elif user.role == UserRole.CLIENT and user.id_user == actor.id_user:
+                # Clients can only see their own client account
+                visible.append(user)
+            # Other clients are filtered out
+    return visible
+
+
 def build_user_router(
     get_actor: ActorDependency,
     get_repository: RepositoryDependency,
@@ -56,6 +87,7 @@ def build_user_router(
 ) -> APIRouter:
     """Build the user router with authentication and persistence dependencies."""
     router = APIRouter(prefix="/users", tags=["Users"])
+
     @router.post(
         "",
         response_model=UserResponse,
@@ -100,7 +132,6 @@ def build_user_router(
         ids: str = Query(..., min_length=1, max_length=1000),
     ) -> tuple[UserNameResponse, ...]:
         """Resolve a bounded set of visible account IDs to display names."""
-        del actor  # Authentication is required; only the requested names are returned.
         try:
             requested = list(
                 dict.fromkeys(int(value.strip()) for value in ids.split(","))
@@ -120,14 +151,17 @@ def build_user_router(
 
         users = await repository.list_users()
         by_id = {user.id_user: user for user in users if user.id_user in requested}
+
+        # Apply visibility rules based on the caller's role
+        visible_users = _filter_visible_users(actor, by_id, requested)
+
         return tuple(
             UserNameResponse(
                 id_user=user.id_user,
                 name=user.name,
                 role=user.role.value,
             )
-            for user_id in requested
-            if (user := by_id.get(user_id)) is not None and user.id_user is not None
+            for user in visible_users
         )
 
     @router.get("/{id_user}", response_model=UserResponse)
@@ -233,3 +267,7 @@ def _response_from_output(output: UserOutputDTO) -> UserResponse:
         ),
     )
 
+
+def _http_error(error: ApplicationError) -> HTTPException:
+    """Convert an application error to an HTTP exception."""
+    return to_http_exception(error)
