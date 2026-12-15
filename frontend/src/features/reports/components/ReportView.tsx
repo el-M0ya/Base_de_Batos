@@ -19,7 +19,8 @@ const t = messages.reports.detail;
  * - loading / error: fetching the data, or it failed;
  * - empty: an executed query returned zero rows;
  * - insufficient: there are rows, but too few for a meaningful analysis;
- * - eady: the results (children).
+ * - 
+eady: the results (children).
  */
 export type ReportViewState =
   'coming-soon' | 'idle' | 'loading' | 'error' | 'empty' | 'insufficient' | 'ready';
@@ -56,9 +57,9 @@ export function ReportView({
   children,
 }: ReportViewProps) {
   return (
-    <section className={styles.page} aria-labelledby='report-title'>
-      <Link to='/reports' className={styles.back}>
-        <ArrowLeft size={16} aria-hidden='true' />
+    <section className={styles.page} aria-labelledby="report-title">
+      <Link to="/reports" className={styles.back}>
+        <ArrowLeft size={16} aria-hidden="true" />
         {t.back}
       </Link>
 
@@ -72,7 +73,7 @@ export function ReportView({
               </span>
             ))}
           </div>
-          <h1 id='report-title' className={styles.title}>
+          <h1 id="report-title" className={styles.title}>
             {report.title}
           </h1>
           <p className={styles.description}>{report.description}</p>

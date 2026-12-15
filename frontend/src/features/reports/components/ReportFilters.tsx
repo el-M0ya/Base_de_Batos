@@ -32,14 +32,14 @@ function DateRangeFields({
     <>
       <TextField
         label={t.startDateLabel}
-        type='date'
+        type="date"
         value={startDate}
         error={errors.startDate}
         onChange={(event) => onStartDateChange(event.target.value)}
       />
       <TextField
         label={t.endDateLabel}
-        type='date'
+        type="date"
         value={endDate}
         error={errors.endDate}
         onChange={(event) => onEndDateChange(event.target.value)}
@@ -143,7 +143,7 @@ function ProgramReportFiltersForm({
         onEndDateChange={setEndDate}
       />
       <div className={styles.actions}>
-        <Button type='submit'>{t.apply}</Button>
+        <Button type="submit">{t.apply}</Button>
       </div>
     </form>
   );
@@ -284,7 +284,7 @@ function AdministratorReviewerFilters({
         onEndDateChange={setEndDate}
       />
       <div className={styles.actions}>
-        <Button type='submit'>{t.apply}</Button>
+        <Button type="submit">{t.apply}</Button>
       </div>
     </form>
   );
@@ -327,7 +327,7 @@ function TrainerReviewerFilters(props: ReviewerReportFiltersProps) {
         onEndDateChange={setEndDate}
       />
       <div className={styles.actions}>
-        <Button type='submit' disabled={reviewerId === null}>
+        <Button type="submit" disabled={reviewerId === null}>
           {t.apply}
         </Button>
       </div>
