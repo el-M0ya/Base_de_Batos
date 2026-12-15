@@ -13,6 +13,7 @@ const programs = [
 
 const strength: AssignableRoutine = {
   id: '1001',
+  name: 'Rutina demo 1001',
   programId: '11',
   programName: 'Fuerza',
   creatorName: 'Marcos García',
@@ -26,6 +27,7 @@ const strength: AssignableRoutine = {
 const mobility: AssignableRoutine = {
   ...strength,
   id: '1004',
+  name: 'Rutina demo 1004',
   programId: '10',
   programName: 'Movilidad',
   creatorName: 'Ana Lorente',
@@ -56,8 +58,10 @@ describe('AssignRoutineForm: reviewing the routine', () => {
     renderForm();
 
     expect(screen.getByText('Rodrigo Ramos · rodrigo@x.demo')).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: /^Rutina #1001 · Fuerza/ })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: /^Rutina #1004 · Movilidad/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /^Rutina demo 1001 · Fuerza/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('option', { name: /^Rutina demo 1004 · Movilidad/ }),
+    ).toBeInTheDocument();
   });
 
   it('shows the details and the enrollment once a routine is picked', async () => {
@@ -104,7 +108,7 @@ describe('AssignRoutineForm: reviewing the routine', () => {
     await user.selectOptions(screen.getByLabelText('Programa'), '10');
 
     expect(screen.getByLabelText('Rutina')).toHaveValue('');
-    expect(screen.queryByRole('option', { name: /Rutina #1001/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /Rutina demo 1001/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Detalle de la rutina' })).not.toBeInTheDocument();
   });
 });

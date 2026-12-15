@@ -29,6 +29,7 @@ import {
 
 const summary: RoutineSummary = {
   id: 23,
+  name: 'Rutina demo 23',
   idWorkoutProgram: 12,
   idTrainerCreator: 7,
   creationDate: '2026-03-01',

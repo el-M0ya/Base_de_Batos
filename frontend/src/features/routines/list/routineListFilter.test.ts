@@ -8,7 +8,14 @@ function routine(
   creationDate: string,
   status: RoutineSummary['status'],
 ): RoutineSummary {
-  return { id, idWorkoutProgram, idTrainerCreator: 4, creationDate, status };
+  return {
+    id,
+    name: `Rutina demo ${id}`,
+    idWorkoutProgram,
+    idTrainerCreator: 4,
+    creationDate,
+    status,
+  };
 }
 
 const routines = [

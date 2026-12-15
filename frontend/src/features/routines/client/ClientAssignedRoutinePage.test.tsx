@@ -50,6 +50,7 @@ vi.mock('../../training-sessions/TrainingSessionsSection', () => ({
 
 const routine: Routine = {
   id: 51,
+  name: 'Rutina demo 51',
   idWorkoutProgram: 12,
   idTrainerCreator: 7,
   creationDate: '2026-06-01',
@@ -162,8 +163,8 @@ describe('ClientAssignedRoutinePage', () => {
   it('presents the routine with creator, assignment dates, numbers and its training plan', () => {
     render(<ClientAssignedRoutinePage />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Tu rutina activa' })).toBeInTheDocument();
-    expect(screen.getByText('Rutina #51')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Rutina demo 51' })).toBeInTheDocument();
+    expect(screen.getByText('Tu rutina activa')).toBeInTheDocument();
     expect(screen.getByText('Creada por Laura Pérez')).toBeInTheDocument();
     // The active assignment is the one of routine 51, which has no end date.
     expect(screen.getByText('Desde el 2 dic 2026')).toBeInTheDocument();

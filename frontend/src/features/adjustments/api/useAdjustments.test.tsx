@@ -32,6 +32,7 @@ const requestId = 'adjustment-request-1';
 
 const oldRoutine: Routine = {
   id: 21,
+  name: 'Rutina demo 21',
   idWorkoutProgram: 12,
   idTrainerCreator: 7,
   creationDate: '2026-03-01',

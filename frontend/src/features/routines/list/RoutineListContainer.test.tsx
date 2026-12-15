@@ -31,6 +31,7 @@ const programs = [
 const routines: RoutineSummary[] = [
   {
     id: 31,
+    name: 'Rutina demo 31',
     idWorkoutProgram: 12,
     idTrainerCreator: 4,
     creationDate: '2025-11-12',
@@ -38,6 +39,7 @@ const routines: RoutineSummary[] = [
   },
   {
     id: 35,
+    name: 'Rutina demo 35',
     idWorkoutProgram: 7,
     idTrainerCreator: 9,
     creationDate: '2025-11-15',
@@ -99,13 +101,13 @@ describe('RoutineListContainer', () => {
     renderList();
 
     await user.click(screen.getByRole('radio', { name: /Pendientes/ }));
-    expect(screen.queryByRole('link', { name: /Rutina #31/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Rutina #35/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Rutina demo 31/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Rutina demo 35/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: /Todas/ }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Programa' }), '12');
-    expect(screen.getByRole('link', { name: /Rutina #31/ })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Rutina #35/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Rutina demo 31/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Rutina demo 35/ })).not.toBeInTheDocument();
   });
 
   it('hides the program select when there is a single authorized program', () => {
@@ -200,7 +202,7 @@ describe('RoutineListContainer', () => {
     const user = userEvent.setup();
     renderList();
 
-    await user.click(screen.getByRole('link', { name: /Rutina #31/ }));
+    await user.click(screen.getByRole('link', { name: /Rutina demo 31/ }));
 
     expect(screen.getByText('Detalle de rutina abierto')).toBeInTheDocument();
   });

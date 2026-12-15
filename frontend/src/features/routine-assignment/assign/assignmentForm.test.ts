@@ -18,6 +18,7 @@ const t = messages.routineAssignment.form;
 function routine(id: string, programId: string): AssignableRoutine {
   return {
     id,
+    name: `Rutina demo ${id}`,
     programId,
     programName: programId === '11' ? 'Fuerza' : 'Movilidad',
     creatorName: 'Marcos García',
@@ -60,7 +61,7 @@ describe('routinesOfProgram', () => {
 describe('routineOptionLabel', () => {
   it('names the routine by id, program and creation date', () => {
     expect(routineOptionLabel(routine('1001', '11'))).toBe(
-      `Rutina #1001 · Fuerza · ${formatDate('2026-11-25')}`,
+      `Rutina demo 1001 · Fuerza · ${formatDate('2026-11-25')}`,
     );
   });
 });

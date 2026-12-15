@@ -1,4 +1,5 @@
 import { httpClient } from '../../../shared/api/httpClient';
+import { routineName } from '../../../shared/i18n/routineName';
 import type {
   AdjustmentApi,
   AdjustmentOption,
@@ -32,7 +33,8 @@ interface RawAdjustmentResult {
   id_trainer_resolver: RawId;
   trainer_resolver_name: string;
   id_routine_resulting: RawId;
-  routine_resulting_name: string;
+  /** Optional until backend issue #241 gives routines a name. */
+  routine_resulting_name?: string | null;
 }
 
 /** `request` row (plus its optional result) as returned by the backend. */
@@ -41,7 +43,8 @@ interface RawAdjustmentRequest {
   id_client: RawId;
   client_name: string;
   id_routine: RawId;
-  routine_name: string;
+  /** Optional until backend issue #241 gives routines a name. */
+  routine_name?: string | null;
   /** Optional: lets the cards show the routine's program (docs/frontend/adjustments.md §4). */
   id_workout_program?: RawId | null;
   program_name?: string | null;
@@ -102,7 +105,7 @@ function mapResult(raw: RawAdjustmentResult): AdjustmentResult {
     resolverTrainerId: String(raw.id_trainer_resolver),
     resolverTrainerName: raw.trainer_resolver_name,
     resultingRoutineId: String(raw.id_routine_resulting),
-    resultingRoutineName: raw.routine_resulting_name,
+    resultingRoutineName: routineName(raw.routine_resulting_name, raw.id_routine_resulting),
   };
 }
 
@@ -121,7 +124,7 @@ function mapRequest(raw: RawAdjustmentRequest): AdjustmentRequest {
     clientId: String(raw.id_client),
     clientName: raw.client_name,
     routineId: String(raw.id_routine),
-    routineName: raw.routine_name,
+    routineName: routineName(raw.routine_name, raw.id_routine),
     ...mapProgram(raw),
     trainerId: String(raw.id_trainer),
     trainerName: raw.trainer_name,

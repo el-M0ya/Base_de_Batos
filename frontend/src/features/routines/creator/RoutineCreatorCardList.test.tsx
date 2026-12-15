@@ -8,6 +8,7 @@ import { RoutineCreatorCardList } from './RoutineCreatorCardList';
 const routines: RoutineSummary[] = [
   {
     id: 1001,
+    name: 'Rutina demo 1001',
     idWorkoutProgram: 1,
     idTrainerCreator: 10,
     creationDate: '2026-11-25',
@@ -15,6 +16,7 @@ const routines: RoutineSummary[] = [
   },
   {
     id: 1004,
+    name: 'Rutina demo 1004',
     idWorkoutProgram: 2,
     idTrainerCreator: 10,
     creationDate: '2026-11-20',
@@ -22,6 +24,7 @@ const routines: RoutineSummary[] = [
   },
   {
     id: 1005,
+    name: 'Rutina demo 1005',
     idWorkoutProgram: 1,
     idTrainerCreator: 10,
     creationDate: '2026-11-15',
@@ -53,13 +56,13 @@ describe('RoutineCreatorCardList', () => {
 
     expect(cards).toHaveLength(3);
     // Order preserved: 1001, 1004, 1005 (as passed in)
-    expect(cards[0]).toHaveTextContent('Rutina #1001');
-    expect(cards[1]).toHaveTextContent('Rutina #1004');
-    expect(cards[2]).toHaveTextContent('Rutina #1005');
+    expect(cards[0]).toHaveTextContent('Rutina demo 1001');
+    expect(cards[1]).toHaveTextContent('Rutina demo 1004');
+    expect(cards[2]).toHaveTextContent('Rutina demo 1005');
 
     // Program above the title, "Programa #id" when its name is unknown
-    expect(cards[0]).toHaveTextContent('FuerzaRutina #1001');
-    expect(cards[1]).toHaveTextContent('Programa #2Rutina #1004');
+    expect(cards[0]).toHaveTextContent('FuerzaRutina demo 1001');
+    expect(cards[1]).toHaveTextContent('Programa #2Rutina demo 1004');
 
     // Creator name shown
     expect(cards[0]).toHaveTextContent('Creada por Carlos Gómez');
@@ -102,6 +105,7 @@ describe('RoutineCreatorCardList', () => {
     const routinesNoNames: RoutineSummary[] = [
       {
         id: 1008,
+        name: 'Rutina demo 1008',
         idWorkoutProgram: 1,
         idTrainerCreator: 999,
         creationDate: '2026-11-01',

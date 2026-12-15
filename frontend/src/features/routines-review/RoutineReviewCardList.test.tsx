@@ -7,6 +7,7 @@ import { RoutineReviewCardList } from './RoutineReviewCardList';
 
 const firstRoutine: RoutineSummary = {
   id: 1002,
+  name: 'Rutina demo 1002',
   idWorkoutProgram: 1,
   idTrainerCreator: 11,
   creationDate: '2026-11-26',
@@ -15,6 +16,7 @@ const firstRoutine: RoutineSummary = {
 
 const secondRoutine: RoutineSummary = {
   id: 1001,
+  name: 'Rutina demo 1001',
   idWorkoutProgram: 1,
   idTrainerCreator: 10,
   creationDate: '2026-11-25',
@@ -47,9 +49,9 @@ describe('RoutineReviewCardList', () => {
     const cards = within(list).getAllByRole('listitem');
 
     expect(cards).toHaveLength(2);
-    expect(cards[0]).toHaveTextContent('Rutina #1002');
-    expect(cards[1]).toHaveTextContent('Rutina #1001');
-    expect(cards[0]).toHaveTextContent('FuerzaRutina #1002');
+    expect(cards[0]).toHaveTextContent('Rutina demo 1002');
+    expect(cards[1]).toHaveTextContent('Rutina demo 1001');
+    expect(cards[0]).toHaveTextContent('FuerzaRutina demo 1002');
     expect(cards[0]).toHaveTextContent('Creada por Carlos Gómez');
     expect(cards[1]).toHaveTextContent('Creada por Laura Pérez');
     expect(within(list).queryByText(/Entrenador #10/)).not.toBeInTheDocument();
@@ -130,11 +132,11 @@ describe('RoutineReviewCardList', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('link', { name: 'Ver rutina #1002' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ver la rutina Rutina demo 1002' })).toHaveAttribute(
       'href',
       '/routines/1002',
     );
-    expect(screen.getByRole('link', { name: 'Ver rutina #1001' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ver la rutina Rutina demo 1001' })).toHaveAttribute(
       'href',
       '/routines/1001',
     );

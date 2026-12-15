@@ -23,7 +23,7 @@ export interface AssignmentCardListProps {
  * A client's active assignments as a column of cards, one below the other, on every screen.
  *
  * @remarks
- * Program icon, "Rutina #id" with its program under it, and the period in
+ * Program icon, the routine name with its id and program under it, and the period in
  * gray in the bottom-right corner. Approved is the normal case, so only other
  * routine statuses get a badge on the right. Without the routine data (the
  * routine list failed) the program and badge are left out. Read-only: the
@@ -39,8 +39,10 @@ export function AssignmentCardList({ assignments }: AssignmentCardListProps) {
         <RecordCard
           key={id}
           leading={<ProgramIcon />}
-          title={t.routineLabel(routineId)}
-          subtitle={routine?.programName}
+          title={routine?.name ?? messages.routineName.fallback(routineId)}
+          subtitle={[messages.routineName.reference(routineId), routine?.programName]
+            .filter((part) => part !== undefined)
+            .join(' · ')}
           trailing={
             routine !== undefined && routine.status !== 'APPROVED' ? (
               <RoutineStatusBadge status={routine.status} />

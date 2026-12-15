@@ -41,6 +41,7 @@ const DEMO_CREATOR_ID = 10;
 const demoSummaries: RoutineSummary[] = [
   {
     id: 1001,
+    name: 'Fuerza tren superior',
     idWorkoutProgram: 1,
     idTrainerCreator: 10,
     creationDate: '2026-11-25',
@@ -48,6 +49,7 @@ const demoSummaries: RoutineSummary[] = [
   },
   {
     id: 1002,
+    name: 'Movilidad de cadera',
     idWorkoutProgram: 2,
     idTrainerCreator: 11,
     creationDate: '2026-11-24',
@@ -55,6 +57,7 @@ const demoSummaries: RoutineSummary[] = [
   },
   {
     id: 1003,
+    name: 'Fuerza tren inferior',
     idWorkoutProgram: 1,
     idTrainerCreator: 12,
     creationDate: '2026-11-23',
@@ -62,6 +65,7 @@ const demoSummaries: RoutineSummary[] = [
   },
   {
     id: 1004,
+    name: 'Movilidad y control articular',
     idWorkoutProgram: 2,
     idTrainerCreator: 10,
     creationDate: '2026-11-20',
@@ -69,6 +73,7 @@ const demoSummaries: RoutineSummary[] = [
   },
   {
     id: 1005,
+    name: 'Fuerza básica · semana 1',
     idWorkoutProgram: 1,
     idTrainerCreator: 10,
     creationDate: '2026-11-15',
@@ -76,6 +81,7 @@ const demoSummaries: RoutineSummary[] = [
   },
   {
     id: 1006,
+    name: 'Resistencia general',
     idWorkoutProgram: 3,
     idTrainerCreator: 10,
     creationDate: '2026-11-10',
@@ -83,6 +89,7 @@ const demoSummaries: RoutineSummary[] = [
   },
   {
     id: 1007,
+    name: 'Fuerza máxima · fase 1',
     idWorkoutProgram: 1,
     idTrainerCreator: 10,
     creationDate: '2026-11-05',
@@ -93,6 +100,7 @@ const demoSummaries: RoutineSummary[] = [
 /** Full routine detail for id 1001 (mirrors the STITCH jefe-de-sala panel). */
 const routine1001: Routine = {
   id: 1001,
+  name: 'Fuerza tren superior',
   idWorkoutProgram: 1,
   idTrainerCreator: 10,
   creationDate: '2026-11-25',
@@ -157,6 +165,7 @@ const validations1001: RoutineValidation[] = [
 /** Demo routine rejected by the reviewer, used to test resubmission by the creator. */
 const routine1004: Routine = {
   id: 1004,
+  name: 'Movilidad y control articular',
   idWorkoutProgram: 2,
   idTrainerCreator: 10,
   creationDate: '2026-11-20',
@@ -187,6 +196,7 @@ const DEMO_ACTIVE_CLIENT_ID = 'user-client@forjafit.demo';
 /** Complete routine returned only to the client above in the static demo. */
 const activeClientRoutine: Routine = {
   id: 1001,
+  name: 'Fuerza tren superior',
   idWorkoutProgram: 1,
   idTrainerCreator: 10,
   creationDate: '2026-06-01',
@@ -373,6 +383,7 @@ function pickExercises(input: GenerateRoutineInput, muscleGroupIds: number[]): D
  * in the same order: parameters, program, authorization, coverage, catalog.
  */
 function buildGeneratedRoutine(input: GenerateRoutineInput, id: number): Routine {
+  const name = validRoutineName(input.name);
   const sum = Object.values(input.proportions).reduce((total, value) => total + value, 0);
   if (!Number.isInteger(input.totalExercises) || input.totalExercises < 1) {
     throw new ApiError(422, 'total_exercises must be greater than 0.', 'INVALID_INPUT');
@@ -404,6 +415,7 @@ function buildGeneratedRoutine(input: GenerateRoutineInput, id: number): Routine
   const exercises = pickExercises(input, muscleGroupIds);
   return {
     id,
+    name,
     idWorkoutProgram: input.programId,
     idTrainerCreator: 10,
     creationDate: today(),
@@ -432,6 +444,22 @@ function buildGeneratedRoutine(input: GenerateRoutineInput, id: number): Routine
       })),
     },
   };
+}
+
+/** Longest routine name the backend accepts (`routine.name VARCHAR(100)`, issue #241). */
+const MAX_ROUTINE_NAME_LENGTH = 100;
+
+/**
+ * Trimmed routine name, checked like the backend does (issue #241).
+ *
+ * @throws ApiError 422 `INVALID_INPUT` when the name is blank or too long.
+ */
+function validRoutineName(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed === '' || trimmed.length > MAX_ROUTINE_NAME_LENGTH) {
+    throw new ApiError(422, 'name must have between 1 and 100 characters.', 'INVALID_INPUT');
+  }
+  return trimmed;
 }
 
 /** In-memory implementation used for local development and tests. */
@@ -515,16 +543,20 @@ export const routineApiMock: {
   },
 
   /** Requests a demo successor; marks the source as replaced. */
-  async replaceRoutine(id: number, _input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput> {
-    if (id !== 1001) {
+  async replaceRoutine(id: number, input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput> {
+    const source = findRoutine(id);
+    if (id !== 1001 || source === undefined) {
       throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
     }
+    // Without a new name the successor keeps the source's one, as the backend does.
+    const successorName = input.name === undefined ? source.name : validRoutineName(input.name);
     replacementCounter += 1;
     const successorId = 2000 + replacementCounter;
     return {
       idReplacedRoutine: id,
       replacedStatus: 'REPLACED',
       idSuccessorRoutine: successorId,
+      successorName,
       idRoutineOrigin: id,
       idWorkoutProgram: 1,
       idTrainerCreator: 10,

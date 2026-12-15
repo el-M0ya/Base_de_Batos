@@ -193,6 +193,8 @@ export interface RoutineParameters {
 export interface Routine {
   /** Identificador único de la rutina. */
   id: number;
+  /** Nombre que le dio el entrenador al generarla (issue #241). */
+  name: string;
   /** Identificador del programa de entrenamiento al que pertenece. */
   idWorkoutProgram: number;
   /** Identificador del entrenador que la creó. */
@@ -224,6 +226,8 @@ export interface Routine {
 export interface RoutineSummary {
   /** Identificador único de la rutina. */
   id: number;
+  /** Nombre que le dio el entrenador al generarla (issue #241). */
+  name: string;
   /** Identificador del programa de entrenamiento. */
   idWorkoutProgram: number;
   /** Identificador del entrenador creador. */
@@ -269,6 +273,8 @@ export type RoutineTargetIntensity = 'bajo' | 'medio' | 'alto';
  * input does not choose one.
  */
 export interface GenerateRoutineInput {
+  /** Name chosen by the trainer (1 to 100 characters, issue #241). */
+  name: string;
   /** Program the routine is generated for. */
   programId: number;
   /** Number of exercises in the routine (integer > 0). */
@@ -368,6 +374,8 @@ export interface ReviewRoutineOutput {
  * identificador de origen (R11).
  */
 export interface ReplaceRoutineInput {
+  /** Nombre de la sucesora; si se omite, conserva el de la rutina sustituida. */
+  name?: string;
   /** Nombre de la estrategia de generación a utilizar. */
   strategyName: string;
   /** Cantidad total de ejercicios (entero > 0). */
@@ -394,6 +402,8 @@ export interface ReplaceRoutineOutput {
   replacedStatus: RoutineStatus;
   /** Identificador de la rutina sucesora generada. */
   idSuccessorRoutine: number;
+  /** Nombre de la rutina sucesora. */
+  successorName: string;
   /** Identificador de la rutina de origen (la reemplazada). */
   idRoutineOrigin: number;
   /** Identificador del programa de entrenamiento. */

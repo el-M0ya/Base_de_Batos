@@ -28,8 +28,10 @@ export interface ActiveRoutineExercise {
 
 /** The routine a client has assigned today, with everything the card shows. */
 export interface ActiveRoutine {
-  /** Routine identifier (routines have no name; the UI shows "Rutina #id"). */
+  /** Routine identifier. */
   routineId: string;
+  /** Name the trainer gave the routine. */
+  name: string;
   /** Name of the routine's workout program. */
   programName: string;
   /** Target intensity. */

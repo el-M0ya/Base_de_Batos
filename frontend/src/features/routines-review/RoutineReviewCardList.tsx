@@ -57,7 +57,6 @@ export function RoutineReviewCardList({
   return (
     <RecordList label={t.cards.listLabel} count={t.cards.count(routines.length)}>
       {routines.map((routine) => {
-        const title = messages.routineDetail.title(String(routine.id));
         const program =
           programNames.get(routine.idWorkoutProgram) ??
           messages.routineDetail.programReference(String(routine.idWorkoutProgram));
@@ -69,15 +68,18 @@ export function RoutineReviewCardList({
           <RecordCard
             key={routine.id}
             leading={<ProgramIcon programId={routine.idWorkoutProgram} />}
-            title={title}
+            title={routine.name}
             eyebrow={program}
-            subtitle={messages.routineDetail.createdBy(creator)}
+            subtitle={[
+              messages.routineName.reference(String(routine.id)),
+              messages.routineDetail.createdBy(creator),
+            ].join(' · ')}
             trailing={
               <span className={styles.actions}>
                 <ButtonLink
                   to={`/routines/${routine.id}`}
                   variant="secondary"
-                  aria-label={t.list.viewRoutineLabel(String(routine.id))}
+                  aria-label={t.list.viewRoutineLabel(routine.name)}
                 >
                   {t.list.viewRoutine}
                 </ButtonLink>

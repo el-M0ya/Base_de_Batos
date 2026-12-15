@@ -64,8 +64,8 @@ describe('RoutineAssignmentView: assignments', () => {
     if (card === undefined) throw new Error('No assignment card');
     expect(screen.getByText('Asignaciones vigentes (1)')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(card).toHaveTextContent('Rutina #1009');
-    expect(within(card).getByText('Hipertrofia general')).toHaveClass('subtitle');
+    expect(card).toHaveTextContent('Hipertrofia de pierna');
+    expect(within(card).getByText('#1009 · Hipertrofia general')).toHaveClass('subtitle');
     expect(within(card).getByText(/–/)).toHaveClass('note');
     // Approved is the normal case: no badge.
     expect(card).not.toHaveTextContent('Aprobada');
@@ -80,12 +80,12 @@ describe('RoutineAssignmentView: assignments', () => {
     // Sorted by routine number, not by the API's newest-first order.
     await waitFor(async () => expect(await cards()).toHaveLength(2));
     const [first, second] = await cards();
-    expect(first).toHaveTextContent('Rutina #1001');
+    expect(first).toHaveTextContent('Fuerza tren superior');
     expect(first).not.toHaveTextContent('Aprobada');
     expect(first).toHaveTextContent(/Desde/);
-    expect(second).toHaveTextContent('Rutina #1004');
+    expect(second).toHaveTextContent('Movilidad suave');
     expect(second).toHaveTextContent('Pendiente de revisión');
-    expect(screen.queryByText('Rutina #998')).not.toBeInTheDocument();
+    expect(screen.queryByText('Fuerza máxima · fase 1')).not.toBeInTheDocument();
   });
 
   it('explains when the client has no active assignments', async () => {

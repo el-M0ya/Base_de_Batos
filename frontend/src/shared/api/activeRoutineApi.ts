@@ -1,11 +1,14 @@
 import { ApiError } from './apiError';
 import { httpClient } from './httpClient';
 import { messages } from '../i18n/messages';
+import { routineName } from '../i18n/routineName';
 import type { ActiveRoutine, ActiveRoutineApi, RoutineIntensity } from '../types/activeRoutine';
 
 /** Active routine as `GET /assignments/clients/{id}/active-routine` sends it. */
 export interface RawActiveRoutine {
   id_routine: number;
+  /** Sent once backend issue #241 is done; until then the routine shows "Rutina #id". */
+  name?: string | null;
   id_workout_program: number;
   parameters: { intensity_level: string };
   composition: {
@@ -63,6 +66,7 @@ export function toActiveRoutine(
 
   return {
     routineId: String(routine.id_routine),
+    name: routineName(routine.name, routine.id_routine),
     programName:
       program?.name ?? messages.routineDetail.programReference(String(routine.id_workout_program)),
     intensity: INTENSITIES.includes(intensity) ? intensity : 'MEDIUM',

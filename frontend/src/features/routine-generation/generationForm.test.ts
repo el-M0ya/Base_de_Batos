@@ -11,13 +11,18 @@ import {
 const validation = messages.routineGeneration.validation;
 
 /** Values that pass validation. */
-const valid: GenerationFormValues = { ...initialGenerationFormValues(), programId: '12' };
+const valid: GenerationFormValues = {
+  ...initialGenerationFormValues(),
+  name: 'Fuerza A',
+  programId: '12',
+};
 
 describe('generation form helpers', () => {
-  it('starts with medium intensity, 8 exercises and the 50/30/20 split', () => {
+  it('starts with no name, medium intensity, 8 exercises and the 50/30/20 split', () => {
     const values = initialGenerationFormValues();
 
     expect(values).toEqual({
+      name: '',
       programId: '',
       targetIntensity: 'medio',
       totalExercises: '8',
@@ -30,6 +35,16 @@ describe('generation form helpers', () => {
     expect(validateGenerationForm(valid)).toEqual({});
     expect(validateGenerationForm({ ...valid, totalExercises: '1' })).toEqual({});
     expect(validateGenerationForm({ ...valid, totalExercises: '20' })).toEqual({});
+  });
+
+  it('requires a name of at most 100 characters', () => {
+    expect(validateGenerationForm({ ...valid, name: '   ' })).toEqual({
+      name: validation.nameRequired,
+    });
+    expect(validateGenerationForm({ ...valid, name: 'x'.repeat(101) })).toEqual({
+      name: validation.nameTooLong(100),
+    });
+    expect(validateGenerationForm({ ...valid, name: 'x'.repeat(100) })).toEqual({});
   });
 
   it('requires a program', () => {
@@ -48,11 +63,13 @@ describe('generation form helpers', () => {
     expect(
       toGenerateRoutineInput({
         ...valid,
+        name: '  Fuerza A ',
         targetIntensity: 'alto',
         totalExercises: '10',
         proportions: { fuerza: 40, cardio: 40, flexibilidad: 20 },
       }),
     ).toEqual({
+      name: 'Fuerza A',
       programId: 12,
       totalExercises: 10,
       targetIntensity: 'alto',

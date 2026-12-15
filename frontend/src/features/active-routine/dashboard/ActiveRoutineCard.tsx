@@ -67,8 +67,8 @@ function RoutineDetails({ routine }: { routine: ActiveRoutine }) {
   return (
     <div className={styles.details}>
       <div className={styles.heading}>
-        <span className={styles.program}>{routine.programName}</span>
-        <span className={styles.routineChip}>{t.routine(routine.routineId)}</span>
+        <span className={styles.name}>{routine.name}</span>
+        <span className={styles.programChip}>{routine.programName}</span>
       </div>
       <p className={styles.summary}>
         {t.summary(t.intensity[routine.intensity], routine.exercises.length)}

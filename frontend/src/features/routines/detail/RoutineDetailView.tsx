@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRightLeft, CalendarDays, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, CalendarDays, Hash, UserRound } from 'lucide-react';
 import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
@@ -75,9 +75,10 @@ export function RoutineDetailView({
 
       <RoutineHero
         eyebrow={programName ?? t.programReference(String(routine.idWorkoutProgram))}
-        title={t.title(String(routine.id))}
+        title={routine.name}
         status={routine.status}
         facts={[
+          { icon: <Hash size={16} />, text: messages.routineName.reference(String(routine.id)) },
           { icon: <UserRound size={16} />, text: t.createdBy(creatorName) },
           { icon: <CalendarDays size={16} />, text: formatDate(routine.creationDate) },
         ]}

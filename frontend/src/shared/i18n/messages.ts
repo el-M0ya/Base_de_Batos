@@ -308,8 +308,8 @@ export const messages = {
       routineSelectorHint:
         'Elige una rutina para consultar sus ejercicios y el progreso de sus clientes.',
       selectRoutineOption: '— Selecciona una rutina —',
-      routineOptionLabel: (routineId: number, programName: string, creationDate: string) =>
-        `Rutina #${routineId} · ${programName} · ${creationDate}`,
+      routineOptionLabel: (routineName: string, programName: string, creationDate: string) =>
+        `${routineName} · ${programName} · ${creationDate}`,
       loadingPrograms: 'Cargando programas disponibles…',
       loadingRoutines: 'Cargando rutinas…',
       noProgramsTitle: 'No hay programas disponibles',
@@ -390,6 +390,12 @@ export const messages = {
       },
     },
   },
+  routineName: {
+    /** Shown while the backend still sends routines without a name (issue #241). */
+    fallback: (routineId: string) => `Rutina #${routineId}`,
+    /** Small secondary reference next to the name, so equal names can be told apart. */
+    reference: (routineId: string) => `#${routineId}`,
+  },
   routineList: {
     title: 'Rutinas',
     subtitle: 'Consulta rutinas creadas por otros entrenadores en tus programas autorizados.',
@@ -427,7 +433,6 @@ export const messages = {
     },
   },
   routineDetail: {
-    title: (routineId: string) => `Rutina #${routineId}`,
     loading: 'Cargando rutina…',
     notFoundTitle: 'Rutina no encontrada',
     notFoundDescription: 'La rutina solicitada no está disponible.',
@@ -563,7 +568,6 @@ export const messages = {
     },
     activeRoutine: {
       title: 'Mi rutina actual',
-      routine: (routineId: string) => `Rutina #${routineId}`,
       intensity: { LOW: 'baja', MEDIUM: 'media', HIGH: 'alta' },
       summary: (intensity: string, exercises: number) =>
         `Intensidad ${intensity} · ${exercises} ${plural(exercises, { one: 'ejercicio', other: 'ejercicios' })}`,
@@ -1075,7 +1079,7 @@ export const messages = {
       reviewNow: 'En auditoría ahora',
       auditRoutine: 'Auditar rutina',
       viewRoutine: 'Ver rutina',
-      viewRoutineLabel: (id: string) => `Ver rutina #${id}`,
+      viewRoutineLabel: (name: string) => `Ver la rutina ${name}`,
     },
     cards: {
       listLabel: 'Rutinas pendientes de revisión',
@@ -1397,7 +1401,7 @@ export const messages = {
     noProgramsTitle: 'No tienes programas autorizados para generar rutinas.',
     noProgramsDescription: 'Pide a un administrador que te autorice en un programa.',
     result: {
-      title: 'Rutina generada',
+      title: (name: string) => `Rutina «${name}» generada`,
       status: 'La rutina quedó pendiente de validación.',
       summaryLabel: 'Resumen de la rutina',
       program: 'Programa',
@@ -1413,6 +1417,9 @@ export const messages = {
       viewRoutine: 'Ver rutina',
     },
     form: {
+      name: 'Nombre de la rutina',
+      namePlaceholder: 'Ej.: Fuerza tren superior',
+      nameHint: 'Así la verán los entrenadores y los clientes.',
       program: 'Programa',
       programPlaceholder: 'Selecciona un programa',
       programUnverifiedHint:
@@ -1439,6 +1446,8 @@ export const messages = {
       alto: 'Alta',
     },
     validation: {
+      nameRequired: 'Escribe un nombre para la rutina.',
+      nameTooLong: (max: number) => `El nombre puede tener como máximo ${max} caracteres.`,
       programRequired: 'Elige un programa.',
       totalExercisesInvalid: (min: number, max: number) =>
         `Introduce un número entero entre ${min} y ${max}.`,
@@ -1451,7 +1460,7 @@ export const messages = {
       notEnoughExercises: (type: string) =>
         `No hay suficientes ejercicios de ${type} en los grupos musculares del programa. Baja su proporción o el total de ejercicios.`,
       invalidParameters:
-        'Revisa los parámetros: las proporciones deben sumar 100 % y el total de ejercicios debe ser mayor que 0.',
+        'Revisa los parámetros: la rutina necesita un nombre, las proporciones deben sumar 100 % y el total de ejercicios debe ser mayor que 0.',
       generateFailed: 'No se pudo generar la rutina. Inténtalo de nuevo.',
     },
   },
@@ -1479,7 +1488,6 @@ export const messages = {
     emptyDescription: 'Asígnale su primera rutina con «Asignar rutina».',
     routinesLoadError:
       'No se pudieron cargar las rutinas, así que no se muestran su programa ni su estado.',
-    routineLabel: (id: string) => `Rutina #${id}`,
     // Period of each card; the dates arrive already formatted.
     validity: {
       range: (start: string, end: string) => `${start} – ${end}`,
@@ -1501,8 +1509,8 @@ export const messages = {
       allPrograms: 'Todos los programas',
       routineLabel: 'Rutina',
       routinePlaceholder: 'Selecciona una rutina',
-      routineOption: (id: string, program: string, date: string) =>
-        `Rutina #${id} · ${program} · ${date}`,
+      routineOption: (name: string, program: string, date: string) =>
+        `${name} · ${program} · ${date}`,
       routineRequired: 'Elige una rutina.',
       noRoutinesInProgram: 'No hay rutinas en este programa.',
       startDateLabel: 'Fecha de asignación',

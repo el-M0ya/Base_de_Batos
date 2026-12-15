@@ -9,6 +9,7 @@ import { RoutineDetailView, type RoutineDetailViewProps } from './RoutineDetailV
 
 const routine: Routine = {
   id: 41,
+  name: 'Rutina demo 41',
   idWorkoutProgram: 12,
   idTrainerCreator: 7,
   creationDate: '2026-03-01',
@@ -99,7 +100,7 @@ describe('RoutineDetailView', () => {
   it('shows the header with program, status, creator and date', () => {
     renderDetail();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Rutina #41' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Rutina demo 41' })).toBeInTheDocument();
     expect(screen.getByText('Fuerza general')).toBeInTheDocument();
     expect(screen.getAllByText('Aprobada').length).toBeGreaterThan(0);
     expect(screen.getByText('Creada por Laura Pérez')).toBeInTheDocument();
