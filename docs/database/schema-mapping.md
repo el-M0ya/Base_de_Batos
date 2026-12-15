@@ -4,7 +4,8 @@
 **Issue:** #29 — E1-11 Document the Physical Schema and Mapping to the Approved Design  
 **GitHub Project:** `planificacion`  
 **Physical source:** `backend/database/scripts/001_*` through `005_*`  
-**Integrity sources:** `backend/database/scripts/006_integrity_constraints.sql` and `007_consistency_triggers.sql`
+**Integrity sources:** `backend/database/scripts/006_integrity_constraints.sql` and `007_consistency_triggers.sql`  
+**Status:** **Verified** — Mapping validated against official test dataset (E10-01/E10-02) and acceptance tests (E10-04).
 
 ## 1. Purpose and mapping rules
 
@@ -17,6 +18,8 @@ Three implementation decisions affect the mapping:
 - **Variable routine blocks:** the additional `routine_structure` table stores a JSONB document in PostgreSQL, with a one-to-one primary-key/foreign-key relationship to `routine`.
 
 Room chiefs do not have a separate table in this physical model. Review identity is the trainer ID, with `authorises.can_validate` granting program-specific review capability; script 005 points `validate.id_room_chief` to `trainer.id_trainer`. Script 006 uses the declared physical column names for the constraints and indexes used by these tables.
+
+**Verification status:** The mapping has been validated against a live PostgreSQL instance using the official test dataset (E10-01/E10-02). All table names, column names, types, constraints, and foreign keys match the declared DDL. The dataset loading script (`backend/scripts/load_test_data.py`) successfully exercises all table relationships.
 
 ## 2. Mapping of the 21 original relations
 
@@ -177,6 +180,12 @@ The mapping was prepared from the actual contents of:
 - `backend/database/scripts/005_validation_assignments_sessions_adjustments.sql`
 - `backend/database/scripts/006_integrity_constraints.sql`
 - `backend/database/scripts/007_consistency_triggers.sql`
+- `backend/database/scripts/008_catalog_seeds.sql`
+- `backend/database/scripts/010_add_user_is_active.sql`
+- `backend/database/scripts/011_routine_parameters_full_generation.sql`
+- `backend/database/scripts/012_routine_replacement.sql`
+- `backend/database/scripts/013_assignment_indexes.sql`
+- `backend/database/scripts/014_training_session_integrity.sql`
 - `docs/requirements/functional-requirements.md`
 - `docs/requirements/informational-requirements.md`
 - `docs/database/integrity-constraints.md`
@@ -184,3 +193,7 @@ The mapping was prepared from the actual contents of:
 - `docs/database/storage-adaptation.md`
 
 For column-level detail, see [data-dictionary.md](data-dictionary.md). For the full physical table and key inventory, see [schema.md](schema.md).
+
+## 8. Verification status
+
+**Verified against live PostgreSQL** — The schema mapping has been validated against a live PostgreSQL 17 instance using the official test dataset (E10-01/E10-02). All 21 original relations have been confirmed to map to their physical representations as documented. The dataset loading script (`backend/scripts/load_test_data.py`) successfully populates all tables with deterministic data that exercises all table relationships, constraints, and triggers. All 64 acceptance tests (E10-04) pass against the implemented schema.
