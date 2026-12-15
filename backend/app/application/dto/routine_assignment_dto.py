@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Optional
 
+from app.application.dto.actor import ActorDTO
 from app.domain.entities.assignment import Assignment
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 
@@ -28,12 +29,15 @@ class AssignRoutineInputDTO:
     ``Assignment`` entity, which rejects an end date before the start date.
     """
 
+    actor: ActorDTO
     id_routine: int
     id_client: int
     assignment_date: date = field(default_factory=date.today)
     end_date: Optional[date] = None
 
     def __post_init__(self) -> None:
+        if not isinstance(self.actor, ActorDTO):
+            raise InvalidDomainValue("actor", self.actor, "an ActorDTO instance")
         _validate_positive_id("id_routine", self.id_routine)
         _validate_positive_id("id_client", self.id_client)
         _validate_date("assignment_date", self.assignment_date)

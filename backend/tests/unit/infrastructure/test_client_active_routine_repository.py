@@ -1,9 +1,4 @@
-"""Unit tests for ``ClientActiveRoutineRepositorySql`` (issue E8-02).
-
-Tests the read-only interface methods that raise ``NotImplementedError`` and
-the optimized ``get_active_routine_for_client`` query using a mocked
-transaction manager and connection.
-"""
+"""Unit tests for the active-routine query in ``ClientActiveRoutineRepositorySql``."""
 
 from __future__ import annotations
 

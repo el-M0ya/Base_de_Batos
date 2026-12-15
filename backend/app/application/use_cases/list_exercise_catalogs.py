@@ -9,7 +9,7 @@ from app.domain.repositories.catalog_repository import CatalogRepository
 
 
 class ListExerciseCatalogsUseCase:
-    """Return muscle groups, exercise types and intensity levels."""
+    """Return muscle groups and exercise types."""
 
     def __init__(self, catalog_repository: CatalogRepository) -> None:
         self._catalogs = catalog_repository
@@ -30,9 +30,5 @@ class ListExerciseCatalogsUseCase:
             exercise_types=tuple(
                 exercise_type.value
                 for exercise_type in await self._catalogs.list_exercise_types()
-            ),
-            intensity_levels=tuple(
-                intensity.value
-                for intensity in await self._catalogs.list_intensity_levels()
             ),
         )

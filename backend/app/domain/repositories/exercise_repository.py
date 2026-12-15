@@ -15,7 +15,6 @@ from typing import Optional
 
 from app.domain.entities.exercise import Exercise
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 
 ORDERING_FIELDS = ("name", "registration_date", "id_exercise")
 
@@ -56,7 +55,6 @@ class ExerciseRepository(ABC):
         *,
         muscle_group_id: Optional[int] = None,
         exercise_type: Optional[ExerciseType] = None,
-        intensity: Optional[IntensityLevel] = None,
         order_by: str = "name",
         descending: bool = False,
     ) -> list[Exercise]:

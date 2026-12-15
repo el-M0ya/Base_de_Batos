@@ -30,11 +30,11 @@ if [[ -f "${ENV_FILE}" ]]; then
 fi
 
 # Connection parameters (defaults aligned with compose.yaml/.env.example)
-PGHOST="${PGHOST:-localhost}"
-PGPORT="${PGPORT:-5432}"
-PGUSER="${PGUSER:-basedebatos}"
-PGPASSWORD="${PGPASSWORD:-basedebatos}"
-PGDATABASE="${PGDATABASE:-basedebatos}"
+PGHOST="${PGHOST:-${POSTGRES_HOST:-localhost}}"
+PGPORT="${PGPORT:-${POSTGRES_PORT:-5432}}"
+PGUSER="${PGUSER:-${POSTGRES_USER:-basedebatos}}"
+PGPASSWORD="${PGPASSWORD:-${POSTGRES_PASSWORD:-basedebatos}}"
+PGDATABASE="${PGDATABASE:-${POSTGRES_DB:-basedebatos}}"
 
 export PGPASSWORD
 
@@ -77,7 +77,9 @@ for script in \
   "${SCRIPTS_DIR}/011_routine_parameters_full_generation.sql" \
   "${SCRIPTS_DIR}/012_routine_replacement.sql" \
   "${SCRIPTS_DIR}/013_assignment_indexes.sql" \
-  "${SCRIPTS_DIR}/014_training_session_integrity.sql"
+  "${SCRIPTS_DIR}/014_training_session_integrity.sql" \
+  "${SCRIPTS_DIR}/015_remove_exercise_intensity.sql" \
+  "${SCRIPTS_DIR}/016_exercise_identity_uniqueness.sql"
 do
   if [[ -f "${script}" ]]; then
     echo "[RUN] $(basename "${script}")"

@@ -75,7 +75,7 @@ class UserRepositorySql(UserRepository):
     async def get_profile(self, id_user: int) -> Trainer | Client | None:
         """Return the specialization profile associated with a user, or ``None``."""
         cursor = await self._conn.execute(
-            "SELECT role FROM app_user WHERE id_user = %s",
+            "SELECT name, email, password_hash, role FROM app_user WHERE id_user = %s",
             (id_user,),
         )
         row = await cursor.fetchone()
@@ -83,7 +83,13 @@ class UserRepositorySql(UserRepository):
             return None
 
         role = UserRole.from_value(row["role"])
-        user = User(id_user=id_user, role=role)
+        user = User(
+            id_user=id_user,
+            name=row["name"],
+            email=row["email"],
+            password_hash=row["password_hash"],
+            role=role,
+        )
 
         if role is UserRole.TRAINER:
             cursor = await self._conn.execute(

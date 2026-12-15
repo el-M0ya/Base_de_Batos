@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
+from collections.abc import Iterator
+
+# En Windows el loop por defecto (ProactorEventLoop) no es compatible con el
+# modo asíncrono de psycopg, lo que provoca timeouts al inicializar el pool
+# de pruebas. Forzamos el selector de eventos para todo el módulo.
+import os
+if os.name == "nt":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 import psycopg
 import pytest
@@ -11,36 +20,44 @@ from psycopg.rows import dict_row
 try:
     from fastapi.testclient import TestClient
 
-    from app.core.config import get_settings
     from app.main import app
 except (ModuleNotFoundError, RuntimeError) as error:
     pytest.skip(f"API prerequisites are unavailable: {error}", allow_module_level=True)
+
+from backend.tests.integration.support import database
 
 
 pytestmark = pytest.mark.integration
 
 
 def _connection():
-    return psycopg.connect(get_settings().database_url, row_factory=dict_row)
-
-
-def _database_ready() -> bool:
-    try:
-        with _connection() as connection, connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT to_regclass('public.app_user'), "
-                "to_regclass('public.exercise'), "
-                "to_regclass('public.muscle_group')"
-            )
-            return all(cursor.fetchone())
-    except (psycopg.Error, OSError):
-        return False
+    return psycopg.connect(database._target_db_dsn(), row_factory=dict_row)
 
 
 @pytest.fixture(scope="module", autouse=True)
-def require_database() -> None:
-    if not _database_ready():
-        pytest.skip("PostgreSQL schema is unavailable.")
+def prepare_test_database() -> Iterator[None]:
+    try:
+        asyncio.run(database.create_test_database())
+        asyncio.run(database.apply_schema_scripts())
+    except (psycopg.Error, OSError) as error:
+        pytest.skip(f"PostgreSQL test database is unavailable: {error}")
+    yield
+    try:
+        asyncio.run(database.close_test_pool())
+    except Exception:
+        pass
+    try:
+        asyncio.run(database.drop_test_database())
+    except Exception:
+        pass
+
+
+@pytest.fixture(autouse=True)
+def prepare_test_pool() -> None:
+    try:
+        asyncio.run(database.get_test_pool())
+    except (psycopg.Error, OSError) as error:
+        pytest.skip(f"PostgreSQL test database is unavailable: {error}")
 
 
 def _create_user(role: str) -> int:
@@ -90,7 +107,6 @@ def _payload(group_id: int, name: str) -> dict[str, object]:
     return {
         "name": name,
         "exercise_type": "strength",
-        "intensity": "high",
         "muscle_group_id": group_id,
     }
 
@@ -102,20 +118,29 @@ def test_trainer_creation_and_duplicate_conflict(monkeypatch) -> None:
     monkeypatch.setenv("DEV_ACTOR_ID", str(trainer_id))
     monkeypatch.setenv("DEV_ACTOR_ROLE", "TRAINER")
 
-    try:
-        with TestClient(app) as client:
-            first = client.post(
-                "/api/v1/exercises", json=_payload(group_id, "Integration Press")
-            )
-            duplicate = client.post(
-                "/api/v1/exercises", json=_payload(group_id, "  integration  press ")
-            )
+    async def _run() -> None:
+        # Reiniciar el pool de la app para que TestClient lo abra en su
+        # propio event loop y evitar "The future belongs to a different loop".
+        import app.infrastructure.persistence.connection as _db_conn
 
-        assert first.status_code == 201
-        assert duplicate.status_code == 409
-        assert duplicate.json()["code"] == "duplicate_resource"
-    finally:
-        _cleanup([trainer_id], [group_id])
+        _db_conn._pool = None
+
+        try:
+            with TestClient(app) as client:
+                first = client.post(
+                    "/api/v1/exercises", json=_payload(group_id, "Integration Press")
+                )
+                duplicate = client.post(
+                    "/api/v1/exercises", json=_payload(group_id, "  integration  press ")
+                )
+
+            assert first.status_code == 201
+            assert duplicate.status_code == 409
+            assert duplicate.json()["code"] == "EXERCISE_DUPLICATE"
+        finally:
+            _cleanup([trainer_id], [group_id])
+
+    asyncio.run(_run())
 
 
 def test_administrator_cannot_create_exercise(monkeypatch) -> None:
@@ -125,13 +150,22 @@ def test_administrator_cannot_create_exercise(monkeypatch) -> None:
     monkeypatch.setenv("DEV_ACTOR_ID", str(admin_id))
     monkeypatch.setenv("DEV_ACTOR_ROLE", "ADMIN")
 
-    try:
-        with TestClient(app) as client:
-            response = client.post(
-                "/api/v1/exercises", json=_payload(group_id, "Forbidden Press")
-            )
+    async def _run() -> None:
+        # Reiniciar el pool de la app para que TestClient lo abra en su
+        # propio event loop y evitar "The future belongs to a different loop".
+        import app.infrastructure.persistence.connection as _db_conn
 
-        assert response.status_code == 403
-        assert response.json()["code"] == "permission_denied"
-    finally:
-        _cleanup([admin_id], [group_id])
+        _db_conn._pool = None
+
+        try:
+            with TestClient(app) as client:
+                response = client.post(
+                    "/api/v1/exercises", json=_payload(group_id, "Forbidden Press")
+                )
+
+            assert response.status_code == 403
+            assert response.json()["code"] == "PERMISSION_DENIED"
+        finally:
+            _cleanup([admin_id], [group_id])
+
+    asyncio.run(_run())

@@ -16,7 +16,7 @@ from app.infrastructure.dependencies import (
 async def get_exercise_dependencies() -> AsyncIterator[ExerciseDependencies]:
     """Build dependencies and keep one transaction open for the request."""
     dependencies = build_exercise_dependencies()
-    async with dependencies.transaction.transaction():
+    async with dependencies.transaction:
         yield dependencies
 
 

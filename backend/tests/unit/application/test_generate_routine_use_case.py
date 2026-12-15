@@ -35,6 +35,7 @@ from app.domain.entities.exercise import Exercise
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.entities.routine import RoutineStatus
 from app.domain.entities.routine_structure import BlockType, RoutineBlock
+from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 from app.domain.entities.workout_program import WorkoutProgram
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 from app.domain.strategies.balanced_strategy import BalancedRoutineGenerationStrategy
@@ -63,14 +64,12 @@ def _exercise(
     name: str,
     exercise_type: ExerciseType,
     muscle_group: MuscleGroup = CHEST,
-    intensity: IntensityLevel = IntensityLevel.HIGH,
 ) -> Exercise:
     """Build a persisted exercise for the in-memory bank."""
     return Exercise(
         id_exercise=identifier,
         name=name,
         exercise_type=exercise_type,
-        intensity=intensity,
         muscle_group=muscle_group,
         id_trainer_creator=TRAINER_ID,
     )

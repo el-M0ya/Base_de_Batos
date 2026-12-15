@@ -63,9 +63,7 @@ class BalancedRoutineGenerationStrategy(RoutineGenerationStrategy):
     1. Filters candidates to the muscle groups covered by the program (R9).
     2. Distributes ``total_exercises`` across exercise types according to
        ``exercise_type_proportions`` (which sum to 1).
-    3. Prefers exercises matching ``target_intensity`` and falls back to other
-       intensities of the same type only when needed.
-    4. Raises :class:`InvalidParameters` naming the type that could not be filled
+    3. Raises :class:`InvalidParameters` naming the type that could not be filled
        when there are not enough candidates of a given type (CA-06).
     """
 
@@ -111,18 +109,7 @@ class BalancedRoutineGenerationStrategy(RoutineGenerationStrategy):
                     f"{len(by_type)} available in the covered muscle groups."
                 )
 
-            # Prefer the target intensity, keep a stable order within each group.
-            preferred = [
-                exercise
-                for exercise in by_type
-                if exercise.intensity is request.target_intensity
-            ]
-            fallback = [
-                exercise
-                for exercise in by_type
-                if exercise.intensity is not request.target_intensity
-            ]
-            chosen = (preferred + fallback)[:needed]
+            chosen = by_type[:needed]
 
             for exercise in chosen:
                 selected.append(

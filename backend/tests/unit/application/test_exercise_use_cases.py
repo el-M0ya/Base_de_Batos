@@ -68,7 +68,6 @@ class ExerciseUseCaseTestCase(unittest.IsolatedAsyncioTestCase):
             "actor": self.trainer,
             "name": "Press de banca",
             "exercise_type": "strength",
-            "intensity": "high",
             "muscle_group_id": CHEST.id_muscle_group,
         }
         data.update(overrides)
@@ -81,7 +80,6 @@ class ExerciseUseCaseTestCase(unittest.IsolatedAsyncioTestCase):
             "actor": self.trainer,
             "id_exercise": id_exercise,
             "exercise_type": "cardio",
-            "intensity": "low",
             "muscle_group_id": BACK.id_muscle_group,
         }
         data.update(overrides)
@@ -98,7 +96,6 @@ class CreateExerciseTests(ExerciseUseCaseTestCase):
         self.assertEqual(output.name, "Press de banca")
         self.assertEqual(output.description, "Barra y banco")
         self.assertEqual(output.exercise_type, "fuerza")
-        self.assertEqual(output.intensity, "alto")
         self.assertEqual(output.muscle_group_id, CHEST.id_muscle_group)
         self.assertEqual(output.muscle_group_name, CHEST.name)
         self.assertEqual(output.trainer_id, self.trainer.id_user)
@@ -150,10 +147,6 @@ class CreateExerciseTests(ExerciseUseCaseTestCase):
         with self.assertRaises(InvalidInput):
             await self.create_exercise(exercise_type="yoga")
 
-    async def test_invalid_intensity_is_rejected(self) -> None:
-        with self.assertRaises(InvalidInput):
-            await self.create_exercise(intensity="extremo")
-
     async def test_blank_name_is_rejected(self) -> None:
         with self.assertRaises(InvalidInput):
             await self.create_exercise(name="   ")
@@ -164,7 +157,6 @@ class CreateExerciseTests(ExerciseUseCaseTestCase):
                 actor=self.trainer,
                 name="Press",
                 exercise_type="strength",
-                intensity="high",
                 muscle_group_id=0,
             )
 
@@ -175,13 +167,12 @@ class ReclassifyExerciseTests(ExerciseUseCaseTestCase):
             name="Press de banca",
             description="Barra y banco",
             exercise_type="strength",
-            intensity="high",
         )
 
     async def stored_exercise(self):
         return await self.exercises.get_by_id(self.exercise.id_exercise)
 
-    async def test_creator_reclassifies_all_three_catalog_values(self) -> None:
+    async def test_creator_reclassifies_exercise_type_and_muscle_group(self) -> None:
         output = await self.reclassify(self.exercise.id_exercise)
 
         self.assertEqual(output.id_exercise, self.exercise.id_exercise)
@@ -190,14 +181,12 @@ class ReclassifyExerciseTests(ExerciseUseCaseTestCase):
         self.assertEqual(output.registration_date, self.exercise.registration_date)
         self.assertEqual(output.trainer_id, self.trainer.id_user)
         self.assertEqual(output.exercise_type, "cardio")
-        self.assertEqual(output.intensity, "bajo")
         self.assertEqual(output.muscle_group_id, BACK.id_muscle_group)
         self.assertEqual(output.muscle_group_name, BACK.name)
         self.assertEqual(self.exercises.count(), 1)
 
         stored = await self.stored_exercise()
         self.assertEqual(stored.exercise_type.value, "cardio")
-        self.assertEqual(stored.intensity.value, "bajo")
         self.assertEqual(stored.muscle_group, BACK)
 
     async def test_another_trainer_cannot_reclassify(self) -> None:
@@ -211,7 +200,6 @@ class ReclassifyExerciseTests(ExerciseUseCaseTestCase):
 
         stored = await self.stored_exercise()
         self.assertEqual(stored.exercise_type.value, "fuerza")
-        self.assertEqual(stored.intensity.value, "alto")
         self.assertEqual(stored.muscle_group, CHEST)
 
     async def test_administrator_cannot_reclassify(self) -> None:
@@ -249,16 +237,6 @@ class ReclassifyExerciseTests(ExerciseUseCaseTestCase):
         stored = await self.stored_exercise()
         self.assertEqual(stored.exercise_type.value, "fuerza")
 
-    async def test_invalid_intensity_is_rejected(self) -> None:
-        with self.assertRaises(InvalidInput):
-            await self.reclassify(
-                self.exercise.id_exercise,
-                intensity="extremo",
-            )
-
-        stored = await self.stored_exercise()
-        self.assertEqual(stored.intensity.value, "alto")
-
     async def test_conflict_with_u12_in_target_muscle_group_is_rejected(self) -> None:
         duplicate = await self.create_exercise(
             name="  press de banca  ",
@@ -280,7 +258,6 @@ class ReclassifyExerciseTests(ExerciseUseCaseTestCase):
         output = await self.reclassify(
             self.exercise.id_exercise,
             exercise_type="strength",
-            intensity="high",
             muscle_group_id=CHEST.id_muscle_group,
         )
 
@@ -299,7 +276,6 @@ class ReclassifyExerciseTests(ExerciseUseCaseTestCase):
                 actor=self.trainer,
                 id_exercise=0,
                 exercise_type="cardio",
-                intensity="low",
                 muscle_group_id=CHEST.id_muscle_group,
             )
 
@@ -307,13 +283,13 @@ class ReclassifyExerciseTests(ExerciseUseCaseTestCase):
 class ListExercisesTests(ExerciseUseCaseTestCase):
     async def asyncSetUp(self) -> None:
         await self.create_exercise(
-            name="Zancada", exercise_type="cardio", intensity="low"
+            name="Zancada", exercise_type="cardio"
         )
         await self.create_exercise(
-            name="Abdominal", exercise_type="strength", intensity="medium"
+            name="Abdominal", exercise_type="strength"
         )
         await self.create_exercise(
-            name="Remo", muscle_group_id=BACK.id_muscle_group, intensity="high"
+            name="Remo", muscle_group_id=BACK.id_muscle_group
         )
 
     async def test_default_ordering_is_by_name(self) -> None:
@@ -348,13 +324,6 @@ class ListExercisesTests(ExerciseUseCaseTestCase):
 
         self.assertEqual([exercise.name for exercise in output], ["Zancada"])
 
-    async def test_filter_by_intensity(self) -> None:
-        output = await self.list_use_case.execute(
-            ListExercisesInputDTO(actor=self.client, intensity="medium")
-        )
-
-        self.assertEqual([exercise.name for exercise in output], ["Abdominal"])
-
     async def test_every_role_can_list(self) -> None:
         for actor in (self.trainer, self.admin, self.client):
             with self.subTest(role=actor.role.value):
@@ -377,7 +346,7 @@ class ListExercisesTests(ExerciseUseCaseTestCase):
 
 
 class CatalogTests(ExerciseUseCaseTestCase):
-    async def test_catalogs_expose_the_three_lists(self) -> None:
+    async def test_catalogs_expose_muscle_groups_and_exercise_types(self) -> None:
         output = await self.catalogs_use_case.execute(self.trainer)
 
         self.assertEqual(
@@ -385,7 +354,6 @@ class CatalogTests(ExerciseUseCaseTestCase):
             [(BACK.id_muscle_group, "Espalda"), (CHEST.id_muscle_group, "Pectoral")],
         )
         self.assertEqual(output.exercise_types, ("fuerza", "cardio", "flexibilidad"))
-        self.assertEqual(output.intensity_levels, ("bajo", "medio", "alto"))
 
 
 class ImmutabilityTests(ExerciseUseCaseTestCase):
@@ -400,7 +368,6 @@ class ImmutabilityTests(ExerciseUseCaseTestCase):
             actor=self.trainer,
             name="Press",
             exercise_type="strength",
-            intensity="high",
             muscle_group_id=CHEST.id_muscle_group,
         )
 

@@ -1,7 +1,7 @@
 """Use case: reclassify an existing exercise (RF-15, R1, R2, U-12).
 
-Only the trainer who created the exercise may change its muscle group, type and
-intensity. The use case validates the selected catalog values, preserves the
+Only the trainer who created the exercise may change its muscle group and type.
+The use case validates the selected catalog values, preserves the
 normalized-name plus muscle-group uniqueness rule and keeps the original
 identity and authorship untouched.
 """
@@ -22,7 +22,6 @@ from app.domain.exceptions.domain_exceptions import DomainException
 from app.domain.repositories.catalog_repository import CatalogRepository
 from app.domain.repositories.exercise_repository import ExerciseRepository
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 from app.domain.value_objects.user_role import UserRole
 
 
@@ -65,7 +64,6 @@ class ReclassifyExerciseUseCase:
 
         try:
             exercise_type = ExerciseType.from_value(input_dto.exercise_type)
-            intensity = IntensityLevel.from_value(input_dto.intensity)
         except DomainException as error:
             raise InvalidInput(str(error)) from error
 
@@ -78,16 +76,9 @@ class ReclassifyExerciseUseCase:
                 "catalog."
             )
 
-        available_intensities = await self._catalogs.list_intensity_levels()
-        if intensity not in available_intensities:
-            raise InvalidInput(
-                f"intensity {intensity.value!r} is not available in the catalog."
-            )
-
         try:
             reclassified = exercise.reclassify(
                 exercise_type=exercise_type,
-                intensity=intensity,
                 muscle_group=muscle_group,
             )
         except DomainException as error:
