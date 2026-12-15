@@ -29,7 +29,6 @@ class ReclassifyExerciseRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     exercise_type: str = Field(min_length=1, max_length=50)
-    intensity: str = Field(min_length=1, max_length=50)
     muscle_group_id: int = Field(ge=1)
 
 
@@ -39,7 +38,7 @@ class ReclassifyExerciseRequest(BaseModel):
     status_code=status.HTTP_200_OK,
     summary="Reclassify an exercise",
     description=(
-        "Changes the exercise type, intensity and muscle group of an exercise. "
+        "Changes the exercise type and muscle group of an exercise. "
         "Only the trainer that created the exercise can perform this operation."
     ),
 )
@@ -56,7 +55,6 @@ async def reclassify_exercise(
                 actor=actor,
                 id_exercise=id_exercise,
                 exercise_type=body.exercise_type,
-                intensity=body.intensity,
                 muscle_group_id=body.muscle_group_id,
             )
         )

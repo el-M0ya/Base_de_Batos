@@ -52,6 +52,9 @@ from app.application.use_cases.get_training_program import (
 from app.application.use_cases.list_muscle_groups import ListMuscleGroupsUseCase
 from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
 from app.application.use_cases.list_pending_reviews import ListPendingReviewsUseCase
+from app.application.use_cases.list_routine_validations import (
+    ListRoutineValidationsUseCase,
+)
 from app.application.use_cases.list_routines_for_trainer import (
     ListRoutinesForTrainerUseCase,
 )
@@ -240,7 +243,7 @@ def _token_service() -> TokenService:
 
 
 def get_password_hasher() -> PasswordHasher:
-    return _password_hasher()
+    return _password_hasher().hash
 
 
 def get_token_service() -> TokenService:
@@ -394,7 +397,7 @@ def get_user_router() -> APIRouter:
     return build_user_router(
         get_actor=get_current_actor,
         get_repository=get_user_repository,
-        hash_password=get_password_hasher,
+        hash_password=get_password_hasher(),
     )
 
 
@@ -622,6 +625,13 @@ def get_list_pending_reviews_use_case(
     """Build the pending-reviews listing flow over the same request transaction."""
     return ListPendingReviewsUseCase(routines, authorisations)
 
+
+async def get_list_routine_validations_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
+) -> AsyncGenerator[ListRoutineValidationsUseCase, None]:
+    """Yield a ``ListRoutineValidationsUseCase`` bound to the request transaction."""
+    yield ListRoutineValidationsUseCase(routines, authorisations)
 
 def get_list_my_routines_use_case(
     routines: RoutineRepositorySql = Depends(get_routine_repository),

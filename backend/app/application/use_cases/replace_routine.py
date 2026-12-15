@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.application.dto.actor import ActorDTO
+from app.application.dto.actor import ActorDTO, CapabilitiesDTO
 from app.application.dto.routine_generation_dto import GenerateRoutineInputDTO
 from app.application.dto.routine_replacement_dto import (
     ReplaceRoutineInputDTO,
@@ -74,6 +74,7 @@ class ReplaceRoutineUseCase:
         generator = ActorDTO(
             id_user=source.id_trainer_creator,
             role=UserRole.TRAINER,
+            capabilities=CapabilitiesDTO(can_generate=True, can_validate=False),
         )
         generated = await self._generate_routine.execute(
             GenerateRoutineInputDTO(

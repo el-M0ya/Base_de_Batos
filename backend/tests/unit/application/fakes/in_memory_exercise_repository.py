@@ -13,7 +13,6 @@ from typing import Optional
 from app.domain.entities.exercise import Exercise
 from app.domain.repositories.exercise_repository import ExerciseRepository
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 
 
 class InMemoryExerciseRepository(ExerciseRepository):
@@ -55,7 +54,6 @@ class InMemoryExerciseRepository(ExerciseRepository):
         *,
         muscle_group_id: Optional[int] = None,
         exercise_type: Optional[ExerciseType] = None,
-        intensity: Optional[IntensityLevel] = None,
         order_by: str = "name",
         descending: bool = False,
     ) -> list[Exercise]:
@@ -64,7 +62,6 @@ class InMemoryExerciseRepository(ExerciseRepository):
             for exercise in self._rows.values()
             if (muscle_group_id is None or exercise.belongs_to_muscle_group(muscle_group_id))
             and (exercise_type is None or exercise.exercise_type is exercise_type)
-            and (intensity is None or exercise.intensity is intensity)
         ]
         keys = {
             "name": lambda exercise: exercise.normalized_name,

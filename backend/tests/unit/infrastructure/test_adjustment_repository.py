@@ -120,7 +120,7 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(7, saved.id_request)
         self.assertEqual(RequestStatus.RESOLVED, saved.status)
         sql, params = self.connection.calls[0]
-        self.assertIn("UPDATE request", sql)
+        self.assertIn('UPDATE "request"', sql)
         self.assertIn("WHERE id_request = %s", sql)
         self.assertEqual(7, params[-1])
 

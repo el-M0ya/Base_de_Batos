@@ -27,12 +27,10 @@ def build_exercise(
     name: str,
     exercise_type: ExerciseType,
     muscle_group: MuscleGroup,
-    intensity: IntensityLevel = IntensityLevel.MEDIUM,
 ) -> Exercise:
     return Exercise(
         name=name,
         exercise_type=exercise_type,
-        intensity=intensity,
         muscle_group=muscle_group,
         id_trainer_creator=1,
         id_exercise=id_exercise,

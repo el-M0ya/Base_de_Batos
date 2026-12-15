@@ -14,7 +14,6 @@ from app.domain.entities.exercise import MAX_NAME_LENGTH, Exercise
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 
 
 def build_exercise(**overrides: object) -> Exercise:
@@ -22,7 +21,6 @@ def build_exercise(**overrides: object) -> Exercise:
     values: dict[str, object] = {
         "name": "Bench Press",
         "exercise_type": ExerciseType.STRENGTH,
-        "intensity": IntensityLevel.MEDIUM,
         "muscle_group": MuscleGroup(1, "Chest"),
         "id_trainer_creator": 10,
     }
@@ -38,24 +36,18 @@ class ExerciseCreationTests(unittest.TestCase):
         self.assertIsNone(exercise.description)
         self.assertIsInstance(exercise.registration_date, date)
         self.assertIs(exercise.exercise_type, ExerciseType.STRENGTH)
-        self.assertIs(exercise.intensity, IntensityLevel.MEDIUM)
         self.assertEqual(exercise.muscle_group.id_muscle_group, 1)
         self.assertEqual(exercise.id_trainer_creator, 10)
 
-    def test_exercise_type_and_intensity_accept_catalog_aliases(self) -> None:
-        exercise = build_exercise(
-            exercise_type="strength",
-            intensity="high",
-        )
+    def test_exercise_type_accepts_catalog_aliases(self) -> None:
+        exercise = build_exercise(exercise_type="strength")
 
         self.assertIs(exercise.exercise_type, ExerciseType.STRENGTH)
-        self.assertIs(exercise.intensity, IntensityLevel.HIGH)
 
     def test_exercise_type_accepts_spanish_catalog_values(self) -> None:
-        exercise = build_exercise(exercise_type="fuerza", intensity="alto")
+        exercise = build_exercise(exercise_type="fuerza")
 
         self.assertIs(exercise.exercise_type, ExerciseType.STRENGTH)
-        self.assertIs(exercise.intensity, IntensityLevel.HIGH)
 
     def test_name_is_trimmed_and_internal_whitespace_is_collapsed(self) -> None:
         exercise = build_exercise(name="  Bench   Press  ")
@@ -111,10 +103,6 @@ class ExerciseValidationTests(unittest.TestCase):
     def test_exercise_type_must_be_known(self) -> None:
         with self.assertRaises(InvalidDomainValue):
             build_exercise(exercise_type="unknown")
-
-    def test_intensity_must_be_known(self) -> None:
-        with self.assertRaises(InvalidDomainValue):
-            build_exercise(intensity="extreme")
 
     def test_muscle_group_must_be_a_domain_value(self) -> None:
         with self.assertRaises(InvalidDomainValue):

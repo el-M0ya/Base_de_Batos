@@ -178,21 +178,13 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
         )
         _execute(
             """
-            INSERT INTO intensity_level (name)
-            VALUES ('bajo'), ('medio'), ('alto')
-            ON CONFLICT (name) DO NOTHING
-            """
-        )
-        _execute(
-            """
             INSERT INTO exercise (
                 name, description, registration_date,
-                id_exercise_type, id_muscle_group, id_trainer_creator, intensity
+                id_exercise_type, id_muscle_group, id_trainer_creator
             ) VALUES (
                 'Squat', 'Lower body exercise', %s,
                 (SELECT id_exercise_type FROM exercise_type WHERE name = 'fuerza'),
-                4, %s,
-                (SELECT id_intensity_level FROM intensity_level WHERE name = 'alto')
+                4, %s
             )
             """,
             (ACTIVE_DATE, TRAINER_ID),

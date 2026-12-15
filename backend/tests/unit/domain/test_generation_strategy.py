@@ -56,7 +56,6 @@ def build_exercise(
     return Exercise(
         name=name,
         exercise_type=exercise_type,
-        intensity=IntensityLevel.MEDIUM,
         muscle_group=muscle_group,
         id_trainer_creator=1,
         id_exercise=id_exercise,

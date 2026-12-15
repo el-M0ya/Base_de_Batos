@@ -68,10 +68,10 @@ def _save_exercise_direct(
                 """
                 INSERT INTO exercise (id_exercise, name, description,
                     registration_date, id_exercise_type, id_muscle_group,
-                    id_trainer_creator, intensity)
+                    id_trainer_creator)
                 VALUES (%s, %s, %s, %s,
                     (SELECT id_exercise_type FROM exercise_type WHERE name = %s),
-                    %s, %s, %s)
+                    %s, %s)
                 RETURNING id_exercise
                 """,
                 (
@@ -82,7 +82,6 @@ def _save_exercise_direct(
                     "fuerza",
                     muscle_group.id_muscle_group,
                     id_trainer_creator,
-                    "alto",
                 ),
             )
             return cur.fetchone()[0]
