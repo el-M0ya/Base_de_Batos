@@ -1,8 +1,9 @@
-"""Official Test Dataset Module (E10-01).
+"""Official Test Dataset Module (E10-01/E10-02).
 
 This package provides:
 - builders: Reusable database builders for all domain entities
 - dataset: Official test dataset definition with deterministic data
+- loaders: Modular loading functions for the official dataset
 - factories: Edge case and variation factories for testing constraints
 - test_dataset_consistency: Unit tests validating dataset correctness
 
@@ -25,15 +26,19 @@ Minimum quantities:
 
 Usage:
     from backend.tests.testdata.dataset import create_official_dataset
+    from backend.tests.testdata.loaders import load_full_dataset
     from backend.tests.integration.support.database import apply_schema_scripts
 
     apply_schema_scripts()
     result = create_official_dataset()
+    # or for modular loading:
+    # result = load_full_dataset()
 """
 
 from backend.tests.testdata.builders import *
 from backend.tests.testdata.dataset import *
 from backend.tests.testdata.factories import *
+from backend.tests.testdata.loaders import *
 
 __all__ = [
     # Builders
@@ -61,6 +66,22 @@ __all__ = [
     "CompleteRoutineSpec",
     # Dataset
     "create_official_dataset",
+    # Loaders
+    "load_sites",
+    "load_muscle_groups",
+    "load_admin",
+    "load_trainers",
+    "load_clients",
+    "load_workout_programs",
+    "load_covers",
+    "load_exercises",
+    "load_authorisations",
+    "load_enrolments",
+    "load_routines",
+    "load_assignments",
+    "load_sessions",
+    "load_adjustment_requests",
+    "load_full_dataset",
     # Factories
     "create_duplicate_exercise_scenario",
     "create_exercise_same_name_different_muscle_group",

@@ -26,11 +26,13 @@ from app.infrastructure.persistence.connection import (
 REPO_ROOT = Path(__file__).resolve().parents[4]
 SCRIPTS_DIR = REPO_ROOT / "backend" / "database" / "scripts"
 
-TEST_DB_NAME = "basedebatos_test"
-TEST_DB_USER = "basedebatos"
-TEST_DB_PASSWORD = "basedebatos"
-TEST_DB_HOST = "localhost"
-TEST_DB_PORT = 5432
+import os
+
+TEST_DB_NAME = os.environ.get("TEST_DB_NAME", "basedebatos_test")
+TEST_DB_USER = os.environ.get("TEST_DB_USER", "basedebatos")
+TEST_DB_PASSWORD = os.environ.get("TEST_DB_PASSWORD", "basedebatos")
+TEST_DB_HOST = os.environ.get("TEST_DB_HOST", "localhost")
+TEST_DB_PORT = int(os.environ.get("TEST_DB_PORT", "5432"))
 
 # Scripts must be applied in this numeric order.
 SCRIPT_FILES = [

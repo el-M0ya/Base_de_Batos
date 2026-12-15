@@ -166,7 +166,10 @@ def build_user(
     id_user: Optional[int] = None,
     is_active: bool = True,
 ) -> User:
-    """Insert an app_user and return its domain entity."""
+    """Insert an app_user and return its domain entity.
+
+    Note: Physical column is 'is_active' per schema 001/010.
+    """
     conn = _connect()
     try:
         if id_user is not None:
