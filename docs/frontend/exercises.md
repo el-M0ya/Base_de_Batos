@@ -16,7 +16,7 @@ How the Ejercicios screen (`/exercises`) lets trainers register and reclassify e
 ¹ The route is registered for trainers and administrators only.
 
 - **Nuevo ejercicio** is shown only to trainers. The backend also rejects anyone else (`403`).
-- **Reclasificar** appears in the "⋯" menu only on the signed-in trainer's own cards.
+- **Reclasificar** is a button only on the signed-in trainer's own cards. It is the only card action, so it is a button rather than a "⋯" menu.
 - The creator and the registration date are set by the backend: the creator comes from the token and the date defaults to today.
 
 ## 2. Pieces
@@ -47,4 +47,9 @@ Error codes the screen understands: `EXERCISE_DUPLICATE` (409, `details.existing
 
 ## 4. Known backend gap
 
-`POST /exercises` (in `adapters/presentation/api/routes/exercises.py`) does not translate application errors with `to_http_exception`, so a duplicate, a missing muscle group or a non-trainer caller currently comes back as `500 INTERNAL_ERROR`. Until that is fixed the form shows the generic "No se pudo registrar el ejercicio." instead of the specific message. Backend issue: _pending_.
+Backend issue [#238](https://github.com/el-M0ya/Base_de_Batos/issues/238) affects `POST /exercises`, `GET /exercises` and `GET /catalogs/exercises`:
+
+- They use a development stub instead of the token. Locally, every request counts as user 1 with role trainer, so new exercises are saved under the wrong creator (and their real author cannot reclassify them). Outside development they answer `500`.
+- They do not translate application errors, so a duplicate, a missing muscle group or a non-trainer caller comes back as `500 INTERNAL_ERROR`. Until that is fixed the form shows the generic "No se pudo registrar el ejercicio." instead of the specific message.
+
+The frontend already follows the documented contract (section 3), so nothing changes here once #238 is fixed.
