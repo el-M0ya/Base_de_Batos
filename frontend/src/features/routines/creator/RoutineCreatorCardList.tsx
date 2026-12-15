@@ -48,12 +48,12 @@ export function RoutineCreatorCardList({
             to={`/routines/${routine.id}`}
             leading={<ProgramIcon programId={routine.idWorkoutProgram} />}
             title={routineDetail.title(String(routine.id))}
-            titleAside={
+            eyebrow={
               programNames.get(routine.idWorkoutProgram) ??
               routineDetail.programReference(String(routine.idWorkoutProgram))
             }
             meta={[routineDetail.createdBy(creator)]}
-            trailing={<RoutineStatusBadge status={routine.status} />}
+            trailing={<RoutineStatusBadge status={routine.status} size="large" />}
             note={routineList.createdOn(formatDate(routine.creationDate))}
           />
         );

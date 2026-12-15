@@ -57,9 +57,9 @@ describe('RoutineCreatorCardList', () => {
     expect(cards[1]).toHaveTextContent('Rutina #1004');
     expect(cards[2]).toHaveTextContent('Rutina #1005');
 
-    // Program beside the title, "Programa #id" when its name is unknown
-    expect(cards[0]).toHaveTextContent('Rutina #1001Fuerza');
-    expect(cards[1]).toHaveTextContent('Rutina #1004Programa #2');
+    // Program above the title, "Programa #id" when its name is unknown
+    expect(cards[0]).toHaveTextContent('FuerzaRutina #1001');
+    expect(cards[1]).toHaveTextContent('Programa #2Rutina #1004');
 
     // Creator name shown
     expect(cards[0]).toHaveTextContent('Creada por Carlos Gómez');

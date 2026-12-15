@@ -114,7 +114,7 @@ export function RoutineListView({
               <ListCard
                 to={`/routines/${routine.id}`}
                 title={messages.routineDetail.title(String(routine.id))}
-                titleAside={
+                eyebrow={
                   showProgramName
                     ? (programNames.get(routine.idWorkoutProgram) ??
                       messages.routineDetail.programReference(String(routine.idWorkoutProgram)))
@@ -127,7 +127,7 @@ export function RoutineListView({
                       messages.routineDetail.trainerReference(String(routine.idTrainerCreator)),
                   ),
                 ]}
-                trailing={<RoutineStatusBadge status={routine.status} />}
+                trailing={<RoutineStatusBadge status={routine.status} size="large" />}
                 note={t.createdOn(formatDate(routine.creationDate))}
               />
             </li>
