@@ -8,7 +8,7 @@
   color: var(--color-text);
 }
 
-/* Title block on the left, "Exportar PDF" on the right. */
+/* Title block on the left, "Exportar PDF" and "Nuevo ejercicio" on the right. */
 .header {
   display: flex;
   align-items: flex-start;
@@ -30,6 +30,13 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-3xl);
+}
+
+/* Wraps under the title on narrow screens instead of overflowing. */
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
 .subtitle {
