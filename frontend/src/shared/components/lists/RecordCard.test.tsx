@@ -87,4 +87,15 @@ describe('RecordCard', () => {
     expect(card.querySelector('.withNote')).not.toBeInTheDocument();
     expect(card.querySelector('.details')).not.toBeInTheDocument();
   });
+
+  it('shows the aside label next to the title', () => {
+    renderWithProviders(
+      <ul>
+        <RecordCard leading={<span>icono</span>} title="Rutina #1002" titleAside="Fuerza" />
+      </ul>,
+    );
+
+    expect(screen.getByText('Fuerza')).toHaveClass('titleAside');
+    expect(screen.getByText('Fuerza').previousElementSibling).toHaveTextContent('Rutina #1002');
+  });
 });
