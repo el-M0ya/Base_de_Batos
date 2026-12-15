@@ -1,26 +1,52 @@
-/* "Mi última solicitud de ajuste", from frontend_models/dashboard. */
+/* "Mi última solicitud de ajuste": status, routine, the reason as a quote and the facts. */
 
 .details {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
+.routine {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
 }
 
-.routine,
-.trainer {
-  color: var(--color-info);
-  font-weight: var(--weight-bold);
-}
-
-.muted {
+/* The client's own words, as a soft quote cut at three lines. */
+.reason {
+  display: -webkit-box;
+  margin: 0;
+  padding-left: var(--space-3);
+  overflow: hidden;
+  border-left: 2px solid var(--color-border-input);
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-style: italic;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.facts svg {
+  flex-shrink: 0;
+  color: var(--color-text-subtle);
 }

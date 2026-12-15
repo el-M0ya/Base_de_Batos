@@ -141,3 +141,24 @@ class AssignmentRepositorySql(AssignmentRepository):
             return Assignment(**row)
         except (UniqueViolation, ForeignKeyViolation, CheckViolation) as error:
             raise _translate_error(error) from error
+
+    async def close_assignment(self, id_assignment: int, end_date: date) -> Assignment:
+        """Close an assignment without deleting its session history."""
+        try:
+            cursor = await self._conn.execute(
+                """UPDATE assignment
+                   SET fecha_fin = %s
+                     WHERE id_assignment = %s
+                       AND fecha_asignacion <= %s
+                       AND (fecha_fin IS NULL OR fecha_fin >= %s)
+                   RETURNING id_assignment, id_routine, id_client,
+                             fecha_asignacion AS assignment_date,
+                             fecha_fin AS end_date""",
+                  (end_date, id_assignment, end_date, end_date),
+            )
+            row = await cursor.fetchone()
+            if row is None:
+                raise ResourceNotFound("active assignment", id_assignment)
+            return Assignment(**row)
+        except (ForeignKeyViolation, CheckViolation) as error:
+            raise _translate_error(error) from error

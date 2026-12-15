@@ -27,12 +27,12 @@ Everything is declared in `app/routes.tsx`, still the only navigation file (E3-0
 - routes whose label is too long for a phone tab have a `shortLabel` ("Asignación de rutinas" → "Asignaciones");
 - the order of `routes` is the order inside each group;
 - detail routes (`/routines/:id`, `/reports/:id`) have a `group` but no icon: they stay out of the menu and still get a breadcrumb;
-- `BOTTOM_NAV_PATHS` lists the candidate tabs per role; the bar shows the first four the session can see (a trainer without `can_generate` or `can_validate` has no "Rutinas", so "Ejercicios" takes its place).
+- `BOTTOM_NAV_PATHS` lists the candidate tabs per role; the bar shows the first four the session can see (a trainer without `can_generate` or `can_validate` has no "Rutinas", so "Informes" takes its place). Trainers get "Asignaciones" because assigning routines is their job (#204).
 
 | Role          | Bottom tabs                              |
 | ------------- | ---------------------------------------- |
 | Administrator | Inicio, Usuarios, Asignaciones, Informes |
-| Trainer       | Inicio, Rutinas, Ajustes, Informes       |
+| Trainer       | Inicio, Rutinas, Asignaciones, Ajustes   |
 | Client        | Inicio, Mi rutina, Ajustes, Informes     |
 
 A new screen only needs its route with `group` and `icon`; it then appears in the sidebar, the drawer and the breadcrumb.

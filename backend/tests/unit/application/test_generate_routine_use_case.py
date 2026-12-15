@@ -351,12 +351,7 @@ class GenerateRoutineUseCaseTests(unittest.IsolatedAsyncioTestCase):
             await use_case.execute(_input_dto())
 
     async def test_rejects_non_positive_total(self) -> None:
-        programs = InMemoryWorkoutProgramRepository([_program(CHEST)])
-        programs.authorisations[(TRAINER_ID, PROGRAM_ID)] = _authorisation()
-        use_case, _, _, _ = self._collaborators(
-            program_repository=programs,
-            exercise_repository=self._seeded_exercises(),
-        )
+        from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 
         with self.assertRaises(InvalidDomainValue):
             _input_dto(total_exercises=0)

@@ -1,6 +1,9 @@
 import { httpClient } from '../../../shared/api/httpClient';
+import { loadClientOptions, loadProgramOptions } from '../../../shared/api/staffOptions';
+import type { StaffRole } from '../../../shared/types/roles';
 import {
   loadUserProgramDirectory,
+  type DirectoryProgram,
   type DirectoryUser,
   type UserProgramDirectory,
 } from '../../../shared/api/adminReportOptions';
@@ -12,6 +15,7 @@ import {
   type AuthorizationKey,
   type ClientEnrollment,
   type EnrollmentInput,
+  type EnrollmentOptions,
   type PersonOption,
   type ProgramAccessApi,
   type ProgramAccessOptions,
@@ -21,8 +25,10 @@ import {
 
 /** Administrative authorization endpoints (E5-03, admin only). */
 const AUTHORISATIONS_ENDPOINT = '/authorisations';
-/** Enrollment endpoints (E5-04). */
+/** Enrollment endpoints (E5-04); trainers may use them once backend issue #204 lands. */
 const ENROLMENTS_ENDPOINT = '/enrolments';
+/** Workout programs, used to name programs; open to every signed-in user. */
+const PROGRAMS_ENDPOINT = '/training-programs';
 /** Identifier as the backend sends it (`INTEGER` columns arrive as numbers). */
 type RawId = string | number;
 
@@ -88,15 +94,41 @@ function mapAuthorization(raw: RawAuthorisation, directory: Directory): TrainerA
   };
 }
 
+/** Client and program names indexed by id, to put names on the enrollments. */
+interface EnrollmentDirectory {
+  clients: ReadonlyMap<string, string>;
+  programs: ReadonlyMap<string, string>;
+}
+
+/**
+ * Loads client and program names for the enrollment list.
+ *
+ * @remarks
+ * Uses `GET /clients` instead of `GET /users`, which is administrator-only,
+ * so trainers can read the list too (#204).
+ */
+async function loadEnrollmentDirectory(): Promise<EnrollmentDirectory> {
+  const [clients, programs] = await Promise.all([
+    loadClientOptions(),
+    httpClient.get<DirectoryProgram[]>(PROGRAMS_ENDPOINT),
+  ]);
+  return {
+    clients: new Map(clients.map((client) => [client.id, client.name])),
+    programs: new Map(
+      programs.map((program) => [String(program.id_workout_program), program.name]),
+    ),
+  };
+}
+
 /** Maps a backend enrollment to the frontend model, with names. */
-function mapEnrollment(raw: RawEnrolment, directory: Directory): ClientEnrollment {
+function mapEnrollment(raw: RawEnrolment, directory: EnrollmentDirectory): ClientEnrollment {
   const clientId = String(raw.id_client);
   const programId = String(raw.id_workout_program);
   return {
     clientId,
-    clientName: directory.users.get(clientId)?.name ?? unknownName(clientId),
+    clientName: directory.clients.get(clientId) ?? unknownName(clientId),
     programId,
-    programName: directory.programs.get(programId)?.name ?? unknownName(programId),
+    programName: directory.programs.get(programId) ?? unknownName(programId),
     enrollmentDate: raw.enrollment_date,
   };
 }
@@ -128,10 +160,11 @@ function authorisationPath(key: AuthorizationKey): string {
  * Real HTTP implementation of the program-access API.
  *
  * @remarks
- * The backend only returns ids, so every list also loads `/users` and
- * `/training-programs` to show names. The authorization endpoints require
- * the administrator role; the enrollment endpoints do not check it yet (see
- * `docs/frontend/program-access.md`).
+ * The backend only returns ids, so every list also loads names. The
+ * authorization endpoints require the administrator role and read names from
+ * `/users`; the enrollment endpoints are for administrators and, once backend
+ * issue #204 lands, trainers, so they read names from the proposed
+ * `GET /clients` (see `docs/frontend/program-access.md`).
  */
 export const programAccessApi: ProgramAccessApi = {
   /** Loads active trainers and clients plus every program. */
@@ -148,6 +181,12 @@ export const programAccessApi: ProgramAccessApi = {
         }))
         .sort(byName),
     };
+  },
+
+  /** Loads active clients and the programs the role may enroll them in. */
+  async getEnrollmentOptions(role: StaffRole): Promise<EnrollmentOptions> {
+    const [clients, programs] = await Promise.all([loadClientOptions(), loadProgramOptions(role)]);
+    return { clients, programs };
   },
 
   /** Lists authorizations, filtered on the backend, sorted by trainer and program. */
@@ -185,13 +224,13 @@ export const programAccessApi: ProgramAccessApi = {
     await httpClient.delete<undefined>(authorisationPath(key));
   },
 
-  /** Lists a client's enrollments, newest first. */
-  async listClientEnrollments(clientId: string): Promise<ClientEnrollment[]> {
+  /** Lists the client's enrollments the server lets the user see, newest first. */
+  async listClientEnrollments(_role: StaffRole, clientId: string): Promise<ClientEnrollment[]> {
     const [records, directory] = await Promise.all([
       httpClient.get<RawEnrolment[]>(
         `${ENROLMENTS_ENDPOINT}/client/${encodeURIComponent(clientId)}`,
       ),
-      loadDirectory(),
+      loadEnrollmentDirectory(),
     ]);
     return records
       .map((record) => mapEnrollment(record, directory))

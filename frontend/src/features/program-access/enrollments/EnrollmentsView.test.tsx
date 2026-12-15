@@ -22,7 +22,7 @@ beforeEach(() => {
 
 describe('EnrollmentsView: list', () => {
   it('selects the first client and lists their enrollments as cards, never a table', async () => {
-    renderWithQueryClient(<EnrollmentsView />);
+    renderWithQueryClient(<EnrollmentsView role="administrator" />);
 
     const [card] = await cards();
     expect(screen.getByLabelText('Cliente')).toHaveDisplayValue(
@@ -34,7 +34,7 @@ describe('EnrollmentsView: list', () => {
   });
 
   it('shows the enrollment date in gray, without the old program label', async () => {
-    renderWithQueryClient(<EnrollmentsView />);
+    renderWithQueryClient(<EnrollmentsView role="administrator" />);
 
     const [card] = await cards();
     if (card === undefined) throw new Error('No enrollment card');
@@ -43,7 +43,7 @@ describe('EnrollmentsView: list', () => {
   });
 
   it("shows the chosen client's enrollments, sorted by program", async () => {
-    const { user } = renderWithQueryClient(<EnrollmentsView />);
+    const { user } = renderWithQueryClient(<EnrollmentsView role="administrator" />);
     await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
@@ -56,7 +56,7 @@ describe('EnrollmentsView: list', () => {
   });
 
   it('explains when the client has no enrollments', async () => {
-    const { user } = renderWithQueryClient(<EnrollmentsView />);
+    const { user } = renderWithQueryClient(<EnrollmentsView role="administrator" />);
     await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), ELENA);
@@ -70,7 +70,7 @@ describe('EnrollmentsView: list', () => {
     vi.spyOn(programAccessApiMock, 'listClientEnrollments').mockRejectedValueOnce(
       new Error('down'),
     );
-    const { user } = renderWithQueryClient(<EnrollmentsView />);
+    const { user } = renderWithQueryClient(<EnrollmentsView role="administrator" />);
 
     expect(await screen.findByText('No se pudieron cargar las inscripciones')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
@@ -81,7 +81,7 @@ describe('EnrollmentsView: list', () => {
 
 describe('EnrollmentsView: enrolling', () => {
   it('enrolls the selected client and refreshes the list', async () => {
-    const { user } = renderWithQueryClient(<EnrollmentsView />);
+    const { user } = renderWithQueryClient(<EnrollmentsView role="administrator" />);
     await cards();
     await user.selectOptions(screen.getByLabelText('Cliente'), ELENA);
     await screen.findByText('Este cliente aún no tiene inscripciones registradas.');
@@ -98,7 +98,7 @@ describe('EnrollmentsView: enrolling', () => {
   });
 
   it('only offers the programs the client is not in yet', async () => {
-    const { user } = renderWithQueryClient(<EnrollmentsView />);
+    const { user } = renderWithQueryClient(<EnrollmentsView role="administrator" />);
     await cards();
     await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
     await waitFor(async () => expect(await cards()).toHaveLength(2));
@@ -122,7 +122,7 @@ describe('EnrollmentsView: enrolling', () => {
         enrollmentDate: '2026-11-01',
       });
     }
-    const { user } = renderWithQueryClient(<EnrollmentsView />);
+    const { user } = renderWithQueryClient(<EnrollmentsView role="administrator" />);
     await waitFor(async () => expect(await cards()).toHaveLength(4));
 
     await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
@@ -136,7 +136,7 @@ describe('EnrollmentsView: enrolling', () => {
     vi.spyOn(programAccessApiMock, 'createEnrollment').mockRejectedValueOnce(
       new ApiError(409, 'Duplicate', 'DUPLICATE'),
     );
-    const { user } = renderWithQueryClient(<EnrollmentsView />);
+    const { user } = renderWithQueryClient(<EnrollmentsView role="administrator" />);
     await cards();
 
     await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
@@ -146,6 +146,60 @@ describe('EnrollmentsView: enrolling', () => {
 
     expect(
       await within(dialog).findByText('Este cliente ya está inscrito en este programa.'),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('EnrollmentsView: trainer (#204)', () => {
+  it("lists and offers only the trainer's programs", async () => {
+    const { user } = renderWithQueryClient(<EnrollmentsView role="trainer" />);
+    await cards();
+    await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
+
+    // Rodrigo is also enrolled in program-3, outside the demo trainer's programs.
+    await waitFor(async () => expect(await cards()).toHaveLength(1));
+    await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
+    const dialog = await screen.findByRole('dialog');
+    const programs = await within(dialog).findByLabelText('Programa');
+
+    expect(
+      within(programs)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Selecciona un programa', 'Hipertrofia general']);
+  });
+
+  it("says so when the client is already in every one of the trainer's programs", async () => {
+    await programAccessApiMock.createEnrollment({
+      clientId: 'client-2',
+      programId: 'program-1',
+      enrollmentDate: '2026-11-01',
+    });
+    const { user } = renderWithQueryClient(<EnrollmentsView role="trainer" />);
+    await waitFor(async () => expect(await cards()).toHaveLength(2));
+
+    await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
+
+    expect(
+      await screen.findByText('Este cliente ya está inscrito en todos tus programas.'),
+    ).toBeInTheDocument();
+  });
+
+  it('tells a trainer without authorized programs to ask an administrator', async () => {
+    const options = await programAccessApiMock.getEnrollmentOptions('trainer');
+    vi.spyOn(programAccessApiMock, 'getEnrollmentOptions').mockResolvedValue({
+      ...options,
+      programs: [],
+    });
+    const { user } = renderWithQueryClient(<EnrollmentsView role="trainer" />);
+    await screen.findByLabelText('Cliente');
+
+    await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
+
+    expect(
+      await screen.findByText(
+        'No tienes programas autorizados. Pide a un administrador que te autorice en uno.',
+      ),
     ).toBeInTheDocument();
   });
 });

@@ -527,8 +527,34 @@ export const messages = {
     endAfterStart: 'La hora de finalización debe ser posterior a la de inicio.',
   },
   dashboard: {
-    greeting: (email: string) => `Hola, ${email}`,
-    subtitle: 'Esto es lo que tienes pendiente hoy.',
+    greeting: {
+      morning: 'Buenos días',
+      afternoon: 'Buenas tardes',
+      evening: 'Buenas noches',
+      withName: (greeting: string, name: string) => `${greeting}, ${name}`,
+    },
+    subtitle: {
+      administrator: 'Así está el gimnasio hoy: cuentas y cobertura de los programas.',
+      trainer: 'Tus rutinas y lo que te piden tus clientes, de un vistazo.',
+      client: 'Tu rutina de hoy y el estado de tus ajustes.',
+    },
+    action: {
+      users: 'Gestionar usuarios',
+      generate: 'Generar rutina',
+      review: 'Revisar rutinas',
+      myRoutine: 'Ver mi rutina',
+    },
+    shortcuts: {
+      label: 'Accesos rápidos',
+      assign: {
+        title: 'Asignar rutina',
+        description: 'Da a un cliente una rutina aprobada de tus programas.',
+      },
+      enroll: {
+        title: 'Inscribir cliente',
+        description: 'Apunta a un cliente en uno de tus programas.',
+      },
+    },
     card: {
       loadError: 'No se pudo cargar esta información.',
     },
@@ -536,8 +562,24 @@ export const messages = {
       title: 'Rutinas por revisar',
       count: (value: number) =>
         plural(value, { one: 'rutina espera tu revisión', other: 'rutinas esperan tu revisión' }),
+      listLabel: 'Rutinas que más tiempo llevan esperando',
+      createdOn: (date: string) => `Creada el ${date}`,
       empty: 'No hay rutinas pendientes de revisión.',
+      emptyDescription: 'Todo al día: te avisaremos aquí cuando llegue una nueva.',
       link: 'Ir a Revisión de rutinas',
+    },
+    myRoutines: {
+      title: 'Mis rutinas',
+      countersLabel: 'Tus rutinas por estado',
+      pending: 'En revisión',
+      approved: 'Aprobadas',
+      rejected: 'Rechazadas',
+      listLabel: 'Tus rutinas más recientes',
+      createdOn: (date: string) => `Creada el ${date}`,
+      empty: 'Aún no has generado rutinas.',
+      emptyDescription: 'Genera la primera para uno de tus programas.',
+      link: 'Ir a Mis rutinas',
+      generate: 'Generar una rutina',
     },
     assignedAdjustments: {
       title: 'Ajustes asignados',
@@ -546,21 +588,31 @@ export const messages = {
           one: 'solicitud pendiente de resolver',
           other: 'solicitudes pendientes de resolver',
         }),
+      listLabel: 'Solicitudes abiertas más antiguas',
+      requestedOn: (routine: string, date: string) => `${routine} · ${date}`,
       empty: 'No tienes ajustes pendientes.',
+      emptyDescription: 'Cuando un cliente te pida un cambio, aparecerá aquí.',
       link: 'Ir a Ajustes asignados',
     },
     userTotals: {
       title: 'Usuarios activos',
       count: (value: number) => plural(value, { one: 'cuenta activa', other: 'cuentas activas' }),
-      administrators: (value: number) => `Administradores ${value}`,
-      trainers: (value: number) => `Entrenadores ${value}`,
-      clients: (value: number) => `Clientes ${value}`,
+      byRole: 'Cuentas activas por rol',
+      administrators: 'Administradores',
+      trainers: 'Entrenadores',
+      clients: 'Clientes',
       inactive: (value: number) =>
         `${value} ${plural(value, { one: 'cuenta desactivada', other: 'cuentas desactivadas' })}`,
       link: 'Ir a Usuarios',
     },
     uncoveredPrograms: {
-      title: 'Programas sin cobertura',
+      title: 'Cobertura de programas',
+      covered: (total: number) =>
+        `de ${total} ${plural(total, { one: 'programa tiene', other: 'programas tienen' })} cobertura completa`,
+      coverageLabel: 'Programas por cobertura',
+      coveredLegend: 'Cubiertos',
+      uncoveredLegend: 'Sin cobertura completa',
+      listLabel: 'Programas sin cobertura completa',
       noGenerator: 'Sin entrenador que genere',
       noValidator: 'Sin jefe de sala que valide',
       empty: 'Todos los programas tienen entrenadores autorizados.',
@@ -568,9 +620,13 @@ export const messages = {
     },
     activeRoutine: {
       title: 'Mi rutina actual',
-      intensity: { LOW: 'baja', MEDIUM: 'media', HIGH: 'alta' },
-      summary: (intensity: string, exercises: number) =>
-        `Intensidad ${intensity} · ${exercises} ${plural(exercises, { one: 'ejercicio', other: 'ejercicios' })}`,
+      tilesLabel: 'Resumen de tu rutina',
+      tiles: {
+        exercises: 'Ejercicios',
+        sets: 'Series en total',
+        rest: 'Descanso medio',
+      },
+      seconds: (value: number) => `${value} s`,
       exercisesLabel: 'Ejercicios de la rutina',
       setsAndRepetitions: (sets: number, repetitions: number) =>
         `${sets} ${plural(sets, { one: 'serie', other: 'series' })} × ${repetitions} ${plural(repetitions, { one: 'repetición', other: 'repeticiones' })}`,
@@ -580,13 +636,15 @@ export const messages = {
       noEnd: 'Sin fecha de fin',
       emptyTitle: 'Aún no tienes una rutina asignada.',
       emptyDescription: 'Tu entrenador te la asignará cuando esté lista.',
+      link: 'Ver rutina completa',
     },
     latestAdjustment: {
       title: 'Mi última solicitud de ajuste',
       sent: (date: string) => `Enviada el ${date}`,
-      handledBy: 'Atendida por',
+      handledBy: (trainer: string) => `Atendida por ${trainer}`,
       link: 'Ver mis ajustes',
       empty: 'No has solicitado ajustes.',
+      emptyDescription: '¿Algo de tu rutina no encaja? Pide un cambio a tu entrenador.',
       request: 'Solicitar un ajuste',
     },
   },
@@ -1349,7 +1407,8 @@ export const messages = {
           'El entrenador dejará de poder generar o validar rutinas en este programa. Esta acción no se puede deshacer.',
       },
     },
-    // Admin screen of client enrollments (RF-17); texts from frontend_models/enrollments.
+    // Client enrollments (RF-17) for trainers and administrators (#204); texts from
+    // frontend_models/enrollments.
     enrollments: {
       title: 'Inscripciones',
       subtitle:
@@ -1359,6 +1418,8 @@ export const messages = {
       clientsErrorTitle: 'No se pudieron cargar los clientes',
       noClientsTitle: 'Aún no hay clientes activos',
       noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder inscribirla.',
+      // Trainers cannot create accounts.
+      noClientsDescriptionTrainer: 'Pide a un administrador que cree la cuenta del cliente.',
       loading: 'Cargando inscripciones…',
       loadErrorTitle: 'No se pudieron cargar las inscripciones',
       loadErrorDescription:
@@ -1386,6 +1447,9 @@ export const messages = {
         optionsLoading: 'Cargando programas…',
         optionsError: 'No se pudieron cargar los programas. Cierra y vuelve a intentarlo.',
         allEnrolled: 'Este cliente ya está inscrito en todos los programas.',
+        allEnrolledTrainer: 'Este cliente ya está inscrito en todos tus programas.',
+        noProgramsTrainer:
+          'No tienes programas autorizados. Pide a un administrador que te autorice en uno.',
       },
     },
     // See `programAccessErrorMessage.ts` for how codes and statuses map here.
@@ -1403,7 +1467,7 @@ export const messages = {
       invalidAuthorization:
         'Revisa los datos: comprueba las fechas y que el entrenador y el programa sigan existiendo.',
       invalidEnrollment: 'Revisa los datos: comprueba la fecha de inscripción.',
-      forbidden: 'Solo un administrador puede gestionar autorizaciones e inscripciones.',
+      forbidden: 'No tienes permiso para gestionar este programa.',
       createAuthorizationFailed: 'No se pudo crear la autorización. Inténtalo de nuevo.',
       updateAuthorizationFailed: 'No se pudo guardar la autorización. Inténtalo de nuevo.',
       deleteAuthorizationFailed: 'No se pudo eliminar la autorización. Inténtalo de nuevo.',
@@ -1492,6 +1556,8 @@ export const messages = {
     clientsErrorTitle: 'No se pudieron cargar los clientes',
     noClientsTitle: 'Aún no hay clientes activos',
     noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder asignarle rutinas.',
+    // Trainers cannot create accounts.
+    noClientsDescriptionTrainer: 'Pide a un administrador que cree la cuenta del cliente.',
     // Enrolled programs inside the client card.
     programs: {
       label: 'Programas inscritos',
@@ -1542,6 +1608,8 @@ export const messages = {
       loading: 'Cargando rutinas…',
       loadError: 'No se pudieron cargar las rutinas. Cierra el diálogo e inténtalo de nuevo.',
       noRoutines: 'Aún no hay rutinas para asignar.',
+      // Trainers may only assign approved routines (#204).
+      noRoutinesTrainer: 'Aún no hay rutinas aprobadas en tus programas.',
     },
     // Panel shown once a routine is picked; the status badge sits next to the title.
     details: {
@@ -1573,7 +1641,7 @@ export const messages = {
       invalidDateRange: 'La fecha de fin no puede ser anterior a la fecha de asignación.',
       invalidDate: 'Introduce fechas válidas.',
       invalidAssignment: 'Revisa los datos: comprueba las fechas y la rutina elegida.',
-      forbidden: 'Solo un administrador puede asignar rutinas.',
+      forbidden: 'No tienes permiso para asignar rutinas de este programa.',
       createFailed: 'No se pudo asignar la rutina. Inténtalo de nuevo.',
     },
   },

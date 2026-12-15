@@ -1,8 +1,8 @@
 # Trainer authorizations and client enrollments
 
-How the authorization and enrollment administration screens are organized (E5-05, #114), the rules they enforce, the backend endpoints they use (E5-03, E5-04), the administrator-permission assumption, and the open questions.
+How the authorization and enrollment screens are organized (E5-05, #114), who uses them (#204), the rules they enforce, the backend endpoints they use (E5-03, E5-04), and the open questions.
 
-**Status:** both screens work against the in-memory API (`VITE_API_MODE=mock`) and ship an HTTP adapter for the existing backend endpoints (section 4).
+**Status:** both screens work against the in-memory API (`VITE_API_MODE=mock`) and ship an HTTP adapter (section 4). The enrollment screen also needs `GET /clients` and trainer access to `/enrolments`, proposed in backend issue #204.
 
 ## 1. Flow
 
@@ -15,11 +15,12 @@ How the authorization and enrollment administration screens are organized (E5-05
 
 The backend checks these authorizations before a trainer generates or validates routines in a program (RF-18); this screen only manages them.
 
-**Enrollments** (`/enrollments`, RF-17):
+**Enrollments** (`/enrollments`, RF-17), for **trainers** and administrators (#204, section 5):
 
-1. The backend lists enrollments per client only, so the screen works on one client at a time. The first client (alphabetical) is selected on arrival; the **Cliente** field changes it.
-2. **Inscribir en programa** enrolls the selected client in a program on a date (today by default). Programs the client is already in are not offered.
-3. Enrollments cannot be edited or removed: the backend has no endpoints for it.
+1. Trainers only see and offer the programs they hold an active authorization on; administrators see every program. Every active client is offered to both: enrolling means picking someone who is not in the program yet.
+2. The backend lists enrollments per client only, so the screen works on one client at a time. The first client (alphabetical) is selected on arrival; the **Cliente** field changes it.
+3. **Inscribir en programa** enrolls the selected client in a program on a date (today by default). Programs the client is already in are not offered. A trainer without authorized programs is told to ask an administrator.
+4. Enrollments cannot be edited or removed from the screen yet (section 8).
 
 ## 2. Pieces
 
@@ -35,7 +36,7 @@ features/program-access/
 | ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | Contract            | `api/types.ts`                             | Domain types, `ProgramAccessApi`, error codes, scope helpers (`scopeAllows`, `scopeFromPermissions`).                        |
 | HTTP adapter        | `api/programAccessApi.ts`                  | Calls the endpoints in section 4, maps snake_case ↔ camelCase, joins trainer/client/program names.                           |
-| In-memory API       | `api/programAccessApi.mock.ts`             | Demo data and the same rules and statuses as the backend.                                                                    |
+| In-memory API       | `api/programAccessApi.mock.ts`             | Demo data and the same rules and statuses as the backend, including the trainer scope of #204 on enrollments.                |
 | Selector            | `api/programAccessApiSelector.ts`          | Real adapter when `VITE_API_MODE=real`, mock otherwise.                                                                      |
 | Hooks               | `api/useProgramAccess.ts`                  | TanStack Query queries and mutations; a change refreshes every list of its kind.                                             |
 | Error messages      | `api/programAccessErrorMessage.ts`         | Error code, then HTTP status read per action → Spanish text from `messages.ts`.                                              |
@@ -59,24 +60,27 @@ Shared pieces added for this feature: `ActionsMenu` (row "⋯" menu), `Avatar`, 
 | Trainer and program must exist                         | Only existing ones are offered                    | 422 (foreign key)                     |
 | One enrollment per client and program                  | Programs the client is already in are not offered | 409                                   |
 | Client and program must exist                          | Only existing ones are offered                    | 404                                   |
-| Only administrators manage these records (section 5)   | Admin-only routes and menu entries                | 403 on `/authorisations` only         |
+| Only administrators manage authorizations              | Admin-only route and menu entry                   | 403                                   |
+| Trainers enroll only in their authorized programs      | Only those programs are offered and listed        | 403 (proposed in #204)                |
 
 The UI checks are conveniences; the backend must enforce every rule, because the API can be called directly.
 
 ## 4. Backend endpoints used
 
-Base path `/api/v1`. Every list also loads `GET /users` and `GET /training-programs`, because these endpoints return only ids. Trainer and client ids are the user id (`id_trainer` = `id_client` = `id_user`).
+Base path `/api/v1`. These endpoints return only ids, so every list also loads names: the authorization screen from `GET /users` (administrator-only) and the enrollment screen from the proposed `GET /clients`, so trainers can use it. Trainer and client ids are the user id (`id_trainer` = `id_client` = `id_user`).
 
-| Method | Path                                                | Used for                                            |
-| ------ | --------------------------------------------------- | --------------------------------------------------- |
-| GET    | `/authorisations?id_trainer=&id_workout_program=`   | Authorization list and its filters                  |
-| POST   | `/authorisations`                                   | Create                                              |
-| PUT    | `/authorisations/{id_trainer}/{id_workout_program}` | Edit permissions and dates                          |
-| DELETE | `/authorisations/{id_trainer}/{id_workout_program}` | Delete                                              |
-| GET    | `/enrolments/client/{id_client}`                    | One client's enrollments                            |
-| POST   | `/enrolments`                                       | Enroll                                              |
-| GET    | `/users`                                            | Names; active `TRAINER` / `CLIENT` users as options |
-| GET    | `/training-programs`                                | Program names and options                           |
+| Method | Path                                                | Used for                                           |
+| ------ | --------------------------------------------------- | -------------------------------------------------- |
+| GET    | `/authorisations?id_trainer=&id_workout_program=`   | Authorization list and its filters                 |
+| POST   | `/authorisations`                                   | Create                                             |
+| PUT    | `/authorisations/{id_trainer}/{id_workout_program}` | Edit permissions and dates                         |
+| DELETE | `/authorisations/{id_trainer}/{id_workout_program}` | Delete                                             |
+| GET    | `/enrolments/client/{id_client}`                    | One client's enrollments                           |
+| POST   | `/enrolments`                                       | Enroll                                             |
+| GET    | `/users`                                            | Authorizations: names, trainer and client options  |
+| GET    | `/clients`                                          | **Proposed** in #204: enrollment client options    |
+| GET    | `/training-programs`                                | Program names; the administrator's program options |
+| GET    | `/training-programs/authorized`                     | The trainer's program options                      |
 
 **Authorization body** (POST and PUT): `{ "id_trainer", "id_workout_program", "can_generate", "can_validate", "start_date", "end_date" }`. The backend forbids extra fields and requires the ids in the PUT body too. The frontend keeps the two flags as one `scope` (`generate`, `validate`, `both`), so "neither" cannot be represented.
 
@@ -84,14 +88,13 @@ Base path `/api/v1`. Every list also loads `GET /users` and `GET /training-progr
 
 **Errors:** these routers answer `{ "detail": "<text>" }` without a code, so the frontend reads the status in the context of the action (`programAccessErrorMessage.ts`): a 404 on an enrollment is an unknown client or program, on an authorization it means the record no longer exists.
 
-## 5. Permissions: assumption pending confirmation
+## 5. Permissions
 
-`specs.md` assumes that **administrators** manage authorizations and enrollments (note ¹ on RF-16 and RF-17), and issue #114 asks to record that this must be confirmed with the instructors. Until then:
+`specs.md` had assumed that **administrators** manage authorizations and enrollments (note ¹ on RF-16 and RF-17), and issue #114 asked to confirm it. That assumption was wrong for enrollments: the trainer is the one who works with the client and the program, so enrolling clients is mainly a trainer task (#204).
 
-- `/authorizations` and `/enrollments` are registered for the `administrator` role only (`app/routes.tsx`), and only administrators see them in the menu.
-- The backend requires the administrator role on `/authorisations` but **not on `/enrolments`** (section 7).
-
-If the instructors decide otherwise, only the `roles` of both routes (and the backend guards) change.
+- `/authorizations` stays administrator-only: authorizations decide what trainers may do.
+- `/enrollments` is registered for administrators and trainers (`app/routes.tsx`), without a capability filter (administrators have none). `EnrollmentsPage` passes the session's role (`StaffRole`) down: trainers get their authorized programs, administrators every program.
+- On `main` the backend requires the administrator role on both routers; #204 opens `/enrolments` to trainers with an active authorization on the program.
 
 ## 6. Cards
 
@@ -102,13 +105,11 @@ Both screens show one card per record, one below the other, with the same layout
 
 ## 7. Trying it
 
-`npm run dev` with `VITE_API_MODE=mock` (or unset) and log in as `admin@forjafit.demo` / `admin2026`. The demo data covers active, scheduled and expired authorizations, an inactive trainer, and a client without enrollments. Data lives in memory: a reload restores it.
+`npm run dev` with `VITE_API_MODE=mock` (or unset) and log in as `admin@forjafit.demo` / `admin2026`, or as `trainer@forjafit.demo` / `trainer2026` for the enrollment screen (the mock gives every trainer the demo trainer's programs, _Fuerza de tren superior_ and _Hipertrofia general_). The demo data covers active, scheduled and expired authorizations, an inactive trainer, and a client without enrollments. Data lives in memory: a reload restores it.
 
 ## 8. Open questions and known gaps
 
-- **To confirm with the instructors:** administrators manage these records (section 5).
-- **Backend:** `/enrolments` has no authorization guard; any caller can create enrollments or read a client's. It should require the administrator role like `/authorisations`.
-- **Backend:** there is no "list all enrollments" endpoint (`GET /enrolments`), which is why the screen works one client at a time.
-- **Backend:** enrollments cannot be updated or deleted.
+- **Backend:** trainer access to `/enrolments` and `GET /clients` (#204) are needed before trainers can use the enrollment screen in real mode.
+- **Frontend:** `main` now has `GET /enrolments` (list all) and `PUT` / `DELETE /enrolments/...` for administrators; the screen does not use them yet, so it still works one client at a time and enrollments cannot be changed.
 - **Backend:** on authorizations, a 422 means either an invalid date range or an unknown trainer/program (foreign key), and the body has no code to tell them apart. The form prevents both before sending, so in practice it only happens when data changed meanwhile.
 - Inactive trainers and clients keep their records and names in the lists, but are not offered in filters or forms.

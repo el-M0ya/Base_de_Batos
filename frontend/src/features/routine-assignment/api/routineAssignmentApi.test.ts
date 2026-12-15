@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { httpClient } from '../../../shared/api/httpClient';
 import { routineAssignmentApi } from './routineAssignmentApi';
 
-/** `/users` as the backend sends it. */
-const rawUsers = [
-  { id_user: 1, name: 'Admin', email: 'admin@x.demo', role: 'ADMINISTRATOR', active: true },
-  { id_user: 2, name: 'Marcos García', email: 'marcos@x.demo', role: 'TRAINER', active: true },
-  { id_user: 5, name: 'Rodrigo Ramos', email: 'rodrigo@x.demo', role: 'CLIENT', active: true },
-  { id_user: 6, name: 'Elena Valdés', email: 'elena@x.demo', role: 'CLIENT', active: true },
-  { id_user: 7, name: 'Sofía Herrera', email: 'sofia@x.demo', role: 'CLIENT', active: false },
+/** The proposed `GET /clients` (#204): active clients only. */
+const rawClients = [
+  { id_user: 5, name: 'Rodrigo Ramos', email: 'rodrigo@x.demo' },
+  { id_user: 6, name: 'Elena Valdés', email: 'elena@x.demo' },
 ];
+
+/** The proposed `GET /users/names` (#223). */
+const rawNames = [{ id_user: 2, name: 'Marcos García', role: 'TRAINER' }];
 
 /** `/training-programs` as the backend sends it. */
 const rawPrograms = [
@@ -43,8 +43,10 @@ function rawRoutine(id: number, creationDate: string) {
  */
 function stubGet(extra: Record<string, unknown>) {
   const responses: Record<string, unknown> = {
-    '/users': rawUsers,
+    '/clients': rawClients,
+    '/users/names': rawNames,
     '/training-programs': rawPrograms,
+    '/training-programs/authorized': [rawPrograms[1]],
     ...extra,
   };
   return vi.spyOn(httpClient, 'get').mockImplementation((path: string) => {
@@ -58,10 +60,10 @@ afterEach(() => {
 });
 
 describe('routineAssignmentApi: queries', () => {
-  it('offers only active clients and every program, sorted by name', async () => {
+  it('offers the clients and, to administrators, every program, sorted by name', async () => {
     stubGet({});
 
-    const options = await routineAssignmentApi.getOptions();
+    const options = await routineAssignmentApi.getOptions('administrator');
 
     expect(options.clients).toEqual([
       { id: '6', name: 'Elena Valdés', email: 'elena@x.demo' },
@@ -73,6 +75,14 @@ describe('routineAssignmentApi: queries', () => {
     ]);
   });
 
+  it('offers trainers only their authorized programs', async () => {
+    stubGet({});
+
+    const options = await routineAssignmentApi.getOptions('trainer');
+
+    expect(options.programs).toEqual([{ id: '11', name: 'Fuerza' }]);
+  });
+
   it('maps the proposed routine summaries with names, percentages and newest first', async () => {
     stubGet({
       '/routines': [
@@ -81,7 +91,7 @@ describe('routineAssignmentApi: queries', () => {
       ],
     });
 
-    const routines = await routineAssignmentApi.listRoutines();
+    const routines = await routineAssignmentApi.listRoutines('administrator');
 
     expect(routines.map((routine) => routine.id)).toEqual(['1007', '1001']);
     expect(routines[0]?.name).toBe('Fuerza tren superior · fase 2');
@@ -108,7 +118,7 @@ describe('routineAssignmentApi: queries', () => {
       ],
     });
 
-    const programs = await routineAssignmentApi.listClientPrograms('5');
+    const programs = await routineAssignmentApi.listClientPrograms('trainer', '5');
 
     expect(get).toHaveBeenCalledWith('/enrolments/client/5');
     expect(programs).toEqual([
@@ -137,12 +147,27 @@ describe('routineAssignmentApi: queries', () => {
       ],
     });
 
-    const assignments = await routineAssignmentApi.listClientAssignments('5');
+    const assignments = await routineAssignmentApi.listClientAssignments('trainer', '5');
 
     expect(assignments).toEqual([
       { id: '4', routineId: '1007', startDate: '2026-12-01', endDate: null },
       { id: '2', routineId: '1001', startDate: '2026-11-25', endDate: '2027-01-31' },
     ]);
+  });
+});
+
+describe('routineAssignmentApi: creator names', () => {
+  it('still lists the routines when the names lookup fails', async () => {
+    const get = stubGet({ '/routines': [rawRoutine(1001, '2026-11-25')] });
+    get.mockImplementation((path: string) =>
+      path === '/users/names'
+        ? Promise.reject(new Error('not there yet'))
+        : Promise.resolve(path === '/routines' ? [rawRoutine(1001, '2026-11-25')] : rawPrograms),
+    );
+
+    const routines = await routineAssignmentApi.listRoutines('trainer');
+
+    expect(routines[0]?.creatorName).toBe('#2');
   });
 });
 

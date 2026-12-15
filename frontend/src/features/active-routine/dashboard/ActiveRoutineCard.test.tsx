@@ -20,7 +20,13 @@ describe('ActiveRoutineCard', () => {
 
     expect(await screen.findByText('Fuerza y potencia')).toBeInTheDocument();
     expect(screen.getByText('Cuerpo completo · nivel medio')).toBeInTheDocument();
-    expect(screen.getByText('Intensidad media · 6 ejercicios')).toBeInTheDocument();
+    expect(screen.getByText('Medio')).toBeInTheDocument();
+
+    expect(screen.getByText('Ejercicios').nextElementSibling).toHaveTextContent('6');
+    expect(screen.getByRole('link', { name: 'Ver rutina completa' })).toHaveAttribute(
+      'href',
+      '/my-routine',
+    );
 
     const exercises = within(screen.getByRole('list', { name: 'Ejercicios de la rutina' }));
     const rows = exercises.getAllByRole('listitem');

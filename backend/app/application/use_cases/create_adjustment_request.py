@@ -12,15 +12,19 @@ from app.application.dto.adjustment_dto import (
     CreateAdjustmentRequestOutputDTO,
 )
 from app.application.dto.actor import ActorDTO
-from app.application.exceptions import BusinessRuleViolation, ResourceNotFound
+from app.application.exceptions import (
+    AdjustmentWorkflowError,
+    BusinessRuleViolation,
+    ResourceNotFound,
+)
 from app.domain.entities.adjustment_request import AdjustmentRequest
 from app.domain.exceptions.domain_exceptions import (
     DomainException,
-    PendingRequestAlreadyExists,
-    RequestNotAllowed,
 )
 from app.domain.repositories.adjustment_repository import AdjustmentRepository
 from app.domain.repositories.assignment_repository import AssignmentRepository
+from app.domain.repositories.routine_repository import RoutineRepository
+from app.domain.repositories.workout_program_repository import WorkoutProgramRepository
 
 
 class CreateAdjustmentRequestUseCase:
@@ -30,9 +34,13 @@ class CreateAdjustmentRequestUseCase:
         self,
         adjustment_repository: AdjustmentRepository,
         assignment_repository: AssignmentRepository,
+        routine_repository: RoutineRepository | None = None,
+        program_repository: WorkoutProgramRepository | None = None,
     ) -> None:
         self._adjustments = adjustment_repository
         self._assignments = assignment_repository
+        self._routines = routine_repository
+        self._programs = program_repository
 
     async def execute(
         self, input_dto: CreateAdjustmentRequestInputDTO
@@ -49,17 +57,46 @@ class CreateAdjustmentRequestUseCase:
             input_dto.id_routine, actor.id_user
         )
         if assignment is None:
-            raise BusinessRuleViolation(
+            raise AdjustmentWorkflowError(
+                "ROUTINE_NOT_ASSIGNED",
+                422,
                 f"The routine {input_dto.id_routine} is not assigned to the "
-                f"client {actor.id_user}."
+                f"client {actor.id_user}.",
             )
+        if not assignment.is_active(input_dto.request_date):
+            raise AdjustmentWorkflowError(
+                "ROUTINE_NOT_ASSIGNED", 422, "The routine assignment is no longer active."
+            )
+
+        if self._routines is not None and self._programs is not None:
+            loaded = await self._routines.get_complete(input_dto.id_routine)
+            if loaded is None:
+                raise ResourceNotFound("routine", input_dto.id_routine)
+            routine, _structure = loaded
+            authorization = await self._programs.get_authorisation(
+                input_dto.id_trainer, routine.id_workout_program
+            )
+            if (
+                authorization is None
+                or not authorization.can_generate
+                or not authorization.is_active_on(input_dto.request_date)
+            ):
+                raise AdjustmentWorkflowError(
+                    "TRAINER_NOT_FOUND",
+                    404,
+                    "The selected trainer is not authorized for this routine's program.",
+                )
 
         # No pending request may already exist for the same client/routine.
         pending = await self._adjustments.find_pending_for_client_and_routine(
             actor.id_user, input_dto.id_routine
         )
         if pending is not None:
-            raise PendingRequestAlreadyExists(input_dto.id_routine)
+            raise AdjustmentWorkflowError(
+                "PENDING_REQUEST_EXISTS",
+                409,
+                f"An open adjustment request already exists for routine {input_dto.id_routine}.",
+            )
 
         try:
             request = AdjustmentRequest(

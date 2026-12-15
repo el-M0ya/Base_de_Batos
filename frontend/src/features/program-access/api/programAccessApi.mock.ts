@@ -1,4 +1,5 @@
 import { ApiError } from '../../../shared/api/apiError';
+import type { StaffRole } from '../../../shared/types/roles';
 import { isIsoDate } from '../../../shared/utils/isoDate';
 import {
   PROGRAM_ACCESS_ERROR_CODES as ERRORS,
@@ -7,6 +8,7 @@ import {
   type AuthorizationKey,
   type ClientEnrollment,
   type EnrollmentInput,
+  type EnrollmentOptions,
   type PersonOption,
   type ProgramAccessApi,
   type ProgramAccessOptions,
@@ -19,6 +21,16 @@ import {
 const DEMO_TRAINER_ID = 'user-trainer@forjafit.demo';
 const DEMO_CHIEF_ID = 'user-chief@forjafit.demo';
 const DEMO_CLIENT_ID = 'user-client@forjafit.demo';
+
+/**
+ * Programs a signed-in trainer works with in the demo.
+ *
+ * @remarks
+ * The mock does not know which trainer is signed in, so every trainer gets
+ * the demo trainer's authorizations below (program-1 and program-2). The
+ * server scopes by the real trainer (#204).
+ */
+const DEMO_TRAINER_PROGRAM_IDS: readonly string[] = ['program-1', 'program-2'];
 
 /** Trainer or client account; inactive ones keep their records but are not offered. */
 interface MockPerson extends PersonOption {
@@ -136,6 +148,11 @@ function toOption({ id, name, email }: MockPerson): PersonOption {
   return { id, name, email };
 }
 
+/** Whether the role sees records of a program: administrators see them all. */
+function canSeeProgram(role: StaffRole, programId: string): boolean {
+  return role === 'administrator' || DEMO_TRAINER_PROGRAM_IDS.includes(programId);
+}
+
 /** Finds a trainer, client or program by id. */
 function findById<T extends { id: string }>(items: readonly T[], id: string): T | undefined {
   return items.find((item) => item.id === id);
@@ -186,6 +203,17 @@ export const programAccessApiMock: ProgramAccessApi = {
         .map(toOption)
         .sort(byName),
       programs: [...state.programs].sort(byName),
+    });
+  },
+
+  /** Returns active clients and the role's programs, sorted by name. */
+  getEnrollmentOptions(role: StaffRole): Promise<EnrollmentOptions> {
+    return resolve({
+      clients: state.clients
+        .filter((person) => person.active)
+        .map(toOption)
+        .sort(byName),
+      programs: state.programs.filter((program) => canSeeProgram(role, program.id)).sort(byName),
     });
   },
 
@@ -249,15 +277,15 @@ export const programAccessApiMock: ProgramAccessApi = {
     return resolve(undefined);
   },
 
-  /** Returns the client's enrollments, newest first. */
-  async listClientEnrollments(clientId: string): Promise<ClientEnrollment[]> {
+  /** Returns the client's enrollments the role sees, newest first. */
+  async listClientEnrollments(role: StaffRole, clientId: string): Promise<ClientEnrollment[]> {
     const client = findById(state.clients, clientId);
     if (!client) {
       throw new ApiError(404, 'Client not found.', ERRORS.referenceNotFound);
     }
     return resolve(
       state.enrollments
-        .filter((row) => row.clientId === clientId)
+        .filter((row) => row.clientId === clientId && canSeeProgram(role, row.programId))
         .map((row) => {
           return {
             ...row,

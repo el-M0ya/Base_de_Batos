@@ -17,6 +17,8 @@
  * Dates travel as `YYYY-MM-DD` strings, the format of the `DATE` columns.
  */
 
+import type { ProgramOption } from '../../../shared/types/programOption';
+import type { StaffRole } from '../../../shared/types/roles';
 import type { PersonOption } from '../../../shared/types/users';
 
 /**
@@ -82,21 +84,31 @@ export const PROGRAM_ACCESS_ERROR_CODES = {
 // so the feature's files keep importing it from here.
 export type { PersonOption } from '../../../shared/types/users';
 
-/** Workout program offered in the forms. */
-export interface ProgramOption {
-  /** Program identifier. */
-  id: string;
-  /** Program name. */
-  name: string;
-}
+// `ProgramOption` lives in `shared/types` (the assignment screen offers
+// programs too); re-exported so the feature's files keep importing it from here.
+export type { ProgramOption } from '../../../shared/types/programOption';
 
-/** Choices the authorization and enrollment forms need. */
+/** Choices the authorization screen needs (administrators only). */
 export interface ProgramAccessOptions {
   /** Active trainers, sorted by name. */
   trainers: PersonOption[];
   /** Active clients, sorted by name. */
   clients: PersonOption[];
   /** Workout programs, sorted by name. */
+  programs: ProgramOption[];
+}
+
+/**
+ * Choices the enrollment screen needs.
+ *
+ * @remarks
+ * Trainers enroll clients too (#204): they get every active client but only
+ * the programs they hold an active authorization on.
+ */
+export interface EnrollmentOptions {
+  /** Active clients, sorted by name. */
+  clients: PersonOption[];
+  /** Workout programs the role works with, sorted by name. */
   programs: ProgramOption[];
 }
 
@@ -157,11 +169,15 @@ export interface ClientEnrollment extends EnrollmentInput {
  *
  * @remarks
  * Mutations resolve without a value: the hooks refresh the lists afterwards,
- * which already carry the joined names.
+ * which already carry the joined names. The enrollment queries take the
+ * {@link StaffRole}: the real API ignores it (the server scopes by token)
+ * and the in-memory one uses it to play the trainer scope of #204.
  */
 export interface ProgramAccessApi {
-  /** Loads the trainers, clients and programs the forms offer. */
+  /** Loads the trainers, clients and programs the authorization screen offers. */
   getOptions(): Promise<ProgramAccessOptions>;
+  /** Loads the clients and the programs the role may enroll them in. */
+  getEnrollmentOptions(role: StaffRole): Promise<EnrollmentOptions>;
   /** Lists authorizations, sorted by trainer and program name. */
   listAuthorizations(filter: AuthorizationFilter): Promise<TrainerAuthorization[]>;
   /** Creates an authorization; rejects with 409 when the trainer already has one for the program. */
@@ -170,8 +186,8 @@ export interface ProgramAccessApi {
   updateAuthorization(input: AuthorizationInput): Promise<void>;
   /** Revokes (deletes) an authorization; 404 when it no longer exists. */
   deleteAuthorization(key: AuthorizationKey): Promise<void>;
-  /** Lists a client's enrollments, newest first; 404 when the client does not exist. */
-  listClientEnrollments(clientId: string): Promise<ClientEnrollment[]>;
+  /** Lists a client's enrollments the role sees, newest first; 404 when the client does not exist. */
+  listClientEnrollments(role: StaffRole, clientId: string): Promise<ClientEnrollment[]>;
   /** Enrolls a client; rejects with 409 when already enrolled and 404 for unknown references. */
   createEnrollment(input: EnrollmentInput): Promise<void>;
 }

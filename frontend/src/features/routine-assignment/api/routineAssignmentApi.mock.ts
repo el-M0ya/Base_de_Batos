@@ -1,4 +1,5 @@
 import { ApiError } from '../../../shared/api/apiError';
+import type { StaffRole } from '../../../shared/types/roles';
 import type { PersonOption } from '../../../shared/types/users';
 import { isIsoDate, todayIsoDate } from '../../../shared/utils/isoDate';
 import {
@@ -17,6 +18,16 @@ import {
 const DEMO_TRAINER_ID = 'user-trainer@forjafit.demo';
 const DEMO_CHIEF_ID = 'user-chief@forjafit.demo';
 const DEMO_CLIENT_ID = 'user-client@forjafit.demo';
+
+/**
+ * Programs a signed-in trainer works with in the demo.
+ *
+ * @remarks
+ * The mock does not know which trainer is signed in, so every trainer gets
+ * the demo trainer's authorizations of the program-access mock (program-1
+ * and program-2). The server scopes by the real trainer (#204).
+ */
+const DEMO_TRAINER_PROGRAM_IDS: readonly string[] = ['program-1', 'program-2'];
 
 /** Client account; inactive ones keep their records but are not offered. */
 interface MockClient extends PersonOption {
@@ -239,6 +250,17 @@ function isActive(row: MockAssignment, today: string): boolean {
   return row.startDate <= today && (row.endDate === null || today <= row.endDate);
 }
 
+/** Whether the role sees records of a program: administrators see them all. */
+function canSeeProgram(role: StaffRole, programId: string): boolean {
+  return role === 'administrator' || DEMO_TRAINER_PROGRAM_IDS.includes(programId);
+}
+
+/** Whether the role sees a routine, by the routine's program. */
+function canSeeRoutine(role: StaffRole, routineId: string): boolean {
+  const routine = findById(state.routines, routineId);
+  return routine !== undefined && canSeeProgram(role, routine.programId);
+}
+
 /** Adds the program and creator names to a stored routine. */
 function withNames({ creatorId, ...routine }: MockRoutine): AssignableRoutine {
   return {
@@ -264,24 +286,26 @@ function toClientAssignment({
  * @remarks
  * `createAssignment` runs the backend's checks in the same order and answers
  * with the same statuses, codes and `details`, so error handling can be
- * tested without the server.
+ * tested without the server. Queries apply the trainer scope proposed in
+ * backend issue #204 (see {@link DEMO_TRAINER_PROGRAM_IDS}).
  */
 export const routineAssignmentApiMock: RoutineAssignmentApi = {
-  /** Returns active clients and every program, sorted by name. */
-  getOptions(): Promise<AssignmentOptions> {
+  /** Returns active clients and the role's programs, sorted by name. */
+  getOptions(role: StaffRole): Promise<AssignmentOptions> {
     return resolve({
       clients: state.clients
         .filter((client) => client.active)
         .map(({ id, name, email }) => ({ id, name, email }))
         .sort(byName),
-      programs: [...state.programs].sort(byName),
+      programs: state.programs.filter((program) => canSeeProgram(role, program.id)).sort(byName),
     });
   },
 
-  /** Returns every routine with names, newest first. */
-  listRoutines(): Promise<AssignableRoutine[]> {
+  /** Returns the role's routines with names, newest first. */
+  listRoutines(role: StaffRole): Promise<AssignableRoutine[]> {
     return resolve(
       state.routines
+        .filter((routine) => canSeeProgram(role, routine.programId))
         .map(withNames)
         .sort(
           (a, b) =>
@@ -291,27 +315,32 @@ export const routineAssignmentApiMock: RoutineAssignmentApi = {
     );
   },
 
-  /** Returns the client's enrolled programs, sorted by name. */
-  async listClientPrograms(clientId: string): Promise<ProgramOption[]> {
+  /** Returns the client's enrolled programs the role sees, sorted by name. */
+  async listClientPrograms(role: StaffRole, clientId: string): Promise<ProgramOption[]> {
     ensureClientExists(clientId);
     return resolve(
       state.programs
-        .filter((program) =>
-          state.enrollments.some(
-            (row) => row.clientId === clientId && row.programId === program.id,
-          ),
+        .filter(
+          (program) =>
+            canSeeProgram(role, program.id) &&
+            state.enrollments.some(
+              (row) => row.clientId === clientId && row.programId === program.id,
+            ),
         )
         .sort(byName),
     );
   },
 
-  /** Returns the client's active assignments, newest first (backend order). */
-  async listClientAssignments(clientId: string): Promise<ClientAssignment[]> {
+  /** Returns the client's active assignments the role sees, newest first (backend order). */
+  async listClientAssignments(role: StaffRole, clientId: string): Promise<ClientAssignment[]> {
     ensureClientExists(clientId);
     const today = todayIsoDate();
     return resolve(
       state.assignments
-        .filter((row) => row.clientId === clientId && isActive(row, today))
+        .filter(
+          (row) =>
+            row.clientId === clientId && isActive(row, today) && canSeeRoutine(role, row.routineId),
+        )
         .sort(
           (a, b) =>
             b.startDate.localeCompare(a.startDate) ||
