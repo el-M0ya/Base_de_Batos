@@ -787,6 +787,7 @@ export const messages = {
       inactive: 'Inactiva',
     },
     deactivateConfirm: '¿Estás seguro de que deseas desactivar esta cuenta?',
+    deactivateConfirmDone: (name: string) => `Cuenta de ${name} desactivada.`,
     delete: {
       title: 'Desactivar cuenta',
     },

@@ -3,19 +3,22 @@
  *
  * @remarks
  * Joins `useUsers` (data) with `UsersView` (presentation) and opens the
- * create and edit dialogs. Only the administrator reaches it (the route guard
- * in `app/routes.tsx` enforces it).
+ * create, edit, reset password and deactivate dialogs. Only the administrator
+ * reaches it (the route guard in `app/routes.tsx` enforces it).
  */
 import { useState } from 'react';
 import { Modal } from '../../shared/components/feedback/Modal';
+import { Button } from '../../shared/components/forms/Button';
 import { useUsers } from './api/useUsers';
 import { ResetPasswordContainer } from './ResetPasswordContainer';
 import { UserFormContainer } from './UserFormContainer';
 import { UsersView } from './UsersView';
 import type { UserAccount } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
+import styles from './UsersContainer.module.css';
 
 const t = messages.users;
+const common = messages.common;
 
 /**
  * Container of the user list.
@@ -23,9 +26,11 @@ const t = messages.users;
  * @remarks
  * "Crear cuenta" and "Editar" open `UserFormContainer` in a modal, like the
  * Sedes screen; "Restablecer contraseña" opens `ResetPasswordContainer`.
- * Each form saves through the API on its own: after creating or editing, the
- * dialog closes and the list reloads; after a reset, a green notice confirms
- * it (nothing in the list changes).
+ * "Desactivar" opens a confirmation modal, like the delete modals in Sedes
+ * and Programas. Each form saves through the API on its own: after creating
+ * or editing, the dialog closes and the list reloads; after a reset or
+ * deactivation, a green notice confirms it (nothing in the list changes
+ * visually because the status badge updates through the reload).
  */
 export function UsersContainer() {
   const { users, loading, error, reload, deactivateUser } = useUsers();
@@ -33,6 +38,7 @@ export function UsersContainer() {
   const [editingUser, setEditingUser] = useState<UserAccount | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [resettingUser, setResettingUser] = useState<UserAccount | null>(null);
+  const [deactivatingUser, setDeactivatingUser] = useState<UserAccount | undefined>();
   const [notice, setNotice] = useState<string | null>(null);
 
   /** Closes the create dialog and shows the new account in the list. */
@@ -53,11 +59,17 @@ export function UsersContainer() {
     setNotice(t.resetPassword.done(user.name));
   }
 
-  async function handleDeactivate(id: number) {
-    if (!window.confirm(t.deactivateConfirm)) {
-      return;
-    }
-    await deactivateUser(id);
+  /** Opens the deactivation confirmation modal. */
+  function handleDeactivate(user: UserAccount) {
+    setDeactivatingUser(user);
+  }
+
+  /** Confirms deactivation and reloads the list. */
+  async function confirmDeactivate() {
+    if (deactivatingUser === undefined) return;
+    await deactivateUser(deactivatingUser.id);
+    setDeactivatingUser(undefined);
+    setNotice(t.deactivateConfirmDone(deactivatingUser.name));
   }
 
   return (
@@ -111,6 +123,30 @@ export function UsersContainer() {
             onSaved={() => handlePasswordReset(resettingUser)}
           />
         )}
+      </Modal>
+
+      <Modal
+        isOpen={deactivatingUser !== undefined}
+        onClose={() => setDeactivatingUser(undefined)}
+        title={t.delete.title}
+        footer={
+          <div className={styles.confirmActions}>
+            <Button variant="secondary" onClick={() => setDeactivatingUser(undefined)}>
+              {common.cancel}
+            </Button>
+            <Button
+              onClick={() => void confirmDeactivate()}
+              isLoading={loading}
+              className={styles.deleteButton}
+            >
+              {t.deactivateButton}
+            </Button>
+          </div>
+        }
+      >
+        {common.deleteConfirm.before}
+        <strong>{deactivatingUser?.name}</strong>
+        {common.deleteConfirm.after}
       </Modal>
     </>
   );
