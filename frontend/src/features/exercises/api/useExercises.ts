@@ -6,7 +6,12 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { getExerciseApi } from './exerciseApiSelector';
-import type { Exercise, ExerciseCatalogs, ExerciseClassificationInput } from './types';
+import type {
+  Exercise,
+  ExerciseCatalogs,
+  ExerciseClassificationInput,
+  ExerciseCreateInput,
+} from './types';
 
 /** Cache key for the exercise list. */
 export const exercisesQueryKey = ['exercises'] as const;
@@ -35,6 +40,20 @@ export function useExerciseCatalogs(): UseQueryResult<ExerciseCatalogs, Error> {
   return useQuery({
     queryKey: exerciseCatalogsQueryKey,
     queryFn: () => getExerciseApi().getCatalogs(),
+  });
+}
+
+/**
+ * Registers an exercise for the signed-in trainer and refreshes the list.
+ *
+ * @returns Mutation state for the registration.
+ */
+export function useCreateExercise(): UseMutationResult<Exercise, Error, ExerciseCreateInput> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input) => getExerciseApi().create(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: exercisesQueryKey }),
   });
 }
 

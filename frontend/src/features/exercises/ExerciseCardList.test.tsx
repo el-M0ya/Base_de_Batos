@@ -83,11 +83,12 @@ describe('ExerciseCardList', () => {
     expect(screen.getByText('2 ejercicios')).toBeInTheDocument();
   });
 
-  it('shows the muscle group and creator, the labels and the date in gray', () => {
+  it('shows the creator, the labels with the muscle group and the date', () => {
     renderList();
 
     const card = cardOf('Press de banca');
-    expect(within(card).getByText('Pecho · Creado por ti')).toHaveClass('subtitle');
+    expect(within(card).getByText('Pecho')).toHaveClass('info');
+    expect(within(card).getByText('Creado por ti')).toHaveClass('subtitle');
     expect(within(card).getByText('Fuerza').querySelector('.dot')).toHaveClass('fuerza');
     expect(within(card).getByText(`Registrado el ${formatDate('2026-01-15')}`)).toHaveClass('note');
     expect(cardOf('Remo')).not.toHaveTextContent('Registrado');
@@ -95,21 +96,18 @@ describe('ExerciseCardList', () => {
 
   it('names other trainers, with a fallback until the names arrive', () => {
     const { unmount } = renderList();
-    expect(within(cardOf('Remo')).getByText('Espalda · Creado por Entrenador #2')).toBeVisible();
+    expect(within(cardOf('Remo')).getByText('Creado por Entrenador #2')).toBeVisible();
     unmount();
 
     renderList(trainer('1'), { creatorNames: new Map([[2, 'Ana Lorente']]) });
-    expect(within(cardOf('Remo')).getByText('Espalda · Creado por Ana Lorente')).toBeVisible();
+    expect(within(cardOf('Remo')).getByText('Creado por Ana Lorente')).toBeVisible();
   });
 
-  it('lets the creating trainer reclassify from the "⋯" menu', async () => {
+  it('lets the creating trainer reclassify with the card button', async () => {
     const { user, onReclassify } = renderList(trainer('1'));
 
-    expect(
-      within(cardOf('Remo')).queryByRole('button', { name: 'Acciones de Remo' }),
-    ).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Acciones de Press de banca' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Reclasificar' }));
+    expect(within(cardOf('Remo')).queryByRole('button')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reclasificar Press de banca' }));
 
     expect(onReclassify).toHaveBeenCalledWith(exercises[0]);
   });
@@ -119,10 +117,10 @@ describe('ExerciseCardList', () => {
     ['an administrator', { ...trainer('1'), role: 'administrator' } as AuthenticatedUser],
     ['a client', { ...trainer('1'), role: 'client' } as AuthenticatedUser],
     ['an unauthenticated user', null],
-  ])('offers no menu to %s', (_description, user) => {
+  ])('offers no reclassify button to %s', (_description, user) => {
     renderList(user);
 
-    expect(screen.queryByRole('button', { name: /^Acciones de/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Reclasificar/ })).not.toBeInTheDocument();
   });
 
   it('shows a spinner on the first load and a message when there are no exercises', () => {

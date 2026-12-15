@@ -32,6 +32,24 @@ export interface ExerciseClassificationInput {
   intensity: string;
 }
 
+/** Values sent to register a new exercise (RF-11, RF-12). */
+export interface ExerciseCreateInput extends ExerciseClassificationInput {
+  /** Exercise name; unique inside its muscle group. */
+  name: string;
+  /** Optional free-text description. */
+  description?: string;
+}
+
+/** Stable error codes the exercise endpoints can report. */
+export const EXERCISE_ERROR_CODES = {
+  duplicate: 'EXERCISE_DUPLICATE',
+  exerciseNotFound: 'EXERCISE_NOT_FOUND',
+  muscleGroupNotFound: 'MUSCLE_GROUP_NOT_FOUND',
+  permissionDenied: 'PERMISSION_DENIED',
+  invalidInput: 'INVALID_INPUT',
+  validationError: 'VALIDATION_ERROR',
+} as const;
+
 /** Catalog options required by the exercise classification form. */
 export interface ExerciseCatalogs {
   /** Available muscle groups. */
@@ -48,6 +66,8 @@ export interface ExerciseApi {
   list(): Promise<Exercise[]>;
   /** Retrieves classification options for the exercise form. */
   getCatalogs(): Promise<ExerciseCatalogs>;
+  /** Registers an exercise authored by the signed-in trainer. */
+  create(input: ExerciseCreateInput): Promise<Exercise>;
   /** Updates an exercise classification. */
   updateClassification(id: string, input: ExerciseClassificationInput): Promise<Exercise>;
 }

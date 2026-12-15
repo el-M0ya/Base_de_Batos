@@ -1,7 +1,15 @@
 import { httpClient } from '../../../shared/api/httpClient';
-import type { Exercise, ExerciseApi, ExerciseCatalogs, ExerciseClassificationInput } from './types';
+import type {
+  Exercise,
+  ExerciseApi,
+  ExerciseCatalogs,
+  ExerciseClassificationInput,
+  ExerciseCreateInput,
+} from './types';
 
 const EXERCISES_ENDPOINT = '/exercises';
+// The form catalogs live under `/catalogs`, not under `/exercises`.
+const CATALOGS_ENDPOINT = '/catalogs/exercises';
 
 interface RawExercise {
   id?: string | number;
@@ -76,6 +84,18 @@ function mapCatalogs(raw: RawCatalogs): ExerciseCatalogs {
   };
 }
 
+/**
+ * Classification body in the backend's shape. The reclassification endpoint
+ * forbids unknown fields, so camelCase keys would be rejected with a 422.
+ */
+function toClassificationBody(input: ExerciseClassificationInput) {
+  return {
+    muscle_group_id: Number(input.muscleGroupId),
+    exercise_type: input.exerciseType,
+    intensity: input.intensity,
+  };
+}
+
 /** Real HTTP implementation for the exercise data contract. */
 export const exerciseApi: ExerciseApi = {
   /** Retrieves and normalizes exercises from the backend. */
@@ -86,15 +106,25 @@ export const exerciseApi: ExerciseApi = {
 
   /** Retrieves and normalizes exercise classification catalogs. */
   async getCatalogs(): Promise<ExerciseCatalogs> {
-    const catalogs = await httpClient.get<RawCatalogs>(`${EXERCISES_ENDPOINT}/catalogs`);
+    const catalogs = await httpClient.get<RawCatalogs>(CATALOGS_ENDPOINT);
     return mapCatalogs(catalogs);
+  },
+
+  /** Registers an exercise; the backend takes the creator from the token. */
+  async create(input: ExerciseCreateInput): Promise<Exercise> {
+    const record = await httpClient.post<RawExercise>(EXERCISES_ENDPOINT, {
+      name: input.name,
+      ...(input.description === undefined ? {} : { description: input.description }),
+      ...toClassificationBody(input),
+    });
+    return mapExercise(record);
   },
 
   /** Updates a classification and normalizes the returned exercise. */
   async updateClassification(id: string, input: ExerciseClassificationInput): Promise<Exercise> {
     const record = await httpClient.put<RawExercise>(
       `${EXERCISES_ENDPOINT}/${encodeURIComponent(id)}/classification`,
-      input,
+      toClassificationBody(input),
     );
     return mapExercise(record);
   },
