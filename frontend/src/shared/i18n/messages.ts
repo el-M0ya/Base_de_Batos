@@ -196,6 +196,10 @@ export const messages = {
       notFoundTitle: 'Informe no encontrado',
       notFoundDescription: 'El informe solicitado no existe.',
       chartLoading: 'Cargando gráfica…',
+      resultsCount: (count: number) =>
+        `${count} ${plural(count, { one: 'resultado', other: 'resultados' })}`,
+      sortAscending: 'Orden ascendente',
+      sortDescending: 'Orden descendente',
     },
     programDistribution: {
       chartTitle: 'Ejercicios por programa y grupo muscular',
