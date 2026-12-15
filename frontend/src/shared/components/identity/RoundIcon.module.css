@@ -9,6 +9,12 @@
   color: var(--color-info);
 }
 
+/* Colored variant: the icon in the given color on a soft tint of it. */
+.tinted {
+  background: color-mix(in srgb, var(--round-icon-color) 16%, var(--color-surface-raised));
+  color: var(--round-icon-color);
+}
+
 .medium {
   width: 2.5rem;
   height: 2.5rem;
