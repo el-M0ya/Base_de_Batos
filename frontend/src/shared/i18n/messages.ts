@@ -462,6 +462,8 @@ export const messages = {
     mixLabel: 'Reparto por tipo de ejercicio',
     noMuscleGroups: 'No hay grupos musculares registrados.',
     noValidations: 'Esta rutina todavía no tiene revisiones.',
+    validationsLoading: 'Cargando el historial de revisiones…',
+    validationsError: 'No se pudo cargar el historial de revisiones.',
     reviewedBy: (name: string) => `por ${name}`,
     minutes: (value: number) => `${value} min`,
     setsByRepetitions: (sets: number, repetitions: number) =>

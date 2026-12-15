@@ -7,7 +7,7 @@ The trainer's routine list and detail, and the client's active routine. All thre
 **Backend status:** in real mode three things are still missing:
 
 - People's names need a lookup endpoint (`GET /api/v1/users/names`, section 5), requested in backend issue #223. Until it lands, real mode shows "Entrenador #id" / "Revisor #id" instead of names.
-- The detail calls `GET /routines/{id}/validations` for the review history; the backend has the use case but no route for it, so the detail page shows its error state in real mode.
+- The detail calls `GET /routines/{id}/validations` for the review history; the backend has the use case but no route for it, so in real mode the history panel shows its own error with "Reintentar" while the rest of the routine loads normally.
 - `GET /routines/{id}` only lets trainers with `can_generate` on the program read a routine, so a reviewer who only validates gets a 403 when opening it from Revisión de rutinas (section 2).
 
 ## 1. Rutinas (`/routines`, trainers)
