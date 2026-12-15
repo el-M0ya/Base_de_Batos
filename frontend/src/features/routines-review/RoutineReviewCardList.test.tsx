@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { renderWithProviders } from '../../test/test-utils';
 import type { RoutineSummary } from '../../shared/types/routine';
 import { RoutineReviewCardList } from './RoutineReviewCardList';
@@ -30,14 +31,16 @@ const programNames = new Map([[1, 'Fuerza']]);
 describe('RoutineReviewCardList', () => {
   it('renders one card per routine in the existing queue order with program, creator and date', () => {
     renderWithProviders(
-      <RoutineReviewCardList
-        routines={routines}
-        creatorNames={creatorNames}
-        programNames={programNames}
-        isLoading={false}
-        canValidate
-        onReview={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RoutineReviewCardList
+          routines={routines}
+          creatorNames={creatorNames}
+          programNames={programNames}
+          isLoading={false}
+          canValidate
+          onReview={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     const list = screen.getByRole('list', { name: 'Rutinas pendientes de revisión' });
@@ -58,14 +61,16 @@ describe('RoutineReviewCardList', () => {
 
   it('shows loading state while the empty queue is loading', () => {
     renderWithProviders(
-      <RoutineReviewCardList
-        routines={[]}
-        creatorNames={creatorNames}
-        programNames={programNames}
-        isLoading
-        canValidate
-        onReview={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RoutineReviewCardList
+          routines={[]}
+          creatorNames={creatorNames}
+          programNames={programNames}
+          isLoading
+          canValidate
+          onReview={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando rutinas pendientes…');
@@ -74,14 +79,16 @@ describe('RoutineReviewCardList', () => {
 
   it('shows the localized empty state after an empty response', () => {
     renderWithProviders(
-      <RoutineReviewCardList
-        routines={[]}
-        creatorNames={creatorNames}
-        programNames={programNames}
-        isLoading={false}
-        canValidate
-        onReview={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RoutineReviewCardList
+          routines={[]}
+          creatorNames={creatorNames}
+          programNames={programNames}
+          isLoading={false}
+          canValidate
+          onReview={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     expect(
@@ -94,30 +101,58 @@ describe('RoutineReviewCardList', () => {
 
   it('falls back to the program number when its name is unknown', () => {
     renderWithProviders(
-      <RoutineReviewCardList
-        routines={[{ ...firstRoutine, idWorkoutProgram: 2 }]}
-        creatorNames={creatorNames}
-        programNames={programNames}
-        isLoading={false}
-        canValidate
-        onReview={vi.fn()}
-      />,
+      <MemoryRouter>
+        <RoutineReviewCardList
+          routines={[{ ...firstRoutine, idWorkoutProgram: 2 }]}
+          creatorNames={creatorNames}
+          programNames={programNames}
+          isLoading={false}
+          canValidate
+          onReview={vi.fn()}
+        />
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('Programa #2')).toBeInTheDocument();
   });
 
+  it('links each card to the routine detail', () => {
+    renderWithProviders(
+      <MemoryRouter>
+        <RoutineReviewCardList
+          routines={routines}
+          creatorNames={creatorNames}
+          programNames={programNames}
+          isLoading={false}
+          canValidate
+          onReview={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Ver rutina #1002' })).toHaveAttribute(
+      'href',
+      '/routines/1002',
+    );
+    expect(screen.getByRole('link', { name: 'Ver rutina #1001' })).toHaveAttribute(
+      'href',
+      '/routines/1001',
+    );
+  });
+
   it('runs the selected audit action for its routine', async () => {
     const onReview = vi.fn();
     const { user } = renderWithProviders(
-      <RoutineReviewCardList
-        routines={[firstRoutine]}
-        creatorNames={creatorNames}
-        programNames={programNames}
-        isLoading={false}
-        canValidate
-        onReview={onReview}
-      />,
+      <MemoryRouter>
+        <RoutineReviewCardList
+          routines={[firstRoutine]}
+          creatorNames={creatorNames}
+          programNames={programNames}
+          isLoading={false}
+          canValidate
+          onReview={onReview}
+        />
+      </MemoryRouter>,
     );
 
     await user.click(screen.getByRole('button', { name: 'Auditar rutina' }));

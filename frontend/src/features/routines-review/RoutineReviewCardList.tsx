@@ -1,5 +1,6 @@
 import { EmptyState } from '../../shared/components/feedback/EmptyState';
 import { Button } from '../../shared/components/forms/Button';
+import { ButtonLink } from '../../shared/components/forms/ButtonLink';
 import { LoadingState } from '../../shared/components/feedback/LoadingState';
 import { ProgramIcon } from '../../shared/components/identity/ProgramIcon';
 import { RecordCard } from '../../shared/components/lists/RecordCard';
@@ -7,6 +8,7 @@ import { RecordList } from '../../shared/components/lists/RecordList';
 import { formatDate } from '../../shared/i18n/formatDate';
 import { messages } from '../../shared/i18n/messages';
 import type { RoutineSummary } from '../../shared/types/routine';
+import styles from './RoutineReviewCardList.module.css';
 
 const t = messages.routineReview;
 
@@ -71,9 +73,18 @@ export function RoutineReviewCardList({
             eyebrow={program}
             subtitle={messages.routineDetail.createdBy(creator)}
             trailing={
-              <Button variant="primary" onClick={() => onReview(routine)} disabled={!canValidate}>
-                {t.list.auditRoutine}
-              </Button>
+              <span className={styles.actions}>
+                <ButtonLink
+                  to={`/routines/${routine.id}`}
+                  variant="secondary"
+                  aria-label={t.list.viewRoutineLabel(String(routine.id))}
+                >
+                  {t.list.viewRoutine}
+                </ButtonLink>
+                <Button variant="primary" onClick={() => onReview(routine)} disabled={!canValidate}>
+                  {t.list.auditRoutine}
+                </Button>
+              </span>
             }
             note={messages.routineList.createdOn(formatDate(routine.creationDate))}
           />

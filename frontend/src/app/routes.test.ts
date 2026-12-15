@@ -185,19 +185,21 @@ describe('rutas de rutinas', () => {
     );
   });
 
-  it('registra el detalle oculto del menú y exige generación', () => {
+  it('registra el detalle oculto del menú para quien genera o valida', () => {
     const detailRoute = routeFor('/routines/:id');
-    const validator = sessionWith('trainer', {
+    const withoutPermissions = sessionWith('trainer', {
       can_generate: false,
-      can_validate: true,
+      can_validate: false,
     });
 
     expect(detailRoute.element).toBe(RoutineDetailContainer);
     expect(detailRoute.roles).toEqual(['trainer']);
-    expect(detailRoute.capabilities).toEqual(['can_generate']);
+    expect(detailRoute.capabilities).toEqual(['can_generate', 'can_validate']);
     expect(detailRoute.hideInMenu).toBe(true);
     expect(menuEntries.some((entry) => entry.path === detailRoute.path)).toBe(false);
-    expect(isMenuEntryVisible(detailRoute, validator.hasRole, validator.hasCapability)).toBe(false);
+    expect(
+      isMenuEntryVisible(detailRoute, withoutPermissions.hasRole, withoutPermissions.hasCapability),
+    ).toBe(false);
   });
 
   it('registra la consulta de rutina activa solo para clientes', () => {

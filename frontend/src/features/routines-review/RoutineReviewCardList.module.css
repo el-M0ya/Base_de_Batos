@@ -1,0 +1,7 @@
+/* "Ver rutina" and "Auditar rutina" side by side; they wrap on narrow cards. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

@@ -1072,6 +1072,8 @@ export const messages = {
       subtitle: 'Orden de prioridad por tiempo en espera.',
       reviewNow: 'En auditoría ahora',
       auditRoutine: 'Auditar rutina',
+      viewRoutine: 'Ver rutina',
+      viewRoutineLabel: (id: string) => `Ver rutina #${id}`,
     },
     cards: {
       listLabel: 'Rutinas pendientes de revisión',

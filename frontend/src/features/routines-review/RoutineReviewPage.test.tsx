@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import type { AuthenticatedUser } from '../../shared/types/roles';
 import type { RoutineSummary } from '../../shared/types/routine';
@@ -117,7 +118,11 @@ function renderView(user: AuthenticatedUser | null = reviewer()) {
   mocks.usePendingReviews.mockReturnValue(queryState);
   mocks.useReviewRoutine.mockReturnValue(mutationState);
   mocks.useReplaceRoutine.mockReturnValue(mutationState);
-  return render(<RoutineReviewPage />);
+  return render(
+    <MemoryRouter>
+      <RoutineReviewPage />
+    </MemoryRouter>,
+  );
 }
 
 describe('RoutineReviewPage', () => {
