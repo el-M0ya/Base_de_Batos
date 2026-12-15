@@ -1,18 +1,9 @@
-/* Per-role breakdown under the total, from frontend_models/dashboard. */
-
-.roles {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-  font-variant-numeric: tabular-nums;
-}
-
+/* Deactivated accounts: a quiet gray note under the bar. */
 .inactive {
-  margin-top: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
 }

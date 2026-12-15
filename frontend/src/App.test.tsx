@@ -90,7 +90,7 @@ describe('App', () => {
     expect(
       await screen.findByRole(
         'heading',
-        { level: 1, name: 'Hola, admin@forjafit.demo' },
+        { level: 1, name: /^Buen(os días|as tardes|as noches)$/ },
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
@@ -109,7 +109,7 @@ describe('App', () => {
     expect(
       await screen.findByRole(
         'heading',
-        { level: 1, name: 'Hola, admin@forjafit.demo' },
+        { level: 1, name: /^Buen(os días|as tardes|as noches)$/ },
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();

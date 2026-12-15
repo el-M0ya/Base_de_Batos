@@ -1,6 +1,7 @@
-import { SlidersHorizontal } from 'lucide-react';
+import { CalendarDays, MessageSquareText, SlidersHorizontal, UserRound } from 'lucide-react';
 import { DashboardCard } from '../../../shared/components/dashboard/DashboardCard';
 import { dashboardCardStatus } from '../../../shared/components/dashboard/dashboardCardStatus';
+import { DashboardEmpty } from '../../../shared/components/dashboard/DashboardEmpty';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { AdjustmentRequest } from '../api/types';
@@ -9,12 +10,6 @@ import { AdjustmentStatusBadge } from '../components/AdjustmentStatusBadge';
 import styles from './LatestAdjustmentCard.module.css';
 
 const t = messages.dashboard.latestAdjustment;
-
-/** Props of `LatestAdjustmentCard`. */
-export interface LatestAdjustmentCardProps {
-  /** Authenticated client. */
-  clientId: string;
-}
 
 /**
  * The most recent request, by request date.
@@ -28,6 +23,12 @@ function latestRequest(requests: readonly AdjustmentRequest[]): AdjustmentReques
       latest === undefined || request.requestDate > latest.requestDate ? request : latest,
     undefined,
   );
+}
+
+/** Props of `LatestAdjustmentCard`. */
+export interface LatestAdjustmentCardProps {
+  /** Authenticated client. */
+  clientId: string;
 }
 
 /**
@@ -49,22 +50,33 @@ export function LatestAdjustmentCard({ clientId }: LatestAdjustmentCardProps) {
     <DashboardCard
       title={t.title}
       icon={<SlidersHorizontal />}
+      accent="var(--color-info)"
       status={dashboardCardStatus(query)}
       onRetry={() => void query.refetch()}
       link={{ to: '/adjustments', label: latest === undefined ? t.request : t.link }}
     >
       {latest === undefined ? (
-        <p className={styles.muted}>{t.empty}</p>
+        <DashboardEmpty
+          title={t.empty}
+          description={t.emptyDescription}
+          icon={MessageSquareText}
+          tone="neutral"
+        />
       ) : (
         <div className={styles.details}>
-          <div className={styles.heading}>
-            <span className={styles.routine}>{latest.routineName}</span>
-            <AdjustmentStatusBadge status={latest.status} />
-          </div>
-          <p className={styles.muted}>{t.sent(formatDate(latest.requestDate))}</p>
-          <p className={styles.muted}>
-            {t.handledBy} <strong className={styles.trainer}>{latest.trainerName}</strong>
-          </p>
+          <AdjustmentStatusBadge status={latest.status} size="large" />
+          <p className={styles.routine}>{latest.routineName}</p>
+          {latest.reason !== '' && <p className={styles.reason}>{latest.reason}</p>}
+          <ul className={styles.facts}>
+            <li>
+              <CalendarDays size={16} aria-hidden="true" />
+              {t.sent(formatDate(latest.requestDate))}
+            </li>
+            <li>
+              <UserRound size={16} aria-hidden="true" />
+              {t.handledBy(latest.trainerName)}
+            </li>
+          </ul>
         </div>
       )}
     </DashboardCard>

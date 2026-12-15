@@ -30,7 +30,7 @@ import {
   WandSparkles,
   type LucideIcon,
 } from 'lucide-react';
-import { DashboardView } from './DashboardView';
+import { DashboardView } from './home/DashboardView';
 import { NotFoundView } from './NotFoundView';
 import { LoginPage } from '../features/auth/LoginPage';
 import { UsersPage } from '../features/users/UsersPage';

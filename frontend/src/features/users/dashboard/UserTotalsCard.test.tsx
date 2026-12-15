@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { renderWithQueryClient, screen } from '../../../test/test-utils';
+import { renderWithQueryClient, screen, within } from '../../../test/test-utils';
 import type { UserAccount } from '../../../shared/types/users';
 import { usersApiMock } from '../api/usersApi.mock';
 import { UserTotalsCard } from './UserTotalsCard';
@@ -38,9 +38,12 @@ describe('UserTotalsCard', () => {
 
     expect(await screen.findByText('cuentas activas')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
-    expect(screen.getByText('Administradores 1')).toBeInTheDocument();
-    expect(screen.getByText('Entrenadores 1')).toBeInTheDocument();
-    expect(screen.getByText('Clientes 2')).toBeInTheDocument();
+    const legend = within(screen.getByRole('list', { name: 'Cuentas activas por rol' }));
+    expect(legend.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Administradores 1',
+      'Entrenadores 1',
+      'Clientes 2',
+    ]);
     expect(screen.getByText('1 cuenta desactivada')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ir a Usuarios' })).toHaveAttribute('href', '/users');
   });

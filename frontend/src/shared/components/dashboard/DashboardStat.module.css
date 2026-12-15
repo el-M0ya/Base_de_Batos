@@ -1,21 +1,26 @@
-/* Big number and its description, from frontend_models/dashboard. */
-
+/* Big number with its description next to it (or under it when narrow). */
 .stat {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
 }
 
+/* Display font with a violet-to-lavender gradient, like the landing headline. */
 .value {
-  color: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-text) 20%, var(--color-info));
+  background-clip: text;
+  color: transparent;
   font-family: var(--font-display);
   font-size: var(--text-4xl);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--weight-extrabold);
   line-height: 1;
-  font-variant-numeric: tabular-nums;
 }
 
 .label {
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }

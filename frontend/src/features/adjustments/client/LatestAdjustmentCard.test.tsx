@@ -26,7 +26,7 @@ describe('LatestAdjustmentCard', () => {
     expect(await screen.findByText('Hipertrofia tren superior')).toBeInTheDocument();
     expect(screen.getByText('Pendiente')).toBeInTheDocument();
     expect(screen.getByText(/^Enviada el /)).toBeInTheDocument();
-    expect(screen.getByText('Marcos García')).toBeInTheDocument();
+    expect(screen.getByText('Atendida por Marcos García')).toBeInTheDocument();
     expect(screen.queryByText('Fuerza máxima · fase 2')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver mis ajustes' })).toHaveAttribute(
       'href',

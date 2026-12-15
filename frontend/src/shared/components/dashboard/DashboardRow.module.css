@@ -1,0 +1,95 @@
+/* Row inside a dashboard card: no border, a violet tint on hover. */
+.row {
+  display: grid;
+  grid-template-areas: 'leading body trailing chevron';
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  /* The row is a link: undo the global bold of `a`; the title sets its own weight. */
+  font-weight: var(--weight-regular);
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+
+/* Overrides the global `a:hover` (underline + link blue): the tint is the cue. */
+.row:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface-raised));
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.leading {
+  display: flex;
+  grid-area: leading;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  grid-area: body;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.eyebrow {
+  overflow: hidden;
+  color: var(--color-info);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.trailing {
+  display: flex;
+  grid-area: trailing;
+}
+
+.chevron {
+  grid-area: chevron;
+  color: var(--color-text-subtle);
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.row:hover .chevron {
+  color: var(--color-primary-hover);
+  transform: translateX(2px);
+}
+
+/* Phones: the badge moves under the text so the title keeps the width. */
+@media (max-width: 39.99rem) {
+  .row {
+    grid-template-areas:
+      'leading body chevron'
+      'leading trailing chevron';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+
+  .leading {
+    align-self: start;
+  }
+}
