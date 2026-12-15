@@ -47,11 +47,26 @@
   min-width: 0;
 }
 
+/* Title and its aside label, with a clear gap between them; wraps on narrow cards. */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-6);
+}
+
 .title {
   font-family: var(--font-display);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
+}
+
+/* Lighter violet than --color-primary so small text keeps its contrast on the card. */
+.titleAside {
+  color: var(--color-primary-hover);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 /* Secondary facts in subtle gray, separated by a middle dot. */
@@ -71,6 +86,23 @@
 .trailing {
   display: flex;
   grid-area: trailing;
+  justify-self: end;
+}
+
+/* With a note: the badge on top and the note under it, in the bottom-right corner. */
+.withNote {
+  grid-template-areas:
+    'leading body trailing chevron'
+    'leading body note chevron';
+  row-gap: var(--space-1);
+}
+
+.note {
+  grid-area: note;
+  justify-self: end;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
 .chevron {
@@ -102,6 +134,18 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: var(--space-2) var(--space-3);
     padding: var(--space-4);
+  }
+
+  .withNote {
+    grid-template-areas:
+      'leading body chevron'
+      'leading trailing chevron'
+      'leading note chevron';
+  }
+
+  .trailing,
+  .note {
+    justify-self: start;
   }
 
   .leading {
