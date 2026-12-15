@@ -14,9 +14,11 @@ from app.adapters.routers._errors import (
 )
 from app.application.exceptions import (
     ApplicationError,
+    AuthenticationFailed,
     BusinessRuleViolation,
     DuplicateResource,
     InvalidInput,
+    InvalidToken,
     PermissionDenied,
     ResourceNotFound,
 )
@@ -49,11 +51,13 @@ class ErrorHandlerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["code"], code)
 
     async def test_not_found(self) -> None:
-        await self.assert_mapping(ResourceNotFound("exercise", 1), 404, "RESOURCE_NOT_FOUND")
+        await self.assert_mapping(
+            ResourceNotFound("exercise", 1), 404, "EXERCISE_NOT_FOUND"
+        )
 
     async def test_duplicate(self) -> None:
         await self.assert_mapping(
-            DuplicateResource("exercise", "same name"), 409, "DUPLICATE_RESOURCE"
+            DuplicateResource("exercise", "same name"), 409, "EXERCISE_DUPLICATE"
         )
 
     async def test_permission_denied(self) -> None:
@@ -63,6 +67,16 @@ class ErrorHandlerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_invalid_input(self) -> None:
         await self.assert_mapping(InvalidInput("invalid name"), 422, "INVALID_INPUT")
+
+    async def test_authentication_failed(self) -> None:
+        await self.assert_mapping(
+            AuthenticationFailed("Invalid email or password."), 401, "AUTHENTICATION_FAILED"
+        )
+
+    async def test_invalid_token(self) -> None:
+        await self.assert_mapping(
+            InvalidToken("The access token is invalid."), 401, "INVALID_TOKEN"
+        )
 
     async def test_business_rule(self) -> None:
         await self.assert_mapping(

@@ -69,15 +69,14 @@ $$;
 
 -- -----------------------------------------------------------------------------
 -- U-4: No duplicate exercises
--- Rationale: prevent registering the same exercise with identical identity
---           by name and classification context
+-- U-12: exercise name and muscle group define duplicate identity.
 -- -----------------------------------------------------------------------------
 DO
 $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'uq_exercise_identity') THEN
     ALTER TABLE exercise
-      ADD CONSTRAINT uq_exercise_identity UNIQUE (name, id_exercise_type, id_muscle_group);
+      ADD CONSTRAINT uq_exercise_identity UNIQUE (name, id_muscle_group);
   END IF;
 END
 $$;

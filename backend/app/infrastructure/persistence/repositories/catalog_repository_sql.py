@@ -22,7 +22,6 @@ from app.application.ports.transaction_manager import TransactionManager
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.repositories.catalog_repository import CatalogRepository
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 
 ConnectionProvider = Callable[[], AsyncConnection]
 
@@ -88,18 +87,6 @@ class CatalogRepositorySql(CatalogRepository):
         )
         rows = await cursor.fetchall()
         return [ExerciseType.from_value(row["name"]) for row in rows]
-
-    async def list_intensity_levels(self) -> list[IntensityLevel]:
-        """Return the intensity levels of the approved catalog.
-
-        The current schema models intensity as an attribute of routines and
-        exercises, not as a physical ``intensity_level`` table. The domain enum
-        is therefore the source of truth for this catalog and mirrors the
-        values seeded by script ``008``.
-        """
-        return list(IntensityLevel)
-
-
 class PostgresCatalogRepository(CatalogRepository):
     """Read exercise catalogs from PostgreSQL through a connection provider."""
 
@@ -156,16 +143,3 @@ class PostgresCatalogRepository(CatalogRepository):
             )
             rows = cast(list[_CatalogValueRow], await cursor.fetchall())
         return [ExerciseType.from_value(row["name"]) for row in rows]
-
-    async def list_intensity_levels(self) -> list[IntensityLevel]:
-        connection = self._connection_provider()
-        async with connection.cursor() as cursor:
-            await cursor.execute(
-                """
-                SELECT name
-                  FROM intensity_level
-                 ORDER BY name
-                """
-            )
-            rows = cast(list[_CatalogValueRow], await cursor.fetchall())
-        return [IntensityLevel.from_value(row["name"]) for row in rows]

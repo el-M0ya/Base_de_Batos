@@ -7,7 +7,6 @@ from typing import Optional
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.repositories.catalog_repository import CatalogRepository
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 
 
 class InMemoryCatalogRepository(CatalogRepository):
@@ -27,6 +26,3 @@ class InMemoryCatalogRepository(CatalogRepository):
 
     async def list_exercise_types(self) -> list[ExerciseType]:
         return list(ExerciseType)
-
-    async def list_intensity_levels(self) -> list[IntensityLevel]:
-        return list(IntensityLevel)

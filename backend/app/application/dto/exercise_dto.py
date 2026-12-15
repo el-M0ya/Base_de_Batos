@@ -23,7 +23,6 @@ class CreateExerciseInputDTO:
     actor: ActorDTO
     name: str
     exercise_type: str
-    intensity: str
     muscle_group_id: int
     description: Optional[str] = None
     registration_date: Optional[date] = None
@@ -48,7 +47,6 @@ class ReclassifyExerciseInputDTO:
     actor: ActorDTO
     id_exercise: int
     exercise_type: str
-    intensity: str
     muscle_group_id: int
 
     def __post_init__(self) -> None:
@@ -74,8 +72,6 @@ class ReclassifyExerciseInputDTO:
             raise InvalidDomainValue(
                 "exercise_type", self.exercise_type, "a non-empty string"
             )
-        if not isinstance(self.intensity, str) or not self.intensity.strip():
-            raise InvalidDomainValue("intensity", self.intensity, "a non-empty string")
 
 
 @dataclass(frozen=True)
@@ -87,7 +83,6 @@ class ExerciseOutputDTO:
     description: Optional[str]
     registration_date: date
     exercise_type: str
-    intensity: str
     muscle_group_id: int
     muscle_group_name: str
     trainer_id: int
@@ -105,7 +100,6 @@ class ExerciseOutputDTO:
             description=exercise.description,
             registration_date=exercise.registration_date,
             exercise_type=exercise.exercise_type.value,
-            intensity=exercise.intensity.value,
             muscle_group_id=exercise.muscle_group.id_muscle_group,
             muscle_group_name=exercise.muscle_group.name,
             trainer_id=exercise.id_trainer_creator,
@@ -119,7 +113,6 @@ class ListExercisesInputDTO:
     actor: ActorDTO
     muscle_group_id: Optional[int] = None
     exercise_type: Optional[str] = None
-    intensity: Optional[str] = None
     order_by: str = ORDERING_FIELDS[0]
     descending: bool = False
 
@@ -154,4 +147,3 @@ class CatalogOutputDTO:
 
     muscle_groups: tuple[MuscleGroupDTO, ...]
     exercise_types: tuple[str, ...]
-    intensity_levels: tuple[str, ...]

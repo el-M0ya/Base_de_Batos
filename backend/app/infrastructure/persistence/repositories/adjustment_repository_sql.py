@@ -105,7 +105,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
             if request.id_request is None:
                 cursor = await self._conn.execute(
                     f"""
-                    INSERT INTO request (
+                    INSERT INTO "request" (
                         id_client, id_routine, id_trainer,
                         fecha_solicitud, motivo, estado
                     ) VALUES (%s, %s, %s, %s, %s, %s)
@@ -116,7 +116,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
             else:
                 cursor = await self._conn.execute(
                     f"""
-                    UPDATE request
+                    UPDATE "request"
                     SET id_client = %s,
                         id_routine = %s,
                         id_trainer = %s,
@@ -154,7 +154,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
             cursor = await self._conn.execute(
                 f"""
                 SELECT {_REQUEST_COLUMNS}
-                FROM request
+                FROM "request"
                 WHERE id_client = %s
                   AND id_routine = %s
                   AND estado = %s
@@ -190,7 +190,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
             cursor = await self._conn.execute(
                 f"""
                 SELECT {_REQUEST_COLUMNS}
-                FROM request
+                FROM "request"
                 WHERE id_request = %s
                 """,
                 (id_request,),

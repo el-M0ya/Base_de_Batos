@@ -11,7 +11,6 @@ from typing import Optional
 
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 
 
 class CatalogRepository(ABC):
@@ -28,7 +27,3 @@ class CatalogRepository(ABC):
     @abstractmethod
     async def list_exercise_types(self) -> list[ExerciseType]:
         """Return the exercise types seeded in the catalog."""
-
-    @abstractmethod
-    async def list_intensity_levels(self) -> list[IntensityLevel]:
-        """Return the intensity levels seeded in the catalog."""

@@ -3,7 +3,7 @@
 The entity models business invariants only:
 
 * a name is mandatory and cannot exceed the physical column width;
-* the classification (exercise type, intensity and muscle group) is mandatory;
+* the classification (exercise type and muscle group) is mandatory;
 * the creating trainer is part of the identity of the exercise;
 * duplicate detection uses the **normalized name plus the muscle group** (U-12),
   so the same name in a different muscle group is a different exercise.
@@ -19,7 +19,6 @@ from typing import Optional
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 
 MAX_NAME_LENGTH = 150
 
@@ -49,7 +48,6 @@ class Exercise:
 
     name: str
     exercise_type: ExerciseType
-    intensity: IntensityLevel
     muscle_group: MuscleGroup
     id_trainer_creator: int
     id_exercise: Optional[int] = None
@@ -62,7 +60,6 @@ class Exercise:
         object.__setattr__(
             self, "exercise_type", ExerciseType.from_value(self.exercise_type)
         )
-        object.__setattr__(self, "intensity", IntensityLevel.from_value(self.intensity))
         if not isinstance(self.muscle_group, MuscleGroup):
             raise InvalidDomainValue(
                 "muscle_group", self.muscle_group, "a MuscleGroup instance"
@@ -122,7 +119,6 @@ class Exercise:
         self,
         *,
         exercise_type: object,
-        intensity: object,
         muscle_group: MuscleGroup,
     ) -> "Exercise":
         """Return a copy with a new classification (RF-15).
@@ -134,13 +130,12 @@ class Exercise:
         return replace(
             self,
             exercise_type=exercise_type,
-            intensity=intensity,
             muscle_group=muscle_group,
         )
 
     def __str__(self) -> str:
         return (
             f"Exercise(id={self.id_exercise}, name={self.name!r}, "
-            f"type={self.exercise_type.value}, intensity={self.intensity.value}, "
+            f"type={self.exercise_type.value}, "
             f"muscle_group={self.muscle_group.id_muscle_group})"
         )

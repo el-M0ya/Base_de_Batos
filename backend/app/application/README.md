@@ -48,7 +48,6 @@ output = await use_case.execute(
         actor=ActorDTO(id_user=7, role="TRAINER"),
         name="Press de banca",
         exercise_type="strength",
-        intensity="high",
         muscle_group_id=1,
     )
 )
@@ -63,5 +62,5 @@ unit tests and against the PostgreSQL adapters of the infrastructure layer.
 | Use case | Rule |
 |---|---|
 | `CreateExerciseUseCase` | Only trainers create exercises; validates the muscle group; rejects duplicates by normalized name + muscle group |
-| `ListExercisesUseCase` | Every authenticated role; filters by muscle group, type and intensity, with ordering |
-| `ListExerciseCatalogsUseCase` | Returns muscle groups, exercise types and intensity levels |
+| `ListExercisesUseCase` | Every authenticated role; filters by muscle group and type, with ordering |
+| `ListExerciseCatalogsUseCase` | Returns muscle groups and exercise types |

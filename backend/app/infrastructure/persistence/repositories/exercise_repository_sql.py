@@ -33,7 +33,6 @@ from app.domain.repositories.exercise_repository import (
     ORDERING_FIELDS,
 )
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 from app.application.ports.transaction_manager import TransactionManager
 
 # ``user`` is a reserved word in PostgreSQL; quote it when referenced.
@@ -49,8 +48,7 @@ _BASE_SELECT = """
         et.name AS exercise_type_name,
         e.id_muscle_group,
         mg.name AS muscle_group_name,
-        e.id_trainer_creator,
-        e.intensity
+        e.id_trainer_creator
     FROM exercise e
     JOIN exercise_type et ON et.id_exercise_type = e.id_exercise_type
     JOIN muscle_group mg ON mg.id_muscle_group = e.id_muscle_group
@@ -63,14 +61,12 @@ _INSERT_SQL = """
         registration_date,
         id_exercise_type,
         id_muscle_group,
-        id_trainer_creator,
-        intensity
+        id_trainer_creator
     ) VALUES (
         %s,
         %s,
         %s,
         (SELECT id_exercise_type FROM exercise_type WHERE name = %s),
-        %s,
         %s,
         %s
     )
@@ -83,7 +79,6 @@ def _row_to_exercise(row: dict) -> Exercise:
     return Exercise(
         name=row["name"],
         exercise_type=ExerciseType.from_value(row["exercise_type_name"]),
-        intensity=IntensityLevel.from_value(row["intensity"]),
         muscle_group=MuscleGroup(
             id_muscle_group=row["id_muscle_group"],
             name=row["muscle_group_name"],
@@ -149,7 +144,6 @@ class ExerciseRepositorySql(ExerciseRepository):
                         exercise.exercise_type.value,
                         exercise.muscle_group.id_muscle_group,
                         exercise.id_trainer_creator,
-                        exercise.intensity.value,
                     ),
                 )
                 row = await cursor.fetchone()
@@ -165,8 +159,7 @@ class ExerciseRepositorySql(ExerciseRepository):
                         registration_date = %s,
                         id_exercise_type = (SELECT id_exercise_type FROM exercise_type WHERE name = %s),
                         id_muscle_group = %s,
-                        id_trainer_creator = %s,
-                        intensity = %s
+                        id_trainer_creator = %s
                     WHERE id_exercise = %s
                     """,
                     (
@@ -176,7 +169,6 @@ class ExerciseRepositorySql(ExerciseRepository):
                         exercise.exercise_type.value,
                         exercise.muscle_group.id_muscle_group,
                         exercise.id_trainer_creator,
-                        exercise.intensity.value,
                         exercise.id_exercise,
                     ),
                 )
@@ -238,7 +230,6 @@ class ExerciseRepositorySql(ExerciseRepository):
         *,
         muscle_group_id: Optional[int] = None,
         exercise_type: Optional[ExerciseType] = None,
-        intensity: Optional[IntensityLevel] = None,
         order_by: str = "name",
         descending: bool = False,
     ) -> list[Exercise]:
@@ -257,10 +248,6 @@ class ExerciseRepositorySql(ExerciseRepository):
         if exercise_type is not None:
             conditions.append("et.name = %s")
             params.append(exercise_type.value)
-        if intensity is not None:
-            conditions.append("e.intensity = %s")
-            params.append(intensity.value)
-
         where_clause = ""
         if conditions:
             where_clause = "WHERE " + " AND ".join(conditions)

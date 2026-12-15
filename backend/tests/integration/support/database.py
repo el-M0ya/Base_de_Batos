@@ -14,19 +14,43 @@ from pathlib import Path
 from typing import Optional
 
 import psycopg
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
-from app.core.config import get_settings
-from app.infrastructure.persistence.connection import (
-    close_db_pool,
-    init_db_pool,
-)
+import os
+
+from app.infrastructure.persistence import connection as db_connection
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 SCRIPTS_DIR = REPO_ROOT / "backend" / "database" / "scripts"
 
-import os
+
+class TestDatabaseSettings(BaseSettings):
+    """PostgreSQL connection settings dedicated to integration tests."""
+
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    name: str = Field(default="basedebatos_test", validation_alias="TEST_POSTGRES_DB")
+    user: str = Field(default="basedebatos", validation_alias="TEST_POSTGRES_USER")
+    password: SecretStr = Field(
+        default=SecretStr("basedebatos"),
+        validation_alias="TEST_POSTGRES_PASSWORD",
+    )
+    host: str = Field(default="localhost", validation_alias="TEST_POSTGRES_HOST")
+    port: int = Field(default=5432, ge=1, le=65535, validation_alias="TEST_POSTGRES_PORT")
+
+
+_settings = TestDatabaseSettings()
+TEST_DB_NAME = _settings.name
+
 
 TEST_DB_NAME = os.environ.get("TEST_DB_NAME", "basedebatos_test")
 TEST_DB_USER = os.environ.get("TEST_DB_USER", "basedebatos")
@@ -37,7 +61,7 @@ TEST_DB_PORT = int(os.environ.get("TEST_DB_PORT", "5432"))
 # Scripts must be applied in this numeric order.
 SCRIPT_FILES = [
     "001_identity_and_sites.sql",
-    "002_catalogs_and_programs.sql.sql",
+    "002_catalogs_and_programs.sql",
     "003_exercises_authorisations_enrolments.sql",
     "004_routines_and_structure.sql",
     "005_validation_assignments_sessions_adjustments.sql",
@@ -50,23 +74,36 @@ SCRIPT_FILES = [
     "013_assignment_indexes.sql",
     "014_training_session_integrity.sql",
     "015_routine_name.sql",
+    "016_exercise_identity_uniqueness.sql",
 ]
 
 _pool: Optional[AsyncConnectionPool] = None
 
 
 def _test_db_dsn() -> str:
-    return (
-        f"host={TEST_DB_HOST} port={TEST_DB_PORT} "
-        f"dbname=postgres user={TEST_DB_USER} password={TEST_DB_PASSWORD}"
+    return make_conninfo(
+        host=_settings.host,
+        port=_settings.port,
+        dbname="postgres",
+        user=_settings.user,
+        password=_settings.password.get_secret_value(),
     )
 
 
 def _target_db_dsn() -> str:
-    return (
-        f"host={TEST_DB_HOST} port={TEST_DB_PORT} "
-        f"dbname={TEST_DB_NAME} user={TEST_DB_USER} password={TEST_DB_PASSWORD}"
+    return make_conninfo(
+        host=_settings.host,
+        port=_settings.port,
+        dbname=TEST_DB_NAME,
+        user=_settings.user,
+        password=_settings.password.get_secret_value(),
     )
+
+
+def connect_test_database(*, autocommit: bool = True):
+    """Open a synchronous connection to the configured test database."""
+    _guard_test_database_name(TEST_DB_NAME)
+    return psycopg.connect(_target_db_dsn(), autocommit=autocommit)
 
 
 def _guard_test_database_name(name: str) -> None:
@@ -135,10 +172,10 @@ async def apply_schema_scripts() -> None:
 async def init_test_pool() -> AsyncConnectionPool:
     """Initialize and return the application pool pointing at the test DB."""
     global _pool
-    if _pool is not None:
+    if _pool is not None and not _pool.closed:
         return _pool
+    _pool = None
 
-    settings = get_settings()
     # Override the database name to point at the test database.
     _pool = AsyncConnectionPool(
         conninfo=_target_db_dsn(),
@@ -149,6 +186,7 @@ async def init_test_pool() -> AsyncConnectionPool:
         kwargs={"row_factory": dict_row},
         name="basedebatos-test-pool",
     )
+    db_connection._pool = _pool
     await _pool.open(wait=True, timeout=30)
     return _pool
 
@@ -157,15 +195,15 @@ async def close_test_pool() -> None:
     """Close the test pool if it is open."""
     global _pool
     if _pool is not None:
+        if db_connection._pool is _pool:
+            db_connection._pool = None
         await _pool.close()
         _pool = None
 
 
 async def get_test_pool() -> AsyncConnectionPool:
     """Return the open test pool or initialize it."""
-    if _pool is None:
-        return await init_test_pool()
-    return _pool
+    return await init_test_pool()
 
 
 async def clean_all_tables() -> None:
@@ -182,6 +220,6 @@ async def clean_all_tables() -> None:
                 "TRUNCATE TABLE adjustment_result, request, session, assignment, "
                 "validate, contains, routine_structure, routine, parameters_routine, "
                 "inscribed, authorises, exercise, client, trainer, app_user, "
-                "muscle_group, exercise_type, workout_program, site, covers "
+                "muscle_group, workout_program, site, covers "
                 "RESTART IDENTITY CASCADE"
             )
