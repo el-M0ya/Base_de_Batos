@@ -39,6 +39,7 @@ class ClientActiveRoutineOutputDTO:
     """Public representation of a client's active routine."""
 
     id_routine: int
+    name: str
     id_workout_program: int
     id_trainer_creator: int
     creation_date: date

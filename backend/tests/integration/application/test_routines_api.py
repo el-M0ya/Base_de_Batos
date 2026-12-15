@@ -272,6 +272,7 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
     def _valid_generation_payload(self) -> dict:
         return {
             "id_workout_program": PROGRAM_ID,
+            "name": "Fuerza básica · semana 1",
             "strategy_name": "balanced",
             "total_exercises": 2,
             "target_intensity": "alto",
@@ -292,6 +293,7 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
         body = response.json()
 
         self.assertIn("id_routine", body)
+        self.assertEqual(body["name"], "Fuerza básica · semana 1")
         self.assertEqual(body["id_workout_program"], PROGRAM_ID)
         self.assertEqual(body["id_trainer_creator"], TRAINER_ID)
         self.assertEqual(body["creation_date"], GENERATION_DATE.isoformat())
@@ -314,15 +316,17 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
         # Persisted rows match the response.
         routine_row = _fetch_one(
             """
-            SELECT status, creation_date, id_workout_program, id_trainer_creator
+            SELECT status, creation_date, name, id_workout_program,
+                   id_trainer_creator
             FROM routine WHERE id_routine = %s
             """,
             (id_routine,),
         )
         self.assertEqual(routine_row[0], "DRAFT")
         self.assertEqual(routine_row[1], GENERATION_DATE)
-        self.assertEqual(routine_row[2], PROGRAM_ID)
-        self.assertEqual(routine_row[3], TRAINER_ID)
+        self.assertEqual(routine_row[2], "Fuerza básica · semana 1")
+        self.assertEqual(routine_row[3], PROGRAM_ID)
+        self.assertEqual(routine_row[4], TRAINER_ID)
 
         parameters_row = _fetch_one(
             """
@@ -374,6 +378,22 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
     # Generation: error cases
     # ------------------------------------------------------------------
 
+    def test_generate_trims_name_before_persisting(self) -> None:
+        """A supplied name is trimmed in the response and in storage."""
+        payload = self._valid_generation_payload()
+        payload["name"] = "   Rutina recortada   "
+        response = self._post_generate(payload)
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(response.json()["name"], "Rutina recortada")
+
+        id_routine = response.json()["id_routine"]
+        self.assertEqual(
+            _fetch_one(
+                "SELECT name FROM routine WHERE id_routine = %s", (id_routine,)
+            )[0],
+            "Rutina recortada",
+        )
+
     def test_generate_with_invalid_parameters_receives_422(self) -> None:
         """Proportions that do not sum to 1 are rejected before persistence."""
         payload = self._valid_generation_payload()
@@ -382,6 +402,22 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
         self.assertEqual(response.status_code, 422, response.text)
         body = response.json()
         self.assertEqual(body["code"], "INVALID_INPUT")
+
+    def test_generate_rejects_missing_blank_or_too_long_name(self) -> None:
+        """Invalid names are INVALID_INPUT and leave no persisted routine."""
+        for name in (None, "", "   ", "x" * 101):
+            with self.subTest(name=name):
+                before = _fetch_one("SELECT COUNT(*) FROM routine")[0]
+                payload = self._valid_generation_payload()
+                if name is None:
+                    payload.pop("name")
+                else:
+                    payload["name"] = name
+                response = self._post_generate(payload)
+                self.assertEqual(response.status_code, 422, response.text)
+                self.assertEqual(response.json()["code"], "INVALID_INPUT")
+                after = _fetch_one("SELECT COUNT(*) FROM routine")[0]
+                self.assertEqual(after, before)
 
     def test_generate_with_nonexistent_program_receives_404(self) -> None:
         payload = self._valid_generation_payload()

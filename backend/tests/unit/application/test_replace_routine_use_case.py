@@ -47,6 +47,7 @@ def _fixture(*, with_review: bool = True, generation_authorised: bool = True):
         id_routine=SOURCE_ID,
         id_workout_program=PROGRAM_ID,
         id_trainer_creator=TRAINER_ID,
+        name="Fuerza básica original",
         status=RoutineStatus.REJECTED,
         creation_date=date(2026, 4, 1),
     )
@@ -125,8 +126,26 @@ class ReplaceRoutineUseCaseTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(successor.id_routine_origin, SOURCE_ID)
         self.assertEqual(successor.id_trainer_creator, TRAINER_ID)
         self.assertEqual(successor.status, RoutineStatus.DRAFT)
+        self.assertEqual(successor.name, "Fuerza básica original")
         self.assertEqual(routines.validations[SOURCE_ID], [original_review])
         self.assertEqual(len(routines.saved), 1)
+
+    async def test_successor_uses_explicit_name_when_supplied(self) -> None:
+        use_case, _, request, _ = _fixture()
+        named = ReplaceRoutineInputDTO(
+            actor=request.actor,
+            id_routine=request.id_routine,
+            name="   Fuerza revisada   ",
+            strategy_name=request.strategy_name,
+            total_exercises=request.total_exercises,
+            target_intensity=request.target_intensity,
+            exercise_type_proportions=request.exercise_type_proportions,
+            request_date=request.request_date,
+        )
+
+        result = await use_case.execute(named)
+
+        self.assertEqual(result.generated_successor.routine.name, "Fuerza revisada")
 
     async def test_room_chief_without_validation_grant_is_denied(self) -> None:
         use_case, routines, request, _ = _fixture()
@@ -164,6 +183,24 @@ class ReplaceRoutineUseCaseTests(unittest.IsolatedAsyncioTestCase):
             await use_case.execute(request)
 
         self.assertEqual(routines.routines[SOURCE_ID].status, RoutineStatus.REJECTED)
+
+    async def test_invalid_replacement_name_is_rejected(self) -> None:
+        from app.domain.exceptions.domain_exceptions import InvalidDomainValue
+
+        _, _, request, _ = _fixture()
+        for name in ("", "   ", "x" * 101):
+            with self.subTest(name=name):
+                with self.assertRaises(InvalidDomainValue):
+                    ReplaceRoutineInputDTO(
+                        actor=request.actor,
+                        id_routine=request.id_routine,
+                        name=name,
+                        strategy_name=request.strategy_name,
+                        total_exercises=request.total_exercises,
+                        target_intensity=request.target_intensity,
+                        exercise_type_proportions=request.exercise_type_proportions,
+                        request_date=request.request_date,
+                    )
 
 
 if __name__ == "__main__":

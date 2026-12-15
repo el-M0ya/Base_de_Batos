@@ -165,6 +165,7 @@ class GenerateRoutineUseCase:
             routine = Routine(
                 id_workout_program=program_id,
                 id_trainer_creator=request.actor.id_user,
+                name=request.name,
                 creation_date=request.generation_date,
                 id_routine_origin=request.id_routine_origin,
             )
