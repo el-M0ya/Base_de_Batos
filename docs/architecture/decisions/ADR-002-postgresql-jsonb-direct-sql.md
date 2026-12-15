@@ -1,6 +1,6 @@
 # ADR-002: PostgreSQL, JSONB, and Direct SQL
 
-- **Status:** Accepted as the persistence baseline
+- **Status:** **Accepted and Implemented** — Verified by E10-01/E10-02 dataset loading and E10-04 acceptance tests
 - **Date:** 2026-10-26
 - **Decision owners:** Project team; confirm through normal review
 
