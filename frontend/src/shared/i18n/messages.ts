@@ -968,8 +968,10 @@ export const messages = {
       loading: 'Cargando ejercicios…',
       emptyTitle: 'Todavía no hay ejercicios',
       emptyDescription: 'Los ejercicios registrados aparecerán aquí.',
-      // Only the creating trainer may reclassify, so only their cards get the menu.
+      // Only the creating trainer may reclassify, so only their cards get the button.
       reclassify: 'Reclasificar',
+      // Accessible name: tells the buttons of different cards apart.
+      reclassifyLabel: (name: string) => `Reclasificar ${name}`,
       createdByYou: 'Creado por ti',
       createdBy: (name: string) => `Creado por ${name}`,
       trainerFallback: (trainerId: string) => `Entrenador #${trainerId}`,
