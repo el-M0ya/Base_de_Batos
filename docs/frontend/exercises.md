@@ -22,18 +22,20 @@ How the Ejercicios screen (`/exercises`) lets trainers register and reclassify e
 
 ## 2. Pieces
 
-| Piece                 | File                               | Job                                                                                    |
-| --------------------- | ---------------------------------- | -------------------------------------------------------------------------------------- |
-| Contract              | `api/types.ts`                     | `Exercise`, `ExerciseCreateInput`, `ExerciseApi`, `EXERCISE_ERROR_CODES`.              |
-| HTTP adapter          | `api/exerciseApi.ts`               | Sends snake_case bodies and maps snake_case answers to the camelCase model.            |
-| In-memory API         | `api/exerciseApi.mock.ts`          | Demo data with the backend's rules and codes; reads the session to know the trainer.   |
-| Hooks                 | `api/useExercises.ts`              | List, catalogs, `useCreateExercise`, `useUpdateExerciseClassification`.                |
-| Error messages        | `api/exerciseErrorMessage.ts`      | Error code (then HTTP status) → Spanish text; a duplicate names the existing exercise. |
-| Form rules            | `exerciseFormRules.ts`             | Pure validation (name required, at most 150 characters; the three selects required).   |
-| Classification fields | `ExerciseClassificationFields.tsx` | Muscle group, type and intensity selects, shared by both forms.                        |
-| Create form           | `ExerciseCreateForm.tsx`           | Name, optional description and classification.                                         |
-| Reclassify form       | `ExerciseForm.tsx`                 | Read-only name and description, editable classification.                               |
-| Screen                | `ExercisesView.tsx`                | Header ("Exportar PDF", "Nuevo ejercicio"), cards and both modals.                     |
+The data layer lives in `shared/` because the routine screens also read the exercise catalog (features may only import from `shared/`). The rest is in `features/exercises/`.
+
+| Piece                 | File                               | Job                                                                                             |
+| --------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Contract              | `shared/types/exercise.ts`         | `Exercise`, `ExerciseCreateInput`, `ExerciseApi`, `EXERCISE_ERROR_CODES`.                       |
+| HTTP adapter          | `shared/api/exerciseApi.ts`        | Sends snake_case bodies and maps snake_case answers to the camelCase model.                     |
+| In-memory API         | `shared/api/exerciseApi.mock.ts`   | Seeded from the shared demo catalog, so routines find their exercises; backend rules and codes. |
+| Hooks                 | `shared/hooks/useExercises.ts`     | List, catalogs, `useCreateExercise`, `useUpdateExerciseClassification`.                         |
+| Error messages        | `api/exerciseErrorMessage.ts`      | Error code (then HTTP status) → Spanish text; a duplicate names the existing exercise.          |
+| Form rules            | `exerciseFormRules.ts`             | Pure validation (name required, at most 150 characters; the three selects required).            |
+| Classification fields | `ExerciseClassificationFields.tsx` | Muscle group, type and intensity selects, shared by both forms.                                 |
+| Create form           | `ExerciseCreateForm.tsx`           | Name, optional description and classification.                                                  |
+| Reclassify form       | `ExerciseForm.tsx`                 | Read-only name and description, editable classification.                                        |
+| Screen                | `ExercisesView.tsx`                | Header ("Exportar PDF", "Nuevo ejercicio"), cards and both modals.                              |
 
 ## 3. Backend contract
 

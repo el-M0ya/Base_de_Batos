@@ -3,7 +3,7 @@ import { Dumbbell, Flame, Repeat, Timer } from 'lucide-react';
 import { Badge } from '../../../shared/components/badges/Badge';
 import { ExerciseTypeLabel } from '../../../shared/components/badges/ExerciseTypeLabel';
 import { messages } from '../../../shared/i18n/messages';
-import type { Exercise } from '../../exercises/api/types';
+import type { Exercise } from '../../../shared/types/exercise';
 import type { PlanBlockStep, PlanExerciseStep, PlanGroupStep, PlanStep } from './trainingPlanSteps';
 import styles from './TrainingPlan.module.css';
 
@@ -41,9 +41,7 @@ function ExerciseStep({
   step: PlanExerciseStep;
   exercisesById: ReadonlyMap<string, Exercise>;
 }) {
-  // Real ids are numbers; the exercise mock prefixes them with "exercise-".
-  const exercise =
-    exercisesById.get(String(step.exerciseId)) ?? exercisesById.get(`exercise-${step.exerciseId}`);
+  const exercise = exercisesById.get(String(step.exerciseId));
   const name = exercise?.name.trim() || t.exerciseFallback(String(step.exerciseId));
 
   return (

@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../shared/api/apiError';
-import type { Exercise } from '../../exercises/api/types';
+import type { Exercise } from '../../../shared/types/exercise';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
 import type { Routine } from '../../../shared/types/routine';
 import { findActiveAssignmentId } from '../../training-sessions/api/activeAssignment';
@@ -36,7 +36,7 @@ vi.mock('../../../shared/hooks/useAccountNames', () => ({
   useAccountNames: () => new Map([[7, 'Laura Pérez']]),
 }));
 
-vi.mock('../../exercises/api/useExercises', () => ({
+vi.mock('../../../shared/hooks/useExercises', () => ({
   useExercises: mocks.useExercises,
 }));
 
@@ -91,7 +91,7 @@ const routine: Routine = {
 
 const exercises: Exercise[] = [
   {
-    id: 'exercise-1',
+    id: '1',
     name: 'Press de banca',
     exerciseType: 'fuerza',
     intensity: 'alto',
@@ -100,7 +100,7 @@ const exercises: Exercise[] = [
     trainerId: '7',
   },
   {
-    id: 'exercise-2',
+    id: '2',
     name: 'Remo sentado',
     exerciseType: 'fuerza',
     intensity: 'medio',

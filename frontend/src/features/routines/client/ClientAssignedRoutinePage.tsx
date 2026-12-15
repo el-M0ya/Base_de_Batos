@@ -6,7 +6,7 @@ import { useAuth } from '../../../shared/auth/useAuth';
 import { useAccountNames } from '../../../shared/hooks/useAccountNames';
 import { useMuscleGroups } from '../../../shared/hooks/useMuscleGroups';
 import { messages } from '../../../shared/i18n/messages';
-import { useExercises } from '../../exercises/api/useExercises';
+import { useExercises } from '../../../shared/hooks/useExercises';
 import { useClientAssignments } from '../../routine-assignment/api/useRoutineAssignment';
 import { findActiveAssignmentId } from '../../training-sessions/api/activeAssignment';
 import { ClientAssignedRoutineView } from './ClientAssignedRoutineView';

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { httpClient } from '../../../shared/api/httpClient';
+import { httpClient } from './httpClient';
 import { exerciseApi } from './exerciseApi';
 
 /** An exercise as the backend sends it. */

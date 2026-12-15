@@ -4,8 +4,8 @@ import { SelectField, type SelectOption } from '../../shared/components/forms/Se
 import { exerciseTypeName } from '../../shared/i18n/exerciseTypeName';
 import { intensityName } from '../../shared/i18n/intensityName';
 import { messages } from '../../shared/i18n/messages';
-import { useExerciseCatalogs } from './api/useExercises';
-import type { ExerciseClassificationInput } from './api/types';
+import { useExerciseCatalogs } from '../../shared/hooks/useExercises';
+import type { ExerciseClassificationInput } from '../../shared/types/exercise';
 import type { ExerciseFormErrors } from './exerciseFormRules';
 
 const t = messages.exercises.form;
