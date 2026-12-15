@@ -175,10 +175,10 @@ describe('RoutineReviewPage', () => {
     renderView();
     await user.click(screen.getByRole('button', { name: 'Auditar rutina' }));
 
-    await user.click(screen.getByText('Pedir Nueva Generación'));
+    await user.click(screen.getByText('Pedir nueva generación'));
     expect(screen.getByTestId('observations-error')).toBeInTheDocument();
 
-    const submitButton = screen.getByTestId('button-Emitir Dictamen y Notificar al Entrenador');
+    const submitButton = screen.getByTestId('button-Emitir dictamen y notificar al entrenador');
     expect(submitButton).toBeDisabled();
   });
 
@@ -187,7 +187,7 @@ describe('RoutineReviewPage', () => {
     renderView();
     await user.click(screen.getByRole('button', { name: 'Auditar rutina' }));
 
-    await user.click(screen.getByText('Pedir Nueva Generación'));
+    await user.click(screen.getByText('Pedir nueva generación'));
     const textarea = screen.getByTestId('observations-input');
     await user.clear(textarea);
     await user.type(textarea, 'Observaciones de prueba para rechazo.');
@@ -202,7 +202,7 @@ describe('RoutineReviewPage', () => {
       routineStatus: 'REJECTED',
     } as never);
 
-    await user.click(screen.getByTestId('button-Emitir Dictamen y Notificar al Entrenador'));
+    await user.click(screen.getByTestId('button-Emitir dictamen y notificar al entrenador'));
 
     await waitFor(() =>
       expect(mutationState.mutateAsync).toHaveBeenCalledWith({
@@ -226,7 +226,7 @@ describe('RoutineReviewPage', () => {
       routineStatus: 'APPROVED',
     } as never);
 
-    await user.click(screen.getByTestId('button-Emitir Dictamen y Notificar al Entrenador'));
+    await user.click(screen.getByTestId('button-Emitir dictamen y notificar al entrenador'));
 
     await waitFor(() =>
       expect(mutationState.mutateAsync).toHaveBeenCalledWith({
