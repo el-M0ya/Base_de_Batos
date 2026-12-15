@@ -34,25 +34,17 @@
   grid-area: titles;
 }
 
+/* Soft lavender at normal weight: it names the program without competing with the title. */
+.eyebrow {
+  color: var(--color-info);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+}
+
 /* Long names wrap instead of being cut, so nothing is hidden on phones. */
 .title {
   font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
-}
-
-/* Title and its aside label, with a clear gap between them; wraps on narrow cards. */
-.titleRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-6);
-}
-
-/* Lighter violet than --color-primary so small text keeps its contrast on the card. */
-.titleAside {
-  color: var(--color-primary-hover);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
 }
 
 /* A long email or address may break anywhere instead of widening the card. */

@@ -25,13 +25,13 @@ describe('ListCard', () => {
     expect(link).toHaveTextContent('icono');
   });
 
-  it('shows the aside label next to the title and the note under the badge', () => {
+  it('shows the eyebrow above the title and the note under the badge', () => {
     render(
       <MemoryRouter>
         <ListCard
           to="/routines/31"
           title="Rutina #31"
-          titleAside="Fuerza general"
+          eyebrow="Fuerza general"
           trailing={<span>Aprobada</span>}
           note="Creada el 12 nov 2025"
         />
@@ -39,9 +39,8 @@ describe('ListCard', () => {
     );
 
     const link = screen.getByRole('link', { name: /Rutina #31/ });
-    expect(screen.getByText('Fuerza general').previousElementSibling).toHaveTextContent(
-      'Rutina #31',
-    );
+    expect(screen.getByText('Fuerza general')).toHaveClass('eyebrow');
+    expect(screen.getByText('Fuerza general').nextElementSibling).toHaveTextContent('Rutina #31');
     expect(screen.getByText('Creada el 12 nov 2025')).toHaveClass('note');
     expect(link).toHaveClass('withNote');
   });

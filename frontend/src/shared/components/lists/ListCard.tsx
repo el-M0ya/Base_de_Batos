@@ -9,8 +9,8 @@ export interface ListCardProps {
   to: string;
   /** Main text, e.g. "Rutina #31". */
   title: string;
-  /** Short label on the right of the title, e.g. the program name. */
-  titleAside?: string | undefined;
+  /** Small lavender line above the title, e.g. the program name. */
+  eyebrow?: string | undefined;
   /** Secondary facts shown under the title, separated by "·". */
   meta?: readonly string[];
   /** Icon or avatar before the text, e.g. `ProgramIcon`. */
@@ -34,7 +34,7 @@ export interface ListCardProps {
 export function ListCard({
   to,
   title,
-  titleAside,
+  eyebrow,
   meta = [],
   leading,
   trailing,
@@ -47,10 +47,8 @@ export function ListCard({
     <Link to={to} className={cardClass}>
       {leading !== undefined && <span className={styles.leading}>{leading}</span>}
       <span className={styles.body}>
-        <span className={styles.titleRow}>
-          <span className={styles.title}>{title}</span>
-          {titleAside !== undefined && <span className={styles.titleAside}>{titleAside}</span>}
-        </span>
+        {eyebrow !== undefined && <span className={styles.eyebrow}>{eyebrow}</span>}
+        <span className={styles.title}>{title}</span>
         {meta.length > 0 && (
           <span className={styles.meta}>
             {meta.map((item, index) => (

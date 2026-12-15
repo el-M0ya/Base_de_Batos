@@ -88,14 +88,14 @@ describe('RecordCard', () => {
     expect(card.querySelector('.details')).not.toBeInTheDocument();
   });
 
-  it('shows the aside label next to the title', () => {
+  it('shows the eyebrow above the title', () => {
     renderWithProviders(
       <ul>
-        <RecordCard leading={<span>icono</span>} title="Rutina #1002" titleAside="Fuerza" />
+        <RecordCard leading={<span>icono</span>} title="Rutina #1002" eyebrow="Fuerza" />
       </ul>,
     );
 
-    expect(screen.getByText('Fuerza')).toHaveClass('titleAside');
-    expect(screen.getByText('Fuerza').previousElementSibling).toHaveTextContent('Rutina #1002');
+    expect(screen.getByText('Fuerza')).toHaveClass('eyebrow');
+    expect(screen.getByText('Fuerza').nextElementSibling).toHaveTextContent('Rutina #1002');
   });
 });

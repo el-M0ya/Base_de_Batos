@@ -7,8 +7,8 @@ export interface RecordCardProps {
   leading: ReactNode;
   /** Main text, e.g. the record's name. */
   title: string;
-  /** Short violet label on the right of the title, e.g. the program name. */
-  titleAside?: string | undefined;
+  /** Small lavender line above the title, e.g. the program name. */
+  eyebrow?: string | undefined;
   /** Secondary text in gray under the title, e.g. an address or an email. */
   subtitle?: string | undefined;
   /** Element on the right of the title, usually the "⋯" menu or a badge. */
@@ -37,7 +37,7 @@ export interface RecordCardProps {
 export function RecordCard({
   leading,
   title,
-  titleAside,
+  eyebrow,
   subtitle,
   trailing,
   note,
@@ -51,14 +51,8 @@ export function RecordCard({
       <div className={headerClass}>
         <span className={styles.leading}>{leading}</span>
         <div className={styles.titles}>
-          {titleAside === undefined ? (
-            <span className={styles.title}>{title}</span>
-          ) : (
-            <span className={styles.titleRow}>
-              <span className={styles.title}>{title}</span>
-              <span className={styles.titleAside}>{titleAside}</span>
-            </span>
-          )}
+          {eyebrow !== undefined && <span className={styles.eyebrow}>{eyebrow}</span>}
+          <span className={styles.title}>{title}</span>
           {subtitle !== undefined && <span className={styles.subtitle}>{subtitle}</span>}
         </div>
         {trailing !== undefined && <span className={styles.trailing}>{trailing}</span>}
