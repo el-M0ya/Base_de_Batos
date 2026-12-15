@@ -2,23 +2,27 @@
  * Domain types and API contract for routine assignments (E8-03, RF-28).
  *
  * @remarks
- * An administrator assigns a routine to a client (`assignment` table). The
+ * A trainer or an administrator assigns a routine to a client (`assignment`
+ * table, #204). Trainers work only with the programs they hold an active
+ * authorization on; the server applies that scope from the token, and every
+ * method takes the {@link StaffRole} so the in-memory API can play it. The
  * server checks that the client is enrolled in the routine's program (R6) and
  * that the same routine was never assigned to the same client before (U-9,
  * ended assignments included); the screen only informs, it never replaces
  * those checks.
  *
- * The backend returns only identifiers, so the adapter joins client, trainer
- * and program names from `/users` and `/training-programs`. Assignments carry
- * only the routine id; `withRoutines` joins them with the routine list the
- * screen already loaded for the picker.
+ * The backend returns only identifiers, so the adapter joins program and
+ * trainer names. Assignments carry only the routine id; `withRoutines` joins
+ * them with the routine list the screen already loaded for the picker.
  *
- * An administrator cannot list routines yet: the adapter targets the
- * `GET /routines` contract proposed in `docs/frontend/routine-assignment.md`.
+ * Clients and routines come from `GET /clients` and `GET /routines`, both
+ * proposed in backend issue #204 (see `docs/frontend/routine-assignment.md`).
  *
  * Dates travel as `YYYY-MM-DD` strings, the format of the `DATE` columns.
  */
 
+import type { ProgramOption } from '../../../shared/types/programOption';
+import type { StaffRole } from '../../../shared/types/roles';
 import type { RoutineStatus } from '../../../shared/types/routine';
 import type { PersonOption } from '../../../shared/types/users';
 
@@ -43,23 +47,19 @@ export const ROUTINE_ASSIGNMENT_ERROR_CODES = {
   notEnrolled: 'BUSINESS_RULE_VIOLATION',
   /** The routine was already assigned to the client, even if that assignment ended (U-9). */
   duplicate: 'DUPLICATE_RESOURCE',
-  /** The user is not an administrator. */
+  /** The user may not assign routines of that program (or is a client). */
   forbidden: 'PERMISSION_DENIED',
 } as const;
 
-/** Workout program offered in the program filter or shown as a chip. */
-export interface ProgramOption {
-  /** Program identifier. */
-  id: string;
-  /** Program name. */
-  name: string;
-}
+// `ProgramOption` lives in `shared/types` (the enrollment screen offers
+// programs too); re-exported so the feature's files keep importing it from here.
+export type { ProgramOption } from '../../../shared/types/programOption';
 
 /** Choices the screen needs before a client is picked. */
 export interface AssignmentOptions {
   /** Active clients, sorted by name. */
   clients: PersonOption[];
-  /** Workout programs, sorted by name. */
+  /** Workout programs the role works with, sorted by name. */
   programs: ProgramOption[];
 }
 
@@ -73,7 +73,7 @@ export interface RoutineDistribution {
   flexibility: number;
 }
 
-/** Routine the administrator can pick, with what the detail panel shows. */
+/** Routine the staff can pick, with what the detail panel shows. */
 export interface AssignableRoutine {
   /** Routine identifier. */
   id: string;
@@ -87,7 +87,7 @@ export interface AssignableRoutine {
   creatorName: string;
   /** Date the routine was generated. */
   creationDate: string;
-  /** Review status; any status can be assigned (the backend does not require approval). */
+  /** Review status; trainers may only assign approved routines (#204). */
   status: RoutineStatus;
   /** Number of exercises. */
   totalExercises: number;
@@ -154,17 +154,18 @@ export function withRoutines(
  *
  * @remarks
  * The create mutation resolves without a value: the hooks refresh the
- * client's assignments afterwards.
+ * client's assignments afterwards. `role` only scopes the in-memory API: the
+ * real one sends the token and the server applies the scope.
  */
 export interface RoutineAssignmentApi {
-  /** Loads the clients and programs the screen offers. */
-  getOptions(): Promise<AssignmentOptions>;
-  /** Lists every routine, newest first. */
-  listRoutines(): Promise<AssignableRoutine[]>;
-  /** Lists the programs a client is enrolled in, sorted by name. */
-  listClientPrograms(clientId: string): Promise<ProgramOption[]>;
-  /** Lists a client's active assignments (started and not ended), newest first. */
-  listClientAssignments(clientId: string): Promise<ClientAssignment[]>;
+  /** Loads the clients and the programs the role works with. */
+  getOptions(role: StaffRole): Promise<AssignmentOptions>;
+  /** Lists the routines the role can see, newest first. */
+  listRoutines(role: StaffRole): Promise<AssignableRoutine[]>;
+  /** Lists the programs a client is enrolled in that the role can see, sorted by name. */
+  listClientPrograms(role: StaffRole, clientId: string): Promise<ProgramOption[]>;
+  /** Lists a client's active assignments (started and not ended) the role can see, newest first. */
+  listClientAssignments(role: StaffRole, clientId: string): Promise<ClientAssignment[]>;
   /** Assigns a routine; the server rejects it when the client is not enrolled or it is a duplicate. */
   createAssignment(input: AssignmentInput): Promise<void>;
 }

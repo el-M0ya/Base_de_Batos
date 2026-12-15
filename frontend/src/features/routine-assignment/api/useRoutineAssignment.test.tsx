@@ -36,7 +36,7 @@ beforeEach(() => {
 
 describe('useClientAssignments', () => {
   it('does not request assignments for an empty client id', () => {
-    const query = renderHook(() => useClientAssignments(''), {
+    const query = renderHook(() => useClientAssignments('administrator', ''), {
       wrapper: createWrapper(new QueryClient()),
     });
 

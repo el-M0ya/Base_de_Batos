@@ -8,6 +8,7 @@ import { ErrorState } from '../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../shared/components/feedback/LoadingState';
 import { formatDate } from '../../shared/i18n/formatDate';
 import { messages } from '../../shared/i18n/messages';
+import type { StaffRole } from '../../shared/types/roles';
 import type { PersonOption } from '../../shared/types/users';
 import { todayIsoDate } from '../../shared/utils/isoDate';
 import { withRoutines, type AssignmentInput } from './api/types';
@@ -26,6 +27,8 @@ const t = messages.routineAssignment;
 
 /** Props of the client card. */
 interface ClientCardProps {
+  /** Staff role of the session. */
+  role: StaffRole;
   /** Active clients to choose from. */
   clients: readonly PersonOption[];
   /** Client the screen shows. */
@@ -45,8 +48,8 @@ interface ClientCardProps {
  *
  * @param props - Card properties.
  */
-function ClientCard({ clients, client, onChange, onAssign }: ClientCardProps) {
-  const programsQuery = useClientPrograms(client.id);
+function ClientCard({ role, clients, client, onChange, onAssign }: ClientCardProps) {
+  const programsQuery = useClientPrograms(role, client.id);
   return (
     <ClientPicker
       clients={clients}
@@ -65,6 +68,8 @@ function ClientCard({ clients, client, onChange, onAssign }: ClientCardProps) {
 
 /** Props of the assignment list of one client. */
 interface ClientAssignmentsProps {
+  /** Staff role of the session. */
+  role: StaffRole;
   /** Client whose assignments are listed. */
   clientId: string;
 }
@@ -80,9 +85,9 @@ interface ClientAssignmentsProps {
  *
  * @param props - List properties.
  */
-function ClientAssignments({ clientId }: ClientAssignmentsProps) {
-  const assignmentsQuery = useClientAssignments(clientId);
-  const routinesQuery = useAssignableRoutines();
+function ClientAssignments({ role, clientId }: ClientAssignmentsProps) {
+  const assignmentsQuery = useClientAssignments(role, clientId);
+  const routinesQuery = useAssignableRoutines(role);
 
   if (assignmentsQuery.isError) {
     return (
@@ -125,17 +130,25 @@ function createdMessage(input: AssignmentInput): string {
     : t.created;
 }
 
+/** Props of the routine assignment screen. */
+export interface RoutineAssignmentViewProps {
+  /** Staff role of the session: trainers only see their authorized programs. */
+  role: StaffRole;
+}
+
 /**
- * Administrator screen to assign routines to clients (RF-28, E8-03).
+ * Screen where trainers and administrators assign routines to clients (RF-28, E8-03, #204).
  *
  * @remarks
  * The backend only lists assignments per client, so the screen works around
  * one client at a time, like the enrollment screen: the first client is
  * selected on arrival and the picker changes it. Assigning refreshes the list
  * through the hooks' cache invalidation.
+ *
+ * @param props - Screen properties.
  */
-export function RoutineAssignmentView() {
-  const optionsQuery = useAssignmentOptions();
+export function RoutineAssignmentView({ role }: RoutineAssignmentViewProps) {
+  const optionsQuery = useAssignmentOptions(role);
   const [chosenClientId, setChosenClientId] = useState<string>();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string>();
@@ -179,6 +192,7 @@ export function RoutineAssignmentView() {
     return (
       <>
         <ClientCard
+          role={role}
           clients={clients}
           client={client}
           onChange={changeClient}
@@ -189,8 +203,9 @@ export function RoutineAssignmentView() {
             {successMessage}
           </Alert>
         )}
-        <ClientAssignments clientId={client.id} />
+        <ClientAssignments role={role} clientId={client.id} />
         <AssignRoutineDialog
+          role={role}
           isOpen={isDialogOpen}
           client={client}
           onClose={() => setIsDialogOpen(false)}

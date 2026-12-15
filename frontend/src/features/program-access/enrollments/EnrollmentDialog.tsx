@@ -2,11 +2,12 @@ import { Alert } from '../../../shared/components/feedback/Alert';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { Modal } from '../../../shared/components/feedback/Modal';
 import { messages } from '../../../shared/i18n/messages';
+import type { StaffRole } from '../../../shared/types/roles';
 import type { EnrollmentInput, PersonOption } from '../api/types';
 import {
   useClientEnrollments,
   useCreateEnrollment,
-  useProgramAccessOptions,
+  useEnrollmentOptions,
 } from '../api/useProgramAccess';
 import { EnrollmentForm } from './EnrollmentForm';
 
@@ -14,6 +15,8 @@ const t = messages.programAccess.enrollments.form;
 
 /** Props shared by the dialog and its body. */
 interface DialogContentProps {
+  /** Staff role of the session. */
+  role: StaffRole;
   /** Client to enroll. */
   client: PersonOption;
   /** Closes the dialog. */
@@ -36,9 +39,9 @@ export interface EnrollmentDialogProps extends DialogContentProps {
  * dialog opens without a spinner. `Modal` only renders its children while
  * open, so the form starts from a clean state every time.
  */
-function DialogContent({ client, onClose, onSaved }: DialogContentProps) {
-  const optionsQuery = useProgramAccessOptions();
-  const enrollmentsQuery = useClientEnrollments(client.id);
+function DialogContent({ role, client, onClose, onSaved }: DialogContentProps) {
+  const optionsQuery = useEnrollmentOptions(role);
+  const enrollmentsQuery = useClientEnrollments(role, client.id);
   const createMutation = useCreateEnrollment();
 
   /** Saves the enrollment; a rejection propagates to the form, which shows it. */
@@ -67,7 +70,7 @@ function DialogContent({ client, onClose, onSaved }: DialogContentProps) {
 }
 
 /**
- * Dialog where an administrator enrolls the selected client in a program.
+ * Dialog where a trainer or an administrator enrolls the selected client in a program.
  *
  * @remarks
  * Container of `EnrollmentForm`: it owns the data (queries and mutation)
