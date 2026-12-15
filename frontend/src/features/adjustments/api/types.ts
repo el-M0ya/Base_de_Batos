@@ -29,7 +29,7 @@ export type AdjustmentStatus = 'PENDING' | 'IN_PROGRESS' | 'RESOLVED' | 'CANCELL
  *
  * @remarks
  * A client wants to know which trainer handles it; a trainer, which client
- * made it. Tables and detail cards show that counterpart accordingly.
+ * made it. The cards and the detail show that counterpart accordingly.
  */
 export type AdjustmentPerspective = 'client' | 'trainer';
 
@@ -136,6 +136,13 @@ export interface AdjustmentRequest {
   routineId: string;
   /** Display name of the routine to adjust. */
   routineName: string;
+  /**
+   * Program the routine belongs to; optional, so the cards still work when
+   * the backend does not send it (they show the plain program icon).
+   */
+  programId?: number;
+  /** Display name of that program; shown above the routine name when present. */
+  programName?: string;
   /** Identifier of the trainer selected by the client. */
   trainerId: string;
   /** Display name of the trainer selected by the client. */

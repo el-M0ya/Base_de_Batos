@@ -1132,7 +1132,6 @@ export const messages = {
       subtitle: 'Pide cambios en tus rutinas asignadas y consulta la respuesta de tu entrenador.',
       createButton: 'Solicitar ajuste',
       listLabel: 'Historial de solicitudes de ajuste',
-      tableLabel: 'Tabla de solicitudes de ajuste',
       created: (trainer: string) => `Solicitud enviada. ${trainer} la revisará pronto.`,
       emptyTitle: 'Aún no has solicitado ajustes',
       emptyDescription: 'Cuando necesites cambiar una rutina asignada, pulsa «Solicitar ajuste».',
@@ -1142,8 +1141,7 @@ export const messages = {
       eyebrow: 'Entrenamiento',
       title: 'Ajustes asignados',
       subtitle: 'Solicitudes de ajuste en las que un cliente te eligió como entrenador.',
-      listLabel: 'Listado de solicitudes asignadas',
-      tableLabel: 'Tabla de solicitudes asignadas',
+      listLabel: 'Solicitudes asignadas',
       resolveButton: 'Resolver',
       resolveRow: (client: string) => `Resolver la solicitud de ${client}`,
       resolved: 'Ajuste registrado. El cliente ya tiene asignada la rutina ajustada.',
@@ -1164,15 +1162,15 @@ export const messages = {
       open: 'Pendientes',
       resolved: 'Resueltas',
     },
-    table: {
-      client: 'Cliente',
-      routine: 'Rutina',
-      trainer: 'Entrenador',
-      status: 'Estado',
-      requestDate: 'Fecha',
-      actions: 'Acciones',
+    // One card per request, on both screens.
+    cards: {
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'solicitud', other: 'solicitudes' })}`,
+      requestedBy: (client: string) => `Solicitada por ${client}`,
+      handledBy: (trainer: string) => `Entrenador: ${trainer}`,
+      requestedOn: (date: string) => `Solicitada el ${date}`,
       viewButton: 'Ver detalle',
-      viewRow: (subject: string) => `Ver detalle de ${subject}`,
+      viewLabel: (subject: string) => `Ver detalle de ${subject}`,
     },
     // Read-only detail of a request: who, which routine, why and what happened.
     details: {

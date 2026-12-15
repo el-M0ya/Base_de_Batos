@@ -16,17 +16,18 @@ describe('AssignedAdjustmentsView', () => {
   it('shows only the requests addressed to the trainer (RF-34)', async () => {
     renderWithQueryClient(<AssignedAdjustmentsView trainerId={ANA} />);
 
-    const table = await screen.findByRole('table', { name: 'Tabla de solicitudes asignadas' });
-    expect(within(table).getByText('Elena Valdés')).toBeInTheDocument();
-    expect(within(table).queryByText('Carlos Mendieta')).not.toBeInTheDocument();
+    const list = await screen.findByRole('list', { name: 'Solicitudes asignadas' });
+    expect(within(list).getByText('Solicitada por Elena Valdés')).toBeInTheDocument();
+    expect(within(list).queryByText(/Carlos Mendieta/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
   it('offers «Resolver» only for open requests and «Ver detalle» for the rest', async () => {
     renderWithQueryClient(<AssignedAdjustmentsView trainerId={MARCOS} />);
 
-    const table = await screen.findByRole('table');
-    expect(within(table).getAllByRole('button', { name: /^Resolver/ })).toHaveLength(2);
-    expect(within(table).getAllByRole('button', { name: /^Ver detalle/ })).toHaveLength(1);
+    const list = await screen.findByRole('list', { name: 'Solicitudes asignadas' });
+    expect(within(list).getAllByRole('button', { name: /^Resolver/ })).toHaveLength(2);
+    expect(within(list).getAllByRole('button', { name: /^Ver detalle/ })).toHaveLength(1);
   });
 
   it('resolves a request with the edited composition', async () => {
@@ -104,7 +105,7 @@ describe('AssignedAdjustmentsView', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Reintentar' }));
 
-    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'Solicitudes asignadas' })).toBeInTheDocument();
   });
 
   it('closes the dialogs and dismisses the confirmation', async () => {
