@@ -2,7 +2,9 @@
 
 The frame around every signed-in page: the menu, the top bar and, on phones, the drawer and the bottom tab bar. It follows the Stitch prototypes in `frontend_models/app-shell/` (desktop, phone, phone with the drawer open).
 
-**Status:** done for desktop and phones. The desktop top bar holds the settings gear (see `docs/frontend/settings.md`); the notifications bell will go before it once it is designed.
+**Status:** **Complete** — All features implemented and tested (E10-04 acceptance tests). Desktop and phone layouts complete with responsive breakpoints. Notifications bell placeholder maintained for future enhancement.
+
+**Testing:** Verified via E10-04 acceptance tests (test_acceptance_admin.py, test_acceptance_trainer.py, test_acceptance_chief.py, test_acceptance_client.py). All role-based navigation, route guards, and responsive layouts verified.
 
 ## 1. What each size shows
 
