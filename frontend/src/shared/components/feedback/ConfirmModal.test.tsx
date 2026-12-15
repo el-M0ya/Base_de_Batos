@@ -31,9 +31,13 @@ describe('ConfirmModal', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('Eliminar elemento')).toBeInTheDocument();
     // Text is split across elements (before + strong + after), so use a flexible matcher
-    expect(screen.getByText((content) => content.includes('¿Seguro que deseas eliminar'))).toBeInTheDocument();
+    expect(
+      screen.getByText((content) => content.includes('¿Seguro que deseas eliminar')),
+    ).toBeInTheDocument();
     expect(screen.getByText('Test Item')).toBeInTheDocument();
-    expect(screen.getByText((content) => content.includes('Esta acción no se puede deshacer'))).toBeInTheDocument();
+    expect(
+      screen.getByText((content) => content.includes('Esta acción no se puede deshacer')),
+    ).toBeInTheDocument();
   });
 
   it('renders cancel and confirm buttons with default labels', () => {
@@ -82,7 +86,7 @@ describe('ConfirmModal', () => {
 
   it('uses custom confirm and cancel labels when provided', () => {
     renderWithProviders(
-      <ConfirmModal {...defaultProps} confirmLabel='Desactivar' cancelLabel='Volver' />,
+      <ConfirmModal {...defaultProps} confirmLabel="Desactivar" cancelLabel="Volver" />,
     );
 
     expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument();
@@ -90,7 +94,7 @@ describe('ConfirmModal', () => {
   });
 
   it('uses primary tone when confirmTone is primary', () => {
-    renderWithProviders(<ConfirmModal {...defaultProps} confirmTone='primary' />);
+    renderWithProviders(<ConfirmModal {...defaultProps} confirmTone="primary" />);
 
     const confirmButton = screen.getByRole('button', { name: 'Eliminar' });
     // When confirmTone is primary, the danger class should not be applied
@@ -98,7 +102,7 @@ describe('ConfirmModal', () => {
   });
 
   it('applies danger styling when confirmTone is danger', () => {
-    renderWithProviders(<ConfirmModal {...defaultProps} confirmTone='danger' />);
+    renderWithProviders(<ConfirmModal {...defaultProps} confirmTone="danger" />);
 
     const confirmButton = screen.getByRole('button', { name: 'Eliminar' });
     expect(confirmButton).toHaveClass('danger');
