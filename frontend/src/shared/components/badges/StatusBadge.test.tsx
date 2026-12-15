@@ -20,4 +20,16 @@ describe('StatusBadge', () => {
       expect(square?.querySelector('svg')).toBeInTheDocument();
     },
   );
+
+  it('draws a bigger square and icon when large', () => {
+    const { container } = renderWithProviders(
+      <StatusBadge tone="success" icon={CircleCheck} size="large">
+        Aprobada
+      </StatusBadge>,
+    );
+
+    const square = container.querySelector('.square');
+    expect(square).toHaveClass('large');
+    expect(square?.querySelector('svg')).toHaveAttribute('width', '20');
+  });
 });

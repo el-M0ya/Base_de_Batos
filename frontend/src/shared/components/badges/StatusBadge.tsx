@@ -9,6 +9,8 @@ export interface StatusBadgeProps {
   tone: BadgeTone;
   /** Icon of the status (e.g. `CircleCheck` for approved), drawn in the tinted square. */
   icon: LucideIcon;
+  /** `medium` (default) fits tables and forms; `large` gives cards a bigger icon square. */
+  size?: 'medium' | 'large';
   /** Status text; always written, so color and icon are never the only cue. */
   children: ReactNode;
 }
@@ -29,11 +31,14 @@ export interface StatusBadgeProps {
  *
  * @param props - Badge properties.
  */
-export function StatusBadge({ tone, icon: Icon, children }: StatusBadgeProps) {
+export function StatusBadge({ tone, icon: Icon, size = 'medium', children }: StatusBadgeProps) {
+  const squareClass = [styles.square, styles[tone], size === 'large' ? styles.large : '']
+    .filter(Boolean)
+    .join(' ');
   return (
     <span className={styles.status}>
-      <span className={`${styles.square} ${styles[tone]}`} aria-hidden="true">
-        <Icon size={16} />
+      <span className={squareClass} aria-hidden="true">
+        <Icon size={size === 'large' ? 20 : 16} />
       </span>
       <span>{children}</span>
     </span>
