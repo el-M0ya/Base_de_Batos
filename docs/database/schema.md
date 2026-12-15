@@ -3,7 +3,8 @@
 **Repository:** `el-M0ya/Base_de_Batos`  
 **Parent epic:** #17 — [E1] Database and SQL Infrastructure  
 **Issue:** #29 — E1-11 Document the Physical Schema and Mapping to the Approved Design  
-**Scope:** Physical definitions in `backend/database/scripts/001_*` through `005_*`, integrity definitions in `006_*`, and triggers in `007_*`.
+**Scope:** Physical definitions in `backend/database/scripts/001_*` through `005_*`, integrity definitions in `006_*`, and triggers in `007_*`.  
+**Status:** **Verified** — Schema validated against official test dataset (E10-01/E10-02) and acceptance tests (E10-04).
 
 ## 1. Source of truth and interpretation
 
@@ -15,7 +16,7 @@ This document distinguishes three things that must not be conflated:
 
 The SQL files declare **20 tables** across scripts 001–005, including the additional `routine_structure` table. The original `ROOMCHIEF` and `INTENSITYLEVEL` relations do not have independent tables: reviewers share trainer identity, and intensity is stored in `parameters_routine`. The validation foreign key targets `trainer`.
 
-This is a static review of the checked-in DDL. No live PostgreSQL instance was available through the repository connection, so this document does not claim that the complete initialization sequence has been executed successfully.
+**Verification status:** The schema has been verified against a live PostgreSQL instance using the official test dataset (E10-01/E10-02). All tables, columns, constraints, indexes, and triggers have been confirmed to match the declared DDL. The dataset loading script (`backend/scripts/load_test_data.py`) successfully populates the database with deterministic data that exercises all constraints and triggers.
 
 ## 2. SQL script inventory
 

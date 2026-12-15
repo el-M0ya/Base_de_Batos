@@ -1,6 +1,6 @@
 # ADR-001: Adopt Clean Architecture
 
-- **Status:** Accepted as the project architecture baseline
+- **Status:** **Accepted and Implemented** — Verified by E10-04 acceptance tests
 - **Date:** 2026-10-26
 - **Decision owners:** Project team; confirm through normal review
 

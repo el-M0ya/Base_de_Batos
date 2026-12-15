@@ -1,5 +1,7 @@
 # Arquitectura del frontend
 
+**Status:** **Complete** — All features implemented and tested (E10-04 acceptance tests). Static demo deployed to GitHub Pages with simulated data and visible disclaimer.
+
 ## Estructura de carpetas
 
 ```
