@@ -11,6 +11,9 @@ const rawUsers = [
   { id_user: 5, name: 'Rodrigo Ramos', email: 'rodrigo@x.demo', role: 'CLIENT', active: true },
 ];
 
+/** The proposed `GET /clients` (#204): active clients only. */
+const rawClients = [{ id_user: 5, name: 'Rodrigo Ramos', email: 'rodrigo@x.demo' }];
+
 /** `/training-programs` as the backend sends it. */
 const rawPrograms = [
   { id_workout_program: 10, name: 'Movilidad' },
@@ -25,7 +28,9 @@ const rawPrograms = [
 function stubGet(extra: Record<string, unknown>) {
   const responses: Record<string, unknown> = {
     '/users': rawUsers,
+    '/clients': rawClients,
     '/training-programs': rawPrograms,
+    '/training-programs/authorized': [rawPrograms[1]],
     ...extra,
   };
   return vi.spyOn(httpClient, 'get').mockImplementation((path: string) => {
@@ -53,6 +58,24 @@ describe('programAccessApi: queries', () => {
       { id: '11', name: 'Fuerza' },
       { id: '10', name: 'Movilidad' },
     ]);
+  });
+
+  it('offers enrollment clients from GET /clients and every program to administrators', async () => {
+    const get = stubGet({});
+
+    const options = await programAccessApi.getEnrollmentOptions('administrator');
+
+    expect(get).not.toHaveBeenCalledWith('/users');
+    expect(options.clients).toEqual([{ id: '5', name: 'Rodrigo Ramos', email: 'rodrigo@x.demo' }]);
+    expect(options.programs.map((program) => program.id)).toEqual(['11', '10']);
+  });
+
+  it('offers trainers only their authorized programs to enroll in', async () => {
+    stubGet({});
+
+    const options = await programAccessApi.getEnrollmentOptions('trainer');
+
+    expect(options.programs).toEqual([{ id: '11', name: 'Fuerza' }]);
   });
 
   it('joins names into authorizations, converts the flags and sorts the list', async () => {
@@ -129,9 +152,11 @@ describe('programAccessApi: queries', () => {
       ],
     });
 
-    const list = await programAccessApi.listClientEnrollments('5');
+    const list = await programAccessApi.listClientEnrollments('trainer', '5');
 
     expect(get).toHaveBeenCalledWith('/enrolments/client/5');
+    // Client names come from GET /clients: trainers cannot read GET /users.
+    expect(get).not.toHaveBeenCalledWith('/users');
     expect(list).toEqual([
       {
         clientId: '5',

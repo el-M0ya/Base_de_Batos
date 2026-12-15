@@ -29,7 +29,7 @@ export interface AssignRoutineFormProps {
   client: PersonOption;
   /** Programs offered in the filter. */
   programs: readonly ProgramOption[];
-  /** Every routine, newest first; any status can be assigned. */
+  /** Routines the role may pick, newest first (trainers: approved ones only). */
   routines: readonly AssignableRoutine[];
   /** Client's programs; `undefined` when they could not be loaded. */
   enrolledProgramIds: ReadonlySet<string> | undefined;

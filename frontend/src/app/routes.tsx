@@ -167,23 +167,25 @@ export const routes: RouteDefinition[] = [
     roles: ['administrator'],
   },
   {
-    // Client enrollments per program (RF-17). Same pending confirmation as above.
+    // Client enrollments per program (RF-17). Mainly a trainer task, limited to
+    // their authorized programs; administrators keep access (#204). No
+    // capability filter: administrators have none.
     path: '/enrollments',
     element: EnrollmentsPage,
     label: messages.nav.enrollments,
     group: 'training',
     icon: UserCheck,
-    roles: ['administrator'],
+    roles: ['administrator', 'trainer'],
   },
   {
-    // Routine assignments per client (RF-28); `POST /assignments` requires an administrator.
+    // Routine assignments per client (RF-28), same access as enrollments (#204).
     path: '/routine-assignments',
     element: RoutineAssignmentPage,
     label: messages.nav.routineAssignment,
     shortLabel: messages.nav.short.routineAssignment,
     group: 'training',
     icon: ClipboardList,
-    roles: ['administrator'],
+    roles: ['administrator', 'trainer'],
   },
   {
     path: '/routines',
@@ -332,7 +334,14 @@ export const menuEntries: MenuEntry[] = routes.filter(isMenuRoute).map((route) =
  */
 export const BOTTOM_NAV_PATHS: Record<UserRole, readonly string[]> = {
   administrator: ['/', '/users', '/routine-assignments', '/reports'],
-  trainer: ['/', '/routines', '/assigned-adjustments', '/reports', '/exercises'],
+  trainer: [
+    '/',
+    '/routines',
+    '/routine-assignments',
+    '/assigned-adjustments',
+    '/reports',
+    '/exercises',
+  ],
   client: ['/', '/my-routine', '/adjustments', '/reports'],
 };
 

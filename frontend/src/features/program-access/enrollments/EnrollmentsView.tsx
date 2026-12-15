@@ -7,7 +7,8 @@ import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { messages } from '../../../shared/i18n/messages';
-import { useClientEnrollments, useProgramAccessOptions } from '../api/useProgramAccess';
+import type { StaffRole } from '../../../shared/types/roles';
+import { useClientEnrollments, useEnrollmentOptions } from '../api/useProgramAccess';
 import styles from '../components/ProgramAccessView.module.css';
 import { EnrollmentCardList } from './EnrollmentCardList';
 import { EnrollmentDialog } from './EnrollmentDialog';
@@ -16,6 +17,8 @@ const t = messages.programAccess.enrollments;
 
 /** Props of the enrollment list of one client. */
 interface ClientEnrollmentsProps {
+  /** Staff role of the session. */
+  role: StaffRole;
   /** Client whose enrollments are listed. */
   clientId: string;
 }
@@ -27,8 +30,8 @@ interface ClientEnrollmentsProps {
  * @remarks
  * A separate component so its query only runs once a client is chosen.
  */
-function ClientEnrollments({ clientId }: ClientEnrollmentsProps) {
-  const enrollmentsQuery = useClientEnrollments(clientId);
+function ClientEnrollments({ role, clientId }: ClientEnrollmentsProps) {
+  const enrollmentsQuery = useClientEnrollments(role, clientId);
 
   if (enrollmentsQuery.isError) {
     return (
@@ -47,17 +50,25 @@ function ClientEnrollments({ clientId }: ClientEnrollmentsProps) {
   return <EnrollmentCardList enrollments={enrollmentsQuery.data} />;
 }
 
+/** Props of the enrollment screen. */
+export interface EnrollmentsViewProps {
+  /** Staff role of the session: trainers only enroll in their authorized programs. */
+  role: StaffRole;
+}
+
 /**
- * Administrator screen of client enrollments (RF-17, E5-05).
+ * Screen where trainers and administrators enroll clients (RF-17, E5-05, #204).
  *
  * @remarks
  * The backend only lists enrollments per client (there is no "list all"
  * endpoint), so the screen works around one client at a time: the first
  * client is selected on arrival, as in the prototype, and the picker changes
  * it. Enrolling refreshes the list through the hooks' cache invalidation.
+ *
+ * @param props - Screen properties.
  */
-export function EnrollmentsView() {
-  const optionsQuery = useProgramAccessOptions();
+export function EnrollmentsView({ role }: EnrollmentsViewProps) {
+  const optionsQuery = useEnrollmentOptions(role);
   const [chosenClientId, setChosenClientId] = useState<string>();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string>();
@@ -96,12 +107,17 @@ export function EnrollmentsView() {
     }
     if (optionsQuery.data === undefined) return <LoadingState message={t.clientsLoading} />;
     if (client === undefined) {
-      return <EmptyState title={t.noClientsTitle} description={t.noClientsDescription} />;
+      return (
+        <EmptyState
+          title={t.noClientsTitle}
+          description={role === 'trainer' ? t.noClientsDescriptionTrainer : t.noClientsDescription}
+        />
+      );
     }
     return (
       <>
         <ClientPicker clients={clients} clientId={client.id} onChange={changeClient} />
-        <ClientEnrollments clientId={client.id} />
+        <ClientEnrollments role={role} clientId={client.id} />
       </>
     );
   }
@@ -110,7 +126,7 @@ export function EnrollmentsView() {
     <main className={styles.page}>
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>{messages.common.adminEyebrow}</p>
+          <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
           <h1 className={styles.title}>{t.title}</h1>
           <p className={styles.subtitle}>{t.subtitle}</p>
         </div>
@@ -133,6 +149,7 @@ export function EnrollmentsView() {
 
       {client !== undefined && (
         <EnrollmentDialog
+          role={role}
           isOpen={isDialogOpen}
           client={client}
           onClose={() => setIsDialogOpen(false)}

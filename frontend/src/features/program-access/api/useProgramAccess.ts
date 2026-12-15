@@ -6,6 +6,7 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from '@tanstack/react-query';
+import type { StaffRole } from '../../../shared/types/roles';
 import { getProgramAccessApi } from './programAccessApiSelector';
 import type {
   AuthorizationFilter,
@@ -13,6 +14,7 @@ import type {
   AuthorizationKey,
   ClientEnrollment,
   EnrollmentInput,
+  EnrollmentOptions,
   ProgramAccessOptions,
   TrainerAuthorization,
 } from './types';
@@ -30,6 +32,8 @@ export const programAccessKeys = {
   all: ['program-access'] as const,
   /** Trainers, clients and programs offered in the forms. */
   options: ['program-access', 'options'] as const,
+  /** Clients and programs the enrollment screen offers to the role. */
+  enrollmentOptions: (role: StaffRole) => ['program-access', 'enrollment-options', role] as const,
   /** Prefix of every authorization list. */
   authorizations: ['program-access', 'authorizations'] as const,
   /** Authorization list loaded with one filter. */
@@ -37,8 +41,9 @@ export const programAccessKeys = {
     ['program-access', 'authorizations', filter] as const,
   /** Prefix of every enrollment list. */
   enrollments: ['program-access', 'enrollments'] as const,
-  /** Enrollments of one client. */
-  clientEnrollments: (clientId: string) => ['program-access', 'enrollments', clientId] as const,
+  /** Enrollments of one client, as the role sees them. */
+  clientEnrollments: (role: StaffRole, clientId: string) =>
+    ['program-access', 'enrollments', role, clientId] as const,
 };
 
 /**
@@ -74,15 +79,32 @@ export function useAuthorizations(
 }
 
 /**
- * Loads one client's enrollments.
+ * Loads the clients and the programs the role may enroll them in.
  *
- * @param clientId - Client picked by the administrator.
- * @returns TanStack Query state for the client's enrollments.
+ * @param role - Staff role of the session.
+ * @returns TanStack Query state for the options.
  */
-export function useClientEnrollments(clientId: string): UseQueryResult<ClientEnrollment[], Error> {
+export function useEnrollmentOptions(role: StaffRole): UseQueryResult<EnrollmentOptions, Error> {
   return useQuery({
-    queryKey: programAccessKeys.clientEnrollments(clientId),
-    queryFn: () => getProgramAccessApi().listClientEnrollments(clientId),
+    queryKey: programAccessKeys.enrollmentOptions(role),
+    queryFn: () => getProgramAccessApi().getEnrollmentOptions(role),
+  });
+}
+
+/**
+ * Loads a client's enrollments, as the role sees them.
+ *
+ * @param role - Staff role of the session.
+ * @param clientId - Client picked on the screen.
+ * @returns TanStack Query state for the enrollments.
+ */
+export function useClientEnrollments(
+  role: StaffRole,
+  clientId: string,
+): UseQueryResult<ClientEnrollment[], Error> {
+  return useQuery({
+    queryKey: programAccessKeys.clientEnrollments(role, clientId),
+    queryFn: () => getProgramAccessApi().listClientEnrollments(role, clientId),
   });
 }
 

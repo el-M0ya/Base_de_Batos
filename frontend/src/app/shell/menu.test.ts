@@ -51,7 +51,10 @@ describe('groupMenuEntries', () => {
 
   it('shows a trainer only the routine screens their capabilities allow', () => {
     const training = menuOf(plainTrainer).find(([title]) => title === 'Entrenamiento');
-    expect(training).toEqual(['Entrenamiento', ['Ajustes asignados', 'Ejercicios']]);
+    expect(training).toEqual([
+      'Entrenamiento',
+      ['Inscripciones', 'Asignación de rutinas', 'Ajustes asignados', 'Ejercicios'],
+    ]);
   });
 
   it.each([administrator, generatorTrainer, plainTrainer, client])(
@@ -65,8 +68,8 @@ describe('groupMenuEntries', () => {
 describe('bottomNavEntries', () => {
   it.each([
     [administrator, ['Inicio', 'Usuarios', 'Asignaciones', 'Informes']],
-    [generatorTrainer, ['Inicio', 'Rutinas', 'Ajustes', 'Informes']],
-    [plainTrainer, ['Inicio', 'Ajustes', 'Informes', 'Ejercicios']],
+    [generatorTrainer, ['Inicio', 'Rutinas', 'Asignaciones', 'Ajustes']],
+    [plainTrainer, ['Inicio', 'Asignaciones', 'Ajustes', 'Informes']],
     [client, ['Inicio', 'Mi rutina', 'Ajustes', 'Informes']],
   ])('gives %o four short tabs', (user, labels) => {
     const tabs = bottomNavEntries(visibleMenuEntries(user), user);

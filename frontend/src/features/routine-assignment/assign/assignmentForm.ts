@@ -1,5 +1,6 @@
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
+import type { StaffRole } from '../../../shared/types/roles';
 import { isIsoDate, todayIsoDate } from '../../../shared/utils/isoDate';
 import type { AssignableRoutine, AssignmentInput } from '../api/types';
 
@@ -34,6 +35,26 @@ export type EnrollmentCheck = 'enrolled' | 'notEnrolled' | 'unknown';
  */
 export function initialAssignmentValues(today: string = todayIsoDate()): AssignmentFormValues {
   return { programId: '', routineId: '', startDate: today, endDate: '' };
+}
+
+/**
+ * Routines a role may pick.
+ *
+ * @remarks
+ * Trainers may only assign approved routines, so the review (RF-25/RF-26)
+ * cannot be skipped (#204); the server rejects the rest anyway. Administrators
+ * keep every status, shown with its badge.
+ *
+ * @param role - Staff role of the session.
+ * @param routines - Routines the role sees, newest first.
+ */
+export function routinesOfferedTo(
+  role: StaffRole,
+  routines: readonly AssignableRoutine[],
+): AssignableRoutine[] {
+  return role === 'trainer'
+    ? routines.filter((routine) => routine.status === 'APPROVED')
+    : [...routines];
 }
 
 /**

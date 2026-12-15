@@ -141,10 +141,20 @@ describe('program access entries (E5-05)', () => {
     ['administrator', noCapabilities, true],
     ['trainer', { can_generate: true, can_validate: true }, false],
     ['client', noCapabilities, false],
-  ] as const)('%s %o sees authorizations and enrollments: %s', (role, capabilities, expected) => {
+  ] as const)('%s %o sees authorizations: %s', (role, capabilities, expected) => {
     const { hasRole, hasCapability } = sessionWith(role, capabilities);
 
     expect(isMenuEntryVisible(entryFor('/authorizations'), hasRole, hasCapability)).toBe(expected);
+  });
+
+  it.each([
+    ['administrator', noCapabilities, true],
+    ['trainer', { can_generate: true, can_validate: false }, true],
+    ['trainer', noCapabilities, true],
+    ['client', noCapabilities, false],
+  ] as const)('%s %o sees enrollments (#204): %s', (role, capabilities, expected) => {
+    const { hasRole, hasCapability } = sessionWith(role, capabilities);
+
     expect(isMenuEntryVisible(entryFor('/enrollments'), hasRole, hasCapability)).toBe(expected);
   });
 });
@@ -242,10 +252,11 @@ describe('routine generation route', () => {
   });
 });
 
-describe('routine assignment route (E8-03)', () => {
+describe('routine assignment route (E8-03, #204)', () => {
   it.each([
     ['administrator', { can_generate: false, can_validate: false }, true],
-    ['trainer', { can_generate: true, can_validate: true }, false],
+    ['trainer', { can_generate: true, can_validate: true }, true],
+    ['trainer', { can_generate: false, can_validate: false }, true],
     ['client', { can_generate: false, can_validate: false }, false],
   ] as const)('%s %o sees the assignment screen: %s', (role, capabilities, expected) => {
     const { hasRole, hasCapability } = sessionWith(role, capabilities);

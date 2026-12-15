@@ -1,7 +1,9 @@
+import { accountNamesApi } from '../../../shared/api/accountNamesApi';
 import { httpClient } from '../../../shared/api/httpClient';
+import { loadClientOptions, loadProgramOptions } from '../../../shared/api/staffOptions';
 import { routineName } from '../../../shared/i18n/routineName';
+import type { StaffRole } from '../../../shared/types/roles';
 import type { RoutineStatus } from '../../../shared/types/routine';
-import type { PersonOption } from '../../../shared/types/users';
 import type {
   AssignableRoutine,
   AssignmentInput,
@@ -12,32 +14,20 @@ import type {
   RoutineIntensity,
 } from './types';
 
-/** Assignment endpoints (E8-02); creating one requires the administrator role. */
+/** Assignment endpoints (E8-02); trainers may use them once backend issue #204 lands. */
 const ASSIGNMENTS_ENDPOINT = '/assignments';
 /**
- * Routine list for administrators. Proposed, not in the backend yet: see
- * `docs/frontend/routine-assignment.md`.
+ * Routine list for administrators (every routine) and trainers (their
+ * authorized programs). Proposed in backend issue #204.
  */
 const ROUTINES_ENDPOINT = '/routines';
 /** Enrollment endpoints (E5-04). */
 const ENROLMENTS_ENDPOINT = '/enrolments';
-/** User accounts, used to list clients and name trainers. */
-const USERS_ENDPOINT = '/users';
-/** Workout programs, used to name programs. */
+/** Workout programs, used to name programs; open to every signed-in user. */
 const PROGRAMS_ENDPOINT = '/training-programs';
 
 /** Identifier as the backend sends it (`INTEGER` columns arrive as numbers). */
 type RawId = string | number;
-
-/** `UserResponse` fields this feature reads. */
-interface RawUser {
-  id_user: RawId;
-  name: string;
-  email: string;
-  /** Uppercase role: `ADMINISTRATOR`, `TRAINER` or `CLIENT`. */
-  role: string;
-  active: boolean;
-}
 
 /** `TrainingProgramOutputDTO` fields this feature reads. */
 interface RawProgram {
@@ -85,22 +75,36 @@ interface RawRoutineSummary {
   };
 }
 
-/** Users and programs indexed by id, to put names on the records. */
+/** Program and trainer names indexed by id, to put names on the routines. */
 interface Directory {
-  users: ReadonlyMap<string, RawUser>;
-  programs: ReadonlyMap<string, RawProgram>;
+  programs: ReadonlyMap<string, string>;
+  trainers: ReadonlyMap<string, string>;
 }
 
-/** Loads users and programs in parallel and indexes them by id. */
-async function loadDirectory(): Promise<Directory> {
-  const [users, programs] = await Promise.all([
-    httpClient.get<RawUser[]>(USERS_ENDPOINT),
-    httpClient.get<RawProgram[]>(PROGRAMS_ENDPOINT),
-  ]);
-  return {
-    users: new Map(users.map((user) => [String(user.id_user), user])),
-    programs: new Map(programs.map((program) => [String(program.id_workout_program), program])),
-  };
+/** Loads every program name, indexed by id. */
+async function loadProgramNames(): Promise<Map<string, string>> {
+  const programs = await httpClient.get<RawProgram[]>(PROGRAMS_ENDPOINT);
+  return new Map(programs.map((program) => [String(program.id_workout_program), program.name]));
+}
+
+/**
+ * Loads the names of the given trainers, indexed by id.
+ *
+ * @remarks
+ * Uses the account names lookup of backend issue #223, open to trainers,
+ * because `GET /users` is administrator-only. If it fails, the routines are
+ * still listed and the creator shows as "#id".
+ *
+ * @param ids - Trainer ids to name.
+ */
+async function loadTrainerNames(ids: readonly number[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  try {
+    const rows = await accountNamesApi.listNames(ids);
+    return new Map(rows.map((row) => [String(row.id), row.name]));
+  } catch {
+    return new Map();
+  }
 }
 
 /** Name shown for a record whose user or program is missing from the directory. */
@@ -113,11 +117,6 @@ function byName(a: { name: string }, b: { name: string }): number {
   return a.name.localeCompare(b.name, 'es');
 }
 
-/** Maps a program to its option. */
-function toProgramOption(program: RawProgram): ProgramOption {
-  return { id: String(program.id_workout_program), name: program.name };
-}
-
 /** Maps a proposed routine summary to the frontend model, with names. */
 function mapRoutine(raw: RawRoutineSummary, directory: Directory): AssignableRoutine {
   const programId = String(raw.id_workout_program);
@@ -126,8 +125,8 @@ function mapRoutine(raw: RawRoutineSummary, directory: Directory): AssignableRou
     id: String(raw.id_routine),
     name: routineName(raw.name, raw.id_routine),
     programId,
-    programName: directory.programs.get(programId)?.name ?? unknownName(programId),
-    creatorName: directory.users.get(creatorId)?.name ?? unknownName(creatorId),
+    programName: directory.programs.get(programId) ?? unknownName(programId),
+    creatorName: directory.trainers.get(creatorId) ?? unknownName(creatorId),
     creationDate: raw.creation_date,
     // Backend enums: the values match the frontend unions.
     status: raw.status.toUpperCase() as RoutineStatus,
@@ -153,56 +152,47 @@ function newestFirst(a: AssignableRoutine, b: AssignableRoutine): number {
  * Real HTTP implementation of the routine assignment API.
  *
  * @remarks
- * `listRoutines` targets the proposed `GET /routines`; until the backend adds
- * it, that call fails and the screen shows its error state. The other
- * endpoints exist on `main`.
+ * `GET /clients` and `GET /routines` are proposed in backend issue #204 and
+ * fail until it lands; the other endpoints exist on `main`. The server reads
+ * the role from the token, so only `getOptions` uses `role`: it picks which
+ * programs to offer.
  */
 export const routineAssignmentApi: RoutineAssignmentApi = {
-  /** Loads active clients and every program. */
-  async getOptions(): Promise<AssignmentOptions> {
-    const directory = await loadDirectory();
-    const clients = [...directory.users.values()]
-      .filter((user) => user.active && user.role.toUpperCase() === 'CLIENT')
-      .map((user): PersonOption => ({
-        id: String(user.id_user),
-        name: user.name,
-        email: user.email,
-      }))
-      .sort(byName);
-    return {
-      clients,
-      programs: [...directory.programs.values()].map(toProgramOption).sort(byName),
-    };
+  /** Loads active clients and the programs the role works with. */
+  async getOptions(role: StaffRole): Promise<AssignmentOptions> {
+    const [clients, programs] = await Promise.all([loadClientOptions(), loadProgramOptions(role)]);
+    return { clients, programs };
   },
 
-  /** Lists every routine with program and creator names, newest first. */
+  /** Lists the routines the server lets the user see, with names, newest first. */
   async listRoutines(): Promise<AssignableRoutine[]> {
-    const [records, directory] = await Promise.all([
+    const [records, programs] = await Promise.all([
       httpClient.get<RawRoutineSummary[]>(ROUTINES_ENDPOINT),
-      loadDirectory(),
+      loadProgramNames(),
     ]);
+    const creatorIds = [...new Set(records.map((record) => Number(record.id_trainer_creator)))];
+    const directory: Directory = { programs, trainers: await loadTrainerNames(creatorIds) };
     return records.map((record) => mapRoutine(record, directory)).sort(newestFirst);
   },
 
   /** Lists the programs the client is enrolled in, sorted by name. */
-  async listClientPrograms(clientId: string): Promise<ProgramOption[]> {
-    const [records, programs] = await Promise.all([
+  async listClientPrograms(_role: StaffRole, clientId: string): Promise<ProgramOption[]> {
+    const [records, names] = await Promise.all([
       httpClient.get<RawEnrolment[]>(
         `${ENROLMENTS_ENDPOINT}/client/${encodeURIComponent(clientId)}`,
       ),
-      httpClient.get<RawProgram[]>(PROGRAMS_ENDPOINT),
+      loadProgramNames(),
     ]);
-    const names = new Map(programs.map((program) => [String(program.id_workout_program), program]));
     return records
       .map((record) => {
         const id = String(record.id_workout_program);
-        return { id, name: names.get(id)?.name ?? unknownName(id) };
+        return { id, name: names.get(id) ?? unknownName(id) };
       })
       .sort(byName);
   },
 
   /** Lists the client's active assignments in the backend's order (newest first). */
-  async listClientAssignments(clientId: string): Promise<ClientAssignment[]> {
+  async listClientAssignments(_role: StaffRole, clientId: string): Promise<ClientAssignment[]> {
     const records = await httpClient.get<RawAssignment[]>(
       `${ASSIGNMENTS_ENDPOINT}/client/${encodeURIComponent(clientId)}`,
     );
