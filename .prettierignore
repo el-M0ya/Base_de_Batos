@@ -1,0 +1,14 @@
+# GitHub workflows with embedded scripts (prettier can't parse YAML with multiline scripts)
+.github/workflows/
+
+# Documentation files with pre-existing formatting
+docs/
+README.md
+
+# Configuration files that prettier doesn't format well
+compose.yaml
+Taskfile.yml
+template.md
+
+# Backend files (not part of frontend prettier config)
+backend/
