@@ -16,6 +16,8 @@ export interface RoutineReviewViewProps {
   routines: RoutineSummary[];
   /** Names of the trainers who created the routines. */
   creatorNames: ReadonlyMap<number, string>;
+  /** Names of the programs the routines belong to. */
+  programNames: ReadonlyMap<number, string>;
   /** Whether the pending-routine query is loading. */
   isLoading: boolean;
   /** Whether the pending-routine query failed. */
@@ -40,6 +42,7 @@ export interface RoutineReviewViewProps {
 export function RoutineReviewView({
   routines,
   creatorNames,
+  programNames,
   isLoading,
   hasLoadError,
   canValidate,
@@ -96,6 +99,7 @@ export function RoutineReviewView({
       <RoutineReviewCardList
         routines={routines}
         creatorNames={creatorNames}
+        programNames={programNames}
         isLoading={isLoading}
         canValidate={canValidate}
         onReview={onReview}

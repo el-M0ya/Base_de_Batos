@@ -7,8 +7,6 @@ import { StatusBadge } from './StatusBadge';
 export interface RoutineStatusBadgeProps {
   /** Review status of the routine (a review decision is one of them too). */
   status: RoutineStatus;
-  /** Whether to show only the status icon while keeping its label accessible. */
-  iconOnly?: boolean;
 }
 
 /**
@@ -20,12 +18,11 @@ export interface RoutineStatusBadgeProps {
  *
  * @param props - Badge properties.
  */
-export function RoutineStatusBadge({ status, iconOnly = false }: RoutineStatusBadgeProps) {
+export function RoutineStatusBadge({ status }: RoutineStatusBadgeProps) {
   const { tone, icon } = ROUTINE_STATUS_LOOK[status];
-  const label = messages.routineList.status[status];
   return (
-    <StatusBadge tone={tone} icon={icon} iconOnly={iconOnly} ariaLabel={label}>
-      {label}
+    <StatusBadge tone={tone} icon={icon}>
+      {messages.routineList.status[status]}
     </StatusBadge>
   );
 }

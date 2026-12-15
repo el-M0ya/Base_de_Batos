@@ -1,4 +1,3 @@
-import { RoutineStatusBadge } from '../../shared/components/badges/RoutineStatusBadge';
 import { EmptyState } from '../../shared/components/feedback/EmptyState';
 import { Button } from '../../shared/components/forms/Button';
 import { LoadingState } from '../../shared/components/feedback/LoadingState';
@@ -8,7 +7,6 @@ import { RecordList } from '../../shared/components/lists/RecordList';
 import { formatDate } from '../../shared/i18n/formatDate';
 import { messages } from '../../shared/i18n/messages';
 import type { RoutineSummary } from '../../shared/types/routine';
-import styles from './RoutineReviewCardList.module.css';
 
 const t = messages.routineReview;
 
@@ -22,6 +20,8 @@ export interface RoutineReviewCardListProps {
   canValidate: boolean;
   /** Names of the trainers who created these routines. */
   creatorNames: ReadonlyMap<number, string>;
+  /** Names of the programs the routines belong to. */
+  programNames: ReadonlyMap<number, string>;
   /** Opens the review decision for one routine. */
   onReview: (routine: RoutineSummary) => void;
 }
@@ -31,7 +31,8 @@ export interface RoutineReviewCardListProps {
  *
  * @remarks
  * Keeps the review queue's existing order and action while replacing the
- * desktop table with the same card layout on every screen size.
+ * desktop table with the same card layout on every screen size. Every card
+ * here is pending review, so it shows no status badge.
  *
  * @param props - Pending-routine list properties.
  */
@@ -40,6 +41,7 @@ export function RoutineReviewCardList({
   isLoading,
   canValidate,
   creatorNames,
+  programNames,
   onReview,
 }: RoutineReviewCardListProps) {
   if (routines.length === 0) {
@@ -54,6 +56,9 @@ export function RoutineReviewCardList({
     <RecordList label={t.cards.listLabel} count={t.cards.count(routines.length)}>
       {routines.map((routine) => {
         const title = messages.routineDetail.title(String(routine.id));
+        const program =
+          programNames.get(routine.idWorkoutProgram) ??
+          messages.routineDetail.programReference(String(routine.idWorkoutProgram));
         const creator =
           creatorNames.get(routine.idTrainerCreator) ??
           messages.routineDetail.trainerReference(String(routine.idTrainerCreator));
@@ -63,14 +68,11 @@ export function RoutineReviewCardList({
             key={routine.id}
             leading={<ProgramIcon />}
             title={title}
-            subtitle={messages.routineDetail.createdBy(creator)}
+            subtitle={`${program} · ${messages.routineDetail.createdBy(creator)}`}
             trailing={
-              <span className={styles.trailing}>
-                <RoutineStatusBadge status={routine.status} iconOnly />
-                <Button variant="primary" onClick={() => onReview(routine)} disabled={!canValidate}>
-                  {t.list.auditRoutine}
-                </Button>
-              </span>
+              <Button variant="primary" onClick={() => onReview(routine)} disabled={!canValidate}>
+                {t.list.auditRoutine}
+              </Button>
             }
             note={messages.routineList.createdOn(formatDate(routine.creationDate))}
           />

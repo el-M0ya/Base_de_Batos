@@ -9,10 +9,6 @@ export interface StatusBadgeProps {
   tone: BadgeTone;
   /** Icon of the status (e.g. `CircleCheck` for approved), drawn in the tinted square. */
   icon: LucideIcon;
-  /** Whether to show only the icon while keeping the status label accessible. */
-  iconOnly?: boolean;
-  /** Accessible name used when the badge is icon-only. */
-  ariaLabel?: string;
   /** Status text; always written, so color and icon are never the only cue. */
   children: ReactNode;
 }
@@ -33,23 +29,13 @@ export interface StatusBadgeProps {
  *
  * @param props - Badge properties.
  */
-export function StatusBadge({
-  tone,
-  icon: Icon,
-  iconOnly = false,
-  ariaLabel,
-  children,
-}: StatusBadgeProps) {
+export function StatusBadge({ tone, icon: Icon, children }: StatusBadgeProps) {
   return (
-    <span
-      className={`${styles.status} ${iconOnly ? styles.iconOnly : ''}`}
-      role={iconOnly ? 'img' : undefined}
-      aria-label={iconOnly ? ariaLabel : undefined}
-    >
+    <span className={styles.status}>
       <span className={`${styles.square} ${styles[tone]}`} aria-hidden="true">
         <Icon size={16} />
       </span>
-      <span className={iconOnly ? styles.visuallyHidden : undefined}>{children}</span>
+      <span>{children}</span>
     </span>
   );
 }

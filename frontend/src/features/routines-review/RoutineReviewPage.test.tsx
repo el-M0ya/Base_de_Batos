@@ -16,6 +16,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('../../shared/hooks/useAccountNames', () => ({ useAccountNames: mocks.useAccountNames }));
+vi.mock('../../shared/hooks/useAuthorizedRoutinePrograms', () => ({
+  useAuthorizedRoutinePrograms: () => ({ data: [{ id: 1, name: 'Fuerza', canGenerate: false }] }),
+}));
 vi.mock('./api/useRoutineReview', () => ({
   usePendingReviews: mocks.usePendingReviews,
   useReviewRoutine: mocks.useReviewRoutine,
@@ -124,17 +127,18 @@ describe('RoutineReviewPage', () => {
     expect(screen.getByRole('list', { name: 'Rutinas pendientes de revisión' })).toHaveTextContent(
       'Rutina #1001',
     );
-    expect(screen.getByText('Creada por Laura Pérez')).toBeInTheDocument();
-    expect(screen.queryByText('Entrenador #10')).not.toBeInTheDocument();
+    expect(screen.getByText('Fuerza · Creada por Laura Pérez')).toBeInTheDocument();
+    expect(screen.queryByText(/Entrenador #10/)).not.toBeInTheDocument();
     expect(mocks.useAccountNames).toHaveBeenCalledWith([10]);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  it('shows the Entrenamiento label, the status badge and the date in gray', () => {
+  it('shows the Entrenamiento label and the date, without a status badge on the cards', () => {
     renderView();
 
     expect(screen.getByText('Entrenamiento')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Pendiente de revisión' })).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Rutinas pendientes de revisión' });
+    expect(within(list).queryByText('Pendiente de revisión')).not.toBeInTheDocument();
     expect(screen.getByText('Creada el 25 nov 2026')).toBeInTheDocument();
   });
 

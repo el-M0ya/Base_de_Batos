@@ -25,13 +25,15 @@ const creatorNames = new Map([
   [10, 'Laura Pérez'],
   [11, 'Carlos Gómez'],
 ]);
+const programNames = new Map([[1, 'Fuerza']]);
 
 describe('RoutineReviewCardList', () => {
-  it('renders one card per routine in the existing queue order with status and date', () => {
+  it('renders one card per routine in the existing queue order with program, creator and date', () => {
     renderWithProviders(
       <RoutineReviewCardList
         routines={routines}
         creatorNames={creatorNames}
+        programNames={programNames}
         isLoading={false}
         canValidate
         onReview={vi.fn()}
@@ -44,10 +46,10 @@ describe('RoutineReviewCardList', () => {
     expect(cards).toHaveLength(2);
     expect(cards[0]).toHaveTextContent('Rutina #1002');
     expect(cards[1]).toHaveTextContent('Rutina #1001');
-    expect(cards[0]).toHaveTextContent('Creada por Carlos Gómez');
-    expect(cards[1]).toHaveTextContent('Creada por Laura Pérez');
-    expect(within(list).queryByText('Entrenador #10')).not.toBeInTheDocument();
-    expect(within(list).getAllByRole('img', { name: 'Pendiente de revisión' })).toHaveLength(2);
+    expect(cards[0]).toHaveTextContent('Fuerza · Creada por Carlos Gómez');
+    expect(cards[1]).toHaveTextContent('Fuerza · Creada por Laura Pérez');
+    expect(within(list).queryByText(/Entrenador #10/)).not.toBeInTheDocument();
+    expect(within(list).queryByText('Pendiente de revisión')).not.toBeInTheDocument();
     expect(within(list).getByText('Creada el 26 nov 2026')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByText('2 rutinas')).toBeInTheDocument();
@@ -58,6 +60,7 @@ describe('RoutineReviewCardList', () => {
       <RoutineReviewCardList
         routines={[]}
         creatorNames={creatorNames}
+        programNames={programNames}
         isLoading
         canValidate
         onReview={vi.fn()}
@@ -73,6 +76,7 @@ describe('RoutineReviewCardList', () => {
       <RoutineReviewCardList
         routines={[]}
         creatorNames={creatorNames}
+        programNames={programNames}
         isLoading={false}
         canValidate
         onReview={vi.fn()}
@@ -87,12 +91,28 @@ describe('RoutineReviewCardList', () => {
     ).toBeInTheDocument();
   });
 
+  it('falls back to the program number when its name is unknown', () => {
+    renderWithProviders(
+      <RoutineReviewCardList
+        routines={[{ ...firstRoutine, idWorkoutProgram: 2 }]}
+        creatorNames={creatorNames}
+        programNames={programNames}
+        isLoading={false}
+        canValidate
+        onReview={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Programa #2 · Creada por Carlos Gómez')).toBeInTheDocument();
+  });
+
   it('runs the selected audit action for its routine', async () => {
     const onReview = vi.fn();
     const { user } = renderWithProviders(
       <RoutineReviewCardList
         routines={[firstRoutine]}
         creatorNames={creatorNames}
+        programNames={programNames}
         isLoading={false}
         canValidate
         onReview={onReview}
