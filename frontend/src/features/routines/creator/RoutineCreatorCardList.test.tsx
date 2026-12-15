@@ -31,7 +31,10 @@ const routines: RoutineSummary[] = [
 
 const creatorNames = new Map([[10, 'Carlos Gómez']]);
 
-function renderCardList(props: { routines: readonly RoutineSummary[]; creatorNames: ReadonlyMap<number, string> }) {
+function renderCardList(props: {
+  routines: readonly RoutineSummary[];
+  creatorNames: ReadonlyMap<number, string>;
+}) {
   return renderWithProviders(
     <MemoryRouter>
       <RoutineCreatorCardList {...props} />

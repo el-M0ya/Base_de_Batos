@@ -77,10 +77,7 @@ export function RoutineCreatorView({
           <p>{t.cards.emptyDescription}</p>
         </div>
       ) : (
-        <RoutineCreatorCardList
-          routines={routines}
-          creatorNames={creatorNames}
-        />
+        <RoutineCreatorCardList routines={routines} creatorNames={creatorNames} />
       )}
     </section>
   );

@@ -56,19 +56,37 @@ describe('RoutineCreatorView', () => {
   });
 
   it('shows loading state when isLoading is true', () => {
-    renderView({ routines: [], creatorNames, isLoading: true, hasLoadError: false, canCreate: true });
+    renderView({
+      routines: [],
+      creatorNames,
+      isLoading: true,
+      hasLoadError: false,
+      canCreate: true,
+    });
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando tus rutinas…');
   });
 
   it('shows error alert when hasLoadError is true', () => {
-    renderView({ routines: [], creatorNames, isLoading: false, hasLoadError: true, canCreate: true });
+    renderView({
+      routines: [],
+      creatorNames,
+      isLoading: false,
+      hasLoadError: true,
+      canCreate: true,
+    });
 
     expect(screen.getByText('No se pudieron cargar tus rutinas.')).toBeInTheDocument();
   });
 
   it('shows empty state when no routines and not loading', () => {
-    renderView({ routines: [], creatorNames, isLoading: false, hasLoadError: false, canCreate: true });
+    renderView({
+      routines: [],
+      creatorNames,
+      isLoading: false,
+      hasLoadError: false,
+      canCreate: true,
+    });
 
     expect(screen.getByText('Aún no has creado rutinas')).toBeInTheDocument();
     expect(screen.getByText('Tus rutinas generadas aparecerán aquí.')).toBeInTheDocument();

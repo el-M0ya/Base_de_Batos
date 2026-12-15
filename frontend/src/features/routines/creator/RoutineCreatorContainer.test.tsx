@@ -14,7 +14,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('../api/useRoutines', () => ({ useMyRoutines: mocks.useMyRoutines }));
-vi.mock('../../../shared/hooks/useAccountNames', () => ({ useAccountNames: mocks.useAccountNames }));
+vi.mock('../../../shared/hooks/useAccountNames', () => ({
+  useAccountNames: mocks.useAccountNames,
+}));
 
 const routines: RoutineSummary[] = [
   {
