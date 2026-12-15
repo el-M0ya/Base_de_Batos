@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { renderWithProviders, screen } from '../../test/test-utils';
+import { renderWithProviders, screen, within } from '../../test/test-utils';
 import { SitesView } from './SitesView';
 
 const mocks = vi.hoisted(() => ({
@@ -32,5 +32,35 @@ describe('SitesView', () => {
     await user.click(screen.getByRole('button', { name: 'Crear sede' }));
 
     expect(mocks.create).toHaveBeenCalledWith({ name: 'Sede Norte', address: 'Calle 20' });
+  });
+
+  it('edits a site chosen from its card menu', async () => {
+    mocks.update.mockResolvedValue({ id: 'site-1', name: 'Sede Centro', address: 'Calle 11' });
+    const { user } = renderWithProviders(<SitesView />);
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de Sede Centro' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
+    const address = screen.getByLabelText('Dirección');
+    await user.clear(address);
+    await user.type(address, 'Calle 11');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(mocks.update).toHaveBeenCalledWith({
+      id: 'site-1',
+      input: { name: 'Sede Centro', address: 'Calle 11' },
+    });
+  });
+
+  it('deletes a site after confirming from its card menu', async () => {
+    mocks.remove.mockResolvedValue(undefined);
+    const { user } = renderWithProviders(<SitesView />);
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de Sede Centro' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Eliminar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Eliminar sede' });
+    expect(dialog).toHaveTextContent('¿Seguro que deseas eliminar Sede Centro?');
+    await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+
+    expect(mocks.remove).toHaveBeenCalledWith('site-1');
   });
 });

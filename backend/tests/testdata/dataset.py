@@ -243,6 +243,7 @@ def create_exercises(trainer_ids: Sequence[int], muscle_groups: Sequence[MuscleG
     exercise_id = 1
     
     # Calculate how many exercises per type to reach MIN_EXERCISES
+    total_templates = sum(len(t) for t in exercise_templates.values())
     # Distribute proportionally: fuerza ~60, cardio ~50, flexibilidad ~40
     target_counts = {
         "fuerza": 60,
@@ -490,7 +491,11 @@ def create_routines(
 
 
 def _build_routine_blocks(exercises: Sequence) -> list[RoutineBlock]:
-    """Build a varied routine block structure for the given exercises."""
+    """Build a varied routine block structure for the given exercises.
+
+    Note: RoutineBlock doesn't have rounds/rest_between_rounds_sec fields yet.
+    We store circuit info in notes as JSON for now.
+    """
     blocks = []
     order = 1
     
@@ -525,8 +530,10 @@ def _build_routine_blocks(exercises: Sequence) -> list[RoutineBlock]:
                 rest_seconds=60 + idx * 15,
             ))
         
+        # Store circuit config in notes as JSON since RoutineBlock doesn't have rounds field yet
         import json
         circuit_config = {"rounds": 3, "rest_between_rounds_sec": 90}
+        
         blocks.append(RoutineBlock(
             block_type=BlockType.CIRCUIT,
             order=order,
@@ -579,6 +586,7 @@ def create_assignments(
     # Filter to routines that can be assigned (APPROVED)
     assignable_routines = routine_ids  # In real app, filter by status
     
+    # Assign more routines to more clients to generate enough sessions
     for i, rid in enumerate(assignable_routines[:30]):  # Assign first 30 routines
         num_clients = 1 + (i % 3)  # 1-3 clients per routine
         for j in range(num_clients):
@@ -610,6 +618,7 @@ def create_sessions(assignment_ids: Sequence[int], assignment_dates: dict[int, d
     session_count = 0
     
     # Calculate sessions needed per assignment to reach MIN_SESSIONS
+    # Use a slightly higher multiplier to ensure we reach 800+
     sessions_per_assignment = max(15, (MIN_SESSIONS + len(assignment_ids) - 1) // len(assignment_ids))
     
     for aid in assignment_ids:
@@ -618,7 +627,7 @@ def create_sessions(assignment_ids: Sequence[int], assignment_dates: dict[int, d
             
         assignment_date = assignment_dates.get(aid, date(2026, 4, 5))
         
-        for i in range(15):
+        for i in range(sessions_per_assignment):
             if session_count >= MIN_SESSIONS:
                 break
             

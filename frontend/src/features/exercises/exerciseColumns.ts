@@ -7,13 +7,13 @@ import type { Exercise } from './api/types';
 const t = messages.exercises;
 
 /**
- * Columns of the exercise list. Shared by the table on screen and the PDF
- * export, so both show the same headers and formatting.
+ * Columns of the exercise PDF export, with plain-text formatting. The screen
+ * shows the same data as cards (`ExerciseCardList`).
  */
 export const exerciseColumns: ColumnDef<Exercise>[] = [
   { accessor: 'name', header: messages.common.columns.name },
   { accessor: 'muscleGroupName', header: t.table.muscleGroup },
-  // "Fuerza" instead of "fuerza"; the table adds the colored dot (ExerciseTable).
+  // "Fuerza" instead of "fuerza"; the cards add the colored dot (ExerciseTypeLabel).
   {
     accessor: 'exerciseType',
     header: t.table.type,

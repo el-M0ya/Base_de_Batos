@@ -1,48 +1,41 @@
 import { ProgramIcon } from '../../../shared/components/identity/ProgramIcon';
+import { RecordCard } from '../../../shared/components/lists/RecordCard';
+import { RecordList } from '../../../shared/components/lists/RecordList';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
+import { sortAlphabetically } from '../../../shared/utils/sortAlphabetically';
 import type { ClientEnrollment } from '../api/types';
-import styles from '../components/ProgramAccessCards.module.css';
 
 const t = messages.programAccess.enrollments.cards;
 
 /** Props of the enrollment cards. */
 export interface EnrollmentCardListProps {
-  /** Enrollments of the selected client, newest first. */
+  /** Enrollments of the selected client. */
   enrollments: readonly ClientEnrollment[];
 }
 
 /**
- * Phone layout of a client's enrollments: one card each (mobile prototype).
+ * A client's enrollments as a column of cards, one below the other, on every screen.
  *
  * @remarks
- * Program icon, a small "Programa" label and the name, then a strip with the
- * enrollment date. The cards keep the API order (newest first), which reads
- * like a timeline on a phone; the desktop table sorts by program instead.
+ * Program icon and name, with the enrollment date in gray in the bottom-right
+ * corner. Sorted by program name, like the table it replaces. Read-only: the
+ * backend has no endpoints to change or remove an enrollment, so the cards
+ * have no "⋯" menu.
  *
  * @param props - List properties.
  */
 export function EnrollmentCardList({ enrollments }: EnrollmentCardListProps) {
   return (
-    <div className={styles.cards}>
-      <p className={styles.count}>{t.count(enrollments.length)}</p>
-      <ul className={styles.list} aria-label={t.listLabel}>
-        {enrollments.map((enrollment) => (
-          <li key={enrollment.programId} className={styles.card}>
-            <div className={styles.cardHeader}>
-              <ProgramIcon />
-              <div className={styles.titles}>
-                <span className={styles.eyebrow}>{t.programLabel}</span>
-                <span className={styles.title}>{enrollment.programName}</span>
-              </div>
-            </div>
-            <p className={styles.meta}>
-              <span>{t.dateLabel}</span>
-              <span className={styles.highlight}>{formatDate(enrollment.enrollmentDate)}</span>
-            </p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <RecordList label={t.listLabel} count={t.count(enrollments.length)}>
+      {sortAlphabetically(enrollments, (enrollment) => enrollment.programName).map((enrollment) => (
+        <RecordCard
+          key={enrollment.programId}
+          leading={<ProgramIcon />}
+          title={enrollment.programName}
+          note={t.enrolledOn(formatDate(enrollment.enrollmentDate))}
+        />
+      ))}
+    </RecordList>
   );
 }

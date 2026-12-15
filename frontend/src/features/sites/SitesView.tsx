@@ -6,7 +6,7 @@ import { Button } from '../../shared/components/forms/Button';
 import { Modal } from '../../shared/components/feedback/Modal';
 import { messages } from '../../shared/i18n/messages';
 import { SiteForm } from './SiteForm';
-import { SiteTable } from './SiteTable';
+import { SiteCardList } from './SiteCardList';
 import { useCreateSite, useDeleteSite, useSites, useUpdateSite } from '../../shared/hooks/useSites';
 import type { Site, SiteInput } from '../../shared/types/site';
 import styles from './SitesView.module.css';
@@ -18,8 +18,8 @@ const common = messages.common;
  * Main CRUD view for the gym-site administration module.
  *
  * @remarks
- * TanStack Query state is orchestrated here while the form and table remain
- * reusable presentational components.
+ * TanStack Query state is orchestrated here while the form and the site
+ * cards remain reusable presentational components.
  */
 export function SitesView() {
   const sitesQuery = useSites();
@@ -91,9 +91,9 @@ export function SitesView() {
         <Alert onDismiss={() => setOperationError(undefined)}>{operationError}</Alert>
       )}
 
-      <section className={styles.content} aria-label={t.listLabel}>
-        <SiteTable
-          data={sites}
+      <section className={styles.content}>
+        <SiteCardList
+          sites={sites}
           isLoading={sitesQuery.isLoading}
           onEdit={openEditForm}
           onDelete={setDeletingSite}

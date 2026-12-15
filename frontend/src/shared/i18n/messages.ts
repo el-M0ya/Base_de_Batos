@@ -90,6 +90,11 @@ export const messages = {
   reports: {
     title: 'Informes',
     subtitle: 'Consulta las estadísticas del sistema y expórtalas a PDF.',
+    summaryLabel: 'Resumen de informes disponibles',
+    catalogCount: (count: number) =>
+      `${count} ${plural(count, { one: 'informe', other: 'informes' })}`,
+    availableCount: (count: number) =>
+      `${count} ${plural(count, { one: 'disponible', other: 'disponibles' })}`,
     summary: (count: number) =>
       `${count} ${plural(count, { one: 'informe', other: 'informes' })} para tu perfil`,
     searchLabel: 'Buscar informes',
@@ -119,7 +124,13 @@ export const messages = {
       optionsErrorDescription: 'Comprueba tu conexión e inténtalo de nuevo.',
     },
     status: {
+      available: 'Disponible',
       comingSoon: 'Próximamente',
+    },
+    formats: {
+      table: 'Tabla',
+      tableAndChart: 'Tabla y gráfico',
+      comparativeTable: 'Comparativa y tabla',
     },
     rep01: {
       tableLabel: 'Rutinas generadas por programa',
@@ -843,14 +854,17 @@ export const messages = {
     title: 'Sedes',
     subtitle: 'Gestiona las sedes donde se desarrollan los entrenamientos.',
     createButton: 'Nueva sede',
-    listLabel: 'Listado de sedes',
-    tableLabel: 'Catálogo de sedes',
     loadError: 'No se pudo cargar el catálogo de sedes.',
     deleteError: 'No se pudo eliminar la sede.',
     saveError: 'No se pudo guardar la sede. Inténtalo nuevamente.',
-    table: {
-      address: 'Dirección',
-      registered: 'Registrado',
+    cards: {
+      listLabel: 'Sedes',
+      count: (count: number) => `${count} ${plural(count, { one: 'sede', other: 'sedes' })}`,
+      loading: 'Cargando sedes…',
+      emptyTitle: 'Todavía no hay sedes',
+      emptyDescription: 'Crea la primera con «Nueva sede».',
+      // The date arrives already formatted.
+      registered: (date: string) => `Registrada el ${date}`,
     },
     form: {
       createTitle: 'Nueva sede',
@@ -870,16 +884,21 @@ export const messages = {
     title: 'Programas de entrenamiento',
     subtitle: 'Gestiona objetivos y grupos musculares cubiertos por cada programa.',
     createButton: 'Nuevo programa',
-    listLabel: 'Listado de programas de entrenamiento',
-    tableLabel: 'Catálogo de programas de entrenamiento',
     loadError: 'No se pudo cargar el catálogo de programas.',
     deleteError: 'No se pudo eliminar el programa.',
     saveError: 'No se pudo guardar el programa. Inténtalo nuevamente.',
-    table: {
-      objective: 'Objetivo',
-      muscleGroups: 'Grupos musculares',
-      configuredCount: (count: number) =>
-        `${count} ${plural(count, { one: 'configurado', other: 'configurados' })}`,
+    cards: {
+      listLabel: 'Programas de entrenamiento',
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'programa', other: 'programas' })}`,
+      loading: 'Cargando programas…',
+      emptyTitle: 'Todavía no hay programas',
+      emptyDescription: 'Crea el primero con «Nuevo programa».',
+      // Accessible name of the green chips of one program.
+      muscleGroupsLabel: (program: string) => `Grupos musculares de ${program}`,
+      // Shown instead of the chips when the group names are not available.
+      muscleGroupCount: (count: number) =>
+        `${count} ${plural(count, { one: 'grupo muscular', other: 'grupos musculares' })}`,
     },
     form: {
       createTitle: 'Nuevo programa',
@@ -909,14 +928,18 @@ export const messages = {
     title: 'Grupos musculares',
     subtitle: 'Gestiona el catálogo utilizado por los programas de entrenamiento.',
     createButton: 'Nuevo grupo',
-    listLabel: 'Listado de grupos musculares',
-    tableLabel: 'Catálogo de grupos musculares',
     loadError: 'No se pudo cargar el catálogo de grupos musculares.',
     deleteError: 'No se pudo eliminar el grupo muscular.',
     saveError: 'No se pudo guardar el grupo muscular. Inténtalo nuevamente.',
-    table: {
-      description: 'Descripción',
-      created: 'Creado',
+    cards: {
+      listLabel: 'Grupos musculares',
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'grupo muscular', other: 'grupos musculares' })}`,
+      loading: 'Cargando grupos musculares…',
+      emptyTitle: 'Todavía no hay grupos musculares',
+      emptyDescription: 'Crea el primero con «Nuevo grupo».',
+      // The date arrives already formatted.
+      created: (date: string) => `Creado el ${date}`,
     },
     form: {
       createTitle: 'Nuevo grupo muscular',
@@ -934,9 +957,24 @@ export const messages = {
   exercises: {
     title: 'Ejercicios',
     subtitle: 'Consulta y reclasifica los ejercicios que has creado.',
-    tableLabel: 'Tabla de ejercicios',
     loadError: 'No se pudieron cargar los ejercicios.',
     pdfFileName: 'ejercicios',
+    cards: {
+      listLabel: 'Ejercicios',
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
+      loading: 'Cargando ejercicios…',
+      emptyTitle: 'Todavía no hay ejercicios',
+      emptyDescription: 'Los ejercicios registrados aparecerán aquí.',
+      // Only the creating trainer may reclassify, so only their cards get the menu.
+      reclassify: 'Reclasificar',
+      createdByYou: 'Creado por ti',
+      createdBy: (name: string) => `Creado por ${name}`,
+      trainerFallback: (trainerId: string) => `Entrenador #${trainerId}`,
+      // The date arrives already formatted.
+      registered: (date: string) => `Registrado el ${date}`,
+    },
+    // Column headers of the PDF export.
     table: {
       muscleGroup: 'Grupo muscular',
       type: 'Tipo',
@@ -1205,8 +1243,6 @@ export const messages = {
       title: 'Autorizaciones',
       subtitle: 'Gestiona qué entrenadores pueden generar o validar rutinas en cada programa.',
       createButton: 'Nueva autorización',
-      listLabel: 'Listado de autorizaciones',
-      tableLabel: 'Tabla de autorizaciones',
       loading: 'Cargando autorizaciones…',
       loadErrorTitle: 'No se pudieron cargar las autorizaciones',
       loadErrorDescription: 'Ocurrió un problema de conexión con el servidor. Inténtalo de nuevo.',
@@ -1224,30 +1260,23 @@ export const messages = {
         programLabel: 'Programa',
         allPrograms: 'Todos los programas',
       },
-      columns: {
-        trainer: 'Entrenador',
-        program: 'Programa',
-        permissions: 'Permisos',
-        validity: 'Vigencia',
-      },
-      // Phone layout (frontend_models/authorizations/movil_view): one card per authorization.
+      // One card per authorization, on every screen size.
       cards: {
         listLabel: 'Lista de autorizaciones',
         count: (count: number) =>
           `${count} ${plural(count, { one: 'autorización', other: 'autorizaciones' })}`,
-        start: 'Inicio',
-        end: 'Fin',
-        noEnd: 'Sin definir',
       },
-      // Accessible name of each row's "⋯" menu.
+      // Accessible name of each card's "⋯" menu.
       actionsLabel: (trainer: string, program: string) =>
         `Acciones de la autorización de ${trainer} en ${program}`,
-      // Chips of the Permisos column: only the allowed operations are shown.
+      // Accessible name of a card's permission chips.
+      permissionsLabel: 'Permisos',
+      // Permission chips: only the allowed operations are shown.
       permission: {
         generate: 'Generar',
         validate: 'Validar',
       },
-      // Vigencia column; the dates arrive already formatted.
+      // Period of each card; the dates arrive already formatted.
       validity: {
         range: (start: string, end: string) => `${start} – ${end}`,
         openEnded: (start: string) => `Desde ${start}`,
@@ -1296,8 +1325,6 @@ export const messages = {
       clientsErrorTitle: 'No se pudieron cargar los clientes',
       noClientsTitle: 'Aún no hay clientes activos',
       noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder inscribirla.',
-      listLabel: 'Inscripciones del cliente',
-      tableLabel: 'Tabla de inscripciones',
       loading: 'Cargando inscripciones…',
       loadErrorTitle: 'No se pudieron cargar las inscripciones',
       loadErrorDescription:
@@ -1305,17 +1332,13 @@ export const messages = {
       emptyTitle: 'Este cliente aún no tiene inscripciones registradas.',
       emptyDescription: 'Inscríbelo con «Inscribir en programa».',
       created: 'Inscripción registrada.',
-      columns: {
-        program: 'Programa',
-        enrollmentDate: 'Fecha de inscripción',
-      },
-      // Phone layout (frontend_models/enrollments mobile_view): one card per enrollment.
+      // One card per enrollment, on every screen size.
       cards: {
         listLabel: 'Lista de inscripciones',
         count: (count: number) =>
           `${count} ${plural(count, { one: 'inscripción', other: 'inscripciones' })}`,
-        programLabel: 'Programa',
-        dateLabel: 'Fecha de inscripción',
+        // The date arrives already formatted; neutral wording (no "inscrito/inscrita").
+        enrolledOn: (date: string) => `Inscripción: ${date}`,
       },
       form: {
         title: 'Inscribir en programa',
@@ -1437,8 +1460,6 @@ export const messages = {
       loadError: 'No se pudieron cargar los programas del cliente.',
       none: 'Este cliente no está inscrito en ningún programa.',
     },
-    listLabel: 'Asignaciones del cliente',
-    tableLabel: 'Tabla de asignaciones',
     heading: (count: number) => `Asignaciones vigentes (${count})`,
     loading: 'Cargando asignaciones…',
     loadErrorTitle: 'No se pudieron cargar las asignaciones',
@@ -1449,18 +1470,12 @@ export const messages = {
     routinesLoadError:
       'No se pudieron cargar las rutinas, así que no se muestran su programa ni su estado.',
     routineLabel: (id: string) => `Rutina #${id}`,
-    columns: {
-      routine: 'Rutina',
-      program: 'Programa',
-      status: 'Estado de la rutina',
-      validity: 'Vigencia',
-    },
-    // Vigencia column and cards; the dates arrive already formatted.
+    // Period of each card; the dates arrive already formatted.
     validity: {
       range: (start: string, end: string) => `${start} – ${end}`,
       openEnded: (start: string) => `Desde ${start}`,
     },
-    // Phone layout (frontend_models/routine-assignment mobile_view): one card per assignment.
+    // One card per assignment, on every screen size.
     cards: {
       listLabel: 'Lista de asignaciones',
     },

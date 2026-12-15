@@ -17,7 +17,7 @@ export interface PermissionChipsProps {
  * Chips naming the operations an authorization allows ("Generar", "Validar").
  *
  * @remarks
- * Only allowed operations get a chip, so a row reads as a short list instead
+ * Only allowed operations get a chip, so a card reads as a short list instead
  * of a grid of yes/no values. Every authorization allows at least one.
  *
  * @param props - Chip properties.
@@ -26,5 +26,5 @@ export function PermissionChips({ scope }: PermissionChipsProps) {
   const items = OPERATIONS.filter((operation) => scopeAllows(scope, operation)).map(
     (operation) => ({ id: operation, name: t.permission[operation] }),
   );
-  return <BadgeList label={t.columns.permissions} items={items} />;
+  return <BadgeList label={t.permissionsLabel} items={items} />;
 }
