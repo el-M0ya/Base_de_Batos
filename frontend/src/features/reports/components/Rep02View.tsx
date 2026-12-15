@@ -1,22 +1,23 @@
-import { useState, useRef } from 'react';
-import { Alert } from '../../../shared/components/feedback/Alert';
-import { buildPdfTable } from '../../../shared/export/buildPdfTable';
-import { captureChartAsPng } from '../../../shared/export/captureChart';
-import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
-import { sortRows } from '../../../shared/components/DataTable/sortRows';
-import type { ColumnDef } from '../../../shared/components/DataTable/columns';
-import { formatDate } from '../../../shared/i18n/formatDate';
-import { messages } from '../../../shared/i18n/messages';
-import type { UserRole } from '../../../shared/types/roles';
-import { useAuth } from '../../../shared/auth/useAuth';
-import type { Rep02Result } from '../api/types';
-import { useRep02 } from '../api/useReports';
-import { findReport } from './reportsRegistry';
-import { ProgramReportFilters } from './ReportFilters';
-import { ReportSectionPanel } from './ReportSectionPanel';
-import { ReportView } from './ReportView';
-import { rep02ChartData } from './rep02Data';
-import styles from './Rep02View.module.css';
+﻿import { useEffect, useState, useRef } from "react";
+import { Alert } from "../../../shared/components/feedback/Alert";
+import { buildPdfTable } from "../../../shared/export/buildPdfTable";
+import { captureChartAsPng } from "../../../shared/export/captureChart";
+import type { PdfExportOptions } from "../../../shared/export/exportToPdf";
+import { sortRows } from "../../../shared/components/DataTable/sortRows";
+import type { ColumnDef } from "../../../shared/components/DataTable/columns";
+import { formatDate } from "../../../shared/i18n/formatDate";
+import { messages } from "../../../shared/i18n/messages";
+import type { UserRole } from "../../../shared/types/roles";
+import { useAuth } from "../../../shared/auth/useAuth";
+import type { Rep02Result } from "../api/types";
+import { useRep02 } from "../api/useReports";
+import { findReport } from "./reportsRegistry";
+import { ProgramReportFilters } from "./ReportFilters";
+import { ReportSectionPanel } from "./ReportSectionPanel";
+import { ReportView, type ReportViewState } from "./ReportView";
+import { rep02ChartData } from "./rep02Data";
+import { useAdminReportOptions, useTrainerReportPrograms } from "../api/useReportOptions";
+import styles from "./Rep02View.module.css";
 
 const t = messages.reports.rep02;
 
@@ -28,32 +29,66 @@ interface AppliedRep02Filters {
 
 interface ActiveSort {
   accessor: keyof Rep02Result;
-  direction: 'asc' | 'desc';
+  direction: "asc" | "desc";
 }
 
 const columns: ColumnDef<Rep02Result>[] = [
-  { accessor: 'exerciseName', header: t.columns.exerciseName },
-  { accessor: 'routineIntensity', header: t.columns.routineIntensity },
-  { accessor: 'muscleGroupName', header: t.columns.muscleGroupName },
-  { accessor: 'usageCount', header: t.columns.usageCount },
+  { accessor: "exerciseName", header: t.columns.exerciseName },
+  { accessor: "routineIntensity", header: t.columns.routineIntensity },
+  { accessor: "muscleGroupName", header: t.columns.muscleGroupName },
+  { accessor: "usageCount", header: t.columns.usageCount },
 ];
 
 /** Standalone view for REP-02. */
 export function Rep02View() {
   const { user } = useAuth();
-  const report = findReport('rep-02');
+  const report = findReport("rep-02");
   const [applied, setApplied] = useState<AppliedRep02Filters | null>(null);
   const [sort, setSort] = useState<ActiveSort>({
-    accessor: 'exerciseName',
-    direction: 'asc',
+    accessor: "exerciseName",
+    direction: "asc",
   });
-  // Ref to the chart container, used to capture it for PDF export.
   const chartRef = useRef<HTMLDivElement>(null);
   const query = useRep02({
     programId: applied?.programId ?? null,
     startDate: applied?.startDate,
     endDate: applied?.endDate,
   });
+
+  // Automatic program preselection for REP-02
+  const adminOptions = useAdminReportOptions();
+  const trainerOptions = useTrainerReportPrograms();
+  const [hasAutoApplied, setHasAutoApplied] = useState(false);
+
+  useEffect(() => {
+    if (hasAutoApplied) return;
+    if (adminOptions.isLoading || trainerOptions.isLoading) return;
+    if (adminOptions.isError || trainerOptions.isError) return;
+
+    let programs: { id: string; name: string }[] = [];
+    if (user?.role === "administrator" && adminOptions.data?.programs) {
+      programs = adminOptions.data.programs.map((p) => ({ id: p.id, name: p.name }));
+    } else if (user?.role === "trainer" && trainerOptions.data) {
+      programs = trainerOptions.data.map((p) => ({ id: String(p.id), name: p.name }));
+    }
+
+    if (programs.length === 0) return;
+
+    // Sort alphabetically by name, Spanish locale, accent-insensitive
+    programs.sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));
+
+    const firstProgram = programs[0];
+    if (!firstProgram) return;
+
+    const firstProgramId = Number(firstProgram.id);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setApplied({
+      programId: firstProgramId,
+      startDate: undefined,
+      endDate: undefined,
+    });
+    setHasAutoApplied(true);
+  }, [user?.role, adminOptions.data?.programs, trainerOptions.data, adminOptions.isLoading, adminOptions.isError, trainerOptions.isLoading, trainerOptions.isError, hasAutoApplied]);
 
   if (report === undefined) {
     return <Alert>{messages.reports.detail.notFoundTitle}</Alert>;
@@ -66,23 +101,24 @@ export function Rep02View() {
 
   const reportTitle = report.title;
 
-  let state: 'loading' | 'error' | 'empty' | 'ready';
-  if (query.isLoading) state = 'loading';
-  else if (query.isError) state = 'error';
-  else if (applied === null || query.data === undefined || query.data.length === 0) state = 'empty';
-  else state = 'ready';
+  let state: ReportViewState;
+  if (query.isLoading) state = "loading";
+  else if (query.isError) state = "error";
+  else if (applied === null) state = "idle";
+  else if (query.data === undefined || query.data.length === 0) state = "empty";
+  else state = "ready";
 
   const rows = query.data ?? [];
   const chartData = rep02ChartData(rows);
 
   async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
-    const subtitleParts = [`${t.pdfProgramLabel}: ${applied?.programId ?? ''}`];
+    const subtitleParts = [`${t.pdfProgramLabel}: ${applied?.programId ?? ""}`];
     if (applied?.startDate) subtitleParts.push(`Del ${formatDate(applied.startDate)}`);
     if (applied?.endDate) subtitleParts.push(`al ${formatDate(applied.endDate)}`);
     const options: PdfExportOptions = {
       title: reportTitle,
       fileName: t.pdfFileName,
-      subtitle: subtitleParts.join(' · '),
+      subtitle: subtitleParts.join(" \u00b7 "),
       table: buildPdfTable(columns, sortRows(rows, sort.accessor, sort.direction)),
     };
     if (withChart && chartRef.current !== null) {
@@ -108,7 +144,7 @@ export function Rep02View() {
       getExportWithoutChart={getExportWithoutChart}
       onRetry={() => void query.refetch()}
     >
-      {state === 'ready' && (
+      {state === "ready" && (
         <div className={styles.content}>
           <ReportSectionPanel
             chart={{
