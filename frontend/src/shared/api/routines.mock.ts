@@ -15,7 +15,6 @@ import type {
   GenerateRoutineInput,
   Routine,
   RoutineExerciseType,
-  RoutineStatus,
   RoutineSummary,
   RoutineTargetIntensity,
   RoutineValidation,
@@ -32,8 +31,14 @@ function today(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-/** Deterministic demo routines used when no backend is available. */
-const pendingSummaries: RoutineSummary[] = [
+/** Trainer who plays "me" in the demo (creator of "Mis rutinas"). */
+const DEMO_CREATOR_ID = 10;
+
+/**
+ * Every demo routine, newest first. The program, pending and creator lists
+ * are all filtered from here, so they never disagree with each other.
+ */
+const demoSummaries: RoutineSummary[] = [
   {
     id: 1001,
     idWorkoutProgram: 1,
@@ -55,17 +60,12 @@ const pendingSummaries: RoutineSummary[] = [
     creationDate: '2026-11-23',
     status: 'PENDING_REVIEW',
   },
-];
-
-/** All demo routines created by trainer 10 (the demo creator) for "Mis rutinas".
- *  Only includes programs where trainer 10 has can_generate (programs 1 and 3). */
-const myRoutinesSummaries: RoutineSummary[] = [
   {
-    id: 1001,
-    idWorkoutProgram: 1,
+    id: 1004,
+    idWorkoutProgram: 2,
     idTrainerCreator: 10,
-    creationDate: '2026-11-25',
-    status: 'PENDING_REVIEW',
+    creationDate: '2026-11-20',
+    status: 'REJECTED',
   },
   {
     id: 1005,
@@ -220,14 +220,10 @@ const activeClientRoutine: Routine = {
   },
 };
 
-/** Minimal routine detail for demo routines not fully defined. */
-function minimalRoutine(id: number, program: number, creator: number, date: string, status: string): Routine {
+/** Short detail for the demo routines that have no hand-written one. */
+function minimalRoutine(summary: RoutineSummary): Routine {
   return {
-    id,
-    idWorkoutProgram: program,
-    idTrainerCreator: creator,
-    creationDate: date,
-    status: status as RoutineStatus,
+    ...summary,
     parameters: {
       totalExercises: 6,
       intensityLevel: 'MEDIUM',
@@ -258,11 +254,17 @@ function minimalRoutine(id: number, program: number, creator: number, date: stri
   };
 }
 
-const routine1002 = minimalRoutine(1002, 2, 11, '2026-11-24', 'PENDING_REVIEW');
-const routine1003 = minimalRoutine(1003, 1, 12, '2026-11-23', 'PENDING_REVIEW');
-const routine1005 = minimalRoutine(1005, 1, 10, '2026-11-15', 'APPROVED');
-const routine1006 = minimalRoutine(1006, 3, 10, '2026-11-10', 'DRAFT');
-const routine1007 = minimalRoutine(1007, 1, 10, '2026-11-05', 'REPLACED');
+/** Demo routines with a hand-written detail; the rest use `minimalRoutine`. */
+const detailedRoutines: Routine[] = [routine1001, routine1004];
+
+/** Detail of a demo or generated routine, or `undefined` when the id is unknown. */
+function findRoutine(id: number): Routine | undefined {
+  const detailed = detailedRoutines.find((routine) => routine.id === id);
+  if (detailed !== undefined) return detailed;
+  const summary = demoSummaries.find((routine) => routine.id === id);
+  if (summary !== undefined) return minimalRoutine(summary);
+  return generatedRoutines.get(id);
+}
 
 const validations1004: RoutineValidation[] = [
   {
@@ -453,50 +455,23 @@ export const routineApiMock: {
 
   /** Returns demo routines associated with the selected program. */
   async listByProgram(programId: number): Promise<RoutineSummary[]> {
-    // All demo routines across all programs
-    const allRoutines: RoutineSummary[] = [
-      { id: 1001, idWorkoutProgram: 1, idTrainerCreator: 10, creationDate: '2026-11-25', status: 'PENDING_REVIEW' },
-      { id: 1002, idWorkoutProgram: 2, idTrainerCreator: 11, creationDate: '2026-11-24', status: 'PENDING_REVIEW' },
-      { id: 1003, idWorkoutProgram: 1, idTrainerCreator: 12, creationDate: '2026-11-23', status: 'PENDING_REVIEW' },
-      { id: 1004, idWorkoutProgram: 2, idTrainerCreator: 10, creationDate: '2026-11-20', status: 'REJECTED' },
-      { id: 1005, idWorkoutProgram: 1, idTrainerCreator: 10, creationDate: '2026-11-15', status: 'APPROVED' },
-      { id: 1006, idWorkoutProgram: 3, idTrainerCreator: 10, creationDate: '2026-11-10', status: 'DRAFT' },
-      { id: 1007, idWorkoutProgram: 1, idTrainerCreator: 10, creationDate: '2026-11-05', status: 'REPLACED' },
-    ];
-    return resolve(
-      allRoutines
-        .filter((routine) => routine.idWorkoutProgram === programId)
-        .map((routine) => ({
-          id: routine.id,
-          idWorkoutProgram: routine.idWorkoutProgram,
-          idTrainerCreator: routine.idTrainerCreator,
-          creationDate: routine.creationDate,
-          status: routine.status,
-        })),
-    );
+    return resolve(demoSummaries.filter((routine) => routine.idWorkoutProgram === programId));
   },
 
-  /** Returns the deterministic pending-review list. */
+  /** Returns the demo routines waiting for a review. */
   async listPending(): Promise<RoutineSummary[]> {
-    return resolve(pendingSummaries);
+    return resolve(demoSummaries.filter((routine) => routine.status === 'PENDING_REVIEW'));
   },
 
-  /** Returns all routines created by the authenticated trainer (demo: trainer 10). */
+  /** Returns the routines created by the demo trainer. */
   async listByCreator(): Promise<RoutineSummary[]> {
-    return resolve(myRoutinesSummaries);
+    return resolve(demoSummaries.filter((routine) => routine.idTrainerCreator === DEMO_CREATOR_ID));
   },
 
-  /** Returns the demo routine detail for known ids, 404 otherwise. */
+  /** Returns the detail of a demo or generated routine, 404 otherwise. */
   async getRoutine(id: number): Promise<Routine> {
-    if (id === 1001) return resolve(routine1001);
-    if (id === 1002) return resolve(routine1002);
-    if (id === 1003) return resolve(routine1003);
-    if (id === 1004) return resolve(routine1004);
-    if (id === 1005) return resolve(routine1005);
-    if (id === 1006) return resolve(routine1006);
-    if (id === 1007) return resolve(routine1007);
-    const generated = generatedRoutines.get(id);
-    if (generated !== undefined) return resolve(generated);
+    const routine = findRoutine(id);
+    if (routine !== undefined) return resolve(routine);
     throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
   },
 
@@ -515,7 +490,7 @@ export const routineApiMock: {
 
   /** Records a demo review decision; rejection requires observations. */
   async reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput> {
-    if (id !== 1001) {
+    if (findRoutine(id)?.status !== 'PENDING_REVIEW') {
       throw new ApiError(
         404,
         'La rutina no existe o no está pendiente de revisión.',
@@ -562,10 +537,11 @@ export const routineApiMock: {
     };
   },
 
-  /** Returns the demo validation history for routine 1001. */
+  /** Returns a routine's review history: empty when nobody has reviewed it yet. */
   async listValidations(id: number): Promise<RoutineValidation[]> {
     if (id === 1001) return resolve(validations1001);
     if (id === 1004) return resolve(validations1004);
+    if (findRoutine(id) !== undefined) return resolve([]);
     throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
   },
 
