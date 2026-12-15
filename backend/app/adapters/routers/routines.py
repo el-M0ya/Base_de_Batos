@@ -32,6 +32,7 @@ from app.adapters.dependencies import (
     get_list_all_routines_use_case,
     get_list_my_routines_use_case,
     get_resubmit_routine_use_case,
+    get_list_routine_validations_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
@@ -284,6 +285,32 @@ async def get_routine(
         raise to_http_exception(error) from error
 
     return _map_output_to_response(result)
+
+
+@router.get(
+    "/{id_routine}/validations",
+    response_model=list[RoutineValidationOutputDTO],
+    summary="List validations for a routine",
+)
+async def list_routine_validations(
+    id_routine: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: ListRoutineValidationsUseCase = Depends(get_list_routine_validations_use_case),
+) -> list[RoutineValidationOutputDTO]:
+    """Return the validation history of a routine.
+
+    The authenticated trainer must hold an effective ``can_generate`` or
+    ``can_validate`` authorisation for the routine's workout program.
+    Validations are ordered newest-first (most recent decision first).
+    """
+    try:
+        result = await use_case.execute(
+            ListRoutineValidationsInputDTO(actor=actor, id_routine=id_routine)
+        )
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
+
+    return result
 
 
 @router.post(
