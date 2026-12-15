@@ -134,7 +134,7 @@ describe('UsersView: card actions', () => {
 
     await user.click(screen.getByRole('button', { name: 'Acciones de Ana Lorente' }));
     await user.click(screen.getByRole('menuitem', { name: 'Desactivar' }));
-    expect(onDeactivate).toHaveBeenCalledWith(users[0]);
+    expect(onDeactivate).toHaveBeenCalledWith(1);
   });
 
   it('only offers Editar for an inactive account', async () => {

@@ -8,7 +8,6 @@
  */
 import { useState } from 'react';
 import { Modal } from '../../shared/components/feedback/Modal';
-import { ConfirmModal } from '../../shared/components/feedback/ConfirmModal';
 import { useUsers } from './api/useUsers';
 import { ResetPasswordContainer } from './ResetPasswordContainer';
 import { UserFormContainer } from './UserFormContainer';
@@ -17,7 +16,6 @@ import type { UserAccount } from '../../shared/types/users';
 import { messages } from '../../shared/i18n/messages';
 
 const t = messages.users;
-const common = messages.common;
 
 /**
  * Container of the user list.
@@ -35,7 +33,6 @@ export function UsersContainer() {
   const [editingUser, setEditingUser] = useState<UserAccount | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [resettingUser, setResettingUser] = useState<UserAccount | null>(null);
-  const [deactivatingUser, setDeactivatingUser] = useState<UserAccount | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   /** Closes the create dialog and shows the new account in the list. */
@@ -56,16 +53,11 @@ export function UsersContainer() {
     setNotice(t.resetPassword.done(user.name));
   }
 
-  /** Opens the deactivation confirmation for the selected user. */
-  function handleDeactivateClick(user: UserAccount) {
-    setDeactivatingUser(user);
-  }
-
-  /** Confirms the deactivation and calls the API. */
-  async function handleDeactivateConfirm() {
-    if (deactivatingUser === null) return;
-    await deactivateUser(deactivatingUser.id);
-    setDeactivatingUser(null);
+  async function handleDeactivate(id: number) {
+    if (!window.confirm(t.deactivateConfirm)) {
+      return;
+    }
+    await deactivateUser(id);
   }
 
   return (
@@ -77,7 +69,7 @@ export function UsersContainer() {
         notice={notice}
         onDismissNotice={() => setNotice(null)}
         onReload={reload}
-        onDeactivate={handleDeactivateClick}
+        onDeactivate={handleDeactivate}
         onEdit={setEditingUser}
         onResetPassword={setResettingUser}
         onCreate={() => setIsCreateOpen(true)}
@@ -120,18 +112,6 @@ export function UsersContainer() {
           />
         )}
       </Modal>
-
-      <ConfirmModal
-        isOpen={deactivatingUser !== null}
-        onClose={() => setDeactivatingUser(null)}
-        title={t.deactivate.title}
-        messageBefore={common.confirm.before}
-        itemName={deactivatingUser?.name ?? ''}
-        messageAfter={common.confirm.after}
-        onConfirm={handleDeactivateConfirm}
-        confirmLabel={t.deactivateButton}
-        confirmTone="danger"
-      />
     </>
   );
 }

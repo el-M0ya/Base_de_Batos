@@ -38,6 +38,16 @@
   min-width: 0;
 }
 
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.deleteButton {
+  background: var(--color-error);
+}
+
 @media (max-width: 40rem) {
   .page {
     padding: var(--space-4);

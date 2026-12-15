@@ -4,7 +4,6 @@ import { ApiError } from '../../shared/api/apiError';
 import { Alert } from '../../shared/components/feedback/Alert';
 import { Button } from '../../shared/components/forms/Button';
 import { Modal } from '../../shared/components/feedback/Modal';
-import { ConfirmModal } from '../../shared/components/feedback/ConfirmModal';
 import {
   useCreateMuscleGroup,
   useDeleteMuscleGroup,
@@ -120,16 +119,29 @@ export function MuscleGroupsView() {
         />
       </Modal>
 
-      <ConfirmModal
+      <Modal
         isOpen={deletingGroup !== undefined}
         onClose={() => setDeletingGroup(undefined)}
         title={t.delete.title}
-        messageBefore={common.deleteConfirm.before}
-        itemName={deletingGroup?.name ?? ''}
-        messageAfter={common.deleteConfirm.after}
-        onConfirm={deleteGroup}
-        isLoading={deleteMutation.isPending}
-      />
+        footer={
+          <div className={styles.confirmActions}>
+            <Button variant="secondary" onClick={() => setDeletingGroup(undefined)}>
+              {common.cancel}
+            </Button>
+            <Button
+              onClick={() => void deleteGroup()}
+              isLoading={deleteMutation.isPending}
+              className={styles.deleteButton}
+            >
+              {common.delete}
+            </Button>
+          </div>
+        }
+      >
+        {common.deleteConfirm.before}
+        <strong>{deletingGroup?.name}</strong>
+        {common.deleteConfirm.after}
+      </Modal>
     </main>
   );
 }

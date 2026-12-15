@@ -11,8 +11,8 @@ export interface UserActionsProps {
   onEdit: (user: UserAccount) => void;
   /** Opens the password reset dialog. */
   onResetPassword: (user: UserAccount) => void;
-  /** Opens the deactivation confirmation for the account. */
-  onDeactivate: (user: UserAccount) => void;
+  /** Deactivates the account (the container asks for confirmation). */
+  onDeactivate: (id: number) => void;
 }
 
 /**
@@ -40,7 +40,7 @@ export function UserActions({ user, onEdit, onResetPassword, onDeactivate }: Use
     items.push({
       label: messages.users.deactivateButton,
       icon: <UserX size={16} />,
-      onSelect: () => onDeactivate(user),
+      onSelect: () => onDeactivate(user.id),
       tone: 'danger',
     });
   }
