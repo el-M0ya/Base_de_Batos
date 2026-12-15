@@ -13,7 +13,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../shared/auth/AuthContext';
 import { authApi } from '../shared/auth/authApi';
 import { useAuth } from '../shared/auth/useAuth';
-import { DashboardView } from './DashboardView';
+import { DashboardView } from './home/DashboardView';
 import { ComingSoonView } from './ComingSoonView';
 import { NotFoundView } from './NotFoundView';
 import { RouteGuard } from './RouteGuard';

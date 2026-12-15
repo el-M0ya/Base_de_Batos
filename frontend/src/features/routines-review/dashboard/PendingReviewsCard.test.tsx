@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ApiError } from '../../../shared/api/apiError';
 import { getRoutineApi } from '../../../shared/api/routinesApiSelector';
 import type { RoutineSummary } from '../../../shared/types/routine';
-import { renderWithQueryClient, screen } from '../../../test/test-utils';
+import { renderWithQueryClient, screen, within } from '../../../test/test-utils';
 import { PendingReviewsCard } from './PendingReviewsCard';
 
 function pendingRoutine(id: number): RoutineSummary {
@@ -44,6 +44,27 @@ describe('PendingReviewsCard', () => {
       'href',
       '/routines/review',
     );
+  });
+
+  it('lista las tres que más tiempo llevan esperando, de la más antigua a la más nueva', async () => {
+    vi.spyOn(getRoutineApi(), 'listPending').mockResolvedValue([
+      { ...pendingRoutine(1), creationDate: '2026-12-09' },
+      { ...pendingRoutine(2), creationDate: '2026-12-01' },
+      { ...pendingRoutine(3), creationDate: '2026-12-12' },
+      { ...pendingRoutine(4), creationDate: '2026-12-05' },
+    ]);
+    renderCard();
+
+    const list = await screen.findByRole('list', {
+      name: 'Rutinas que más tiempo llevan esperando',
+    });
+    const links = within(list).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/routines/2',
+      '/routines/4',
+      '/routines/1',
+    ]);
+    expect(links[0]).toHaveTextContent('Rutina demo 2');
   });
 
   it('usa el singular con una sola rutina', async () => {

@@ -1,22 +1,25 @@
 import type { ReactNode } from 'react';
-import { ActiveRoutineCard } from '../features/active-routine/dashboard/ActiveRoutineCard';
-import { LatestAdjustmentCard } from '../features/adjustments/client/LatestAdjustmentCard';
-import { AssignedAdjustmentsCard } from '../features/adjustments/trainer/AssignedAdjustmentsCard';
-import { UncoveredProgramsCard } from '../features/program-access/dashboard/UncoveredProgramsCard';
-import { PendingReviewsCard } from '../features/routines-review/dashboard/PendingReviewsCard';
-import { UserTotalsCard } from '../features/users/dashboard/UserTotalsCard';
-import { useAuth } from '../shared/auth/useAuth';
-import { ROLE_ICON } from '../shared/components/identity/roleIcon';
-import { messages } from '../shared/i18n/messages';
-import { roleLabel } from '../shared/i18n/roleLabel';
-import type { AuthenticatedUser } from '../shared/types/roles';
+import { ActiveRoutineCard } from '../../features/active-routine/dashboard/ActiveRoutineCard';
+import { LatestAdjustmentCard } from '../../features/adjustments/client/LatestAdjustmentCard';
+import { AssignedAdjustmentsCard } from '../../features/adjustments/trainer/AssignedAdjustmentsCard';
+import { UncoveredProgramsCard } from '../../features/program-access/dashboard/UncoveredProgramsCard';
+import { MyRoutinesCard } from '../../features/routines/dashboard/MyRoutinesCard';
+import { PendingReviewsCard } from '../../features/routines-review/dashboard/PendingReviewsCard';
+import { UserTotalsCard } from '../../features/users/dashboard/UserTotalsCard';
+import { useAuth } from '../../shared/auth/useAuth';
+import { useAccountNames } from '../../shared/hooks/useAccountNames';
+import { messages } from '../../shared/i18n/messages';
+import { roleLabel } from '../../shared/i18n/roleLabel';
+import type { AuthenticatedUser } from '../../shared/types/roles';
+import { HomeHero } from './HomeHero';
+import { formatToday, greetingFor, heroActionFor } from './homeGreeting';
 import styles from './DashboardView.module.css';
 
 const t = messages.dashboard;
 
 /**
- * Cards of what is pending for the user's role. Each card belongs to its
- * feature and loads its own data; this page only decides which ones to show.
+ * Cards for the user's role. Each card belongs to its feature and loads its
+ * own data; this page only decides which ones to show.
  *
  * @param user - Authenticated user.
  */
@@ -33,6 +36,7 @@ function roleCards(user: AuthenticatedUser): ReactNode {
       return (
         <>
           {user.capabilities.can_validate && <PendingReviewsCard />}
+          {user.capabilities.can_generate && <MyRoutinesCard />}
           <AssignedAdjustmentsCard trainerId={user.id} />
         </>
       );
@@ -47,32 +51,47 @@ function roleCards(user: AuthenticatedUser): ReactNode {
 }
 
 /**
- * Home page of an authenticated user (`/`), from frontend_models/dashboard.
+ * Account ids are numbers in the backend; mock sessions use other strings,
+ * which simply have no name to look up.
+ *
+ * @param id - Session user id.
+ */
+function numericIds(id: string): number[] {
+  const value = Number(id);
+  return Number.isInteger(value) ? [value] : [];
+}
+
+/**
+ * Home page of an authenticated user (`/`).
  *
  * @remarks
- * Shows a greeting with the user's role and, below it, the cards with what is
- * pending for that role (`roleCards`). The page lives in `app/` because it puts
- * together pieces of several features, like `routes.tsx`. The router only
- * renders it with a session, so `user` is never `null` here.
+ * A hero with today's date, a greeting for the time of day, the account and
+ * the role's main action, then the cards of the role (`roleCards`). The
+ * greeting uses the account name when `GET /users/names` returns it and
+ * stays short ("Buenas tardes") otherwise; the email is always shown below.
+ * The page lives in `app/` because it puts together pieces of several
+ * features, like `routes.tsx`. The router only renders it with a session.
  */
 export function DashboardView() {
   const { user } = useAuth();
+  const names = useAccountNames(numericIds(user?.id ?? ''));
   if (user === null) return null;
 
-  const RoleIcon = ROLE_ICON[user.role];
+  const now = new Date();
+  const greeting = greetingFor(now);
+  const name = names.get(Number(user.id));
 
   return (
     <div className={styles.page}>
-      <header className={styles.greeting}>
-        <h1 className={styles.title}>{t.greeting(user.email)}</h1>
-        <span className={styles.roleChip}>
-          <span aria-hidden="true">
-            <RoleIcon size={16} />
-          </span>
-          {roleLabel(user)}
-        </span>
-        <p className={styles.subtitle}>{t.subtitle}</p>
-      </header>
+      <HomeHero
+        dateLabel={formatToday(now)}
+        title={name === undefined ? greeting : t.greeting.withName(greeting, name)}
+        email={user.email}
+        role={user.role}
+        roleLabel={roleLabel(user)}
+        subtitle={t.subtitle[user.role]}
+        action={heroActionFor(user)}
+      />
       <section
         className={user.role === 'client' ? `${styles.cards} ${styles.clientCards}` : styles.cards}
       >
