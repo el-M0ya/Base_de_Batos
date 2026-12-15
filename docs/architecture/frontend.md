@@ -1,4 +1,4 @@
-y# Arquitectura del frontend
+# Arquitectura del frontend
 
 ## Estructura de carpetas
 
