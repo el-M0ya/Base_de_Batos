@@ -46,7 +46,7 @@ class InMemoryAdjustmentRepository(AdjustmentRepository):
                 for request in self.requests.values()
                 if request.id_client == id_client
                 and request.id_routine == id_routine
-                and request.is_pending()
+                and request.status in (RequestStatus.PENDING, RequestStatus.IN_PROGRESS)
             ),
             None,
         )

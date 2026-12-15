@@ -82,6 +82,23 @@ class AuthenticationFailed(ApplicationError):
         super().__init__(detail)
 
 
+class InvalidCurrentPassword(ApplicationError):
+    """The authenticated user's current password did not match."""
+
+    def __init__(self) -> None:
+        super().__init__("The current password is incorrect.")
+
+
+class AdjustmentWorkflowError(ApplicationError):
+    """A stable error in the routine-adjustment HTTP workflow."""
+
+    def __init__(self, code: str, status_code: int, detail: str) -> None:
+        self.code = code
+        self.status_code = status_code
+        self.detail = detail
+        super().__init__(detail)
+
+
 class InvalidToken(ApplicationError):
     """The access token is malformed, has an invalid signature, or is not usable."""
 

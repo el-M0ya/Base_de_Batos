@@ -40,6 +40,13 @@ class RoutineRepository(ABC):
 
         Every status is included unless a filter is supplied.
         """
+    @abstractmethod
+    async def list_all(self) -> list[Routine]:
+        """Return all routine summaries, newest first."""
+
+    @abstractmethod
+    async def resubmit_rejected(self, id_routine: int, id_trainer_creator: int) -> Routine:
+        """Move a creator-owned rejected routine back to pending review."""
 
     @abstractmethod
     async def save_validation(

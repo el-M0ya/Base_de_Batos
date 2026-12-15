@@ -20,9 +20,11 @@ from fastapi.responses import JSONResponse
 
 from app.application.exceptions import (
     AuthenticationFailed,
+    AdjustmentWorkflowError,
     BusinessRuleViolation,
     DuplicateResource,
     InvalidInput,
+    InvalidCurrentPassword,
     InvalidToken,
     PermissionDenied,
     ResourceNotFound,
@@ -108,6 +110,16 @@ def _existing_summary(existing: Optional[object]) -> Optional[dict]:
 
 def to_http_exception(error: Exception) -> HTTPException:
     """Return the HTTP error that represents an application or domain error."""
+    if isinstance(error, AdjustmentWorkflowError):
+        return HTTPException(
+            status_code=error.status_code,
+            detail=_payload(error.detail, error.code),
+        )
+    if isinstance(error, InvalidCurrentPassword):
+        return HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=_payload(str(error), "INVALID_CURRENT_PASSWORD"),
+        )
     if isinstance(error, AuthenticationFailed):
         return HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

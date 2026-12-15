@@ -31,3 +31,7 @@ class AssignmentRepository(ABC):
     @abstractmethod
     async def save(self, assignment: Assignment) -> Assignment:
         """Persist an assignment and return it with its identifier."""
+
+    @abstractmethod
+    async def close_assignment(self, id_assignment: int, end_date: date) -> Assignment:
+        """Set the end date of an existing assignment and return it."""

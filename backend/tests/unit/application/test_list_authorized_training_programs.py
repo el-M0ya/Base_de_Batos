@@ -12,6 +12,7 @@ from app.application.use_cases.list_authorized_training_programs import (
     ListAuthorizedTrainingProgramsUseCase,
 )
 from app.domain.entities.workout_program import WorkoutProgram
+from app.domain.entities.authorisation import Authorisation
 from app.domain.value_objects.user_role import UserRole
 from app.infrastructure.persistence.repositories.workout_program_repository_sql import (
     WorkoutProgramRepositorySql,
@@ -87,6 +88,13 @@ class ListAuthorizedTrainingProgramsUseCaseTests(unittest.IsolatedAsyncioTestCas
         )
         repository = AsyncMock()
         repository.list_authorized.return_value = [program]
+        repository.get_authorisation.return_value = Authorisation(
+            id_trainer=42,
+            id_workout_program=7,
+            can_generate=False,
+            can_validate=True,
+            start_date=date(2020, 1, 1),
+        )
         use_case = ListAuthorizedTrainingProgramsUseCase(repository)
         trainer = ActorDTO(
             id_user=42,
@@ -97,10 +105,14 @@ class ListAuthorizedTrainingProgramsUseCaseTests(unittest.IsolatedAsyncioTestCas
         result = await use_case.execute(trainer)
 
         self.assertEqual(
-            [(item.id_workout_program, item.name) for item in result],
-            [(7, "Fuerza")],
+            [
+                (item.id_workout_program, item.name, item.can_generate, item.can_validate)
+                for item in result
+            ],
+            [(7, "Fuerza", False, True)],
         )
         repository.list_authorized.assert_awaited_once_with(42, date.today())
+        repository.get_authorisation.assert_awaited_once_with(42, 7)
 
     async def test_non_trainer_is_denied_without_querying_programs(self) -> None:
         repository = AsyncMock()

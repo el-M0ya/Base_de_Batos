@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel
 
 from app.adapters.schemas.user_schemas import (
     ClientProfileRequest,
@@ -43,6 +42,12 @@ RepositoryDependency = Callable[..., Awaitable[UserRepository]]
 PasswordHasher = Callable[[str], str]
 
 
+class UserNameResponse(BaseModel):
+    id_user: int
+    name: str
+    role: str
+
+
 def build_user_router(
     get_actor: ActorDependency,
     get_repository: RepositoryDependency,
@@ -50,9 +55,6 @@ def build_user_router(
 ) -> APIRouter:
     """Build the user router with authentication and persistence dependencies."""
     router = APIRouter(prefix="/users", tags=["Users"])
-    actor_dependency = Depends(get_actor)
-    repository_dependency = Depends(get_repository)
-
     @router.post(
         "",
         response_model=UserResponse,
@@ -60,8 +62,8 @@ def build_user_router(
     )
     async def create_user(
         request: CreateUserRequest,
-        actor: Annotated[ActorDTO, actor_dependency],
-        repository: Annotated[UserRepository, repository_dependency],
+        actor: ActorDTO = Depends(get_actor),
+        repository: UserRepository = Depends(get_repository),
     ) -> UserResponse:
         try:
             output = await CreateUserUseCase(repository).execute(
@@ -81,8 +83,8 @@ def build_user_router(
 
     @router.get("", response_model=tuple[UserResponse, ...])
     async def list_users(
-        actor: Annotated[ActorDTO, actor_dependency],
-        repository: Annotated[UserRepository, repository_dependency],
+        actor: ActorDTO = Depends(get_actor),
+        repository: UserRepository = Depends(get_repository),
     ) -> tuple[UserResponse, ...]:
         try:
             outputs = await ListUsersUseCase(repository).execute(actor)
@@ -90,11 +92,48 @@ def build_user_router(
         except ApplicationError as error:
             raise _http_error(error) from error
 
+    @router.get("/names", response_model=tuple[UserNameResponse, ...])
+    async def list_user_names(
+        actor: ActorDTO = Depends(get_actor),
+        repository: UserRepository = Depends(get_repository),
+        ids: str = Query(..., min_length=1, max_length=1000),
+    ) -> tuple[UserNameResponse, ...]:
+        """Resolve a bounded set of visible account IDs to display names."""
+        del actor  # Authentication is required; only the requested names are returned.
+        try:
+            requested = list(
+                dict.fromkeys(int(value.strip()) for value in ids.split(","))
+            )
+            if (
+                not requested
+                or len(requested) > 100
+                or any(value <= 0 for value in requested)
+            ):
+                raise ValueError
+        except ValueError as error:
+            raise _http_error(
+                InvalidInput(
+                    "ids must be a comma-separated list of up to 100 positive integers."
+                )
+            ) from error
+
+        users = await repository.list_users()
+        by_id = {user.id_user: user for user in users if user.id_user in requested}
+        return tuple(
+            UserNameResponse(
+                id_user=user.id_user,
+                name=user.name,
+                role=user.role.value,
+            )
+            for user_id in requested
+            if (user := by_id.get(user_id)) is not None and user.id_user is not None
+        )
+
     @router.get("/{id_user}", response_model=UserResponse)
     async def get_user(
         id_user: int,
-        actor: Annotated[ActorDTO, actor_dependency],
-        repository: Annotated[UserRepository, repository_dependency],
+        actor: ActorDTO = Depends(get_actor),
+        repository: UserRepository = Depends(get_repository),
     ) -> UserResponse:
         try:
             if not actor.is_admin():
@@ -111,8 +150,8 @@ def build_user_router(
     async def update_user(
         id_user: int,
         request: UpdateUserRequest,
-        actor: Annotated[ActorDTO, actor_dependency],
-        repository: Annotated[UserRepository, repository_dependency],
+        actor: ActorDTO = Depends(get_actor),
+        repository: UserRepository = Depends(get_repository),
     ) -> UserResponse:
         try:
             output = await UpdateUserUseCase(repository).execute(
@@ -139,8 +178,8 @@ def build_user_router(
     @router.delete("/{id_user}", response_model=UserResponse)
     async def deactivate_user(
         id_user: int,
-        actor: Annotated[ActorDTO, actor_dependency],
-        repository: Annotated[UserRepository, repository_dependency],
+        actor: ActorDTO = Depends(get_actor),
+        repository: UserRepository = Depends(get_repository),
     ) -> UserResponse:
         try:
             output = await DeactivateUserUseCase(repository).execute(

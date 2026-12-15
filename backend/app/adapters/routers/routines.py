@@ -29,11 +29,14 @@ from app.adapters.dependencies import (
     get_current_actor,
     get_generate_routine_use_case,
     get_get_routine_use_case,
+    get_list_all_routines_use_case,
     get_list_my_routines_use_case,
+    get_resubmit_routine_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
 from app.application.dto.routine_dto import (
+    AdminRoutineSummaryDTO,
     ListMyRoutinesInputDTO,
     RoutineSummaryDTO,
 )
@@ -43,13 +46,55 @@ from app.application.dto.routine_generation_dto import (
 )
 from app.application.dto.routine_retrieval_dto import GetRoutineInputDTO
 from app.application.exceptions import ApplicationError
+from app.application.exceptions import PermissionDenied
 from app.application.use_cases.generate_routine import GenerateRoutineUseCase
 from app.application.use_cases.get_routine import GetRoutineUseCase
+from app.application.use_cases.list_all_routines import ListAllRoutinesUseCase
 from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
+from app.application.use_cases.resubmit_routine import ResubmitRoutineUseCase
 from app.domain.entities.routine import RoutineStatus
 from app.domain.exceptions.domain_exceptions import DomainException
 
 router = APIRouter(prefix="/routines", tags=["routines"])
+
+
+class ResubmitRoutineRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    observations: str | None = Field(default=None, max_length=2000)
+
+
+class ResubmitRoutineResponse(BaseModel):
+    id_routine: int
+    status: str
+
+
+@router.get(
+    "",
+    response_model=tuple[AdminRoutineSummaryDTO | RoutineSummaryDTO, ...],
+    summary="List routines for an administrator or the authenticated trainer",
+)
+async def list_routines(
+    creator: Literal["me"] | None = Query(default=None),
+    status_filter: RoutineStatus | None = Query(default=None, alias="status"),
+    program_id: int | None = Query(default=None, ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
+    all_routines: ListAllRoutinesUseCase = Depends(get_list_all_routines_use_case),
+    my_routines: ListMyRoutinesUseCase = Depends(get_list_my_routines_use_case),
+) -> tuple[AdminRoutineSummaryDTO | RoutineSummaryDTO, ...]:
+    try:
+        if actor.is_admin():
+            return await all_routines.execute(actor)
+        if creator != "me":
+            raise PermissionDenied("trainers must use creator=me to list their routines.")
+        return await my_routines.execute(
+            ListMyRoutinesInputDTO(
+                actor=actor,
+                status=status_filter,
+                id_workout_program=program_id,
+            )
+        )
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
 
 
 # ---------------------------------------------------------------------------
@@ -178,47 +223,8 @@ def _map_output_to_response(output: GeneratedRoutineOutputDTO) -> RoutineRespons
 # Endpoints
 # ---------------------------------------------------------------------------
 
-@router.get(
-    "",
-    response_model=tuple[RoutineSummaryDTO, ...],
-    summary="List routines created by the authenticated trainer",
-)
-async def list_my_routines(
-    creator: Literal["me"] = Query(
-        ..., description="Use 'me' to list routines created by the caller."
-    ),
-    status: RoutineStatus | None = Query(
-        default=None,
-        description="Optional routine status filter.",
-    ),
-    program_id: int | None = Query(
-        default=None,
-        ge=1,
-        description="Optional workout program identifier filter.",
-    ),
-    actor: ActorDTO = Depends(get_current_actor),
-    use_case: ListMyRoutinesUseCase = Depends(get_list_my_routines_use_case),
-) -> tuple[RoutineSummaryDTO, ...]:
-    """Return every routine created by the requesting trainer.
-
-    This endpoint deliberately avoids the reviewer-only ``can_validate``
-    filter, so creators can see rejected routines and resubmit them. Optional
-    ``status`` and ``program_id`` filters are applied in the repository query.
-    """
-    try:
-        return await use_case.execute(
-            ListMyRoutinesInputDTO(
-                actor=actor,
-                status=status,
-                id_workout_program=program_id,
-            )
-        )
-    except (ApplicationError, DomainException) as error:
-        raise to_http_exception(error) from error
-
-
 @router.post(
-    "/",
+    "",
     response_model=RoutineResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Generate a training routine automatically",
@@ -278,3 +284,23 @@ async def get_routine(
         raise to_http_exception(error) from error
 
     return _map_output_to_response(result)
+
+
+@router.post(
+    "/{id_routine}/resubmit",
+    response_model=ResubmitRoutineResponse,
+    summary="Resubmit a rejected routine for review",
+)
+async def resubmit_routine(
+    request: ResubmitRoutineRequest,
+    id_routine: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: ResubmitRoutineUseCase = Depends(get_resubmit_routine_use_case),
+) -> ResubmitRoutineResponse:
+    """Return a creator-owned rejected routine to the review queue."""
+    del request  # The current domain has no persisted resubmission note field.
+    try:
+        result = await use_case.execute(actor, id_routine)
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
+    return ResubmitRoutineResponse(**result)

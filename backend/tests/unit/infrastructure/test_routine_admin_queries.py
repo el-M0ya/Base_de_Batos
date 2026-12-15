@@ -1,0 +1,97 @@
+"""Mocked SQL-adapter tests for the new administrator routine operations."""
+
+from __future__ import annotations
+
+import unittest
+from datetime import date
+from decimal import Decimal
+
+from app.domain.entities.routine import RoutineStatus
+from app.infrastructure.persistence.repositories.routine_repository_sql import (
+    RoutineRepositorySql,
+)
+
+
+class FakeCursor:
+    def __init__(self, *, row=None, rows=None) -> None:
+        self.row = row
+        self.rows = rows or []
+
+    async def fetchone(self):
+        return self.row
+
+    async def fetchall(self):
+        return self.rows
+
+
+class FakeConnection:
+    def __init__(self, *cursors) -> None:
+        self.cursors = list(cursors)
+        self.calls = []
+
+    async def execute(self, sql, params=None):
+        self.calls.append((sql, params))
+        return self.cursors.pop(0)
+
+
+class FakeTransactionManager:
+    def __init__(self, connection) -> None:
+        self._connection = connection
+
+    def connection(self):
+        return self._connection
+
+
+class RoutineAdminQueriesTests(unittest.IsolatedAsyncioTestCase):
+    async def test_list_all_hydrates_routine_parameters_for_admin_screen(self) -> None:
+        row = {
+            "id_routine": 5,
+            "name": "Rutina del test",
+            "status": "APPROVED",
+            "creation_date": date(2026, 1, 2),
+            "id_workout_program": 10,
+            "id_trainer_creator": 2,
+            "id_client": 3,
+            "id_routine_origin": None,
+            "total_exercises": 2,
+            "intensity_level": "MEDIUM",
+            "cardio_ratio": Decimal("20"),
+            "strength_ratio": Decimal("80"),
+            "flexibility_ratio": Decimal("0"),
+            "covered_muscle_group_ids": [1, 2],
+        }
+        connection = FakeConnection(FakeCursor(rows=[row]))
+        repository = RoutineRepositorySql(FakeTransactionManager(connection))
+
+        routines = await repository.list_all()
+
+        self.assertEqual(len(routines), 1)
+        self.assertEqual(routines[0].id_routine, 5)
+        self.assertEqual(routines[0].status, RoutineStatus.APPROVED)
+        self.assertEqual(routines[0].parameters.total_exercises, 2)
+        self.assertEqual(routines[0].parameters.covered_muscle_group_ids, [1, 2])
+        self.assertIn("JOIN parameters_routine", connection.calls[0][0])
+
+    async def test_resubmit_updates_only_creator_owned_rejected_routine(self) -> None:
+        row = {
+            "id_routine": 5,
+            "name": "Rutina del test",
+            "status": "PENDING_REVIEW",
+            "creation_date": date(2026, 1, 2),
+            "id_workout_program": 10,
+            "id_trainer_creator": 2,
+            "id_client": None,
+            "id_routine_origin": None,
+        }
+        connection = FakeConnection(FakeCursor(row=row))
+        repository = RoutineRepositorySql(FakeTransactionManager(connection))
+
+        routine = await repository.resubmit_rejected(5, 2)
+
+        self.assertEqual(routine.status, RoutineStatus.PENDING_REVIEW)
+        self.assertEqual(connection.calls[0][1], (5, 2))
+        self.assertIn("status = 'REJECTED'", connection.calls[0][0])
+
+
+if __name__ == "__main__":
+    unittest.main()

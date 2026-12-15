@@ -28,4 +28,20 @@ class ListAuthorizedTrainingProgramsUseCase:
             raise PermissionDenied("only trainers can list their authorized programs")
 
         programs = await self._programs.list_authorized(actor.id_user, date.today())
-        return [AuthorizedTrainingProgramDTO.from_entity(program) for program in programs]
+        results: list[AuthorizedTrainingProgramDTO] = []
+        for program in programs:
+            if program.id_workout_program is None:
+                continue
+            authorization = await self._programs.get_authorisation(
+                actor.id_user, program.id_workout_program
+            )
+            if authorization is None or not authorization.is_active_on(date.today()):
+                continue
+            results.append(
+                AuthorizedTrainingProgramDTO.from_entity(
+                    program,
+                    can_generate=authorization.can_generate,
+                    can_validate=authorization.can_validate,
+                )
+            )
+        return results
