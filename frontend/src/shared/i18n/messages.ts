@@ -1095,7 +1095,6 @@ export const messages = {
       flexibility: 'Flexibilidad',
       exerciseLimit: 'Límite de Ejercicios por Sesión',
       observationsLabel: 'Observaciones Técnicas Mandatorias',
-      observationsRequired: 'Obligatorio',
       observationsHint:
         'Las observaciones biomecánicas y de seguridad quedarán registradas en la auditoría del sistema.',
       submit: 'Emitir Dictamen y Notificar al Entrenador',
@@ -1114,9 +1113,8 @@ export const messages = {
     },
     errors: {
       forbidden: 'No tienes permiso para revisar esta rutina.',
-      notFound: 'La rutina no existe o no está pendiente de revisión.',
-      conflict: 'La rutina ya fue revisada.',
-      invalid: 'La decisión de revisión no es válida.',
+      notFound: 'La rutina ya no existe.',
+      invalid: 'La rutina ya fue revisada o la decisión no es válida.',
       serverError: 'No se pudo completar la revisión. Inténtalo de nuevo.',
     },
   },

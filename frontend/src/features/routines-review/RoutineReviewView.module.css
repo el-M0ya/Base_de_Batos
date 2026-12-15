@@ -48,65 +48,6 @@
   color: #a9a3bf;
 }
 
-.modalContent {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.decisionGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.decisionButtons {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.observationsGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.observationsHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-.observationsLabel {
-  font-weight: 600;
-  color: #f4f1fb;
-}
-
-.required {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #ff5c7a;
-}
-
-.errorText {
-  font-size: 0.75rem;
-  color: #ff5c7a;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-.label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #a9a3bf;
-}
-
 @media (max-width: 40rem) {
   .view {
     padding: var(--space-4);

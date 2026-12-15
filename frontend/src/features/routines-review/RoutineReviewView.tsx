@@ -50,8 +50,6 @@ export function RoutineReviewView({
   isSubmitting,
   backendError,
 }: RoutineReviewViewProps) {
-  const errorMessage = backendError !== null ? routineReviewErrorMessage(backendError) : null;
-
   return (
     <section className={styles.view} aria-labelledby="routine-review-title">
       <div className={styles.header}>
@@ -109,7 +107,7 @@ export function RoutineReviewView({
         routine={selectedRoutine}
         onSubmit={onSubmitDecision}
         isSubmitting={isSubmitting}
-        backendError={errorMessage ? new Error(errorMessage) : null}
+        errorMessage={backendError === null ? null : routineReviewErrorMessage(backendError)}
       />
     </section>
   );

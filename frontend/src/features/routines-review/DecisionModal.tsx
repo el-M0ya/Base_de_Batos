@@ -22,8 +22,8 @@ export interface DecisionModalProps {
   onSubmit: (decision: RoutineDecision, observations: string) => void;
   /** Whether a submission is in flight. */
   isSubmitting: boolean;
-  /** Backend error, if any. */
-  backendError: Error | null;
+  /** Why the last submission failed, already in Spanish; `null` when it did not fail. */
+  errorMessage: string | null;
 }
 
 /** Modal where the reviewer approves, rejects, or requests a new generation. */
@@ -33,7 +33,7 @@ export function DecisionModal({
   routine,
   onSubmit,
   isSubmitting,
-  backendError,
+  errorMessage,
 }: DecisionModalProps) {
   const [decision, setDecision] = useState<RoutineDecision>('APPROVED');
   const [observations, setObservations] = useState('');
@@ -65,22 +65,16 @@ export function DecisionModal({
         </div>
 
         {isRejection && (
-          <div className={styles.observationsGroup}>
-            <div className={styles.observationsHeader}>
-              <label className={styles.observationsLabel}>{t.decision.observationsLabel}</label>
-              <span className={styles.required}>{t.decision.observationsRequired}</span>
-            </div>
-            <TextArea
-              label={t.decision.observationsLabel}
-              value={observations}
-              onChange={(e) => setObservations(e.target.value)}
-              placeholder={t.decision.observationsHint}
-              rows={4}
-              error={
-                observationsRequired && !hasObservations ? t.decision.validationError : undefined
-              }
-            />
-          </div>
+          <TextArea
+            label={t.decision.observationsLabel}
+            value={observations}
+            onChange={(e) => setObservations(e.target.value)}
+            placeholder={t.decision.observationsHint}
+            rows={4}
+            error={
+              observationsRequired && !hasObservations ? t.decision.validationError : undefined
+            }
+          />
         )}
 
         <div className={styles.actions}>
@@ -99,7 +93,7 @@ export function DecisionModal({
           </Button>
         </div>
 
-        {backendError !== null && <Alert>{backendError.message}</Alert>}
+        {errorMessage !== null && <Alert>{errorMessage}</Alert>}
       </div>
     </Modal>
   );

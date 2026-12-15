@@ -20,28 +20,6 @@
   gap: var(--space-2);
 }
 
-.observationsGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.observationsHeader {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.observationsLabel {
-  font-weight: 500;
-  color: var(--color-text);
-}
-
-.required {
-  color: var(--color-error);
-  font-size: var(--font-size-sm);
-}
-
 .actions {
   display: flex;
   justify-content: flex-end;
