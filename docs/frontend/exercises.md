@@ -16,6 +16,7 @@ How the Ejercicios screen (`/exercises`) lets trainers register and reclassify e
 ¹ The route is registered for trainers and administrators only.
 
 - **Nuevo ejercicio** is shown only to trainers. The backend also rejects anyone else (`403`).
+- Each card shows the exercise name with the creator under it, the type and intensity labels followed by the muscle group as a soft lavender tag, and the registration date.
 - **Reclasificar** is a button only on the signed-in trainer's own cards. It is the only card action, so it is a button rather than a "⋯" menu.
 - The creator and the registration date are set by the backend: the creator comes from the token and the date defaults to today.
 

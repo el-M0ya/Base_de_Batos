@@ -83,11 +83,12 @@ describe('ExerciseCardList', () => {
     expect(screen.getByText('2 ejercicios')).toBeInTheDocument();
   });
 
-  it('shows the muscle group and creator, the labels and the date in gray', () => {
+  it('shows the creator, the labels with the muscle group and the date', () => {
     renderList();
 
     const card = cardOf('Press de banca');
-    expect(within(card).getByText('Pecho · Creado por ti')).toHaveClass('subtitle');
+    expect(within(card).getByText('Pecho')).toHaveClass('info');
+    expect(within(card).getByText('Creado por ti')).toHaveClass('subtitle');
     expect(within(card).getByText('Fuerza').querySelector('.dot')).toHaveClass('fuerza');
     expect(within(card).getByText(`Registrado el ${formatDate('2026-01-15')}`)).toHaveClass('note');
     expect(cardOf('Remo')).not.toHaveTextContent('Registrado');
@@ -95,11 +96,11 @@ describe('ExerciseCardList', () => {
 
   it('names other trainers, with a fallback until the names arrive', () => {
     const { unmount } = renderList();
-    expect(within(cardOf('Remo')).getByText('Espalda · Creado por Entrenador #2')).toBeVisible();
+    expect(within(cardOf('Remo')).getByText('Creado por Entrenador #2')).toBeVisible();
     unmount();
 
     renderList(trainer('1'), { creatorNames: new Map([[2, 'Ana Lorente']]) });
-    expect(within(cardOf('Remo')).getByText('Espalda · Creado por Ana Lorente')).toBeVisible();
+    expect(within(cardOf('Remo')).getByText('Creado por Ana Lorente')).toBeVisible();
   });
 
   it('lets the creating trainer reclassify with the card button', async () => {

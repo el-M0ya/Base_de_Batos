@@ -51,8 +51,11 @@ describe('ExercisesPage (registering exercises against the mock API)', () => {
 
     expect(await screen.findByText('Sentadilla')).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Nuevo ejercicio' })).not.toBeInTheDocument();
-    // The seeded "Caminata ligera" is the trainer's other Piernas exercise.
-    expect(screen.getAllByText(/Piernas · Creado por ti/)).toHaveLength(2);
+    // The muscle group is the chip after the intensity.
+    const card = screen.getByText('Sentadilla').closest('li');
+    expect(card).not.toBeNull();
+    expect(within(card as HTMLElement).getByText('Piernas')).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText('Creado por ti')).toBeInTheDocument();
   });
 
   it('keeps the form open and names the existing exercise on a duplicate', async () => {
