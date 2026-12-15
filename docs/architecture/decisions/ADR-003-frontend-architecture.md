@@ -1,6 +1,6 @@
 # ADR-003 — Arquitectura del frontend
 
-- **Estado:** Aceptado
+- **Estado:** **Aceptado e Implementado** — Verificado por pruebas de aceptación E10-04
 - **Fecha:** 2026-10-27
 
 ## Contexto
