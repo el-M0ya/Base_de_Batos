@@ -122,11 +122,13 @@ export function RoutineListView({
                           messages.routineDetail.programReference(String(routine.idWorkoutProgram)),
                       ]
                     : []),
-                  creatorNames.get(routine.idTrainerCreator) ??
-                    messages.routineDetail.trainerReference(String(routine.idTrainerCreator)),
-                  t.createdOn(formatDate(routine.creationDate)),
+                  messages.routineDetail.createdBy(
+                    creatorNames.get(routine.idTrainerCreator) ??
+                      messages.routineDetail.trainerReference(String(routine.idTrainerCreator)),
+                  ),
                 ]}
                 trailing={<RoutineStatusBadge status={routine.status} />}
+                note={t.createdOn(formatDate(routine.creationDate))}
               />
             </li>
           ))}

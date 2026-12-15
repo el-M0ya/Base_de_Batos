@@ -30,6 +30,7 @@ const routines: RoutineSummary[] = [
 ];
 
 const creatorNames = new Map([[10, 'Carlos Gómez']]);
+const programNames = new Map([[1, 'Fuerza']]);
 
 function renderCardList(props: {
   routines: readonly RoutineSummary[];
@@ -37,7 +38,7 @@ function renderCardList(props: {
 }) {
   return renderWithProviders(
     <MemoryRouter>
-      <RoutineCreatorCardList {...props} />
+      <RoutineCreatorCardList programNames={programNames} {...props} />
     </MemoryRouter>,
   );
 }
@@ -55,6 +56,10 @@ describe('RoutineCreatorCardList', () => {
     expect(cards[0]).toHaveTextContent('Rutina #1001');
     expect(cards[1]).toHaveTextContent('Rutina #1004');
     expect(cards[2]).toHaveTextContent('Rutina #1005');
+
+    // Program beside the title, "Programa #id" when its name is unknown
+    expect(cards[0]).toHaveTextContent('Rutina #1001Fuerza');
+    expect(cards[1]).toHaveTextContent('Rutina #1004Programa #2');
 
     // Creator name shown
     expect(cards[0]).toHaveTextContent('Creada por Carlos Gómez');

@@ -16,6 +16,8 @@ export interface RoutineCreatorCardListProps {
   routines: readonly RoutineSummary[];
   /** Names of the trainers who created these routines (falls back to "Entrenador #id"). */
   creatorNames: ReadonlyMap<number, string>;
+  /** Names of the programs the routines belong to (falls back to "Programa #id"). */
+  programNames: ReadonlyMap<number, string>;
 }
 
 /**
@@ -28,7 +30,11 @@ export interface RoutineCreatorCardListProps {
  *
  * @param props - Creator routine list properties.
  */
-export function RoutineCreatorCardList({ routines, creatorNames }: RoutineCreatorCardListProps) {
+export function RoutineCreatorCardList({
+  routines,
+  creatorNames,
+  programNames,
+}: RoutineCreatorCardListProps) {
   return (
     <RecordList label={t.cards.listLabel} count={t.cards.count(routines.length)}>
       {routines.map((routine) => {
@@ -42,11 +48,13 @@ export function RoutineCreatorCardList({ routines, creatorNames }: RoutineCreato
             to={`/routines/${routine.id}`}
             leading={<ProgramIcon />}
             title={routineDetail.title(String(routine.id))}
-            meta={[
-              routineDetail.createdBy(creator),
-              routineList.createdOn(formatDate(routine.creationDate)),
-            ]}
+            titleAside={
+              programNames.get(routine.idWorkoutProgram) ??
+              routineDetail.programReference(String(routine.idWorkoutProgram))
+            }
+            meta={[routineDetail.createdBy(creator)]}
             trailing={<RoutineStatusBadge status={routine.status} />}
+            note={routineList.createdOn(formatDate(routine.creationDate))}
           />
         );
       })}

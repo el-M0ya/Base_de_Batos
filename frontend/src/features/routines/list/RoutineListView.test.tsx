@@ -63,13 +63,13 @@ describe('RoutineListView', () => {
     const card = within(list).getByRole('link', { name: /Rutina #31/ });
     expect(card).toHaveAttribute('href', '/routines/31');
     expect(card).toHaveTextContent('Fuerza general');
-    expect(card).toHaveTextContent('Laura Pérez');
+    expect(card).toHaveTextContent('Creada por Laura Pérez');
     expect(card).toHaveTextContent('Creada el 12 nov 2025');
     expect(card).toHaveTextContent('Aprobada');
     // Without a resolved name, the card keeps the id reference.
     const otherCard = within(list).getByRole('link', { name: /Rutina #40/ });
     expect(otherCard).toHaveTextContent('Movilidad');
-    expect(otherCard).toHaveTextContent('Entrenador #5');
+    expect(otherCard).toHaveTextContent('Creada por Entrenador #5');
   });
 
   it('leaves out the program name once a program is chosen', () => {

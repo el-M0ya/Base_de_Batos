@@ -33,7 +33,7 @@ function renderView(props: {
 }) {
   return renderWithProviders(
     <MemoryRouter>
-      <RoutineCreatorView {...props} />
+      <RoutineCreatorView programNames={new Map()} {...props} />
     </MemoryRouter>,
   );
 }

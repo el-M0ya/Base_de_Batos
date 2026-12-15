@@ -13,6 +13,8 @@ export interface RoutineCreatorViewProps {
   routines: readonly RoutineSummary[];
   /** Names of the creator trainers by id (falls back to "Entrenador #id"). */
   creatorNames: ReadonlyMap<number, string>;
+  /** Names of the programs by id (falls back to "Programa #id"). */
+  programNames: ReadonlyMap<number, string>;
   /** Whether the list request is in progress. */
   isLoading: boolean;
   /** Whether the list request failed. */
@@ -25,6 +27,7 @@ export interface RoutineCreatorViewProps {
 export function RoutineCreatorView({
   routines,
   creatorNames,
+  programNames,
   isLoading,
   hasLoadError,
   canCreate,
@@ -77,7 +80,11 @@ export function RoutineCreatorView({
           <p>{t.cards.emptyDescription}</p>
         </div>
       ) : (
-        <RoutineCreatorCardList routines={routines} creatorNames={creatorNames} />
+        <RoutineCreatorCardList
+          routines={routines}
+          creatorNames={creatorNames}
+          programNames={programNames}
+        />
       )}
     </section>
   );

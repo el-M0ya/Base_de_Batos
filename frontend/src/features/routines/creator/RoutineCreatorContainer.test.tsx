@@ -17,6 +17,9 @@ vi.mock('../api/useRoutines', () => ({ useMyRoutines: mocks.useMyRoutines }));
 vi.mock('../../../shared/hooks/useAccountNames', () => ({
   useAccountNames: mocks.useAccountNames,
 }));
+vi.mock('../../../shared/hooks/useAuthorizedRoutinePrograms', () => ({
+  useAuthorizedRoutinePrograms: () => ({ data: [{ id: 1, name: 'Fuerza', canGenerate: true }] }),
+}));
 
 const routines: RoutineSummary[] = [
   {
@@ -79,6 +82,7 @@ describe('RoutineCreatorContainer', () => {
 
     // Two routines, both created by trainer 10 → "Creada por Carlos Gómez" appears twice
     expect(screen.getAllByText('Creada por Carlos Gómez')).toHaveLength(2);
+    expect(screen.getByText('Fuerza')).toBeInTheDocument();
   });
 
   it('shows loading state while query is loading', () => {
