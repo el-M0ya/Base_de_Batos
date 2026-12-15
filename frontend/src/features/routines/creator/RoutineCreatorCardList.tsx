@@ -53,7 +53,7 @@ export function RoutineCreatorCardList({
               routineDetail.programReference(String(routine.idWorkoutProgram))
             }
             meta={[routineDetail.createdBy(creator)]}
-            trailing={<RoutineStatusBadge status={routine.status} size="large" />}
+            trailing={<RoutineStatusBadge status={routine.status} size="large" hideLabel />}
             note={routineList.createdOn(formatDate(routine.creationDate))}
           />
         );

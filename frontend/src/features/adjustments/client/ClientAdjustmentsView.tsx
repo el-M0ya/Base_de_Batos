@@ -8,7 +8,7 @@ import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { messages } from '../../../shared/i18n/messages';
 import { AdjustmentDetailDialog } from '../components/AdjustmentDetailDialog';
 import { AdjustmentRequestDialog } from './AdjustmentRequestDialog';
-import { AdjustmentRequestTable } from '../components/AdjustmentRequestTable';
+import { AdjustmentCardList } from '../components/AdjustmentCardList';
 import { AdjustmentSummary } from '../components/AdjustmentSummary';
 import { routinesWithOpenRequest, type AdjustmentRequest } from '../api/types';
 import { useClientAdjustments } from '../api/useAdjustments';
@@ -26,7 +26,7 @@ export interface ClientAdjustmentsViewProps {
  * Client screen: request routine adjustments and follow their status (RF-32 to RF-34).
  *
  * @remarks
- * Shows the summary cards and the history table; "Ver detalle" opens the
+ * Shows the summary cards and the history as cards; "Ver detalle" opens the
  * reason and result of a request. Rule R12 is explained where it matters:
  * the routines with an open request are computed from the history and passed
  * to the dialog, so the form warns as soon as the client picks one.
@@ -74,14 +74,12 @@ export function ClientAdjustmentsView({ clientId }: ClientAdjustmentsViewProps) 
     return (
       <>
         <AdjustmentSummary requests={requestsQuery.data} />
-        <section className={styles.content} aria-label={t.listLabel}>
-          <AdjustmentRequestTable
-            requests={requestsQuery.data}
-            ariaLabel={t.tableLabel}
-            perspective="client"
-            onView={setViewingRequest}
-          />
-        </section>
+        <AdjustmentCardList
+          requests={requestsQuery.data}
+          label={t.listLabel}
+          perspective="client"
+          onView={setViewingRequest}
+        />
       </>
     );
   }

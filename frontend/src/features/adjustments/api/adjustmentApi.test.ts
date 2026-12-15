@@ -38,6 +38,19 @@ describe('adjustmentApi', () => {
     expect(request).not.toHaveProperty('result');
   });
 
+  it('maps the optional program of a request', async () => {
+    vi.spyOn(httpClient, 'get').mockResolvedValue([
+      { ...rawRequest, id_workout_program: 4, program_name: 'Acondicionamiento general' },
+      { ...rawRequest, id_request: 8, id_workout_program: null, program_name: null },
+    ]);
+
+    const [withProgram, withoutProgram] = await adjustmentApi.listForTrainer('2');
+
+    expect(withProgram).toMatchObject({ programId: 4, programName: 'Acondicionamiento general' });
+    expect(withoutProgram).not.toHaveProperty('programId');
+    expect(withoutProgram).not.toHaveProperty('programName');
+  });
+
   it('maps the result of a resolved request', async () => {
     vi.spyOn(httpClient, 'get').mockResolvedValue([
       {

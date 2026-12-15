@@ -14,4 +14,12 @@ describe('AdjustmentStatusBadge', () => {
     expect(screen.getByText(label)).toBeInTheDocument();
     expect(container.querySelector('.square')).toHaveClass(tone);
   });
+
+  it('draws a bigger icon square when it is large', () => {
+    const { container } = renderWithProviders(
+      <AdjustmentStatusBadge status="PENDING" size="large" />,
+    );
+
+    expect(container.querySelector('.square')).toHaveClass('large');
+  });
 });

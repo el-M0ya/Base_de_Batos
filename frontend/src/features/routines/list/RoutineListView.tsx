@@ -127,7 +127,7 @@ export function RoutineListView({
                       messages.routineDetail.trainerReference(String(routine.idTrainerCreator)),
                   ),
                 ]}
-                trailing={<RoutineStatusBadge status={routine.status} size="large" />}
+                trailing={<RoutineStatusBadge status={routine.status} size="large" hideLabel />}
                 note={t.createdOn(formatDate(routine.creationDate))}
               />
             </li>

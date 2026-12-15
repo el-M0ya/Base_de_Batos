@@ -16,7 +16,7 @@ Code: `features/routines/list/`.
 
 - Shows the routines of **every** program the trainer is authorized for. The backend only lists routines per program (`GET /training-programs/{id}/routines`), so `useRoutinesForPrograms` runs one query per program in parallel (`useQueries`) and merges them. Each query keeps the per-program cache key.
 - Filter card: "Programa" select ("Todos los programas" by default; hidden with a single program) and status chips with counters (`ChoiceChips`). Only statuses that have routines get a chip; the selected one stays even at 0.
-- One `ListCard` per routine, newest first: the program's own icon (`ProgramIcon programId`, colors from `programLook`), the program name as a small lavender eyebrow (only while showing all programs), "Rutina #id", "Creada por name", and on the right the large status badge with "Creada el date" under it. The whole card links to the detail.
+- One `ListCard` per routine, newest first: the program's own icon (`ProgramIcon programId`, colors from `programLook`), the program name as a small lavender eyebrow (only while showing all programs), "Rutina #id", "Creada por name", and on the right the large status icon (`hideLabel`: the text is only for screen readers and the tooltip) with "Creada el date" under it. The whole card links to the detail.
 - Mis rutinas (`/routines/creator`) and Revisión de rutinas (`/routines/review`) use the same card layout; the review cards add "Ver rutina" (a `ButtonLink` to the detail) and "Auditar rutina".
 - Filtering and sorting are pure functions in `routineListFilter.ts`; `RoutineListContainer` holds the two filters.
 

@@ -1,0 +1,8 @@
+/* Status and the card's button side by side; they wrap on narrow cards. */
+.trailing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

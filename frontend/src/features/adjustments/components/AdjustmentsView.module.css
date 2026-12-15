@@ -35,12 +35,6 @@
   color: var(--color-text-muted);
 }
 
-/* Lets the table scroll horizontally instead of stretching the page. */
-.content {
-  min-width: 0;
-  overflow-x: auto;
-}
-
 @media (max-width: 40rem) {
   .page {
     padding: var(--space-4);
