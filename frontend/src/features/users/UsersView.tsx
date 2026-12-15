@@ -30,8 +30,8 @@ export interface UsersViewProps {
   onDismissNotice: () => void;
   /** Reloads the list. */
   onReload: () => void;
-  /** Deactivates an account (the container asks for confirmation). */
-  onDeactivate: (id: number) => void;
+  /** Opens the deactivation confirmation for an account. */
+  onDeactivate: (user: UserAccount) => void;
   /** Opens the edit dialog. */
   onEdit: (user: UserAccount) => void;
   /** Opens the "Restablecer contraseña" dialog. */
