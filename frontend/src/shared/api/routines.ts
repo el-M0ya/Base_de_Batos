@@ -35,6 +35,8 @@ export interface RoutineApi {
   listByProgram(programId: number): Promise<RoutineSummary[]>;
   /** Lists routines pending review that the authenticated reviewer may validate. */
   listPending(): Promise<RoutineSummary[]>;
+  /** Lists all routines created by the authenticated trainer (for /routines/creator). */
+  listByCreator(): Promise<RoutineSummary[]>;
   /** Retrieves a complete routine by identifier (header, parameters, composition, JSONB structure). */
   getRoutine(id: number): Promise<Routine>;
   /** Retrieves the active routine assigned to the identified client. */
@@ -313,6 +315,12 @@ export const routineApi: RoutineApi = {
     const records = await httpClient.get<RawRoutineSummary[]>(
       `${ROUTINES_ENDPOINT}/pending-review`,
     );
+    return records.map(mapSummary);
+  },
+
+  /** Retrieves all routines created by the authenticated trainer. */
+  async listByCreator(): Promise<RoutineSummary[]> {
+    const records = await httpClient.get<RawRoutineSummary[]>(`${ROUTINES_ENDPOINT}?creator=me`);
     return records.map(mapSummary);
   },
 

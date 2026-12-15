@@ -25,9 +25,14 @@ export interface RoutineDetailViewProps {
   exercises: Exercise[];
   muscleGroups: MuscleGroup[];
   validations?: RoutineValidation[];
+  /** State of the routine itself; it decides the whole page. */
   state: 'loading' | 'error' | 'not-found' | 'ready';
   onRetry: () => void;
   isRetrying?: boolean;
+  /** State of the review history; a failure only affects its panel. */
+  historyState?: 'loading' | 'error' | 'ready';
+  onRetryHistory?: () => void;
+  isRetryingHistory?: boolean;
 }
 
 /** Presents a routine to a trainer: header, key numbers, mix, muscle groups, plan and reviews. */
@@ -41,6 +46,9 @@ export function RoutineDetailView({
   state,
   onRetry,
   isRetrying = false,
+  historyState = 'ready',
+  onRetryHistory,
+  isRetryingHistory = false,
 }: RoutineDetailViewProps) {
   if (state === 'loading') {
     return <LoadingState message={t.loading} />;
@@ -98,9 +106,18 @@ export function RoutineDetailView({
         muscleGroups={muscleGroups}
         history={{
           title: t.panels.validations,
-          content: (
-            <RoutineValidationHistory validations={validations} reviewerNames={accountNames} />
-          ),
+          content:
+            historyState === 'loading' ? (
+              <LoadingState message={t.validationsLoading} />
+            ) : historyState === 'error' ? (
+              <ErrorState
+                description={t.validationsError}
+                onRetry={onRetryHistory}
+                isRetrying={isRetryingHistory}
+              />
+            ) : (
+              <RoutineValidationHistory validations={validations} reviewerNames={accountNames} />
+            ),
         }}
       />
     </main>

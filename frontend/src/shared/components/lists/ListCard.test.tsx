@@ -25,6 +25,26 @@ describe('ListCard', () => {
     expect(link).toHaveTextContent('icono');
   });
 
+  it('shows the eyebrow above the title and the note under the badge', () => {
+    render(
+      <MemoryRouter>
+        <ListCard
+          to="/routines/31"
+          title="Rutina #31"
+          eyebrow="Fuerza general"
+          trailing={<span>Aprobada</span>}
+          note="Creada el 12 nov 2025"
+        />
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByRole('link', { name: /Rutina #31/ });
+    expect(screen.getByText('Fuerza general')).toHaveClass('eyebrow');
+    expect(screen.getByText('Fuerza general').nextElementSibling).toHaveTextContent('Rutina #31');
+    expect(screen.getByText('Creada el 12 nov 2025')).toHaveClass('note');
+    expect(link).toHaveClass('withNote');
+  });
+
   it('leaves out the facts line when there are none', () => {
     render(
       <MemoryRouter>

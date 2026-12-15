@@ -10,6 +10,8 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
+  /* The card is a link: undo the global bold of `a`; title and badge set their own weight. */
+  font-weight: var(--weight-regular);
   text-decoration: none;
   animation: card-in 240ms ease-out both;
   transition:
@@ -47,6 +49,13 @@
   min-width: 0;
 }
 
+/* Soft lavender at normal weight: it names the program without competing with the title. */
+.eyebrow {
+  color: var(--color-info);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+}
+
 .title {
   font-family: var(--font-display);
   font-size: var(--text-md);
@@ -71,6 +80,23 @@
 .trailing {
   display: flex;
   grid-area: trailing;
+  justify-self: end;
+}
+
+/* With a note: the badge on top and the note under it, in the bottom-right corner. */
+.withNote {
+  grid-template-areas:
+    'leading body trailing chevron'
+    'leading body note chevron';
+  row-gap: var(--space-1);
+}
+
+.note {
+  grid-area: note;
+  justify-self: end;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
 .chevron {
@@ -102,6 +128,18 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: var(--space-2) var(--space-3);
     padding: var(--space-4);
+  }
+
+  .withNote {
+    grid-template-areas:
+      'leading body chevron'
+      'leading trailing chevron'
+      'leading note chevron';
+  }
+
+  .trailing,
+  .note {
+    justify-self: start;
   }
 
   .leading {

@@ -201,7 +201,8 @@ export const routes: RouteDefinition[] = [
     group: 'training',
     hideInMenu: true,
     roles: ['trainer'],
-    capabilities: ['can_generate'],
+    // Reviewers open it from Revisión de rutinas to see what they audit.
+    capabilities: ['can_generate', 'can_validate'],
   },
   {
     path: '/routines/review',

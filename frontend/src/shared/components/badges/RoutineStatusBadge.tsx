@@ -7,6 +7,8 @@ import { StatusBadge } from './StatusBadge';
 export interface RoutineStatusBadgeProps {
   /** Review status of the routine (a review decision is one of them too). */
   status: RoutineStatus;
+  /** Icon square size; `large` on cards. */
+  size?: 'medium' | 'large';
 }
 
 /**
@@ -18,10 +20,10 @@ export interface RoutineStatusBadgeProps {
  *
  * @param props - Badge properties.
  */
-export function RoutineStatusBadge({ status }: RoutineStatusBadgeProps) {
+export function RoutineStatusBadge({ status, size = 'medium' }: RoutineStatusBadgeProps) {
   const { tone, icon } = ROUTINE_STATUS_LOOK[status];
   return (
-    <StatusBadge tone={tone} icon={icon}>
+    <StatusBadge tone={tone} icon={icon} size={size}>
       {messages.routineList.status[status]}
     </StatusBadge>
   );

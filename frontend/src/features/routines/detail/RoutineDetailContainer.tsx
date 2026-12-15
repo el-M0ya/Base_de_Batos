@@ -1,7 +1,8 @@
 import { useParams } from 'react-router-dom';
 import { ApiError } from '../../../shared/api/apiError';
 import { useAccountNames } from '../../../shared/hooks/useAccountNames';
-import { useAuthorizedRoutinePrograms, useRoutineDetail } from '../api/useRoutines';
+import { useAuthorizedRoutinePrograms } from '../../../shared/hooks/useAuthorizedRoutinePrograms';
+import { useRoutineDetail } from '../api/useRoutines';
 import { useExercises } from '../../exercises/api/useExercises';
 import { useMuscleGroups } from '../../../shared/hooks/useMuscleGroups';
 import { useRoutineValidations } from '../../routines-review/api/useRoutineReview';
@@ -31,16 +32,22 @@ export function RoutineDetailContainer() {
 
   const isMissingRoutine =
     routineQuery.error instanceof ApiError && routineQuery.error.status === 404;
-  const state =
-    routineQuery.isLoading || validationsQuery.isLoading
-      ? 'loading'
-      : routineQuery.isError || validationsQuery.isError
-        ? isMissingRoutine
-          ? 'not-found'
-          : 'error'
-        : routineQuery.data === undefined
-          ? 'not-found'
-          : 'ready';
+  // Only the routine decides the page: a failed history (e.g. the backend has
+  // no `/validations` route yet) shows its error inside its own panel.
+  const state = routineQuery.isLoading
+    ? 'loading'
+    : routineQuery.isError
+      ? isMissingRoutine
+        ? 'not-found'
+        : 'error'
+      : routineQuery.data === undefined
+        ? 'not-found'
+        : 'ready';
+  const historyState = validationsQuery.isLoading
+    ? 'loading'
+    : validationsQuery.isError
+      ? 'error'
+      : 'ready';
 
   return (
     <RoutineDetailView
@@ -51,11 +58,14 @@ export function RoutineDetailContainer() {
       muscleGroups={muscleGroupsQuery.data ?? []}
       validations={validationsQuery.data ?? []}
       state={state}
-      isRetrying={routineQuery.isFetching || validationsQuery.isFetching}
+      isRetrying={routineQuery.isFetching}
       onRetry={() => {
         void routineQuery.refetch();
         void validationsQuery.refetch();
       }}
+      historyState={historyState}
+      isRetryingHistory={validationsQuery.isFetching}
+      onRetryHistory={() => void validationsQuery.refetch()}
     />
   );
 }

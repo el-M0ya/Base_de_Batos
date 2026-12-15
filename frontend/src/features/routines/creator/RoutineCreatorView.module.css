@@ -1,7 +1,12 @@
+/* Page layout and header, same as other training screens. */
 .view {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: var(--space-6);
+  color: var(--color-text);
 }
 
 .header {
@@ -10,60 +15,46 @@
   gap: 0.5rem;
 }
 
-.empty {
-  margin-top: 1rem;
-  color: #a9a3bf;
-  font-size: 0.875rem;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.table th,
-.table td {
-  text-align: left;
-  padding: 0.75rem;
-  border-bottom: 1px solid #3a2f57;
-}
-
-.table th {
-  color: #a9a3bf;
-  font-size: 0.75rem;
+/* Purple "ENTRENAMIENTO" above the title. */
+.eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary-hover);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.row:hover {
-  background: #1c1530;
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
 }
 
-.actionsTh,
-.actionsTd {
-  text-align: center;
+.subtitle {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
 }
 
-.actionsTd {
+.empty {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
   align-items: center;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  color: var(--color-text-muted);
+  gap: var(--space-2);
 }
 
-.resubmitConfirm {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
+.empty p:first-child {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--color-text);
 }
 
-.errorText {
-  font-size: 0.75rem;
-  color: #ff5c7a;
-}
-
-.loading {
-  margin-top: 1rem;
-  color: #a9a3bf;
-  font-size: 0.875rem;
+@media (max-width: 40rem) {
+  .view {
+    padding: var(--space-4);
+  }
 }
