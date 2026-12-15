@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionStore } from '../../shared/auth/sessionStore';
 import type { AuthenticatedUser } from '../../shared/types/roles';
 import { renderWithQueryClient, screen, within } from '../../test/test-utils';
-import { resetExerciseApiMock } from './api/exerciseApi.mock';
+import { resetExerciseApiMock } from '../../shared/api/exerciseApi.mock';
 import { ExercisesPage } from './ExercisesPage';
 
 const session = vi.hoisted(() => ({ user: null as AuthenticatedUser | null }));

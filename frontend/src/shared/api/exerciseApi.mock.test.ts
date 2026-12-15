@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ApiError } from '../../../shared/api/apiError';
-import { DEMO_EXERCISES } from '../../../shared/api/routineCatalog.mock';
-import { routineApiMock } from '../../../shared/api/routines.mock';
-import { sessionStore } from '../../../shared/auth/sessionStore';
-import type { AuthenticatedUser } from '../../../shared/types/roles';
+import { ApiError } from './apiError';
+import { DEMO_EXERCISES } from './routineCatalog.mock';
+import { routineApiMock } from './routines.mock';
+import { sessionStore } from '../auth/sessionStore';
+import type { AuthenticatedUser } from '../types/roles';
 import { exerciseApiMock, resetExerciseApiMock } from './exerciseApi.mock';
-import type { ExerciseCreateInput } from './types';
+import type { ExerciseCreateInput } from '../types/exercise';
 
 const trainer: AuthenticatedUser = {
   id: 'user-trainer@forjafit.demo',

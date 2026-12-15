@@ -4,7 +4,7 @@ import { messages } from '../../../shared/i18n/messages';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
 import type { UserRole } from '../../../shared/types/roles';
 import type { Routine } from '../../../shared/types/routine';
-import type { Exercise } from '../../exercises/api/types';
+import type { Exercise } from '../../../shared/types/exercise';
 import { TrainingSessionsSection } from '../../training-sessions/TrainingSessionsSection';
 import { RoutineHero, type RoutineHeroFact } from '../components/RoutineHero';
 import { RoutineOverview } from '../components/RoutineOverview';

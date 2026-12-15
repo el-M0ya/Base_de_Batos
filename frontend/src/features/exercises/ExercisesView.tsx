@@ -16,8 +16,12 @@ import {
   useCreateExercise,
   useExercises,
   useUpdateExerciseClassification,
-} from './api/useExercises';
-import type { Exercise, ExerciseClassificationInput, ExerciseCreateInput } from './api/types';
+} from '../../shared/hooks/useExercises';
+import type {
+  Exercise,
+  ExerciseClassificationInput,
+  ExerciseCreateInput,
+} from '../../shared/types/exercise';
 import { messages } from '../../shared/i18n/messages';
 import { sortAlphabetically } from '../../shared/utils/sortAlphabetically';
 import styles from './ExercisesView.module.css';

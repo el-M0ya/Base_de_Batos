@@ -7,7 +7,7 @@ import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
 import type { Routine, RoutineValidation } from '../../../shared/types/routine';
-import type { Exercise } from '../../exercises/api/types';
+import type { Exercise } from '../../../shared/types/exercise';
 import { RoutineHero } from '../components/RoutineHero';
 import { RoutineOverview } from '../components/RoutineOverview';
 import { RoutineValidationHistory } from './RoutineValidationHistory';

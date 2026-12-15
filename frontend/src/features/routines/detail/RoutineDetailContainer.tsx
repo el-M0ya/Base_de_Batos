@@ -3,7 +3,7 @@ import { ApiError } from '../../../shared/api/apiError';
 import { useAccountNames } from '../../../shared/hooks/useAccountNames';
 import { useAuthorizedRoutinePrograms } from '../../../shared/hooks/useAuthorizedRoutinePrograms';
 import { useRoutineDetail } from '../api/useRoutines';
-import { useExercises } from '../../exercises/api/useExercises';
+import { useExercises } from '../../../shared/hooks/useExercises';
 import { useMuscleGroups } from '../../../shared/hooks/useMuscleGroups';
 import { useRoutineValidations } from '../../routines-review/api/useRoutineReview';
 import { RoutineDetailView } from './RoutineDetailView';

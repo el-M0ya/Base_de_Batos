@@ -3,7 +3,7 @@ import { Dumbbell, Flame, Repeat, Timer } from 'lucide-react';
 import { Badge } from '../../../shared/components/badges/Badge';
 import { ExerciseTypeLabel } from '../../../shared/components/badges/ExerciseTypeLabel';
 import { messages } from '../../../shared/i18n/messages';
-import type { Exercise } from '../../exercises/api/types';
+import type { Exercise } from '../../../shared/types/exercise';
 import type { PlanBlockStep, PlanExerciseStep, PlanGroupStep, PlanStep } from './trainingPlanSteps';
 import styles from './TrainingPlan.module.css';
 

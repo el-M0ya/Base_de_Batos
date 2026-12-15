@@ -1,6 +1,6 @@
-import { ApiError } from '../../../shared/api/apiError';
-import { DEMO_EXERCISES, DEMO_MUSCLE_GROUPS } from '../../../shared/api/routineCatalog.mock';
-import { sessionStore } from '../../../shared/auth/sessionStore';
+import { ApiError } from './apiError';
+import { DEMO_EXERCISES, DEMO_MUSCLE_GROUPS } from './routineCatalog.mock';
+import { sessionStore } from '../auth/sessionStore';
 import {
   EXERCISE_ERROR_CODES as CODES,
   type Exercise,
@@ -8,7 +8,7 @@ import {
   type ExerciseCatalogs,
   type ExerciseClassificationInput,
   type ExerciseCreateInput,
-} from './types';
+} from '../types/exercise';
 
 /** Longest name the backend accepts. */
 const MAX_NAME_LENGTH = 150;

@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../shared/api/apiError';
-import type { Exercise } from '../../exercises/api/types';
+import type { Exercise } from '../../../shared/types/exercise';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
 import type { Routine } from '../../../shared/types/routine';
 import { findActiveAssignmentId } from '../../training-sessions/api/activeAssignment';
@@ -36,7 +36,7 @@ vi.mock('../../../shared/hooks/useAccountNames', () => ({
   useAccountNames: () => new Map([[7, 'Laura Pérez']]),
 }));
 
-vi.mock('../../exercises/api/useExercises', () => ({
+vi.mock('../../../shared/hooks/useExercises', () => ({
   useExercises: mocks.useExercises,
 }));
 
