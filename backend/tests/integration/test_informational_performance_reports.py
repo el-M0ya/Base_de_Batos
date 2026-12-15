@@ -94,8 +94,8 @@ class InformationalPerformanceReportsIntegrationTests(IntegrationTestCase):
                 routine_ids = []
                 for index, intensity in enumerate(("bajo", "medio", "alto"), 1):
                     cur.execute(
-                        "INSERT INTO routine (status,creation_date,id_workout_program,id_trainer_creator) VALUES ('APPROVED',CURRENT_DATE,%s,%s) RETURNING id_routine",
-                        (program_id, trainer_id),
+                        "INSERT INTO routine (status,creation_date,name,id_workout_program,id_trainer_creator) VALUES ('APPROVED',CURRENT_DATE,%s,%s,%s) RETURNING id_routine",
+                        (f"Rendimiento {intensity}", program_id, trainer_id),
                     )
                     routine_id = cur.fetchone()[0]
                     routine_ids.append(routine_id)
@@ -109,8 +109,8 @@ class InformationalPerformanceReportsIntegrationTests(IntegrationTestCase):
                     )
                     for client_index, client_id in enumerate(client_ids):
                         cur.execute(
-                            "INSERT INTO assignment (id_routine,id_client,fecha_asignacion) VALUES (%s,%s,CURRENT_DATE) RETURNING id_assignment",
-                            (routine_id, client_id),
+                            "INSERT INTO assignment (id_routine,id_client,fecha_asignacion) VALUES (%s,%s,%s) RETURNING id_assignment",
+                            (routine_id, client_id, date(2025, 12, 1)),
                         )
                         assignment_id = cur.fetchone()[0]
                         total = 2
@@ -127,8 +127,8 @@ class InformationalPerformanceReportsIntegrationTests(IntegrationTestCase):
                                 ),
                             )
                 cur.execute(
-                    "INSERT INTO request (id_client,id_routine,id_trainer,fecha_solicitud,motivo,estado) VALUES (%s,%s,%s,CURRENT_DATE,'test','OPEN')",
-                    (client_ids[0], routine_ids[0], trainer_id),
+                    "INSERT INTO request (id_client,id_routine,id_trainer,fecha_solicitud,motivo,estado) VALUES (%s,%s,%s,%s,'test','OPEN')",
+                    (client_ids[0], routine_ids[0], trainer_id, date(2025, 12, 1)),
                 )
         return {
             "site": site_id,

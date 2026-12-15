@@ -1,0 +1,50 @@
+/* Home page ("Inicio"): hero on top, the role's cards below. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 75rem;
+  margin-inline: auto;
+}
+
+/*
+ * Staff: as many columns of at least 20rem as fit (two or three on desktop,
+ * one on phones). Cards keep their own height.
+ */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+/* The cards come in one after the other. */
+.cards > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.cards > :nth-child(3) {
+  animation-delay: 160ms;
+}
+
+/*
+ * Client: the routine takes two of three columns and the adjustment card the
+ * third (pc_client); below 64rem they stack.
+ */
+.clientCards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 64rem) {
+  .clientCards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .page,
+  .cards {
+    gap: var(--space-4);
+  }
+}

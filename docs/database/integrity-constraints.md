@@ -22,7 +22,7 @@ This document details all integrity constraints implemented by `006_integrity_co
 | U-1 | `user.email` | `UNIQUE` | Prevents duplicate user accounts. |
 | U-2 | `muscle_group.name`, `exercise_type.name`, `intensity_level.name`, `site.name` | `UNIQUE` | Ensures catalog consistency. |
 | U-3 | `workout_program.name` | `UNIQUE` | Prevents duplicate training programs. |
-| U-4 | `exercise` (name, exercise_type, muscle_group) | `UNIQUE` | Prevents duplicate exercises in the catalog. Intensity is not part of the exercise identity: it is an attribute of the routine. |
+| U-4 | `exercise` (name, muscle_group) | `UNIQUE` | Implements U-12; exercise type and routine intensity are not part of exercise identity. |
 | U-5 | `inscribed` (id_client, id_workout_program) | `PRIMARY KEY` | Prevents duplicate client enrollments in the same program. |
 | U-6 | `authorises` (id_trainer, id_workout_program) | `PRIMARY KEY` | Prevents duplicate trainer authorizations for the same program. |
 | U-7 | `contains` (id_routine, id_exercise) | `UNIQUE` | Prevents adding the same exercise twice to the same routine composition. |
@@ -30,7 +30,7 @@ This document details all integrity constraints implemented by `006_integrity_co
 | U-9 | `session` (id_session, id_assignment) | `UNIQUE` | Prevents duplicate sessions for the same assignment. |
 | U-10 | `adjustment_result` (id_request) | `UNIQUE` | One adjustment result per request. |
 | U-11 | `routine_structure` (id_routine) | `UNIQUE` | One JSONB structure per routine (one-to-one). |
-| U-12 | Reserved for design-level uniqueness | Documented/covered | See business rules below. |
+| U-12 | `exercise` (normalized name, muscle group) | Normalized-name validation in the use case; exact-name uniqueness guard in PostgreSQL | Prevents duplicate exercises in the same muscle group. |
 
 ## Domain CHECK Constraints
 

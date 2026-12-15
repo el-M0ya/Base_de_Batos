@@ -13,7 +13,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../shared/auth/AuthContext';
 import { authApi } from '../shared/auth/authApi';
 import { useAuth } from '../shared/auth/useAuth';
-import { DashboardView } from './DashboardView';
+import { DashboardView } from './home/DashboardView';
 import { ComingSoonView } from './ComingSoonView';
 import { NotFoundView } from './NotFoundView';
 import { RouteGuard } from './RouteGuard';
@@ -236,25 +236,11 @@ function renderAssignmentRoute(user: AuthenticatedUser) {
   );
 }
 
-describe('Router - routine assignment access (E8-03)', () => {
-  it('lets an administrator open the assignment screen', async () => {
-    const administrator: AuthenticatedUser = {
-      id: 'admin-1',
-      email: 'admin@example.test',
-      role: 'administrator',
-      capabilities: { can_generate: false, can_validate: false },
-    };
-
-    renderAssignmentRoute(administrator);
-
-    expect(await screen.findByText(administrator.id)).toBeInTheDocument();
-    expect(screen.getByText('Asignaciones autorizadas')).toBeInTheDocument();
-  });
-
+describe('Router - routine assignment access (E8-03, #204)', () => {
   it.each([
-    ['trainer', { can_generate: true, can_validate: true }],
-    ['client', { can_generate: false, can_validate: false }],
-  ] as const)('blocks a %s from the assignment screen', async (role, capabilities) => {
+    ['administrator', { can_generate: false, can_validate: false }],
+    ['trainer', { can_generate: true, can_validate: false }],
+  ] as const)('lets a %s open the assignment screen', async (role, capabilities) => {
     const user: AuthenticatedUser = {
       id: `${role}-1`,
       email: `${role}@example.test`,
@@ -265,6 +251,20 @@ describe('Router - routine assignment access (E8-03)', () => {
     renderAssignmentRoute(user);
 
     expect(await screen.findByText(user.id)).toBeInTheDocument();
+    expect(screen.getByText('Asignaciones autorizadas')).toBeInTheDocument();
+  });
+
+  it('blocks a client from the assignment screen', async () => {
+    const client: AuthenticatedUser = {
+      id: 'client-1',
+      email: 'client@example.test',
+      role: 'client',
+      capabilities: { can_generate: false, can_validate: false },
+    };
+
+    renderAssignmentRoute(client);
+
+    expect(await screen.findByText(client.id)).toBeInTheDocument();
     expect(screen.queryByText('Asignaciones autorizadas')).not.toBeInTheDocument();
   });
 });

@@ -23,6 +23,8 @@ Scripts must be executed in the following numeric order:
 | `012_routine_replacement.sql` | #122 | Adds `routine.id_routine_origin`, the `REPLACED` status, and a unique successor-per-source constraint |
 | `013_assignment_indexes.sql` | #125 | Adds indexes for assignment lookup and listing |
 | `014_training_session_integrity.sql` | #129 | Rejects session dates before the assignment start date |
+| `015_remove_exercise_intensity.sql` | Backend | Removes the obsolete exercise-level intensity column |
+| `016_exercise_identity_uniqueness.sql` | Backend | Enforces exercise-name uniqueness within a muscle group |
 
 ## Initialize from Scratch
 

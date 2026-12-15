@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.application.dto.actor import ActorDTO
+from app.application.dto.actor import ActorDTO, CapabilitiesDTO
 from app.application.dto.routine_generation_dto import GenerateRoutineInputDTO
 from app.application.dto.routine_replacement_dto import (
     ReplaceRoutineInputDTO,
@@ -69,15 +69,18 @@ class ReplaceRoutineUseCase:
 
         # The room chief requests the replacement. The trainer who created the
         # source routine performs generation through the established E6-02
-        # authorization checks and remains the recorded routine creator.
+        # authorization checks and remains the recorded routine creator. When
+        # no new name is supplied, the successor keeps the source routine name.
         generator = ActorDTO(
             id_user=source.id_trainer_creator,
             role=UserRole.TRAINER,
+            capabilities=CapabilitiesDTO(can_generate=True, can_validate=False),
         )
         generated = await self._generate_routine.execute(
             GenerateRoutineInputDTO(
                 actor=generator,
                 id_workout_program=source.id_workout_program,
+                name=input_dto.name or source.name,
                 strategy_name=input_dto.strategy_name,
                 total_exercises=input_dto.total_exercises,
                 target_intensity=input_dto.target_intensity,

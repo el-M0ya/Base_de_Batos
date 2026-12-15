@@ -25,18 +25,21 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.adapters.dependencies import (
     get_current_actor,
     get_list_pending_reviews_use_case,
+    get_list_routine_validations_use_case,
     get_review_routine_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
 from app.application.dto.routine_dto import RoutineSummaryDTO
 from app.application.dto.routine_review_dto import (
+    ListRoutineValidationsInputDTO,
     ListPendingReviewsInputDTO,
     ReviewRoutineInputDTO,
     RoutineValidationOutputDTO,
 )
 from app.application.exceptions import ApplicationError
 from app.application.use_cases.list_pending_reviews import ListPendingReviewsUseCase
+from app.application.use_cases.list_routine_validations import ListRoutineValidationsUseCase
 from app.application.use_cases.review_routine import ReviewRoutineUseCase
 from app.domain.entities.routine import RoutineStatus
 from app.domain.entities.routine_validation import ValidationDecision
@@ -81,6 +84,15 @@ class ReviewResponse(BaseModel):
     validation_date: date
     observations: Optional[str]
     routine_status: Optional[str]
+
+
+class ValidationHistoryResponse(BaseModel):
+    id_validation: int
+    id_routine: int
+    id_room_chief: int
+    decision: str
+    validation_date: date
+    observations: Optional[str]
 
 
 # ---------------------------------------------------------------------------
@@ -135,6 +147,37 @@ async def list_pending_reviews(
         )
     except (ApplicationError, DomainException) as error:
         raise to_http_exception(error) from error
+
+
+@router.get(
+    "/{id_routine}/validations",
+    response_model=tuple[ValidationHistoryResponse, ...],
+    summary="List validation history for a routine",
+)
+async def list_routine_validations(
+    id_routine: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: ListRoutineValidationsUseCase = Depends(
+        get_list_routine_validations_use_case
+    ),
+) -> tuple[ValidationHistoryResponse, ...]:
+    try:
+        records = await use_case.execute(
+            ListRoutineValidationsInputDTO(actor=actor, id_routine=id_routine)
+        )
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
+    return tuple(
+        ValidationHistoryResponse(
+            id_validation=item.id_validation,
+            id_routine=item.id_routine,
+            id_room_chief=item.id_room_chief,
+            decision=item.decision.value,
+            validation_date=item.validation_date,
+            observations=item.observations,
+        )
+        for item in records
+    )
 
 
 @router.post(

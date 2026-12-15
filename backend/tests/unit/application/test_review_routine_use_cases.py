@@ -346,6 +346,31 @@ class ListRoutineValidationsUseCaseTests(unittest.IsolatedAsyncioTestCase):
                 )
             )
 
+    async def test_admin_can_read_validation_history_without_authorisation(self) -> None:
+        result = await self.use_case.execute(
+            ListRoutineValidationsInputDTO(
+                actor=ActorDTO(id_user=1, role=UserRole.ADMIN),
+                id_routine=ROUTINE_ID,
+            )
+        )
+
+        self.assertEqual(result, [])
+
+    async def test_routine_creator_can_read_history_without_authorisation(self) -> None:
+        self.authorisations = InMemoryAuthorisationRepository()
+        self.use_case = ListRoutineValidationsUseCase(
+            self.routines, self.authorisations
+        )
+
+        result = await self.use_case.execute(
+            ListRoutineValidationsInputDTO(
+                actor=ActorDTO(id_user=20, role=UserRole.TRAINER),
+                id_routine=ROUTINE_ID,
+            )
+        )
+
+        self.assertEqual(result, [])
+
 
 class RoutineReviewTransitionTests(unittest.TestCase):
     """The rejected-routine resubmission transition required by E7-01.

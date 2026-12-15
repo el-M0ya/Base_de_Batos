@@ -19,7 +19,9 @@ export function ClientAssignedRoutinePage() {
   const { user } = useAuth();
   const clientId = user?.id;
   const routineQuery = useClientActiveRoutine(clientId);
-  const assignmentsQuery = useClientAssignments(clientId ?? '');
+  // A client reads its own assignments: the trainer scope does not apply, so
+  // ask with the unscoped administrator view (the server answers by token).
+  const assignmentsQuery = useClientAssignments('administrator', clientId ?? '');
   const exercisesQuery = useExercises();
   const muscleGroupsQuery = useMuscleGroups();
   const activeAssignmentId = findActiveAssignmentId(routineQuery.data?.id, assignmentsQuery.data);

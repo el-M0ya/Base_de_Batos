@@ -110,11 +110,11 @@ class InformationalReportsIntegrationTests(IntegrationTestCase):
                 for creation_date, intensity in routine_specs:
                     cursor.execute(
                         """INSERT INTO routine
-                               (status, creation_date, id_workout_program,
+                               (status, creation_date, name, id_workout_program,
                                 id_trainer_creator)
-                           VALUES ('PENDING_REVIEW', %s, %s, %s)
+                           VALUES ('PENDING_REVIEW', %s, %s, %s, %s)
                            RETURNING id_routine""",
-                        (creation_date, program_id, creator_id),
+                        (creation_date, f"Rutina informe {intensity}", program_id, creator_id),
                     )
                     routine_id = cursor.fetchone()[0]
                     routine_ids.append(routine_id)

@@ -6,6 +6,7 @@ import {
   enrollmentCheck,
   initialAssignmentValues,
   routineOptionLabel,
+  routinesOfferedTo,
   routinesOfProgram,
   toAssignmentInput,
   validateAssignment,
@@ -48,6 +49,22 @@ describe('initialAssignmentValues', () => {
       startDate: '2026-12-07',
       endDate: '',
     });
+  });
+});
+
+describe('routinesOfferedTo', () => {
+  const mixed: AssignableRoutine[] = [
+    routine('1007', '11'),
+    { ...routine('1004', '10'), status: 'PENDING_REVIEW' },
+    { ...routine('998', '11'), status: 'REJECTED' },
+  ];
+
+  it('offers trainers only the approved routines', () => {
+    expect(routinesOfferedTo('trainer', mixed).map((r) => r.id)).toEqual(['1007']);
+  });
+
+  it('offers administrators every status', () => {
+    expect(routinesOfferedTo('administrator', mixed)).toHaveLength(3);
   });
 });
 

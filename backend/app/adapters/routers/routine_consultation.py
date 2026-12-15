@@ -7,18 +7,20 @@ only orchestrates the use case.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi import APIRouter, Depends, Path
 
 from app.adapters.dependencies import (
     get_current_actor,
     get_list_routines_for_trainer_use_case,
 )
+from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
 from app.application.dto.routine_dto import (
     ListRoutinesForTrainerInputDTO,
     RoutineSummaryDTO,
 )
 from app.application.exceptions import ApplicationError, PermissionDenied
+from app.domain.exceptions.domain_exceptions import DomainException
 
 router = APIRouter(prefix="/training-programs", tags=["routine consultation"])
 
@@ -45,12 +47,6 @@ async def list_routines_for_trainer(
         )
         return await use_case.execute(input_dto)
     except PermissionDenied as error:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=str(error),
-        ) from error
-    except ApplicationError as error:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(error),
-        ) from error
+        raise to_http_exception(error) from error
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error

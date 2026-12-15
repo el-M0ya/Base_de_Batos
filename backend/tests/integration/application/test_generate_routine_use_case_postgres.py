@@ -211,7 +211,6 @@ class GenerateRoutineUseCasePostgresTests(IntegrationTestCase):
                     Exercise(
                         name=name,
                         exercise_type=exercise_type,
-                        intensity=IntensityLevel.HIGH,
                         muscle_group=chest,
                         id_trainer_creator=TRAINER_ID,
                     )
@@ -248,6 +247,7 @@ class GenerateRoutineUseCasePostgresTests(IntegrationTestCase):
         return GenerateRoutineInputDTO(
             actor=ActorDTO(id_user=TRAINER_ID, role=UserRole.TRAINER),
             id_workout_program=PROGRAM_ID,
+            name="Fuerza básica · semana 1",
             strategy_name="balanced",
             total_exercises=2,
             target_intensity=IntensityLevel.HIGH,
@@ -357,13 +357,13 @@ class GenerateRoutineUseCasePostgresTests(IntegrationTestCase):
             id_exercise=999999,
             name="Ghost Exercise",
             exercise_type=ExerciseType.STRENGTH,
-            intensity=IntensityLevel.HIGH,
             muscle_group=chest,
             id_trainer_creator=TRAINER_ID,
         )
         use_case_input = GenerateRoutineInputDTO(
             actor=ActorDTO(id_user=TRAINER_ID, role=UserRole.TRAINER),
             id_workout_program=PROGRAM_ID,
+            name="Fuerza básica · semana 1",
             strategy_name="balanced",
             total_exercises=1,
             target_intensity=IntensityLevel.HIGH,

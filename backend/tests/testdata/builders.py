@@ -550,6 +550,7 @@ def build_routine_parameters(
 def build_routine(
     id_workout_program: int,
     id_trainer_creator: int,
+    name: str = "Rutina de prueba",
     status: RoutineStatus = RoutineStatus.PENDING_REVIEW,
     creation_date: Optional[date] = None,
     id_client: Optional[int] = None,
@@ -563,30 +564,31 @@ def build_routine(
             row = _execute_insert(
                 conn,
                 """
-                INSERT INTO routine (id_routine, id_workout_program, id_trainer_creator, status, creation_date, id_client, id_routine_origin)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
-                RETURNING id_routine, id_workout_program, id_trainer_creator, status, creation_date, id_client, id_routine_origin
+                INSERT INTO routine (id_routine, id_workout_program, id_trainer_creator, name, status, creation_date, id_client, id_routine_origin)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id_routine, id_workout_program, id_trainer_creator, name, status, creation_date, id_client, id_routine_origin
                 """,
-                (id_routine, id_workout_program, id_trainer_creator, status.value, creation_date or date.today(), id_client, id_routine_origin),
+                (id_routine, id_workout_program, id_trainer_creator, name, status.value, creation_date or date.today(), id_client, id_routine_origin),
             )
         else:
             row = _execute_insert(
                 conn,
                 """
-                INSERT INTO routine (id_workout_program, id_trainer_creator, status, creation_date, id_client, id_routine_origin)
-                VALUES (%s, %s, %s, %s, %s, %s)
-                RETURNING id_routine, id_workout_program, id_trainer_creator, status, creation_date, id_client, id_routine_origin
+                INSERT INTO routine (id_workout_program, id_trainer_creator, name, status, creation_date, id_client, id_routine_origin)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                RETURNING id_routine, id_workout_program, id_trainer_creator, name, status, creation_date, id_client, id_routine_origin
                 """,
-                (id_workout_program, id_trainer_creator, status.value, creation_date or date.today(), id_client, id_routine_origin),
+                (id_workout_program, id_trainer_creator, name, status.value, creation_date or date.today(), id_client, id_routine_origin),
             )
         return Routine(
             id_routine=row[0],
             id_workout_program=row[1],
             id_trainer_creator=row[2],
-            status=RoutineStatus(row[3]),
-            creation_date=row[4],
-            id_client=row[5],
-            id_routine_origin=row[6],
+            name=row[3],
+            status=RoutineStatus(row[4]),
+            creation_date=row[5],
+            id_client=row[6],
+            id_routine_origin=row[7],
         )
     finally:
         conn.close()
@@ -903,6 +905,7 @@ class CompleteRoutineSpec:
     """Specification for building a complete routine with all related data."""
     id_workout_program: int
     id_trainer_creator: int
+    name: str
     status: RoutineStatus
     creation_date: date
     total_exercises: int
@@ -931,20 +934,20 @@ def build_complete_routine(spec: CompleteRoutineSpec) -> Routine:
             if spec.id_routine is not None:
                 cur.execute(
                     """
-                    INSERT INTO routine (id_routine, id_workout_program, id_trainer_creator, status, creation_date, id_client, id_routine_origin)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    INSERT INTO routine (id_routine, id_workout_program, id_trainer_creator, name, status, creation_date, id_client, id_routine_origin)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING id_routine
                     """,
-                    (spec.id_routine, spec.id_workout_program, spec.id_trainer_creator, spec.status.value, spec.creation_date, spec.id_client, spec.id_routine_origin),
+                    (spec.id_routine, spec.id_workout_program, spec.id_trainer_creator, spec.name, spec.status.value, spec.creation_date, spec.id_client, spec.id_routine_origin),
                 )
             else:
                 cur.execute(
                     """
-                    INSERT INTO routine (id_workout_program, id_trainer_creator, status, creation_date, id_client, id_routine_origin)
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    INSERT INTO routine (id_workout_program, id_trainer_creator, name, status, creation_date, id_client, id_routine_origin)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
                     RETURNING id_routine
                     """,
-                    (spec.id_workout_program, spec.id_trainer_creator, spec.status.value, spec.creation_date, spec.id_client, spec.id_routine_origin),
+                    (spec.id_workout_program, spec.id_trainer_creator, spec.name, spec.status.value, spec.creation_date, spec.id_client, spec.id_routine_origin),
                 )
             routine_id = cur.fetchone()[0]
 
@@ -981,6 +984,7 @@ def build_complete_routine(spec: CompleteRoutineSpec) -> Routine:
             id_routine=routine_id,
             id_workout_program=spec.id_workout_program,
             id_trainer_creator=spec.id_trainer_creator,
+            name=spec.name,
             status=spec.status,
             creation_date=spec.creation_date,
             id_client=spec.id_client,

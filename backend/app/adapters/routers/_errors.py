@@ -20,14 +20,19 @@ from fastapi.responses import JSONResponse
 
 from app.application.exceptions import (
     AuthenticationFailed,
+    AdjustmentWorkflowError,
     BusinessRuleViolation,
     DuplicateResource,
     InvalidInput,
+    InvalidCurrentPassword,
     InvalidToken,
     PermissionDenied,
     ResourceNotFound,
 )
-from app.domain.exceptions.domain_exceptions import DomainException
+from app.domain.exceptions.domain_exceptions import (
+    DomainException,
+    PendingRequestAlreadyExists,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +45,8 @@ DUPLICATE_RESOURCE = "DUPLICATE_RESOURCE"
 BUSINESS_RULE_VIOLATION = "BUSINESS_RULE_VIOLATION"
 PERMISSION_DENIED = "PERMISSION_DENIED"
 INVALID_INPUT = "INVALID_INPUT"
+AUTHENTICATION_FAILED = "AUTHENTICATION_FAILED"
+INVALID_TOKEN = "INVALID_TOKEN"
 VALIDATION_ERROR = "VALIDATION_ERROR"
 HTTP_ERROR = "HTTP_ERROR"
 INTERNAL_ERROR = "INTERNAL_ERROR"
@@ -108,16 +115,26 @@ def _existing_summary(existing: Optional[object]) -> Optional[dict]:
 
 def to_http_exception(error: Exception) -> HTTPException:
     """Return the HTTP error that represents an application or domain error."""
+    if isinstance(error, AdjustmentWorkflowError):
+        return HTTPException(
+            status_code=error.status_code,
+            detail=_payload(error.detail, error.code),
+        )
+    if isinstance(error, InvalidCurrentPassword):
+        return HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=_payload(str(error), "INVALID_CURRENT_PASSWORD"),
+        )
     if isinstance(error, AuthenticationFailed):
         return HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=_payload(str(error), INVALID_INPUT),
+            detail=_payload(str(error), AUTHENTICATION_FAILED),
             headers={"WWW-Authenticate": "Bearer"},
         )
     if isinstance(error, InvalidToken):
         return HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=_payload(str(error), INVALID_INPUT),
+            detail=_payload(str(error), INVALID_TOKEN),
             headers={"WWW-Authenticate": "Bearer"},
         )
     if isinstance(error, ResourceNotFound):
@@ -156,6 +173,11 @@ def to_http_exception(error: Exception) -> HTTPException:
         return HTTPException(
             status_code=UNPROCESSABLE_CONTENT,
             detail=_payload(error.detail, INVALID_INPUT),
+        )
+    if isinstance(error, PendingRequestAlreadyExists):
+        return HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=_payload(str(error), BUSINESS_RULE_VIOLATION),
         )
     if isinstance(error, DomainException):
         return HTTPException(

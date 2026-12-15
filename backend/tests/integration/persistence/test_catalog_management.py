@@ -9,7 +9,6 @@ schema modules while still exercising real PostgreSQL constraints.
 from __future__ import annotations
 
 import asyncio
-import os
 import unittest
 from datetime import date
 
@@ -19,11 +18,6 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from backend.tests.integration.support import database
-
-# Allow the suite to run against a PostgreSQL instance on another port.
-database.TEST_DB_PORT = int(
-    os.environ.get("TEST_POSTGRES_PORT", str(database.TEST_DB_PORT))
-)
 
 if hasattr(asyncio, "WindowsSelectorEventLoopPolicy"):
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())

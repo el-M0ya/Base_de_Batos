@@ -24,7 +24,7 @@ from app.application.exceptions import (
 from app.domain.entities.exercise import Exercise
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
+from backend.tests.integration.support.database import connect_test_database
 from app.infrastructure.persistence.transaction import PsqlTransactionManager
 from app.infrastructure.persistence.repositories.exercise_repository_sql import (
     ExerciseRepositorySql,
@@ -33,6 +33,23 @@ from app.infrastructure.persistence.repositories.exercise_repository_sql import 
 
 class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
     """Tests for :class:`ExerciseRepositorySql`."""
+
+    def test_schema_has_no_exercise_intensity_column(self) -> None:
+        conn = connect_test_db()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT 1
+                    FROM information_schema.columns
+                    WHERE table_schema = current_schema()
+                      AND table_name = 'exercise'
+                      AND column_name = 'intensity'
+                    """
+                )
+                self.assertIsNone(cur.fetchone())
+        finally:
+            conn.close()
 
     async def _persist(self, tm, exercise: Exercise) -> Exercise:
         repo = self.exercise_repository(tm)
@@ -50,7 +67,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                     Exercise(
                         name="Sentadilla",
                         exercise_type=ExerciseType.STRENGTH,
-                        intensity=IntensityLevel.HIGH,
                         muscle_group=MuscleGroup(
                             id_muscle_group=20, name="Piernas"
                         ),
@@ -81,7 +97,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                     Exercise(
                         name="Press de banca",
                         exercise_type=ExerciseType.STRENGTH,
-                        intensity=IntensityLevel.HIGH,
                         muscle_group=mg_pecho,
                         id_trainer_creator=202,
                     )
@@ -117,7 +132,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                     Exercise(
                         name="Press militar",
                         exercise_type=ExerciseType.STRENGTH,
-                        intensity=IntensityLevel.HIGH,
                         muscle_group=mg_hombros,
                         id_trainer_creator=203,
                     )
@@ -126,9 +140,8 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                 with self.assertRaises(DuplicateResource):
                     await repo.save(
                         Exercise(
-                            name="press militar",  # same normalized name
-                            exercise_type=ExerciseType.STRENGTH,
-                            intensity=IntensityLevel.HIGH,
+                            name="Press militar",  # same name, different type
+                            exercise_type=ExerciseType.CARDIO,
                             muscle_group=mg_hombros,
                             id_trainer_creator=203,
                         )
@@ -152,7 +165,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                     Exercise(
                         name="Sentadilla",
                         exercise_type=ExerciseType.STRENGTH,
-                        intensity=IntensityLevel.HIGH,
                         muscle_group=mg,
                         id_trainer_creator=204,
                     )
@@ -161,7 +173,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                     Exercise(
                         name="Zancada",
                         exercise_type=ExerciseType.STRENGTH,
-                        intensity=IntensityLevel.MEDIUM,
                         muscle_group=mg,
                         id_trainer_creator=204,
                     )
@@ -218,7 +229,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                         Exercise(
                             name="Curl de biceps",
                             exercise_type=ExerciseType.STRENGTH,
-                            intensity=IntensityLevel.HIGH,
                             muscle_group=mg,
                             id_trainer_creator=205,
                         )
@@ -244,7 +254,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                     Exercise(
                         name="Sentadilla",
                         exercise_type=ExerciseType.STRENGTH,
-                        intensity=IntensityLevel.HIGH,
                         muscle_group=mg,
                         id_trainer_creator=206,
                     )
@@ -253,7 +262,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                     Exercise(
                         name="Zancada",
                         exercise_type=ExerciseType.STRENGTH,
-                        intensity=IntensityLevel.HIGH,
                         muscle_group=mg,
                         id_trainer_creator=206,
                     )
@@ -289,7 +297,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                         Exercise(
                             name="Peso muerto",
                             exercise_type=ExerciseType.STRENGTH,
-                            intensity=IntensityLevel.HIGH,
                             muscle_group=mg,
                             id_trainer_creator=207,
                         )
@@ -298,7 +305,6 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
                         Exercise(
                             name="Remo con barra",
                             exercise_type=ExerciseType.STRENGTH,
-                            intensity=IntensityLevel.HIGH,
                             muscle_group=mg,
                             id_trainer_creator=207,
                         )
@@ -321,11 +327,7 @@ class ExerciseRepositorySqlIntegrationTests(IntegrationTestCase):
 def connect_test_db(autocommit: bool = True):
     from psycopg import connect as _connect
 
-    return _connect(
-        "host=localhost port=5432 dbname=basedebatos_test "
-        "user=basedebatos password=basedebatos",
-        autocommit=autocommit,
-    )
+    return connect_test_database(autocommit=autocommit)
 
 
 if __name__ == "__main__":

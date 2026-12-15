@@ -1,0 +1,70 @@
+/* Three status counters side by side, like small summary tiles. */
+.counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+/* `--tone` / `--tone-bg` come from the status, like StatusBadge. */
+.counter {
+  display: grid;
+  grid-template-areas:
+    'icon value'
+    'label label';
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.info {
+  --tone: var(--color-info);
+  --tone-bg: var(--color-info-bg);
+}
+
+.success {
+  --tone: var(--color-success);
+  --tone-bg: var(--color-success-bg);
+}
+
+.error {
+  --tone: var(--color-error);
+  --tone-bg: var(--color-error-bg);
+}
+
+.counterIcon {
+  display: inline-flex;
+  grid-area: icon;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--tone-bg);
+  color: var(--tone);
+}
+
+.counterValue {
+  grid-area: value;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+  text-align: right;
+}
+
+.counterLabel {
+  grid-area: label;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -27,7 +27,7 @@ afterEach(() => {
 
 describe('RoutineAssignmentView: client card', () => {
   it('selects the first client and shows their enrolled programs as chips', async () => {
-    renderWithQueryClient(<RoutineAssignmentView />);
+    renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
 
     expect(await screen.findByLabelText('Cliente')).toHaveDisplayValue(
       'Carlos Mendieta · carlos@forjafit.demo',
@@ -37,7 +37,7 @@ describe('RoutineAssignmentView: client card', () => {
   });
 
   it('says so when the client has no enrolled programs', async () => {
-    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
     await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), ELENA);
@@ -50,7 +50,7 @@ describe('RoutineAssignmentView: client card', () => {
   it('shows an error when the clients cannot be loaded', async () => {
     vi.spyOn(routineAssignmentApiMock, 'getOptions').mockRejectedValueOnce(new Error('down'));
 
-    renderWithQueryClient(<RoutineAssignmentView />);
+    renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
 
     expect(await screen.findByText('No se pudieron cargar los clientes')).toBeInTheDocument();
   });
@@ -58,7 +58,7 @@ describe('RoutineAssignmentView: client card', () => {
 
 describe('RoutineAssignmentView: assignments', () => {
   it('lists the active assignments as cards with routine, program and period', async () => {
-    renderWithQueryClient(<RoutineAssignmentView />);
+    renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
 
     const [card] = await cards();
     if (card === undefined) throw new Error('No assignment card');
@@ -72,7 +72,7 @@ describe('RoutineAssignmentView: assignments', () => {
   });
 
   it("shows the chosen client's assignments, without the ended ones", async () => {
-    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
     await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
@@ -89,7 +89,7 @@ describe('RoutineAssignmentView: assignments', () => {
   });
 
   it('explains when the client has no active assignments', async () => {
-    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
     await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), ELENA);
@@ -103,7 +103,7 @@ describe('RoutineAssignmentView: assignments', () => {
     vi.spyOn(routineAssignmentApiMock, 'listClientAssignments').mockRejectedValueOnce(
       new Error('down'),
     );
-    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
 
     expect(await screen.findByText('No se pudieron cargar las asignaciones')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
@@ -114,7 +114,7 @@ describe('RoutineAssignmentView: assignments', () => {
   it('still lists the assignments when the routines cannot be loaded', async () => {
     vi.spyOn(routineAssignmentApiMock, 'listRoutines').mockRejectedValue(new Error('404'));
 
-    renderWithQueryClient(<RoutineAssignmentView />);
+    renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
 
     const [card] = await cards();
     expect(card).toHaveTextContent('Rutina #1009');
@@ -145,7 +145,7 @@ async function openDialogForRodrigo(
 
 describe('RoutineAssignmentView: assigning', () => {
   it('assigns the routine, confirms it and refreshes the list', async () => {
-    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
     const dialog = await openDialogForRodrigo(user, '1007');
     expect(within(dialog).getByText('Rodrigo Ramos · client@forjafit.demo')).toBeInTheDocument();
     expect(within(dialog).getByRole('status')).toHaveTextContent(
@@ -160,7 +160,7 @@ describe('RoutineAssignmentView: assigning', () => {
   });
 
   it('explains that a future assignment appears once it starts', async () => {
-    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
     const dialog = await openDialogForRodrigo(user, '1007');
     const start = within(dialog).getByLabelText('Fecha de asignación');
     await user.clear(start);
@@ -175,7 +175,7 @@ describe('RoutineAssignmentView: assigning', () => {
   });
 
   it("shows the server's rejection when the client is not enrolled", async () => {
-    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
     // Routine 1009 belongs to Hipertrofia general, where Rodrigo is not enrolled.
     const dialog = await openDialogForRodrigo(user, '1009');
     expect(within(dialog).getByRole('status')).toHaveTextContent(/Sin inscripción/);
@@ -188,7 +188,7 @@ describe('RoutineAssignmentView: assigning', () => {
   });
 
   it('leaves duplicates to the server, even for an ended assignment', async () => {
-    const { user } = renderWithQueryClient(<RoutineAssignmentView />);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="administrator" />);
     // Routine 998's assignment ended, so it is not listed, yet it cannot be assigned again.
     const dialog = await openDialogForRodrigo(user, '998');
 
@@ -197,5 +197,56 @@ describe('RoutineAssignmentView: assigning', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       /Esta rutina ya se asignó a este cliente/,
     );
+  });
+});
+
+describe('RoutineAssignmentView: trainer (#204)', () => {
+  it("shows only the assignments of the trainer's programs", async () => {
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="trainer" />);
+    await cards();
+
+    await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
+
+    // Routine 1004 belongs to program-3, outside the demo trainer's programs.
+    await waitFor(async () => expect(await cards()).toHaveLength(1));
+    expect(screen.getByText('Fuerza tren superior')).toBeInTheDocument();
+    expect(screen.queryByText('Movilidad suave')).not.toBeInTheDocument();
+  });
+
+  it("offers only the approved routines of the trainer's programs", async () => {
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="trainer" />);
+    await cards();
+
+    await user.click(screen.getByRole('button', { name: 'Asignar rutina' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Asignar rutina' });
+    const picker = await within(dialog).findByLabelText('Rutina');
+    const offered = within(picker)
+      .getAllByRole('option')
+      .map((option) => option.getAttribute('value'))
+      .filter((value) => value !== '');
+
+    // 998 (rejected) and 1002 (replaced) are in program-1/2 but not approved.
+    expect(offered.sort()).toEqual(['1001', '1007', '1009']);
+    expect(within(within(dialog).getByLabelText('Programa')).getAllByRole('option')).toHaveLength(
+      3,
+    );
+  });
+
+  it('says so when the trainer has no approved routines', async () => {
+    vi.spyOn(routineAssignmentApiMock, 'listRoutines').mockResolvedValue([]);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="trainer" />);
+    await cards();
+
+    await user.click(screen.getByRole('button', { name: 'Asignar rutina' }));
+
+    expect(
+      await screen.findByText('Aún no hay rutinas aprobadas en tus programas.'),
+    ).toBeInTheDocument();
+  });
+
+  it('uses the training eyebrow, not the administration one', async () => {
+    renderWithQueryClient(<RoutineAssignmentView role="trainer" />);
+
+    expect(await screen.findByText('Entrenamiento')).toBeInTheDocument();
   });
 });

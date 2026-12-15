@@ -1,6 +1,9 @@
-import { Dumbbell } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { CalendarClock, CalendarDays, Dumbbell, Layers, ListOrdered, Timer } from 'lucide-react';
+import { IntensityLabel } from '../../../shared/components/badges/IntensityLabel';
 import { DashboardCard } from '../../../shared/components/dashboard/DashboardCard';
 import { dashboardCardStatus } from '../../../shared/components/dashboard/dashboardCardStatus';
+import { DashboardEmpty } from '../../../shared/components/dashboard/DashboardEmpty';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { ActiveRoutine } from '../../../shared/types/activeRoutine';
@@ -28,11 +31,26 @@ function assignmentPeriod(routine: ActiveRoutine): string | null {
 }
 
 /**
- * Client's dashboard card: the routine assigned today, with every exercise.
+ * Total sets and the average rest (rounded seconds) of the routine.
+ *
+ * @param routine - Active routine.
+ */
+function routineTotals(routine: ActiveRoutine): { sets: number; averageRest: number } {
+  const count = routine.exercises.length;
+  if (count === 0) return { sets: 0, averageRest: 0 };
+  const sets = routine.exercises.reduce((sum, exercise) => sum + exercise.sets, 0);
+  const rest = routine.exercises.reduce((sum, exercise) => sum + exercise.restSeconds, 0);
+  return { sets, averageRest: Math.round(rest / count) };
+}
+
+/**
+ * Client's dashboard card: the routine assigned today, with its key numbers
+ * and every exercise.
  *
  * @remarks
- * Clients have no other page that shows their routine, so the card lists the
- * whole composition. It spans two columns on wide screens.
+ * The main card of the client's home: it spans two columns on wide screens
+ * and has the stronger violet glow. "Ver rutina completa" opens `/my-routine`
+ * with the full training plan.
  *
  * @param props - Card props.
  */
@@ -46,13 +64,17 @@ export function ActiveRoutineCard({ clientId }: ActiveRoutineCardProps) {
       icon={<Dumbbell />}
       status={dashboardCardStatus(query)}
       onRetry={() => void query.refetch()}
+      link={routine === null ? undefined : { to: '/my-routine', label: t.link }}
       wide
+      highlight
     >
       {routine === null ? (
-        <div className={styles.empty}>
-          <p className={styles.emptyTitle}>{t.emptyTitle}</p>
-          <p>{t.emptyDescription}</p>
-        </div>
+        <DashboardEmpty
+          title={t.emptyTitle}
+          description={t.emptyDescription}
+          icon={CalendarClock}
+          tone="neutral"
+        />
       ) : (
         <RoutineDetails routine={routine} />
       )}
@@ -60,19 +82,38 @@ export function ActiveRoutineCard({ clientId }: ActiveRoutineCardProps) {
   );
 }
 
-/** Program, intensity, exercise list and assignment dates. */
+/** Program, name, intensity, dates, summary tiles and the exercise list. */
 function RoutineDetails({ routine }: { routine: ActiveRoutine }) {
   const period = assignmentPeriod(routine);
+  const totals = routineTotals(routine);
 
   return (
-    <div className={styles.details}>
+    <>
       <div className={styles.heading}>
-        <span className={styles.name}>{routine.name}</span>
-        <span className={styles.programChip}>{routine.programName}</span>
+        <div className={styles.titles}>
+          <p className={styles.program}>{routine.programName}</p>
+          <p className={styles.name}>{routine.name}</p>
+        </div>
+        <IntensityLabel intensity={routine.intensity} />
       </div>
-      <p className={styles.summary}>
-        {t.summary(t.intensity[routine.intensity], routine.exercises.length)}
-      </p>
+      {period !== null && (
+        <p className={styles.period}>
+          <CalendarDays size={16} aria-hidden="true" />
+          {period}
+        </p>
+      )}
+
+      <dl className={styles.tiles} aria-label={t.tilesLabel}>
+        <Tile icon={<ListOrdered size={16} />} label={t.tiles.exercises}>
+          {routine.exercises.length}
+        </Tile>
+        <Tile icon={<Layers size={16} />} label={t.tiles.sets}>
+          {totals.sets}
+        </Tile>
+        <Tile icon={<Timer size={16} />} label={t.tiles.rest}>
+          {t.seconds(totals.averageRest)}
+        </Tile>
+      </dl>
 
       <ol className={styles.exercises} aria-label={t.exercisesLabel}>
         {routine.exercises.map((exercise) => (
@@ -80,18 +121,31 @@ function RoutineDetails({ routine }: { routine: ActiveRoutine }) {
             <span className={styles.order} aria-hidden="true">
               {exercise.order}
             </span>
-            <span className={styles.name}>{exercise.name}</span>
+            <span className={styles.exerciseName}>{exercise.name}</span>
             <span className={styles.chips}>
               <span className={styles.chip}>
                 {t.setsAndRepetitions(exercise.sets, exercise.repetitions)}
               </span>
-              <span className={styles.chip}>{t.rest(exercise.restSeconds)}</span>
+              <span className={`${styles.chip} ${styles.restChip}`}>
+                {t.rest(exercise.restSeconds)}
+              </span>
             </span>
           </li>
         ))}
       </ol>
+    </>
+  );
+}
 
-      {period !== null && <p className={styles.period}>{period}</p>}
+/** One summary tile: tinted icon, small label and the value. */
+function Tile({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className={styles.tile}>
+      <span className={styles.tileIcon} aria-hidden="true">
+        {icon}
+      </span>
+      <dt className={styles.tileLabel}>{label}</dt>
+      <dd className={styles.tileValue}>{children}</dd>
     </div>
   );
 }

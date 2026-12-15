@@ -40,9 +40,9 @@ class InMemoryRoutineRepository(RoutineRepository):
         """Store the aggregate or raise when the test enabled a failure."""
         if self.fail_on_save:
             raise BusinessRuleViolation("forced routine persistence failure")
-        if getattr(routine, "_parameters", None) is None:
+        if routine.parameters is None:
             raise ValueError("routine is missing generation parameters")
-        if not getattr(routine, "_contains", None):
+        if not routine.contains:
             raise ValueError("routine is missing its exercise composition")
         if routine.id_routine_origin is not None and any(
             item.id_routine_origin == routine.id_routine_origin
@@ -108,6 +108,28 @@ class InMemoryRoutineRepository(RoutineRepository):
             reverse=True,
         )
 
+    async def list_all(self) -> list[Routine]:
+        return sorted(
+            self.routines.values(),
+            key=lambda routine: (routine.creation_date, routine.id_routine or 0),
+            reverse=True,
+        )
+
+    async def resubmit_rejected(
+        self, id_routine: int, id_trainer_creator: int
+    ) -> Routine:
+        routine = self.routines.get(id_routine)
+        if (
+            routine is None
+            or routine.id_trainer_creator != id_trainer_creator
+            or routine.status is not RoutineStatus.REJECTED
+        ):
+            from app.application.exceptions import ResourceNotFound
+
+            raise ResourceNotFound("rejected routine", id_routine)
+        submitted = replace(routine, status=RoutineStatus.PENDING_REVIEW)
+        self.routines[id_routine] = submitted
+        return submitted
     async def save_validation(
         self, validation: RoutineValidation
     ) -> RoutineValidation:

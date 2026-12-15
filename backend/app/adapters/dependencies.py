@@ -52,6 +52,8 @@ from app.application.use_cases.get_training_program import (
 from app.application.use_cases.list_muscle_groups import ListMuscleGroupsUseCase
 from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
 from app.application.use_cases.list_pending_reviews import ListPendingReviewsUseCase
+from app.application.use_cases.list_routine_validations import ListRoutineValidationsUseCase
+from app.application.use_cases.list_all_routines import ListAllRoutinesUseCase
 from app.application.use_cases.list_routines_for_trainer import (
     ListRoutinesForTrainerUseCase,
 )
@@ -78,8 +80,12 @@ from app.application.use_cases.get_informational_reports import (
     GetInformationalReportsUseCase,
 )
 from app.application.use_cases.replace_routine import ReplaceRoutineUseCase
+from app.application.use_cases.resubmit_routine import ResubmitRoutineUseCase
 from app.application.use_cases.resolve_adjustment_request import (
     ResolveAdjustmentRequestUseCase,
+)
+from app.application.use_cases.resolve_adjustment_composition import (
+    ResolveAdjustmentCompositionUseCase,
 )
 from app.application.use_cases.set_training_program_muscle_groups import (
     SetTrainingProgramMuscleGroupsUseCase,
@@ -394,7 +400,7 @@ def get_user_router() -> APIRouter:
     return build_user_router(
         get_actor=get_current_actor,
         get_repository=get_user_repository,
-        hash_password=get_password_hasher,
+        hash_password=get_password_hasher(),
     )
 
 
@@ -545,6 +551,28 @@ async def get_routine_repository(
     yield RoutineRepositorySql(tm)
 
 
+def get_list_all_routines_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+) -> ListAllRoutinesUseCase:
+    """Build the administrator routine-list use case."""
+    return ListAllRoutinesUseCase(routines)
+
+
+def get_resubmit_routine_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+) -> ResubmitRoutineUseCase:
+    """Build the routine resubmission use case."""
+    return ResubmitRoutineUseCase(routines)
+
+
+def get_list_routine_validations_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
+) -> ListRoutineValidationsUseCase:
+    """Build the routine validation-history use case."""
+    return ListRoutineValidationsUseCase(routines, authorisations)
+
+
 def get_assign_routine_use_case(
     routines: RoutineRepositorySql = Depends(get_routine_repository),
     enrolments: EnrolmentRepositorySql = Depends(get_enrolment_repository),
@@ -587,9 +615,11 @@ async def get_adjustment_repository(
 def get_create_adjustment_request_use_case(
     adjustments: AdjustmentRepositorySql = Depends(get_adjustment_repository),
     assignments: AssignmentRepositorySql = Depends(get_assignment_repository),
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    programs: WorkoutProgramRepositorySql = Depends(get_workout_program_repository),
 ) -> CreateAdjustmentRequestUseCase:
     """Build the adjustment-request creation flow over the same transaction."""
-    return CreateAdjustmentRequestUseCase(adjustments, assignments)
+    return CreateAdjustmentRequestUseCase(adjustments, assignments, routines, programs)
 
 
 def get_resolve_adjustment_request_use_case(
@@ -597,6 +627,19 @@ def get_resolve_adjustment_request_use_case(
 ) -> ResolveAdjustmentRequestUseCase:
     """Build the adjustment-resolution flow over the same transaction."""
     return ResolveAdjustmentRequestUseCase(adjustments)
+
+
+def get_resolve_adjustment_composition_use_case(
+    adjustments: AdjustmentRepositorySql = Depends(get_adjustment_repository),
+    assignments: AssignmentRepositorySql = Depends(get_assignment_repository),
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    enrolments: EnrolmentRepositorySql = Depends(get_enrolment_repository),
+    programs: WorkoutProgramRepositorySql = Depends(get_workout_program_repository),
+) -> ResolveAdjustmentCompositionUseCase:
+    """Build the transactional composition adjustment flow."""
+    return ResolveAdjustmentCompositionUseCase(
+        adjustments, assignments, routines, enrolments, programs
+    )
 
 
 def get_get_routine_use_case(
@@ -622,6 +665,13 @@ def get_list_pending_reviews_use_case(
     """Build the pending-reviews listing flow over the same request transaction."""
     return ListPendingReviewsUseCase(routines, authorisations)
 
+
+async def get_list_routine_validations_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
+) -> AsyncGenerator[ListRoutineValidationsUseCase, None]:
+    """Yield a ``ListRoutineValidationsUseCase`` bound to the request transaction."""
+    yield ListRoutineValidationsUseCase(routines, authorisations)
 
 def get_list_my_routines_use_case(
     routines: RoutineRepositorySql = Depends(get_routine_repository),

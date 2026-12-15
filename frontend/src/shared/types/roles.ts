@@ -9,6 +9,30 @@
 export type UserRole = 'administrator' | 'trainer' | 'client';
 
 /**
+ * Role of the staff who enroll clients and assign routines (#204).
+ *
+ * @remarks
+ * Administrators see every program; trainers only the programs they hold an
+ * active authorization on. The server applies that scope from the token; the
+ * in-memory APIs receive the role to play it in the demo.
+ */
+export type StaffRole = Extract<UserRole, 'administrator' | 'trainer'>;
+
+/**
+ * Staff role of a signed-in user.
+ *
+ * @remarks
+ * The enrollment and assignment routes only let administrators and trainers
+ * in, so anything that is not a trainer is treated as an administrator.
+ *
+ * @param role - Persisted role of the session, or `undefined` when unknown.
+ * @returns `'trainer'` for trainers, `'administrator'` otherwise.
+ */
+export function staffRoleOf(role: UserRole | undefined): StaffRole {
+  return role === 'trainer' ? 'trainer' : 'administrator';
+}
+
+/**
  * Capacidades del usuario en la sesión actual.
  *
  * @remarks

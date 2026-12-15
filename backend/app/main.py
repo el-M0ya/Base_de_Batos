@@ -7,6 +7,7 @@ from app.adapters.presentation.api.routes.catalogs import router as catalogs_rou
 from app.adapters.presentation.api.routes.exercises import router as exercises_router
 from app.adapters.routers._errors import install_error_handlers
 from app.adapters.routers.adjustments import router as adjustments_router
+from app.adapters.routers.adjustment_workflow import router as adjustment_workflow_router
 from app.adapters.routers.assignments import router as assignments_router
 from app.adapters.routers.auth import router as auth_router
 from app.adapters.routers.authorisations import router as authorisations_router
@@ -22,7 +23,9 @@ from app.adapters.routers.sites import router as sites_router
 from app.adapters.routers.training_programs import router as training_programs_router
 from app.adapters.routers.training_sessions import router as training_sessions_router
 from app.adapters.dependencies import get_user_router
+from app.adapters.routers.routine_consultation import router as routine_consultation_router
 from app.adapters.routers.routine_replacements import router as routine_replacements_router
+from app.adapters.routers.routine_consultation import router as routine_consultation_router
 from app.adapters.routers.routine_reviews import router as routine_reviews_router
 from app.adapters.routers.routines import router as routines_router
 from app.infrastructure.persistence.connection import close_db_pool, init_db_pool
@@ -63,6 +66,7 @@ def create_app() -> FastAPI:
     application.include_router(auth_router, prefix="/api/v1")
     application.include_router(authorisations_router, prefix="/api/v1")
     application.include_router(adjustments_router, prefix="/api/v1")
+    application.include_router(adjustment_workflow_router, prefix="/api/v1")
     application.include_router(enrolments_router, prefix="/api/v1")
     application.include_router(exercises_router, prefix="/api/v1")
     application.include_router(exercise_reclassification_router, prefix="/api/v1")
@@ -70,8 +74,10 @@ def create_app() -> FastAPI:
     application.include_router(catalogs_router, prefix="/api/v1")
     application.include_router(muscle_groups_router, prefix="/api/v1")
     application.include_router(training_programs_router, prefix="/api/v1")
+    application.include_router(routine_consultation_router, prefix="/api/v1")
     application.include_router(get_user_router(), prefix="/api/v1")
     application.include_router(routine_replacements_router, prefix="/api/v1")
+    application.include_router(routine_consultation_router, prefix="/api/v1")
     application.include_router(routine_reviews_router, prefix="/api/v1")
     application.include_router(routines_router, prefix="/api/v1")
     application.include_router(training_sessions_router, prefix="/api/v1")

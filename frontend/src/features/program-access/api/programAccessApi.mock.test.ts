@@ -57,15 +57,33 @@ describe('programAccessApiMock: queries', () => {
     expect(byBoth[0]?.scope).toBe('both');
   });
 
+  it("offers trainers every active client but only the demo trainer's programs", async () => {
+    const options = await api.getEnrollmentOptions('trainer');
+    const all = await api.getEnrollmentOptions('administrator');
+
+    expect(options.clients).toEqual(all.clients);
+    expect(options.programs.map((program) => program.id)).toEqual(['program-1', 'program-2']);
+    expect(all.programs).toHaveLength(4);
+  });
+
+  it("hides enrollments outside the trainer's programs", async () => {
+    const list = await api.listClientEnrollments('trainer', CLIENT);
+
+    // Rodrigo is also enrolled in program-3 (Movilidad y recuperación).
+    expect(list.map((item) => item.programName)).toEqual(['Fuerza de tren superior']);
+  });
+
   it("lists a client's enrollments newest first and rejects unknown clients", async () => {
-    const list = await api.listClientEnrollments(CLIENT);
+    const list = await api.listClientEnrollments('administrator', CLIENT);
 
     expect(list.map((item) => item.programName)).toEqual([
       'Movilidad y recuperación',
       'Fuerza de tren superior',
     ]);
-    expect(await api.listClientEnrollments('client-3')).toEqual([]);
-    await expect(api.listClientEnrollments('ghost')).rejects.toMatchObject({ status: 404 });
+    expect(await api.listClientEnrollments('administrator', 'client-3')).toEqual([]);
+    await expect(api.listClientEnrollments('administrator', 'ghost')).rejects.toMatchObject({
+      status: 404,
+    });
   });
 });
 
@@ -142,7 +160,7 @@ describe('programAccessApiMock: enrollments', () => {
       enrollmentDate: '2026-12-04',
     });
 
-    const list = await api.listClientEnrollments('client-3');
+    const list = await api.listClientEnrollments('administrator', 'client-3');
     expect(list).toEqual([
       {
         clientId: 'client-3',

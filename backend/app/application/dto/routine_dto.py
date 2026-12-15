@@ -9,6 +9,7 @@ from typing import Optional
 from app.application.dto.actor import ActorDTO
 from app.application.dto.muscle_group_dto import validate_actor, validate_positive_id
 from app.domain.entities.routine import Routine, RoutineStatus
+from app.domain.entities.routine_parameters import RoutineParameters
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 
 
@@ -66,6 +67,7 @@ class RoutineSummaryDTO:
     """Routine metadata exposed by the consultation query."""
 
     id_routine: int
+    name: str
     id_workout_program: int
     id_trainer_creator: int
     creation_date: date
@@ -79,8 +81,54 @@ class RoutineSummaryDTO:
             )
         return cls(
             id_routine=routine.id_routine,
+            name=routine.name,
             id_workout_program=routine.id_workout_program,
             id_trainer_creator=routine.id_trainer_creator,
             creation_date=routine.creation_date,
             status=routine.status.value,
+        )
+
+
+@dataclass(frozen=True)
+class AdminRoutineParametersDTO:
+    total_exercises: int
+    intensity_level: str
+    cardio_ratio: str
+    strength_ratio: str
+    flexibility_ratio: str
+
+
+@dataclass(frozen=True)
+class AdminRoutineSummaryDTO:
+    """Routine list shape consumed by the administrator assignment screen."""
+
+    id_routine: int
+    name: str
+    id_workout_program: int
+    id_trainer_creator: int
+    creation_date: date
+    status: str
+    parameters: AdminRoutineParametersDTO
+
+    @classmethod
+    def from_entity(cls, routine: Routine) -> "AdminRoutineSummaryDTO":
+        if routine.id_routine is None or routine.parameters is None:
+            raise InvalidDomainValue(
+                "routine", routine.id_routine, "a persisted routine with parameters"
+            )
+        parameters: RoutineParameters = routine.parameters
+        return cls(
+            id_routine=routine.id_routine,
+            name=routine.name,
+            id_workout_program=routine.id_workout_program,
+            id_trainer_creator=routine.id_trainer_creator,
+            creation_date=routine.creation_date,
+            status=routine.status.value,
+            parameters=AdminRoutineParametersDTO(
+                total_exercises=parameters.total_exercises,
+                intensity_level=parameters.intensity_level.value,
+                cardio_ratio=str(parameters.cardio_ratio),
+                strength_ratio=str(parameters.strength_ratio),
+                flexibility_ratio=str(parameters.flexibility_ratio),
+            ),
         )

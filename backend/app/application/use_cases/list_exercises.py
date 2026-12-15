@@ -1,7 +1,7 @@
 """Use case: list the exercise bank (RF-13).
 
 Every authenticated user can consult the bank and combine the filters by muscle
-group, exercise type and intensity, choosing the ordering field.
+group and exercise type, choosing the ordering field.
 """
 
 from __future__ import annotations
@@ -11,7 +11,6 @@ from app.application.exceptions import InvalidInput
 from app.domain.exceptions.domain_exceptions import DomainException
 from app.domain.repositories.exercise_repository import ORDERING_FIELDS, ExerciseRepository
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 
 
 class ListExercisesUseCase:
@@ -36,18 +35,12 @@ class ListExercisesUseCase:
                 if input_dto.exercise_type is not None
                 else None
             )
-            intensity = (
-                IntensityLevel.from_value(input_dto.intensity)
-                if input_dto.intensity is not None
-                else None
-            )
         except DomainException as error:
             raise InvalidInput(str(error)) from error
 
         exercises = await self._exercises.list(
             muscle_group_id=input_dto.muscle_group_id,
             exercise_type=exercise_type,
-            intensity=intensity,
             order_by=order_by,
             descending=input_dto.descending,
         )

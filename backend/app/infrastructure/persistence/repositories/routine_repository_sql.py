@@ -101,18 +101,20 @@ class RoutineRepositorySql(RoutineRepository):
                 INSERT INTO routine (
                     status,
                     creation_date,
+                    name,
                     id_workout_program,
                     id_trainer_creator,
                     id_client,
                     id_routine_origin
-                ) VALUES (%s, %s, %s, %s, %s, %s)
-                RETURNING id_routine, status, creation_date,
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                RETURNING id_routine, status, creation_date, name,
                           id_workout_program, id_trainer_creator, id_client,
                           id_routine_origin
                 """,
                 (
                     routine.status.value,
                     routine.creation_date,
+                    routine.name,
                     routine.id_workout_program,
                     routine.id_trainer_creator,
                     routine.id_client,
@@ -202,6 +204,7 @@ class RoutineRepositorySql(RoutineRepository):
             saved = Routine(
                 id_workout_program=routine.id_workout_program,
                 id_trainer_creator=routine.id_trainer_creator,
+                name=row["name"],
                 id_routine=routine_id,
                 status=RoutineStatus(row["status"]),
                 creation_date=row["creation_date"],
@@ -223,7 +226,7 @@ class RoutineRepositorySql(RoutineRepository):
         try:
             cursor = await self._conn.execute(
                 """
-                SELECT r.id_routine, r.status, r.creation_date,
+                SELECT r.id_routine, r.status, r.creation_date, r.name,
                        r.id_workout_program, r.id_trainer_creator, r.id_client,
                        r.id_routine_origin
                 FROM routine r
@@ -238,6 +241,7 @@ class RoutineRepositorySql(RoutineRepository):
             routine = Routine(
                 id_workout_program=row["id_workout_program"],
                 id_trainer_creator=row["id_trainer_creator"],
+                name=row["name"],
                 id_routine=row["id_routine"],
                 status=RoutineStatus(row["status"]),
                 creation_date=row["creation_date"],
@@ -295,8 +299,11 @@ class RoutineRepositorySql(RoutineRepository):
                 flexibility_ratio=params_row["flexibility_ratio"],
                 covered_muscle_group_ids=params_row["covered_muscle_group_ids"],
             )
-            routine._parameters = parameters
-            routine._contains = [dict(entry) for entry in contains_rows]
+            routine.parameters = parameters
+            routine.contains = [
+                {**dict(entry), "rest_seconds": entry["rest_time_seconds"]}
+                for entry in contains_rows
+            ]
 
             structure = jsonb_to_structure(id_routine, struct_row["structure_json"])
 
@@ -313,7 +320,7 @@ class RoutineRepositorySql(RoutineRepository):
         try:
             cursor = await self._conn.execute(
                 """
-                SELECT id_routine, status, creation_date,
+                SELECT id_routine, status, creation_date, name,
                        id_workout_program, id_trainer_creator, id_client,
                        id_routine_origin
                 FROM routine
@@ -327,6 +334,7 @@ class RoutineRepositorySql(RoutineRepository):
                 Routine(
                     id_workout_program=row["id_workout_program"],
                     id_trainer_creator=row["id_trainer_creator"],
+                    name=row["name"],
                     id_routine=row["id_routine"],
                     status=RoutineStatus(row["status"]),
                     creation_date=row["creation_date"],
@@ -360,7 +368,7 @@ class RoutineRepositorySql(RoutineRepository):
         where_clause = " AND ".join(conditions)
         cursor = await self._conn.execute(
             f"""
-            SELECT r.id_routine, r.status, r.creation_date,
+            SELECT r.id_routine, r.name, r.status, r.creation_date,
                    r.id_workout_program, r.id_trainer_creator, r.id_client,
                    r.id_routine_origin
             FROM routine AS r
@@ -372,6 +380,7 @@ class RoutineRepositorySql(RoutineRepository):
         rows = await cursor.fetchall()
         return [
             Routine(
+                name=row["name"],
                 id_workout_program=row["id_workout_program"],
                 id_trainer_creator=row["id_trainer_creator"],
                 id_routine=row["id_routine"],
@@ -382,6 +391,76 @@ class RoutineRepositorySql(RoutineRepository):
             )
             for row in rows
         ]
+
+    async def list_all(self) -> list[Routine]:
+        """Return all routines for administrator management screens."""
+        cursor = await self._conn.execute(
+            """
+            SELECT id_routine, name, status, creation_date,
+                   id_workout_program, id_trainer_creator, id_client,
+                   id_routine_origin, total_exercises, intensity_level,
+                   cardio_ratio, strength_ratio, flexibility_ratio,
+                   covered_muscle_group_ids
+            FROM routine
+            JOIN parameters_routine USING (id_routine)
+            ORDER BY creation_date DESC, id_routine DESC
+            """
+        )
+        rows = await cursor.fetchall()
+        routines: list[Routine] = []
+        for row in rows:
+            routine = Routine(
+                name=row["name"],
+                id_workout_program=row["id_workout_program"],
+                id_trainer_creator=row["id_trainer_creator"],
+                id_routine=row["id_routine"],
+                status=RoutineStatus(row["status"]),
+                creation_date=row["creation_date"],
+                id_client=row["id_client"],
+                id_routine_origin=row["id_routine_origin"],
+            )
+            routine.parameters = RoutineParameters(
+                id_routine=row["id_routine"],
+                total_exercises=row["total_exercises"],
+                intensity_level=row["intensity_level"],
+                cardio_ratio=row["cardio_ratio"],
+                strength_ratio=row["strength_ratio"],
+                flexibility_ratio=row["flexibility_ratio"],
+                covered_muscle_group_ids=row["covered_muscle_group_ids"],
+            )
+            routines.append(routine)
+        return routines
+
+    async def resubmit_rejected(
+        self, id_routine: int, id_trainer_creator: int
+    ) -> Routine:
+        """Conditionally resubmit a rejected routine owned by the caller."""
+        cursor = await self._conn.execute(
+            """
+            UPDATE routine
+            SET status = 'PENDING_REVIEW'
+            WHERE id_routine = %s
+              AND id_trainer_creator = %s
+              AND status = 'REJECTED'
+            RETURNING id_routine, name, status, creation_date,
+                      id_workout_program, id_trainer_creator, id_client,
+                      id_routine_origin
+            """,
+            (id_routine, id_trainer_creator),
+        )
+        row = await cursor.fetchone()
+        if row is None:
+            raise ResourceNotFound("rejected routine", id_routine)
+        return Routine(
+            name=row["name"],
+            id_workout_program=row["id_workout_program"],
+            id_trainer_creator=row["id_trainer_creator"],
+            id_routine=row["id_routine"],
+            status=RoutineStatus(row["status"]),
+            creation_date=row["creation_date"],
+            id_client=row["id_client"],
+            id_routine_origin=row["id_routine_origin"],
+        )
 
     # ------------------------------------------------------------------
     # Validations
@@ -420,7 +499,7 @@ class RoutineRepositorySql(RoutineRepository):
                 id_room_chief=row["id_room_chief"],
                 decision=ValidationDecision(row["decision"]),
                 id_validation=row["id_validation"],
-                validation_date=row["validation_date"],
+                validation_date=row["fecha_validacion"],
                 observations=row["observaciones"],
             )
             return saved
@@ -478,7 +557,8 @@ class RoutineRepositorySql(RoutineRepository):
                          WHERE review.id_routine = source.id_routine
                      )
                    RETURNING source.id_routine, source.status,
-                             source.creation_date, source.id_workout_program,
+                             source.creation_date, source.name,
+                             source.id_workout_program,
                              source.id_trainer_creator, source.id_client,
                              source.id_routine_origin""",
                 (id_routine, expected_status.value),
@@ -493,6 +573,7 @@ class RoutineRepositorySql(RoutineRepository):
                 id_routine=row["id_routine"],
                 status=RoutineStatus(row["status"]),
                 creation_date=row["creation_date"],
+                name=row["name"],
                 id_workout_program=row["id_workout_program"],
                 id_trainer_creator=row["id_trainer_creator"],
                 id_client=row["id_client"],

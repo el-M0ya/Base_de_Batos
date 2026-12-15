@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { renderWithQueryClient, screen } from '../../../test/test-utils';
+import { renderWithQueryClient, screen, within } from '../../../test/test-utils';
 import { resetAdjustmentApiMock } from '../api/adjustmentApi.mock';
 import { AssignedAdjustmentsCard } from './AssignedAdjustmentsCard';
 
@@ -29,6 +29,15 @@ describe('AssignedAdjustmentsCard', () => {
       'href',
       '/assigned-adjustments',
     );
+  });
+
+  it('lista las solicitudes abiertas con el cliente y su estado', async () => {
+    renderCard(DEMO_TRAINER_ID);
+
+    const list = await screen.findByRole('list', { name: 'Solicitudes abiertas más antiguas' });
+    const rows = within(list).getAllByRole('link');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveAttribute('href', '/assigned-adjustments');
   });
 
   it('sin solicitudes abiertas muestra el mensaje vacío', async () => {

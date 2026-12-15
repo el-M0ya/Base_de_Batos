@@ -54,7 +54,6 @@ class CreateExerciseUseCase:
             exercise = Exercise(
                 name=input_dto.name,
                 exercise_type=input_dto.exercise_type,
-                intensity=input_dto.intensity,
                 muscle_group=muscle_group,
                 id_trainer_creator=actor.id_user,
                 description=input_dto.description,

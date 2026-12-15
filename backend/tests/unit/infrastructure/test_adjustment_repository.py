@@ -28,6 +28,9 @@ class FakeCursor:
     async def fetchone(self):
         return self._row
 
+    async def fetchall(self):
+        return self._row or []
+
 
 class FakeConnection:
     def __init__(self, *responses) -> None:
@@ -120,7 +123,7 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(7, saved.id_request)
         self.assertEqual(RequestStatus.RESOLVED, saved.status)
         sql, params = self.connection.calls[0]
-        self.assertIn("UPDATE request", sql)
+        self.assertIn('UPDATE "request"', sql)
         self.assertIn("WHERE id_request = %s", sql)
         self.assertEqual(7, params[-1])
 
@@ -147,8 +150,10 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIsNone(found)
         self.assertEqual(1, len(self.connection.calls))
-        self.assertIn("estado = %s", self.connection.calls[0][0])
-        self.assertEqual((301, 201, "PENDING"), self.connection.calls[0][1])
+        self.assertIn("estado IN (%s, %s)", self.connection.calls[0][0])
+        self.assertEqual(
+            (301, 201, "PENDING", "IN_PROGRESS"), self.connection.calls[0][1]
+        )
 
     async def test_find_pending_for_client_and_routine_returns_request_when_exists(self) -> None:
         self.connection._responses.append(
@@ -168,7 +173,96 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(found)
         self.assertEqual(3, found.id_request)
         self.assertEqual(RequestStatus.PENDING, found.status)
-        self.assertEqual("PENDING", self.connection.calls[0][1][2])
+        self.assertEqual((301, 201, "PENDING", "IN_PROGRESS"), self.connection.calls[0][1])
+
+    async def test_request_options_include_active_routines_and_trainers(self) -> None:
+        self.connection._responses.extend(
+            [
+                [{"id": 201, "name": "Rutina #201"}],
+                [{"id": 401, "name": "Trainer"}],
+            ]
+        )
+
+        options = await self.repository.get_request_options(301)
+
+        self.assertEqual(options["routines"], [{"id": 201, "name": "Rutina #201"}])
+        self.assertEqual(options["trainers"], [{"id": 401, "name": "Trainer"}])
+        self.assertEqual(len(self.connection.calls), 2)
+        self.assertIn("a.fecha_fin", self.connection.calls[0][0])
+        self.assertIn("auth.can_generate = TRUE", self.connection.calls[1][0])
+
+    async def test_original_composition_includes_exercise_names_in_order(self) -> None:
+        self.connection._responses.append(
+            [
+                {
+                    "id_exercise": 11,
+                    "exercise_name": "Squat",
+                    "execution_order": 1,
+                    "sets": 3,
+                    "repetitions": 10,
+                    "rest_seconds": 60,
+                }
+            ]
+        )
+
+        composition = await self.repository.get_original_composition(7)
+
+        self.assertEqual(composition[0]["exercise_name"], "Squat")
+        self.assertEqual(self.connection.calls[0][1], (7,))
+        self.assertIn("ORDER BY c.execution_order", self.connection.calls[0][0])
+
+    async def test_workflow_list_filters_by_the_requested_owner(self) -> None:
+        row = {
+            "id_request": 7,
+            "id_client": 301,
+            "client_name": "Client",
+            "id_routine": 201,
+            "routine_name": "Rutina #201",
+            "id_trainer": 401,
+            "trainer_name": "Trainer",
+            "reason": "Adjust volume",
+            "request_date": date.today(),
+            "status": "PENDING",
+            "result_description": None,
+            "result_response_date": None,
+            "result_resolver_id": None,
+            "result_resolver_name": None,
+            "result_routine_id": None,
+            "result_routine_name": None,
+        }
+        self.connection._responses.append([row])
+
+        result = await self.repository.list_workflow_requests(id_client=301)
+
+        self.assertEqual(result, [row])
+        self.assertIn("WHERE r.id_client = %s", self.connection.calls[0][0])
+        self.assertEqual(self.connection.calls[0][1], (301,))
+
+    async def test_workflow_detail_returns_enriched_request_row(self) -> None:
+        row = {
+            "id_request": 7,
+            "id_client": 301,
+            "client_name": "Client",
+            "id_routine": 201,
+            "routine_name": "Rutina #201",
+            "id_trainer": 401,
+            "trainer_name": "Trainer",
+            "reason": "Adjust volume",
+            "request_date": date.today(),
+            "status": "RESOLVED",
+            "result_description": "Reduced repetitions",
+            "result_response_date": date.today(),
+            "result_resolver_id": 401,
+            "result_resolver_name": "Trainer",
+            "result_routine_id": 202,
+            "result_routine_name": "Rutina #202",
+        }
+        self.connection._responses.append(row)
+
+        result = await self.repository.get_workflow_request(7)
+
+        self.assertEqual(result, row)
+        self.assertEqual(self.connection.calls[0][1], (7,))
 
     async def test_save_result_persists_and_returns(self) -> None:
         result = AdjustmentResult(

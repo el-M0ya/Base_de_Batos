@@ -30,7 +30,7 @@ beforeEach(() => {
 
 describe('routineAssignmentApiMock: queries', () => {
   it('offers only active clients, sorted by name', async () => {
-    const options = await api.getOptions();
+    const options = await api.getOptions('administrator');
 
     expect(options.clients.map((client) => client.name)).toEqual([
       'Carlos Mendieta',
@@ -41,7 +41,7 @@ describe('routineAssignmentApiMock: queries', () => {
   });
 
   it('lists every routine with names, newest first', async () => {
-    const routines = await api.listRoutines();
+    const routines = await api.listRoutines('administrator');
 
     expect(routines[0]).toMatchObject({
       id: '1012',
@@ -54,22 +54,21 @@ describe('routineAssignmentApiMock: queries', () => {
   });
 
   it("lists the client's enrolled programs, sorted by name", async () => {
-    expect((await api.listClientPrograms(RODRIGO)).map((program) => program.name)).toEqual([
-      'Fuerza de tren superior',
-      'Movilidad y recuperación',
-    ]);
-    expect(await api.listClientPrograms(ELENA)).toEqual([]);
+    expect(
+      (await api.listClientPrograms('administrator', RODRIGO)).map((program) => program.name),
+    ).toEqual(['Fuerza de tren superior', 'Movilidad y recuperación']);
+    expect(await api.listClientPrograms('administrator', ELENA)).toEqual([]);
   });
 
   it('lists only active assignments, newest first', async () => {
-    const assignments = await api.listClientAssignments(RODRIGO);
+    const assignments = await api.listClientAssignments('administrator', RODRIGO);
 
     // Routine 998's assignment ended on 2026-11-30, so it is not listed.
     expect(assignments.map((assignment) => assignment.routineId)).toEqual(['1004', '1001']);
   });
 
   it('rejects an unknown client with 404 and the resource in the details', async () => {
-    await expect(api.listClientAssignments('nobody')).rejects.toMatchObject({
+    await expect(api.listClientAssignments('administrator', 'nobody')).rejects.toMatchObject({
       status: 404,
       code: 'RESOURCE_NOT_FOUND',
       details: { resource: 'client' },
@@ -77,11 +76,37 @@ describe('routineAssignmentApiMock: queries', () => {
   });
 });
 
+describe('routineAssignmentApiMock: trainer scope (#204)', () => {
+  it("offers every active client but only the demo trainer's programs", async () => {
+    const options = await api.getOptions('trainer');
+
+    expect(options.clients).toHaveLength(3);
+    expect(options.programs.map((program) => program.id)).toEqual(['program-1', 'program-2']);
+  });
+
+  it("lists only the routines of the trainer's programs", async () => {
+    const routines = await api.listRoutines('trainer');
+
+    expect(new Set(routines.map((routine) => routine.programId))).toEqual(
+      new Set(['program-1', 'program-2']),
+    );
+  });
+
+  it("hides the client's programs and assignments outside the trainer's programs", async () => {
+    const programs = await api.listClientPrograms('trainer', RODRIGO);
+    const assignments = await api.listClientAssignments('trainer', RODRIGO);
+
+    // Rodrigo is also enrolled in program-3, where routine 1004 belongs.
+    expect(programs.map((program) => program.id)).toEqual(['program-1']);
+    expect(assignments.map((assignment) => assignment.routineId)).toEqual(['1001']);
+  });
+});
+
 describe('routineAssignmentApiMock: createAssignment', () => {
   it('saves a valid assignment, which then appears as active', async () => {
     await api.createAssignment(newAssignment);
 
-    const assignments = await api.listClientAssignments(RODRIGO);
+    const assignments = await api.listClientAssignments('administrator', RODRIGO);
     expect(assignments[0]).toMatchObject({ routineId: '1007', startDate: '2026-12-01' });
   });
 
@@ -94,7 +119,7 @@ describe('routineAssignmentApiMock: createAssignment', () => {
   it('saves a future assignment without listing it until it starts', async () => {
     await api.createAssignment({ ...newAssignment, startDate: '2099-01-01' });
 
-    const assignments = await api.listClientAssignments(RODRIGO);
+    const assignments = await api.listClientAssignments('administrator', RODRIGO);
     expect(assignments.map((assignment) => assignment.routineId)).not.toContain('1007');
   });
 

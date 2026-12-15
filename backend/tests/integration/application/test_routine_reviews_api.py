@@ -8,6 +8,7 @@ nonexistent routines, missing authorization, and invalid transitions.
 from __future__ import annotations
 
 import asyncio
+import sys
 import unittest
 from contextlib import AsyncExitStack
 from datetime import date
@@ -107,6 +108,11 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
+        # psycopg_pool cannot open on the ProactorEventLoop that Windows uses by
+        # default. Force the SelectorEventLoop policy so the test pool opens on
+        # this platform (harmless no-op on other operating systems).
+        if sys.platform == "win32":
+            asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
         super().setUpClass()
         cls._test_pool = asyncio.run(get_test_pool())
 
@@ -182,41 +188,38 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
         )
         _execute(
             """
-            INSERT INTO intensity_level (name)
-            VALUES ('bajo'), ('medio'), ('alto')
-            ON CONFLICT (name) DO NOTHING
-            """
-        )
-        _execute(
-            """
             INSERT INTO exercise (
                 name, description, registration_date,
-                id_exercise_type, id_muscle_group, id_trainer_creator, intensity
+                id_exercise_type, id_muscle_group, id_trainer_creator
             ) VALUES (
                 'Squat', 'Lower body exercise', %s,
                 (SELECT id_exercise_type FROM exercise_type WHERE name = 'fuerza'),
-                3, %s,
-                (SELECT id_intensity_level FROM intensity_level WHERE name = 'alto')
+                3, %s
             )
             """,
             (REVIEW_DATE, REVIEWER_ID),
         )
 
     def _seed_pending_routine(
-        self, id_routine: int, id_trainer_creator: int, id_workout_program: int
+        self,
+        id_routine: int,
+        id_trainer_creator: int,
+        id_workout_program: int,
+        name: str = "Rutina pendiente de revisión",
     ) -> None:
         """Insert a routine directly in PENDING_REVIEW status for review tests."""
         _execute(
             """
             INSERT INTO routine (
-                id_routine, status, creation_date,
+                id_routine, status, creation_date, name,
                 id_workout_program, id_trainer_creator, id_client, id_routine_origin
-            ) VALUES (%s, %s, %s, %s, %s, NULL, NULL)
+            ) VALUES (%s, %s, %s, %s, %s, %s, NULL, NULL)
             """,
             (
                 id_routine,
                 "PENDING_REVIEW",
                 REVIEW_DATE,
+                name,
                 id_workout_program,
                 id_trainer_creator,
             ),
@@ -308,9 +311,9 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
         _execute(
             """
             INSERT INTO routine (
-                id_routine, status, creation_date,
+                id_routine, status, creation_date, name,
                 id_workout_program, id_trainer_creator, id_client, id_routine_origin
-            ) VALUES (2, 'APPROVED', %s, %s, %s, NULL, NULL)
+            ) VALUES (2, 'APPROVED', %s, 'Rutina aprobada', %s, %s, NULL, NULL)
             """,
             (REVIEW_DATE, PROGRAM_ID, REVIEWER_ID),
         )
@@ -328,10 +331,11 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
     def test_list_pending_reviews_empty_when_no_authorization(self) -> None:
         """Reviewer with no can_validate anywhere sees empty list."""
         self._seed_pending_routine(1, REVIEWER_ID, PROGRAM_ID)
-        # Remove the reviewer's can_validate for PROGRAM_ID
+        # Remove the reviewer's can_validate for PROGRAM_ID while keeping at
+        # least one permission TRUE (chk_authorises_at_least_one_permission).
         _execute(
             """
-            UPDATE authorises SET can_validate = FALSE
+            UPDATE authorises SET can_generate = TRUE, can_validate = FALSE
             WHERE id_trainer = %s AND id_workout_program = %s
             """,
             (REVIEWER_ID, PROGRAM_ID),
@@ -442,14 +446,21 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
                 ActorDTO(id_user=REVIEWER_ID, role=UserRole.TRAINER)
             )
 
-    def test_approve_already_approved_routine_returns_422(self) -> None:
+    def test_approve_already_approved_routine_returns_422(self, monkeypatch) -> None:
         """Approving an already APPROVED routine is an invalid transition."""
+        # Point the application at the test database (port 5433) so it finds
+        # routine 1 instead of connecting to the default port 5432 (404).
+        monkeypatch.setenv("POSTGRES_PORT", "5433")
+        monkeypatch.setenv("POSTGRES_DB", "basedebatos_test")
+        monkeypatch.setenv("POSTGRES_USER", "basedebatos")
+        monkeypatch.setenv("POSTGRES_PASSWORD", "basedebatos")
+        monkeypatch.setenv("POSTGRES_HOST", "localhost")
         _execute(
             """
             INSERT INTO routine (
-                id_routine, status, creation_date,
+                id_routine, status, creation_date, name,
                 id_workout_program, id_trainer_creator, id_client, id_routine_origin
-            ) VALUES (1, 'APPROVED', %s, %s, %s, NULL, NULL)
+            ) VALUES (1, 'APPROVED', %s, 'Rutina aprobada', %s, %s, NULL, NULL)
             """,
             (REVIEW_DATE, PROGRAM_ID, REVIEWER_ID),
         )

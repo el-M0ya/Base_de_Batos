@@ -17,7 +17,6 @@ class CreateExerciseRequest(BaseModel):
 
     name: str = Field(min_length=1, max_length=150)
     exercise_type: str
-    intensity: str
     muscle_group_id: int = Field(gt=0)
     description: str | None = None
     registration_date: date | None = None
@@ -33,7 +32,6 @@ class ExerciseResponse(BaseModel):
     description: str | None
     registration_date: date
     exercise_type: str
-    intensity: str
     muscle_group_id: int
     muscle_group_name: str
     trainer_id: int
@@ -48,7 +46,6 @@ class CatalogResponse(BaseModel):
 
     muscle_groups: list[dict[str, int | str]]
     exercise_types: list[str]
-    intensity_levels: list[str]
 
     @classmethod
     def from_dto(cls, dto: CatalogOutputDTO) -> "CatalogResponse":
@@ -58,5 +55,4 @@ class CatalogResponse(BaseModel):
                 for item in dto.muscle_groups
             ],
             exercise_types=list(dto.exercise_types),
-            intensity_levels=list(dto.intensity_levels),
         )

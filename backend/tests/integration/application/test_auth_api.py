@@ -103,9 +103,9 @@ class AuthApiIntegrationTests(unittest.TestCase):
             json={"current_password": "bad-secret", "new_password": "new-secret-123"},
         )
 
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 400)
         body = response.json()
-        self.assertEqual(body["code"], "INVALID_INPUT")
+        self.assertEqual(body["code"], "INVALID_CURRENT_PASSWORD")
         self.assertEqual(body["message"], "The current password is incorrect.")
 
     def test_change_password_requires_authentication(self) -> None:

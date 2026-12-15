@@ -1,16 +1,44 @@
 /*
- * Dashboard card, from frontend_models/dashboard. Depth comes from the
- * surface color and a 1px border (FORJA uses no shadows).
+ * Dashboard card. Same family as the routine pages: surface card with the
+ * FORJA border, a soft glow of the card's accent at the top and a tinted
+ * icon square. `--card-accent` comes from the `accent` prop.
  */
 
 .card {
+  --card-accent: var(--color-primary);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-width: 0;
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--card-accent) 14%, transparent),
+      transparent 45%
+    ),
+    var(--color-surface);
+  animation: card-in 320ms ease-out both;
+}
+
+/* The page's main card: a larger, stronger glow, like RoutineHero. */
+.highlight {
+  border-color: color-mix(in srgb, var(--card-accent) 35%, var(--color-border));
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--card-accent) 22%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 0% 100%,
+      color-mix(in srgb, var(--card-accent) 8%, transparent),
+      transparent 50%
+    ),
+    var(--color-surface);
 }
 
 /* Two columns of the grid on wide screens (the client's routine) */
@@ -24,20 +52,19 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
 }
 
+/* Tinted square in the card's accent, like the routine summary tiles. */
 .icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--card-accent) 16%, var(--color-surface-raised));
+  color: var(--card-accent);
 }
 
 .icon svg {
@@ -47,38 +74,46 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
 }
 
 /* The content grows so the links of cards in one row line up at the bottom */
 .content {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
 }
 
 .footer {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
 }
 
-/* "Ir a …": a small violet pill */
+/* "Ir a …": quiet violet text link; the arrow slides on hover. */
 .link {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border-input);
-  border-radius: var(--radius-pill);
-  background: var(--color-band);
-  color: var(--color-primary);
-  font-size: var(--text-xs);
+  gap: var(--space-2);
+  color: var(--color-primary-hover);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
 }
 
+.link svg {
+  transition: transform var(--transition-fast);
+}
+
 .link:hover {
-  background: var(--color-surface-raised);
-  color: var(--color-primary-hover);
+  color: var(--color-info);
   text-decoration: none;
+}
+
+.link:hover svg {
+  transform: translateX(3px);
 }
 
 .loading {
@@ -87,20 +122,43 @@
   gap: var(--space-3);
 }
 
+/* A light band sweeps across the bars while loading. */
 .bar {
   height: 1rem;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-raised);
-  animation: pulse 1.5s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-raised) 25%,
+    color-mix(in srgb, var(--color-primary) 18%, var(--color-surface-raised)) 50%,
+    var(--color-surface-raised) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.barTall {
+  width: 35%;
+  height: 2.5rem;
 }
 
 .barShort {
   width: 60%;
 }
 
-@keyframes pulse {
-  50% {
-    opacity: 0.5;
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 
@@ -141,8 +199,8 @@
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bar {
-    animation: none;
+@media (max-width: 39.99rem) {
+  .card {
+    padding: var(--space-4);
   }
 }

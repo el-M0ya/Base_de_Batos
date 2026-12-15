@@ -119,6 +119,7 @@ def create_routine_with_invalid_proportions() -> CompleteRoutineSpec:
     return CompleteRoutineSpec(
         id_workout_program=1,
         id_trainer_creator=2,
+        name="Rutina proporciones inválidas",
         status=RoutineStatus.DRAFT,
         creation_date=date.today(),
         total_exercises=10,
@@ -137,6 +138,7 @@ def create_routine_with_zero_exercises() -> CompleteRoutineSpec:
     return CompleteRoutineSpec(
         id_workout_program=1,
         id_trainer_creator=2,
+        name="Rutina sin ejercicios",
         status=RoutineStatus.DRAFT,
         creation_date=date.today(),
         total_exercises=0,  # Invalid
@@ -253,6 +255,7 @@ def create_routine_replacement_chain() -> list:
     base_spec = CompleteRoutineSpec(
         id_workout_program=1,
         id_trainer_creator=2,
+        name="Fuerza básica · semana 1",
         status=RoutineStatus.REPLACED,
         creation_date=date(2026, 1, 1),
         total_exercises=8,

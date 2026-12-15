@@ -22,7 +22,6 @@ from backend.tests.integration.support.database import _target_db_dsn
 from app.domain.entities.exercise import Exercise
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.value_objects.exercise_type import ExerciseType
-from app.domain.value_objects.intensity_level import IntensityLevel
 from app.infrastructure.persistence.transaction import PsqlTransactionManager
 from app.infrastructure.persistence.repositories.exercise_repository_sql import (
     ExerciseRepositorySql,
@@ -43,12 +42,10 @@ def _make_exercise(
     name: str,
     muscle_group: MuscleGroup,
     id_trainer_creator: int,
-    intensity: str = "alto",
 ) -> Exercise:
     return Exercise(
         name=name,
         exercise_type=ExerciseType.STRENGTH,
-        intensity=IntensityLevel.from_value(intensity),
         muscle_group=muscle_group,
         id_trainer_creator=id_trainer_creator,
     )
