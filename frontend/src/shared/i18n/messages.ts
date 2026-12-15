@@ -787,6 +787,9 @@ export const messages = {
       inactive: 'Inactiva',
     },
     deactivateConfirm: '¿Estás seguro de que deseas desactivar esta cuenta?',
+    delete: {
+      title: 'Desactivar cuenta',
+    },
     specialties: {
       GENERAL: 'General',
       HIPERTROFIA: 'Hipertrofia',
