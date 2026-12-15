@@ -8,6 +8,7 @@ callers, independently of the delivery mechanism (HTTP, CLI, tests...):
 * ``BusinessRuleViolation``   - the operation is valid but not allowed now;
 * ``PermissionDenied``        - the actor cannot perform the operation;
 * ``InvalidInput``            - the supplied data is not valid;
+* ``InvalidCurrentPassword``  - the current password for a password change is wrong;
 * ``AuthenticationFailed``    - the credentials do not identify an active account;
 * ``InvalidToken``            - the access token is invalid or unusable;
 * ``ExpiredToken``            - the access token has expired.
@@ -78,6 +79,14 @@ class AuthenticationFailed(ApplicationError):
     """The supplied credentials are missing, invalid, or belong to an inactive account."""
 
     def __init__(self, detail: str = "Invalid email or password.") -> None:
+        self.detail = detail
+        super().__init__(detail)
+
+
+class InvalidCurrentPassword(ApplicationError):
+    """The current password supplied to change it is wrong."""
+
+    def __init__(self, detail: str = "The current password is incorrect.") -> None:
         self.detail = detail
         super().__init__(detail)
 
