@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { stubMatchMedia } from '../../test/matchMedia';
 import { renderWithQueryClient, screen, waitFor, within } from '../../test/test-utils';
 import {
   resetRoutineAssignmentApiMock,
@@ -12,10 +11,10 @@ import { RoutineAssignmentView } from './RoutineAssignmentView';
 const RODRIGO = 'user-client@forjafit.demo';
 const ELENA = 'client-3';
 
-/** Returns the data rows of the assignment table, without the header row. */
-async function dataRows(): Promise<HTMLElement[]> {
-  const table = await screen.findByRole('table', { name: 'Tabla de asignaciones' });
-  return within(table).getAllByRole('row').slice(1);
+/** Returns the assignment cards, in the order shown. */
+async function cards(): Promise<HTMLElement[]> {
+  const list = await screen.findByRole('list', { name: 'Lista de asignaciones' });
+  return within(list).getAllByRole('listitem');
 }
 
 beforeEach(() => {
@@ -39,7 +38,7 @@ describe('RoutineAssignmentView: client card', () => {
 
   it('says so when the client has no enrolled programs', async () => {
     const { user } = renderWithQueryClient(<RoutineAssignmentView />);
-    await dataRows();
+    await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), ELENA);
 
@@ -58,37 +57,40 @@ describe('RoutineAssignmentView: client card', () => {
 });
 
 describe('RoutineAssignmentView: assignments', () => {
-  it('lists the active assignments with routine, program, status and period', async () => {
+  it('lists the active assignments as cards with routine, program and period', async () => {
     renderWithQueryClient(<RoutineAssignmentView />);
 
-    const [row] = await dataRows();
+    const [card] = await cards();
+    if (card === undefined) throw new Error('No assignment card');
     expect(screen.getByText('Asignaciones vigentes (1)')).toBeInTheDocument();
-    expect(row).toHaveTextContent('Rutina #1009');
-    expect(row).toHaveTextContent('Hipertrofia general');
-    expect(row).toHaveTextContent('Aprobada');
-    expect(row).toHaveTextContent(/–/);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(card).toHaveTextContent('Hipertrofia de pierna');
+    expect(within(card).getByText('#1009 · Hipertrofia general')).toHaveClass('subtitle');
+    expect(within(card).getByText(/–/)).toHaveClass('note');
+    // Approved is the normal case: no badge.
+    expect(card).not.toHaveTextContent('Aprobada');
   });
 
   it("shows the chosen client's assignments, without the ended ones", async () => {
     const { user } = renderWithQueryClient(<RoutineAssignmentView />);
-    await dataRows();
+    await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
 
-    // DataTable sorts by its first column (Rutina), numerically.
-    await waitFor(async () => expect(await dataRows()).toHaveLength(2));
-    const [first, second] = await dataRows();
-    expect(first).toHaveTextContent('Rutina #1001');
-    expect(first).toHaveTextContent('Aprobada');
+    // Sorted by routine number, not by the API's newest-first order.
+    await waitFor(async () => expect(await cards()).toHaveLength(2));
+    const [first, second] = await cards();
+    expect(first).toHaveTextContent('Fuerza tren superior');
+    expect(first).not.toHaveTextContent('Aprobada');
     expect(first).toHaveTextContent(/Desde/);
-    expect(second).toHaveTextContent('Rutina #1004');
+    expect(second).toHaveTextContent('Movilidad suave');
     expect(second).toHaveTextContent('Pendiente de revisión');
-    expect(screen.queryByText('Rutina #998')).not.toBeInTheDocument();
+    expect(screen.queryByText('Fuerza máxima · fase 1')).not.toBeInTheDocument();
   });
 
   it('explains when the client has no active assignments', async () => {
     const { user } = renderWithQueryClient(<RoutineAssignmentView />);
-    await dataRows();
+    await cards();
 
     await user.selectOptions(screen.getByLabelText('Cliente'), ELENA);
 
@@ -106,7 +108,7 @@ describe('RoutineAssignmentView: assignments', () => {
     expect(await screen.findByText('No se pudieron cargar las asignaciones')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await dataRows()).toHaveLength(1);
+    expect(await cards()).toHaveLength(1);
   });
 
   it('still lists the assignments when the routines cannot be loaded', async () => {
@@ -114,9 +116,9 @@ describe('RoutineAssignmentView: assignments', () => {
 
     renderWithQueryClient(<RoutineAssignmentView />);
 
-    const [row] = await dataRows();
-    expect(row).toHaveTextContent('Rutina #1009');
-    expect(row).not.toHaveTextContent('Aprobada');
+    const [card] = await cards();
+    expect(card).toHaveTextContent('Rutina #1009');
+    expect(card).not.toHaveTextContent('Hipertrofia general');
     expect(screen.getByText(/No se pudieron cargar las rutinas/)).toBeInTheDocument();
   });
 });
@@ -132,9 +134,9 @@ async function openDialogForRodrigo(
   user: ReturnType<typeof renderWithQueryClient>['user'],
   routineId: string,
 ): Promise<HTMLElement> {
-  await dataRows();
+  await cards();
   await user.selectOptions(screen.getByLabelText('Cliente'), RODRIGO);
-  await waitFor(async () => expect(await dataRows()).toHaveLength(2));
+  await waitFor(async () => expect(await cards()).toHaveLength(2));
   await user.click(screen.getByRole('button', { name: 'Asignar rutina' }));
   const dialog = await screen.findByRole('dialog', { name: 'Asignar rutina' });
   await user.selectOptions(await within(dialog).findByLabelText('Rutina'), routineId);
@@ -154,7 +156,7 @@ describe('RoutineAssignmentView: assigning', () => {
 
     expect(await screen.findByText('Rutina asignada correctamente.')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await waitFor(async () => expect(await dataRows()).toHaveLength(3));
+    await waitFor(async () => expect(await cards()).toHaveLength(3));
   });
 
   it('explains that a future assignment appears once it starts', async () => {
@@ -169,7 +171,7 @@ describe('RoutineAssignmentView: assigning', () => {
     expect(
       await screen.findByText(/aparecerá en la lista a partir de ese día/),
     ).toBeInTheDocument();
-    expect(await dataRows()).toHaveLength(2);
+    expect(await cards()).toHaveLength(2);
   });
 
   it("shows the server's rejection when the client is not enrolled", async () => {
@@ -195,27 +197,5 @@ describe('RoutineAssignmentView: assigning', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       /Esta rutina ya se asignó a este cliente/,
     );
-  });
-});
-
-describe('RoutineAssignmentView: phone layout', () => {
-  let restoreMatchMedia: () => void = () => undefined;
-
-  beforeEach(() => {
-    restoreMatchMedia = stubMatchMedia(true);
-  });
-
-  afterEach(() => {
-    restoreMatchMedia();
-  });
-
-  it('shows one card per assignment instead of the table', async () => {
-    renderWithQueryClient(<RoutineAssignmentView />);
-
-    const list = await screen.findByRole('list', { name: 'Lista de asignaciones' });
-    expect(screen.getByText('Asignaciones vigentes (1)')).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(within(list).getByText('Rutina #1009')).toBeInTheDocument();
-    expect(within(list).getByText('Aprobada')).toBeInTheDocument();
   });
 });

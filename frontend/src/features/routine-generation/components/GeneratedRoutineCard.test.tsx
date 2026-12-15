@@ -6,6 +6,7 @@ import { GeneratedRoutineCard } from './GeneratedRoutineCard';
 /** Generated routine with two exercises, listed out of order on purpose. */
 const routine: Routine = {
   id: 3001,
+  name: 'Fuerza A',
   idWorkoutProgram: 1,
   idTrainerCreator: 10,
   creationDate: '2026-12-05',
@@ -52,7 +53,7 @@ describe('GeneratedRoutineCard', () => {
   it('summarizes the routine and takes the focus', () => {
     renderCard();
 
-    const heading = screen.getByRole('heading', { name: 'Rutina generada' });
+    const heading = screen.getByRole('heading', { name: 'Rutina «Fuerza A» generada' });
     expect(heading).toHaveFocus();
     expect(screen.getByText('La rutina quedó pendiente de validación.')).toBeInTheDocument();
     expect(screen.getByText('Fuerza')).toBeInTheDocument();

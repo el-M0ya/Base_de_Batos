@@ -1,0 +1,148 @@
+/* Row card: surface card with the FORJA border; lifts and glows violet on hover. */
+.card {
+  display: grid;
+  grid-template-areas: 'leading body trailing chevron';
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  /* The card is a link: undo the global bold of `a`; title and badge set their own weight. */
+  font-weight: var(--weight-regular);
+  text-decoration: none;
+  animation: card-in 240ms ease-out both;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+/* Overrides the global `a:hover` (underline + link blue): the card itself is the hover cue. */
+.card:hover {
+  color: var(--color-text);
+  text-decoration: none;
+  border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 1.5rem -1rem rgb(138 75 255 / 55%);
+  transform: translateY(-1px);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.leading {
+  display: flex;
+  grid-area: leading;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  grid-area: body;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Soft lavender at normal weight: it names the program without competing with the title. */
+.eyebrow {
+  color: var(--color-info);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+/* Secondary facts in subtle gray, separated by a middle dot. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.metaItem + .metaItem::before {
+  content: '·';
+  margin-right: var(--space-2);
+}
+
+.trailing {
+  display: flex;
+  grid-area: trailing;
+  justify-self: end;
+}
+
+/* With a note: the badge on top and the note under it, in the bottom-right corner. */
+.withNote {
+  grid-template-areas:
+    'leading body trailing chevron'
+    'leading body note chevron';
+  row-gap: var(--space-1);
+}
+
+.note {
+  grid-area: note;
+  justify-self: end;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.chevron {
+  grid-area: chevron;
+  color: var(--color-text-subtle);
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.card:hover .chevron {
+  color: var(--color-primary-hover);
+  transform: translateX(2px);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Phones: the badge moves under the text so the title keeps the width. */
+@media (max-width: 39.99rem) {
+  .card {
+    grid-template-areas:
+      'leading body chevron'
+      'leading trailing chevron';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .withNote {
+    grid-template-areas:
+      'leading body chevron'
+      'leading trailing chevron'
+      'leading note chevron';
+  }
+
+  .trailing,
+  .note {
+    justify-self: start;
+  }
+
+  .leading {
+    align-self: start;
+  }
+}

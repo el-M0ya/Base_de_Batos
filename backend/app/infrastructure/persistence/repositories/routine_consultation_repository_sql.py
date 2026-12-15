@@ -55,7 +55,7 @@ class RoutineConsultationRepositorySql(RoutineConsultationRepository):
     ) -> list[Routine]:
         cursor = await self._conn.execute(
             """
-            SELECT r.id_routine, r.status, r.creation_date,
+            SELECT r.id_routine, r.status, r.creation_date, r.name,
                    r.id_workout_program, r.id_trainer_creator, r.id_client
             FROM routine AS r
             WHERE r.id_workout_program = %s
@@ -103,6 +103,7 @@ class RoutineConsultationRepositorySql(RoutineConsultationRepository):
                 id_routine=row["id_routine"],
                 status=RoutineStatus(row["status"]),
                 creation_date=row["creation_date"],
+                name=row["name"],
                 id_workout_program=row["id_workout_program"],
                 id_trainer_creator=row["id_trainer_creator"],
                 id_client=row["id_client"],

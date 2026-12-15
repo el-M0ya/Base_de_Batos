@@ -3,37 +3,16 @@ import { ActiveRoutineCard } from '../features/active-routine/dashboard/ActiveRo
 import { LatestAdjustmentCard } from '../features/adjustments/client/LatestAdjustmentCard';
 import { AssignedAdjustmentsCard } from '../features/adjustments/trainer/AssignedAdjustmentsCard';
 import { UncoveredProgramsCard } from '../features/program-access/dashboard/UncoveredProgramsCard';
-import { PendingReviewsCard } from '../features/routines-review/PendingReviewsCard';
-import { UserTotalsCard } from '../features/users/UserTotalsCard';
+import { PendingReviewsCard } from '../features/routines-review/dashboard/PendingReviewsCard';
+import { UserTotalsCard } from '../features/users/dashboard/UserTotalsCard';
 import { useAuth } from '../shared/auth/useAuth';
-import { ROLE_ICON } from '../shared/components/roleIcon';
+import { ROLE_ICON } from '../shared/components/identity/roleIcon';
 import { messages } from '../shared/i18n/messages';
+import { roleLabel } from '../shared/i18n/roleLabel';
 import type { AuthenticatedUser } from '../shared/types/roles';
 import styles from './DashboardView.module.css';
 
 const t = messages.dashboard;
-
-/**
- * Text and icon of the role chip. A trainer who can validate routines is shown
- * as room chief ("Jefe de sala"), as in the prototypes.
- *
- * @param user - Authenticated user.
- */
-function roleChip(user: AuthenticatedUser): { label: string; icon: ReactNode } {
-  const Icon = ROLE_ICON[user.role];
-  const icon = <Icon size={16} />;
-  switch (user.role) {
-    case 'administrator':
-      return { label: t.roles.administrator, icon };
-    case 'trainer':
-      return {
-        label: user.capabilities.can_validate ? t.roles.roomChief : t.roles.trainer,
-        icon,
-      };
-    case 'client':
-      return { label: t.roles.client, icon };
-  }
-}
 
 /**
  * Cards of what is pending for the user's role. Each card belongs to its
@@ -80,15 +59,17 @@ export function DashboardView() {
   const { user } = useAuth();
   if (user === null) return null;
 
-  const chip = roleChip(user);
+  const RoleIcon = ROLE_ICON[user.role];
 
   return (
     <div className={styles.page}>
       <header className={styles.greeting}>
         <h1 className={styles.title}>{t.greeting(user.email)}</h1>
         <span className={styles.roleChip}>
-          <span aria-hidden="true">{chip.icon}</span>
-          {chip.label}
+          <span aria-hidden="true">
+            <RoleIcon size={16} />
+          </span>
+          {roleLabel(user)}
         </span>
         <p className={styles.subtitle}>{t.subtitle}</p>
       </header>

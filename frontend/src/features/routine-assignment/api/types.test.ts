@@ -3,6 +3,7 @@ import { withRoutines, type AssignableRoutine, type ClientAssignment } from './t
 
 const routine: AssignableRoutine = {
   id: '1001',
+  name: 'Rutina demo 1001',
   programId: '11',
   programName: 'Fuerza',
   creatorName: 'Marcos García',

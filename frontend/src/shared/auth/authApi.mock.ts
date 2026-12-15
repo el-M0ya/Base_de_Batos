@@ -12,6 +12,11 @@
 import { ApiError } from '../api/apiError';
 import type { AuthenticatedUser, UserCapabilities, UserRole } from '../types/roles';
 import type { AuthApi, AuthSession } from './authApi';
+import {
+  CHANGE_PASSWORD_ERROR_CODES,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from './passwordRules';
 
 /**
  * Demo user used by the simulated API.
@@ -67,6 +72,9 @@ const DEMO_USERS: DemoUser[] = [
   },
 ];
 
+/** Passwords of the demo accounts before any change, to undo changes in tests. */
+const INITIAL_PASSWORDS = new Map(DEMO_USERS.map((user) => [user.email, user.password]));
+
 /** Prefix of the simulated tokens: `demo:<email>`. */
 const DEMO_TOKEN_PREFIX = 'demo:';
 
@@ -79,6 +87,16 @@ const SIMULATED_DELAY_MS = 400;
  */
 function findUser(email: string, password: string): DemoUser | null {
   return DEMO_USERS.find((u) => u.email === email.toLowerCase() && u.password === password) ?? null;
+}
+
+/**
+ * Finds the active demo user of a simulated token.
+ * Returns `null` when the token is not a valid demo token.
+ */
+function findUserByToken(token: string): DemoUser | null {
+  if (!token.startsWith(DEMO_TOKEN_PREFIX)) return null;
+  const email = token.slice(DEMO_TOKEN_PREFIX.length);
+  return DEMO_USERS.find((u) => u.email === email && u.active) ?? null;
 }
 
 /**
@@ -131,11 +149,45 @@ export const authApiMock: AuthApi = {
   /** Returns the user of a simulated token, or `null` when it is not valid. */
   async me(token: string): Promise<AuthenticatedUser | null> {
     await withDelay(undefined);
-    if (!token.startsWith(DEMO_TOKEN_PREFIX)) {
-      return null;
-    }
-    const email = token.slice(DEMO_TOKEN_PREFIX.length);
-    const user = DEMO_USERS.find((u) => u.email === email && u.active);
+    const user = findUserByToken(token);
     return user ? toAuthenticatedUser(user) : null;
   },
+
+  /**
+   * Changes the demo account's password in memory, with the errors of the
+   * backend contract. A reload restores the original demo passwords.
+   */
+  async changePassword(token: string, currentPassword: string, newPassword: string): Promise<void> {
+    await withDelay(undefined);
+    const user = findUserByToken(token);
+    if (!user) {
+      throw new ApiError(401, 'The access token is invalid.');
+    }
+    if (currentPassword !== user.password) {
+      throw new ApiError(
+        400,
+        'The current password is incorrect.',
+        CHANGE_PASSWORD_ERROR_CODES.invalidCurrentPassword,
+      );
+    }
+    if (
+      newPassword.length < PASSWORD_MIN_LENGTH ||
+      newPassword.length > PASSWORD_MAX_LENGTH ||
+      newPassword === currentPassword
+    ) {
+      throw new ApiError(
+        422,
+        'The new password is not valid.',
+        CHANGE_PASSWORD_ERROR_CODES.invalidInput,
+      );
+    }
+    user.password = newPassword;
+  },
 };
+
+/** Restores the original demo passwords (for tests). */
+export function resetAuthApiMock(): void {
+  for (const user of DEMO_USERS) {
+    user.password = INITIAL_PASSWORDS.get(user.email) ?? user.password;
+  }
+}

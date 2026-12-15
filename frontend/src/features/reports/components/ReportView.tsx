@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, Clock, SearchX } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { ExportPdfButton } from '../../../shared/components/ExportPdfButton';
-import { LoadingState } from '../../../shared/components/LoadingState';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { ExportPdfButton } from '../../../shared/components/actions/ExportPdfButton';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import { messages } from '../../../shared/i18n/messages';
-import type { ReportDefinition } from '../reportsRegistry';
+import type { ReportDefinition } from './reportsRegistry';
 import styles from './ReportView.module.css';
 
 const t = messages.reports.detail;
@@ -32,7 +32,9 @@ export interface ReportViewProps {
   /** Report filters, shown above the results. */
   filters?: ReactNode;
   /** What to export; the PDF button only appears with results. */
-  getExport?: () => PdfExportOptions;
+  getExport?: () => PdfExportOptions | Promise<PdfExportOptions>;
+  /** Fallback used when chart capture fails, exporting only the table. */
+  getExportWithoutChart?: () => PdfExportOptions | Promise<PdfExportOptions>;
   /** Retries loading after an error. */
   onRetry?: () => void;
   /** Results, usually one or more `ReportSectionPanel`. */
@@ -48,6 +50,7 @@ export function ReportView({
   state,
   filters,
   getExport,
+  getExportWithoutChart,
   onRetry,
   children,
 }: ReportViewProps) {
@@ -73,7 +76,12 @@ export function ReportView({
           </h1>
           <p className={styles.description}>{report.description}</p>
         </div>
-        {state === 'ready' && getExport !== undefined && <ExportPdfButton getExport={getExport} />}
+        {state === 'ready' && getExport !== undefined && (
+          <ExportPdfButton
+            getExport={getExport}
+            {...(getExportWithoutChart !== undefined ? { getExportWithoutChart } : {})}
+          />
+        )}
       </header>
 
       {state !== 'coming-soon' && filters !== undefined && (

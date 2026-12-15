@@ -1,10 +1,12 @@
-"""FastAPI routes for routine generation and retrieval (issue E6-03).
+"""FastAPI routes for routine generation and retrieval.
 
 Exposes:
 
+* ``GET /routines?creator=me`` — lists every routine created by the
+  authenticated trainer, with optional status and program filters (issue #233).
 * ``POST /routines`` — accepts generation parameters and returns the created
   routine with identifier, program, creator, date, status, parameters and
-  composition.
+  composition (issue E6-03).
 * ``GET /routines/{id_routine}`` — returns a complete routine by identifier,
   including its nested JSONB structure.
 
@@ -18,18 +20,23 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, Path, status
+from fastapi import APIRouter, Depends, Path, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.dependencies import (
     get_current_actor,
     get_generate_routine_use_case,
     get_get_routine_use_case,
+    get_list_my_routines_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
+from app.application.dto.routine_dto import (
+    ListMyRoutinesInputDTO,
+    RoutineSummaryDTO,
+)
 from app.application.dto.routine_generation_dto import (
     GenerateRoutineInputDTO,
     GeneratedRoutineOutputDTO,
@@ -38,6 +45,8 @@ from app.application.dto.routine_retrieval_dto import GetRoutineInputDTO
 from app.application.exceptions import ApplicationError
 from app.application.use_cases.generate_routine import GenerateRoutineUseCase
 from app.application.use_cases.get_routine import GetRoutineUseCase
+from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
+from app.domain.entities.routine import RoutineStatus
 from app.domain.exceptions.domain_exceptions import DomainException
 
 router = APIRouter(prefix="/routines", tags=["routines"])
@@ -78,6 +87,7 @@ class RoutineResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id_routine: int
+    name: str
     id_workout_program: int
     id_trainer_creator: int
     creation_date: date
@@ -93,6 +103,12 @@ class GenerateRoutineRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id_workout_program: int = Field(ge=1)
+    # Kept optional here so a missing/blank name is reported as INVALID_INPUT
+    # by the application DTO rather than as a generic schema error.
+    name: str | None = Field(
+        default=None,
+        description="Trainer-chosen routine name (1-100 characters after trimming).",
+    )
     strategy_name: str = Field(default="balanced", min_length=1, max_length=100)
     total_exercises: int = Field(gt=0)
     target_intensity: str = Field(min_length=1, max_length=50)
@@ -140,6 +156,7 @@ def _map_output_to_response(output: GeneratedRoutineOutputDTO) -> RoutineRespons
 
     return RoutineResponse(
         id_routine=routine.id_routine,
+        name=routine.name,
         id_workout_program=routine.id_workout_program,
         id_trainer_creator=routine.id_trainer_creator,
         creation_date=routine.creation_date,
@@ -160,6 +177,45 @@ def _map_output_to_response(output: GeneratedRoutineOutputDTO) -> RoutineRespons
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
+
+@router.get(
+    "",
+    response_model=tuple[RoutineSummaryDTO, ...],
+    summary="List routines created by the authenticated trainer",
+)
+async def list_my_routines(
+    creator: Literal["me"] = Query(
+        ..., description="Use 'me' to list routines created by the caller."
+    ),
+    status: RoutineStatus | None = Query(
+        default=None,
+        description="Optional routine status filter.",
+    ),
+    program_id: int | None = Query(
+        default=None,
+        ge=1,
+        description="Optional workout program identifier filter.",
+    ),
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: ListMyRoutinesUseCase = Depends(get_list_my_routines_use_case),
+) -> tuple[RoutineSummaryDTO, ...]:
+    """Return every routine created by the requesting trainer.
+
+    This endpoint deliberately avoids the reviewer-only ``can_validate``
+    filter, so creators can see rejected routines and resubmit them. Optional
+    ``status`` and ``program_id`` filters are applied in the repository query.
+    """
+    try:
+        return await use_case.execute(
+            ListMyRoutinesInputDTO(
+                actor=actor,
+                status=status,
+                id_workout_program=program_id,
+            )
+        )
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
+
 
 @router.post(
     "/",
@@ -183,6 +239,7 @@ async def generate_routine(
             GenerateRoutineInputDTO(
                 actor=actor,
                 id_workout_program=request.id_workout_program,
+                name=request.name,
                 strategy_name=request.strategy_name,
                 total_exercises=request.total_exercises,
                 target_intensity=request.target_intensity,

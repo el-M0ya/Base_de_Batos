@@ -7,7 +7,8 @@ from datetime import date
 from typing import Optional
 
 from app.application.dto.actor import ActorDTO
-from app.domain.entities.routine import Routine
+from app.application.dto.muscle_group_dto import validate_actor, validate_positive_id
+from app.domain.entities.routine import Routine, RoutineStatus
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 
 
@@ -37,10 +38,35 @@ class ListRoutinesForTrainerInputDTO:
 
 
 @dataclass(frozen=True)
+class ListMyRoutinesInputDTO:
+    """Filters supplied by a trainer who lists routines they created."""
+
+    actor: ActorDTO
+    status: Optional[RoutineStatus | str] = None
+    id_workout_program: Optional[int] = None
+
+    def __post_init__(self) -> None:
+        """Validate the actor and optional filters."""
+        validate_actor(self.actor)
+        if self.id_workout_program is not None:
+            validate_positive_id("id_workout_program", self.id_workout_program)
+        if self.status is not None:
+            try:
+                object.__setattr__(self, "status", RoutineStatus(self.status))
+            except ValueError as error:
+                raise InvalidDomainValue(
+                    "status",
+                    self.status,
+                    f"one of {[status.value for status in RoutineStatus]}",
+                ) from error
+
+
+@dataclass(frozen=True)
 class RoutineSummaryDTO:
     """Routine metadata exposed by the consultation query."""
 
     id_routine: int
+    name: str
     id_workout_program: int
     id_trainer_creator: int
     creation_date: date
@@ -54,6 +80,7 @@ class RoutineSummaryDTO:
             )
         return cls(
             id_routine=routine.id_routine,
+            name=routine.name,
             id_workout_program=routine.id_workout_program,
             id_trainer_creator=routine.id_trainer_creator,
             creation_date=routine.creation_date,

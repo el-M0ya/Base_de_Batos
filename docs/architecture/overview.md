@@ -1,8 +1,12 @@
 # Architecture Overview
 
+**Status:** **Complete** — All layers implemented and tested (E10-04 acceptance tests). Backend CI pipeline active. Static demo deployed to GitHub Pages.
+
 ## Purpose and stack
 
 The application generates and manages training programs. The agreed stack is a React + TypeScript frontend, a FastAPI backend, and PostgreSQL persistence. The backend follows Clean Architecture to keep business rules independent from delivery and storage technologies.
+
+**Verification:** All layers implemented and tested (E10-04 acceptance tests). Backend CI pipeline active (GitHub Actions). Static demo deployed to GitHub Pages.
 
 ## Layers and responsibilities
 

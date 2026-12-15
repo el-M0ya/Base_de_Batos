@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
-import { TextField } from '../../../shared/components/TextField';
+import { TextField } from '../../../shared/components/forms/TextField';
 import { messages } from '../../../shared/i18n/messages';
 import {
   moveRow,

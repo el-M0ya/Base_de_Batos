@@ -1,0 +1,26 @@
+/* Same circle as Avatar, so cards and rows line up. */
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-info);
+}
+
+/* Colored variant: the icon in the given color on a soft tint of it. */
+.tinted {
+  background: color-mix(in srgb, var(--round-icon-color) 16%, var(--color-surface-raised));
+  color: var(--round-icon-color);
+}
+
+.medium {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.small {
+  width: 1.75rem;
+  height: 1.75rem;
+}

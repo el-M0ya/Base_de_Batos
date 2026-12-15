@@ -9,19 +9,22 @@ from decimal import Decimal
 
 from app.application.dto.actor import ActorDTO
 from app.application.dto.routine_generation_dto import GeneratedRoutineOutputDTO
-from app.domain.entities.routine import Routine
+from app.domain.entities.routine import Routine, normalize_routine_name
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 from app.domain.value_objects.intensity_level import IntensityLevel
 
 
 @dataclass(frozen=True)
 class ReplaceRoutineInputDTO:
+    """Successor criteria; ``name`` is optional and defaults to the source."""
+
     actor: ActorDTO
     id_routine: int
     strategy_name: str
     total_exercises: int
     target_intensity: IntensityLevel | str
     exercise_type_proportions: Mapping[str, Decimal | int | float | str]
+    name: str | None = None
     request_date: date = field(default_factory=date.today)
 
     def __post_init__(self) -> None:
@@ -48,6 +51,8 @@ class ReplaceRoutineInputDTO:
             )
         if not isinstance(self.request_date, date) or isinstance(self.request_date, datetime):
             raise InvalidDomainValue("request_date", self.request_date, "a date")
+        if self.name is not None:
+            object.__setattr__(self, "name", normalize_routine_name(self.name))
         object.__setattr__(self, "strategy_name", self.strategy_name.strip())
         object.__setattr__(
             self,

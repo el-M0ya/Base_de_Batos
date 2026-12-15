@@ -5,6 +5,7 @@ import { resetRoutineApiMock, routineApiMock } from './routines.mock';
 
 /** Valid request for the demo program "Fuerza" (id 1). */
 const validInput: GenerateRoutineInput = {
+  name: 'Fuerza tren superior',
   programId: 1,
   totalExercises: 8,
   targetIntensity: 'medio',
@@ -29,7 +30,7 @@ describe('routine API mock: generation', () => {
     it('returns a complete active routine only for its assigned demo client', async () => {
       const routine = await routineApiMock.getActiveRoutineForClient(demoClientId);
 
-      expect(routine.id).toBeGreaterThan(0);
+      expect(routine.id).toBe(1001);
       expect(routine.parameters.totalExercises).toBeGreaterThan(0);
       expect(routine.composition.length).toBeGreaterThan(0);
       expect(routine.structure.blocks.length).toBeGreaterThan(0);
@@ -40,6 +41,35 @@ describe('routine API mock: generation', () => {
         code: 'RESOURCE_NOT_FOUND',
       });
     });
+  });
+
+  it('keeps the trimmed name and rejects a blank or too long one (issue #241)', async () => {
+    const routine = await routineApiMock.generateRoutine({ ...validInput, name: '  Fuerza A ' });
+
+    expect(routine.name).toBe('Fuerza A');
+    for (const name of ['   ', 'x'.repeat(101)]) {
+      const error = await generationError({ ...validInput, name });
+      expect(error).toMatchObject({ status: 422, code: 'INVALID_INPUT' });
+    }
+  });
+
+  it('lets a successor keep the replaced routine name unless a new one is given', async () => {
+    const kept = await routineApiMock.replaceRoutine(1001, {
+      strategyName: 'balanced',
+      totalExercises: 8,
+      targetIntensity: 'medio',
+      exerciseTypeProportions: { fuerza: 50, cardio: 30, flexibilidad: 20 },
+    });
+    const renamed = await routineApiMock.replaceRoutine(1001, {
+      name: 'Fuerza tren superior · fase 2',
+      strategyName: 'balanced',
+      totalExercises: 8,
+      targetIntensity: 'medio',
+      exerciseTypeProportions: { fuerza: 50, cardio: 30, flexibilidad: 20 },
+    });
+
+    expect(kept.successorName).toBe('Fuerza tren superior');
+    expect(renamed.successorName).toBe('Fuerza tren superior · fase 2');
   });
 
   it('reports which programs allow generation', async () => {
@@ -112,5 +142,41 @@ describe('routine API mock: generation', () => {
 
     expect(error.status).toBe(status);
     expect(error.code).toBe(code);
+  });
+});
+
+describe('routine API mock: demo routines', () => {
+  beforeEach(() => {
+    resetRoutineApiMock();
+  });
+
+  it('opens every listed routine with an empty history when nobody reviewed it', async () => {
+    const mine = await routineApiMock.listByCreator();
+
+    expect(mine.map((routine) => routine.id)).toEqual([1001, 1004, 1005, 1006, 1007]);
+    await expect(routineApiMock.getRoutine(1005)).resolves.toMatchObject({
+      id: 1005,
+      status: 'APPROVED',
+    });
+    await expect(routineApiMock.listValidations(1005)).resolves.toEqual([]);
+  });
+
+  it('gives generated routines an empty history and unknown ids a 404', async () => {
+    const generated = await routineApiMock.generateRoutine(validInput);
+
+    await expect(routineApiMock.listValidations(generated.id)).resolves.toEqual([]);
+    await expect(routineApiMock.listValidations(9999)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('lists the pending routines and lets the reviewer decide on any of them', async () => {
+    const pending = await routineApiMock.listPending();
+
+    expect(pending.map((routine) => routine.id)).toEqual([1001, 1002, 1003]);
+    await expect(
+      routineApiMock.reviewRoutine(1002, { decision: 'APPROVED' }),
+    ).resolves.toMatchObject({ idRoutine: 1002, routineStatus: 'APPROVED' });
+    await expect(
+      routineApiMock.reviewRoutine(1005, { decision: 'APPROVED' }),
+    ).rejects.toMatchObject({ status: 422, code: 'INVALID_INPUT' });
   });
 });

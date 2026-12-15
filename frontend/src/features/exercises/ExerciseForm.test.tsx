@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
+import { ApiError } from '../../shared/api/apiError';
 import { ExerciseForm } from './ExerciseForm';
 
 const mocks = vi.hoisted(() => ({
   useExerciseCatalogs: vi.fn(),
 }));
 
-vi.mock('./useExercises', () => ({
+vi.mock('../../shared/hooks/useExercises', () => ({
   useExerciseCatalogs: mocks.useExerciseCatalogs,
 }));
 
@@ -59,7 +60,7 @@ describe('ExerciseForm', () => {
 
     expect(screen.getByRole('option', { name: 'Espalda' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Cardio' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'alto' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Alto' })).toBeInTheDocument();
   });
 
   it('shows the catalog loading state', () => {
@@ -109,19 +110,17 @@ describe('ExerciseForm', () => {
   });
 
   it.each([
-    [403, 'No tienes permiso para reclasificar este ejercicio.'],
-    [409, 'La clasificación duplicada.'],
-    [422, 'La clasificación inválida.'],
-  ])('shows backend error %s', (status, message) => {
-    renderForm({ backendError: Object.assign(new Error(message), { status }) });
+    [403, 'PERMISSION_DENIED', 'No tienes permiso para reclasificar este ejercicio.'],
+    [409, 'EXERCISE_DUPLICATE', 'Ya existe un ejercicio con ese nombre en ese grupo muscular.'],
+    [422, 'INVALID_INPUT', 'Revisa los datos del ejercicio.'],
+  ])('shows backend error %s in Spanish', (status, code, message) => {
+    renderForm({ backendError: new ApiError(status, 'English server text', code) });
 
     expect(screen.getByRole('alert')).toHaveTextContent(message);
   });
 
   it('shows the connection error', () => {
-    renderForm({
-      backendError: Object.assign(new Error('network'), { status: 0 }),
-    });
+    renderForm({ backendError: new ApiError(0, 'network') });
 
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudo conectar con el servidor.');
   });

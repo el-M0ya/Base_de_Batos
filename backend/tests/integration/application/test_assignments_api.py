@@ -198,11 +198,11 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
         _execute(
             """
             INSERT INTO routine (
-                id_routine, status, creation_date,
+                id_routine, status, creation_date, name,
                 id_workout_program, id_trainer_creator, id_client, id_routine_origin
-            ) VALUES (%s, 'PENDING_REVIEW', %s, %s, %s, NULL, NULL)
+            ) VALUES (%s, 'PENDING_REVIEW', %s, %s, %s, %s, NULL, NULL)
             """,
-            (ROUTINE_ID, ACTIVE_DATE, PROGRAM_ID, TRAINER_ID),
+            (ROUTINE_ID, ACTIVE_DATE, "Fuerza activa", PROGRAM_ID, TRAINER_ID),
         )
         _execute(
             """

@@ -2,36 +2,35 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { AuthenticatedUser } from '../../shared/types/roles';
-import type { Exercise, ExerciseClassificationInput } from './types';
+import type { Exercise, ExerciseClassificationInput } from '../../shared/types/exercise';
 import { ExercisesView } from './ExercisesView';
 
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   useExercises: vi.fn(),
   useUpdateExerciseClassification: vi.fn(),
+  useCreateExercise: vi.fn(),
   exportToPdf: vi.fn(),
 }));
 
 vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
-vi.mock('./useExercises', () => ({
+vi.mock('../../shared/hooks/useExercises', () => ({
   useExercises: mocks.useExercises,
   useUpdateExerciseClassification: mocks.useUpdateExerciseClassification,
+  useCreateExercise: mocks.useCreateExercise,
 }));
 vi.mock('../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
-vi.mock('./ExerciseTable', () => ({
-  ExerciseTable: ({
+// No account names in these tests: the lookup needs a QueryClient.
+vi.mock('../../shared/hooks/useAccountNames', () => ({ useAccountNames: () => new Map() }));
+vi.mock('./ExerciseCardList', () => ({
+  ExerciseCardList: ({
     exercises,
     onReclassify,
-    onSortChange,
   }: {
     exercises: Exercise[];
     onReclassify: (exercise: Exercise) => void;
-    onSortChange?: (accessor: keyof Exercise | null, direction: 'asc' | 'desc') => void;
   }) => (
-    <div data-testid="exercise-table">
-      <button type="button" onClick={() => onSortChange?.('name', 'desc')}>
-        Ordenar por nombre descendente
-      </button>
+    <div data-testid="exercise-cards">
       {exercises.map((exercise) => (
         <span key={exercise.id}>
           {exercise.name}
@@ -105,6 +104,7 @@ const mutationState = {
   error: null as Error | null,
   isPending: false,
   mutateAsync: vi.fn().mockResolvedValue(exercise),
+  reset: vi.fn(),
 };
 
 beforeEach(() => {
@@ -120,6 +120,7 @@ function renderView(user: AuthenticatedUser | null = trainer('trainer-1')) {
   mocks.useAuth.mockReturnValue({ user });
   mocks.useExercises.mockReturnValue(queryState);
   mocks.useUpdateExerciseClassification.mockReturnValue(mutationState);
+  mocks.useCreateExercise.mockReturnValue(mutationState);
   return render(<ExercisesView />);
 }
 
@@ -127,7 +128,7 @@ describe('ExercisesView', () => {
   it('renders the exercise list', () => {
     renderView();
 
-    expect(screen.getByTestId('exercise-table')).toHaveTextContent('Press de banca');
+    expect(screen.getByTestId('exercise-cards')).toHaveTextContent('Press de banca');
   });
 
   it('shows the "Entrenamiento" label above the title', () => {
@@ -135,6 +136,15 @@ describe('ExercisesView', () => {
 
     expect(screen.getByText('Entrenamiento')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Ejercicios' })).toBeInTheDocument();
+  });
+
+  it('offers "Nuevo ejercicio" to trainers only', () => {
+    const trainerView = renderView(trainer('trainer-1'));
+    expect(screen.getByRole('button', { name: 'Nuevo ejercicio' })).toBeInTheDocument();
+
+    trainerView.unmount();
+    renderView(trainer('admin-1', 'administrator'));
+    expect(screen.queryByRole('button', { name: 'Nuevo ejercicio' })).not.toBeInTheDocument();
   });
 
   it('opens the form only for the creating trainer', async () => {
@@ -177,7 +187,7 @@ describe('ExercisesView', () => {
 
     queryState.data = [{ ...exercise, name: 'Press de banca actualizado' }];
     view.rerender(<ExercisesView />);
-    expect(screen.getByTestId('exercise-table')).toHaveTextContent('Press de banca actualizado');
+    expect(screen.getByTestId('exercise-cards')).toHaveTextContent('Press de banca actualizado');
   });
 
   it('passes backend errors to the form', async () => {
@@ -210,22 +220,19 @@ describe('ExercisesView', () => {
     expect(screen.getByTestId('exercise-form')).toBeInTheDocument();
   });
 
-  it('exports the visible rows in the active order', async () => {
+  it('shows the exercises sorted by name and exports them in that order', async () => {
     const user = userEvent.setup();
-    queryState.data = [exercise, { ...exercise, id: 'exercise-2', name: 'Sentadilla' }];
+    queryState.data = [{ ...exercise, id: 'exercise-2', name: 'Sentadilla' }, exercise];
     renderView();
 
+    expect(screen.getByTestId('exercise-cards')).toHaveTextContent(/Press de banca.*Sentadilla/);
     await user.click(screen.getByRole('button', { name: 'Exportar PDF' }));
     expect(mocks.exportToPdf.mock.calls[0]?.[0]).toMatchObject({
       title: 'Ejercicios',
       fileName: 'ejercicios',
-      table: { body: [expect.arrayContaining(['Press de banca']), expect.anything()] },
     });
-
-    await user.click(screen.getByRole('button', { name: 'Ordenar por nombre descendente' }));
-    await user.click(screen.getByRole('button', { name: 'Exportar PDF' }));
-    const body = mocks.exportToPdf.mock.calls[1]?.[0].table.body as string[][];
-    expect(body.map((cells) => cells[0])).toEqual(['Sentadilla', 'Press de banca']);
+    const body = mocks.exportToPdf.mock.calls[0]?.[0].table.body as string[][];
+    expect(body.map((cells) => cells[0])).toEqual(['Press de banca', 'Sentadilla']);
   });
 
   it('disables the export when there are no exercises', () => {

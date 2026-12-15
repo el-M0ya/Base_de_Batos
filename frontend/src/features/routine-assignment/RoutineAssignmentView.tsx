@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
-import { ClientPicker } from '../../shared/components/ClientPicker';
-import { EmptyState } from '../../shared/components/EmptyState';
-import { ErrorState } from '../../shared/components/ErrorState';
-import { LoadingState } from '../../shared/components/LoadingState';
-import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../shared/hooks/useMediaQuery';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
+import { ClientPicker } from '../../shared/components/forms/ClientPicker';
+import { EmptyState } from '../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../shared/components/feedback/ErrorState';
+import { LoadingState } from '../../shared/components/feedback/LoadingState';
 import { formatDate } from '../../shared/i18n/formatDate';
 import { messages } from '../../shared/i18n/messages';
 import type { PersonOption } from '../../shared/types/users';
@@ -19,8 +18,7 @@ import {
   useClientPrograms,
 } from './api/useRoutineAssignment';
 import { AssignmentCardList } from './AssignmentCardList';
-import { AssignmentTable } from './AssignmentTable';
-import { AssignRoutineDialog } from './AssignRoutineDialog';
+import { AssignRoutineDialog } from './assign/AssignRoutineDialog';
 import { EnrolledPrograms } from './EnrolledPrograms';
 import styles from './RoutineAssignmentView.module.css';
 
@@ -73,10 +71,10 @@ interface ClientAssignmentsProps {
 
 /**
  * Active assignments of the selected client: error, loading, empty state, or
- * the table (cards on phones).
+ * the cards.
  *
  * @remarks
- * Rows show the program and status of their routine, joined from the routine
+ * Cards show the program and status of their routine, joined from the routine
  * list. If only that list fails (in real mode `GET /routines` does not exist
  * yet), the assignments are still shown, without those two values.
  *
@@ -85,7 +83,6 @@ interface ClientAssignmentsProps {
 function ClientAssignments({ clientId }: ClientAssignmentsProps) {
   const assignmentsQuery = useClientAssignments(clientId);
   const routinesQuery = useAssignableRoutines();
-  const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
 
   if (assignmentsQuery.isError) {
     return (
@@ -106,9 +103,9 @@ function ClientAssignments({ clientId }: ClientAssignmentsProps) {
 
   const rows = withRoutines(assignmentsQuery.data, routinesQuery.data ?? []);
   return (
-    <section className={styles.content} aria-label={t.listLabel}>
+    <section className={styles.content}>
       {routinesQuery.isError && <Alert variant="info">{t.routinesLoadError}</Alert>}
-      {isPhone ? <AssignmentCardList assignments={rows} /> : <AssignmentTable assignments={rows} />}
+      <AssignmentCardList assignments={rows} />
     </section>
   );
 }

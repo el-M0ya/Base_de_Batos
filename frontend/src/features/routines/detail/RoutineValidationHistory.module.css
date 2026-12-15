@@ -1,0 +1,63 @@
+/* Vertical timeline: a rail with one colored dot per review. */
+.timeline {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0 0 0 var(--space-5);
+  border-left: 2px solid var(--color-border);
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+/* Dot centered on the rail (rail 2px, padding 24px, dot 12px). */
+.item::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  left: calc(-1 * var(--space-5) - 7px);
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-text-subtle);
+}
+
+.approved::before {
+  background: var(--color-success);
+}
+
+.rejected::before {
+  background: var(--color-error);
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.observations {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.rejected .observations {
+  border-left-color: var(--color-error);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}

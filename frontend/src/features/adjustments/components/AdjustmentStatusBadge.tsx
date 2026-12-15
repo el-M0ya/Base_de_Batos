@@ -1,6 +1,6 @@
 import { Ban, CircleCheck, Clock, LoaderCircle, type LucideIcon } from 'lucide-react';
-import type { BadgeTone } from '../../../shared/components/Badge';
-import { StatusBadge } from '../../../shared/components/StatusBadge';
+import type { BadgeTone } from '../../../shared/components/badges/Badge';
+import { StatusBadge } from '../../../shared/components/badges/StatusBadge';
 import { messages } from '../../../shared/i18n/messages';
 import type { AdjustmentStatus } from '../api/types';
 
@@ -16,6 +16,10 @@ const STATUS_LOOK: Record<AdjustmentStatus, { tone: BadgeTone; icon: LucideIcon 
 export interface AdjustmentStatusBadgeProps {
   /** Status to display. */
   status: AdjustmentStatus;
+  /** `large` for cards; tables and forms keep the default `medium`. */
+  size?: 'medium' | 'large';
+  /** Shows only the icon; the status stays readable for screen readers and as a tooltip. */
+  hideLabel?: boolean;
 }
 
 /**
@@ -28,10 +32,14 @@ export interface AdjustmentStatusBadgeProps {
  *
  * @param props - Badge properties.
  */
-export function AdjustmentStatusBadge({ status }: AdjustmentStatusBadgeProps) {
+export function AdjustmentStatusBadge({
+  status,
+  size = 'medium',
+  hideLabel = false,
+}: AdjustmentStatusBadgeProps) {
   const { tone, icon } = STATUS_LOOK[status];
   return (
-    <StatusBadge tone={tone} icon={icon}>
+    <StatusBadge tone={tone} icon={icon} size={size} hideLabel={hideLabel}>
       {messages.adjustments.status[status]}
     </StatusBadge>
   );

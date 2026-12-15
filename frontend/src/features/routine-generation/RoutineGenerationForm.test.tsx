@@ -101,13 +101,18 @@ describe('RoutineGenerationForm', () => {
     const { user } = renderWithProviders(
       <Harness
         onSubmit={onSubmit}
-        errors={{ programId: 'Elige un programa.', totalExercises: 'Número no válido.' }}
+        errors={{
+          name: 'Escribe un nombre.',
+          programId: 'Elige un programa.',
+          totalExercises: 'Número no válido.',
+        }}
       />,
     );
 
     await user.click(screen.getByRole('button', { name: t.submit }));
 
     expect(onSubmit).toHaveBeenCalledOnce();
+    expect(screen.getByText('Escribe un nombre.')).toBeInTheDocument();
     expect(screen.getByText('Elige un programa.')).toBeInTheDocument();
     expect(screen.getByText('Número no válido.')).toBeInTheDocument();
   });
@@ -116,6 +121,7 @@ describe('RoutineGenerationForm', () => {
     renderWithProviders(<Harness initialValues={withProgram} isGenerating />);
 
     expect(screen.getByRole('button', { name: t.submitting })).toBeDisabled();
+    expect(screen.getByRole('textbox', { name: t.name })).toBeDisabled();
     expect(screen.getByRole('combobox', { name: t.program })).toBeDisabled();
     expect(screen.getByRole('spinbutton', { name: t.totalExercises })).toBeDisabled();
     expect(screen.getByRole('slider', { name: 'Fuerza' })).toBeDisabled();

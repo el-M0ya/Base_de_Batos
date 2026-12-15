@@ -14,10 +14,11 @@ describe('ClientAdjustmentsView', () => {
   it('lists the client requests with their status and a summary', async () => {
     renderWithQueryClient(<ClientAdjustmentsView clientId={CLIENT} />);
 
-    const table = await screen.findByRole('table', { name: 'Tabla de solicitudes de ajuste' });
-    expect(within(table).getAllByRole('row')).toHaveLength(4);
-    expect(within(table).getByText('Pendiente')).toBeInTheDocument();
-    expect(within(table).getAllByText('Resuelta')).toHaveLength(2);
+    const list = await screen.findByRole('list', { name: 'Historial de solicitudes de ajuste' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(list).getByText('Pendiente')).toBeInTheDocument();
+    expect(within(list).getAllByText('Resuelta')).toHaveLength(2);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Resumen de solicitudes')).toHaveTextContent('Total3');
   });
 
@@ -53,7 +54,8 @@ describe('ClientAdjustmentsView', () => {
       await screen.findByText('Solicitud enviada. Ana Lorente la revisará pronto.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(await screen.findAllByRole('row')).toHaveLength(5);
+    const list = screen.getByRole('list', { name: 'Historial de solicitudes de ajuste' });
+    expect(await within(list).findAllByRole('listitem')).toHaveLength(4);
   });
 
   it('warns about the routine that already has an open request (R12)', async () => {
@@ -85,7 +87,9 @@ describe('ClientAdjustmentsView', () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('list', { name: 'Historial de solicitudes de ajuste' }),
+    ).toBeInTheDocument();
   });
 
   it('closes the dialogs and dismisses the confirmation', async () => {

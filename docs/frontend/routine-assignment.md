@@ -11,7 +11,7 @@ How the routine assignment screen is organized (E8-03, #127), the rules it enfor
 1. The backend lists assignments per client only, so the screen works on one client at a time. The first client (alphabetical) is selected on arrival; the **Cliente** field changes it.
 2. The client card shows the programs the client is enrolled in (**Programas inscritos**), so the administrator knows which routines the server will accept.
 3. **Asignaciones vigentes (n)** lists the client's active assignments: routine, program, routine status and period (**Vigencia**). Assignments cannot be edited or closed: the backend has no endpoints for it.
-4. **Asignar rutina** opens a dialog: optional program filter, routine (labelled "Rutina #id · program · creation date", any status), then a detail panel (program, creator, creation date, exercises, intensity, distribution, status) and an enrollment indicator. Assignment date (today by default) and optional end date.
+4. **Asignar rutina** opens a dialog: optional program filter, routine (labelled "name · program · creation date", any status), then a detail panel (program, creator, creation date, exercises, intensity, distribution, status) and an enrollment indicator. Assignment date (today by default) and optional end date.
 5. **Asignar** sends the request. Server errors appear at the top of the dialog; on success the dialog closes, a confirmation appears and the list refreshes.
 
 An assignment is **active** when it has started and not ended (`assignment_date ≤ today ≤ end_date`). An assignment with a future start is saved but not listed until that day, so the confirmation says when it will appear.
@@ -21,24 +21,24 @@ An assignment is **active** when it has started and not ended (`assignment_date 
 ```
 features/routine-assignment/
 ├─ api/          data layer: contract, HTTP adapter, mock, selector, hooks, error messages
-├─ components/   validityText (period shared by the table and the cards)
-└─ *.tsx         screen, table, cards, client programs, dialog, form, details, enrollment notice
+├─ components/   validityText (period of each card)
+└─ *.tsx         screen, cards, client programs, dialog, form, details, enrollment notice
 ```
 
-| Piece           | File                                            | Job                                                                                                       |
-| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Contract        | `api/types.ts`                                  | Domain types, `RoutineAssignmentApi`, backend error codes, `withRoutines` (joins assignment + routine).   |
-| HTTP adapter    | `api/routineAssignmentApi.ts`                   | Calls the endpoints in sections 4 and 5, maps snake_case ↔ camelCase, joins client/trainer/program names. |
-| In-memory API   | `api/routineAssignmentApi.mock.ts`              | Demo data; the backend's checks in the same order, with the same statuses, codes and `details`.           |
-| Selector        | `api/routineAssignmentApiSelector.ts`           | Real adapter when `VITE_API_MODE=real`, mock otherwise.                                                   |
-| Hooks           | `api/useRoutineAssignment.ts`                   | TanStack Query queries and the create mutation; creating refreshes the assignment lists only.             |
-| Error messages  | `api/routineAssignmentErrorMessage.ts`          | Backend code (then HTTP status) → Spanish text from `messages.ts`.                                        |
-| Screen          | `RoutineAssignmentView.tsx`                     | Client card, success message, list states, table or cards, dialog.                                        |
-| Client programs | `EnrolledPrograms.tsx`                          | "Programas inscritos" as green badges.                                                                    |
-| Assignment rows | `AssignmentTable.tsx`, `AssignmentCardList.tsx` | Desktop table (count in the caption) and phone cards.                                                     |
-| Dialog          | `AssignRoutineDialog.tsx`                       | Loads options, routines and the client's programs; saves through the mutation.                            |
-| Form            | `AssignRoutineForm.tsx`, `assignmentForm.ts`    | Fields and server error; pure rules (filtering, labels, enrollment check, validation, request).           |
-| Routine details | `RoutineDetails.tsx`, `EnrollmentNotice.tsx`    | Detail panel and the enrolled / not enrolled / unknown indicator.                                         |
+| Piece            | File                                                       | Job                                                                                                       |
+| ---------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Contract         | `api/types.ts`                                             | Domain types, `RoutineAssignmentApi`, backend error codes, `withRoutines` (joins assignment + routine).   |
+| HTTP adapter     | `api/routineAssignmentApi.ts`                              | Calls the endpoints in sections 4 and 5, maps snake_case ↔ camelCase, joins client/trainer/program names. |
+| In-memory API    | `api/routineAssignmentApi.mock.ts`                         | Demo data; the backend's checks in the same order, with the same statuses, codes and `details`.           |
+| Selector         | `api/routineAssignmentApiSelector.ts`                      | Real adapter when `VITE_API_MODE=real`, mock otherwise.                                                   |
+| Hooks            | `api/useRoutineAssignment.ts`                              | TanStack Query queries and the create mutation; creating refreshes the assignment lists only.             |
+| Error messages   | `api/routineAssignmentErrorMessage.ts`                     | Backend code (then HTTP status) → Spanish text from `messages.ts`.                                        |
+| Screen           | `RoutineAssignmentView.tsx`                                | Client card, success message, list states, cards, dialog.                                                 |
+| Client programs  | `EnrolledPrograms.tsx`                                     | "Programas inscritos" as green badges.                                                                    |
+| Assignment cards | `AssignmentCardList.tsx`                                   | Count ("Asignaciones vigentes (n)") and one card per assignment, sorted by routine number.                |
+| Dialog           | `assign/AssignRoutineDialog.tsx`                           | Loads options, routines and the client's programs; saves through the mutation.                            |
+| Form             | `assign/AssignRoutineForm.tsx`, `assign/assignmentForm.ts` | Fields and server error; pure rules (filtering, labels, enrollment check, validation, request).           |
+| Routine details  | `assign/RoutineDetails.tsx`, `assign/EnrollmentNotice.tsx` | Detail panel and the enrolled / not enrolled / unknown indicator.                                         |
 
 Shared pieces added or changed for this feature:
 
@@ -108,9 +108,11 @@ Today an administrator cannot read routines: `GET /routines/{id}` and `GET /trai
 - Optional filters `?id_workout_program=` and `?status=` would help later; this screen loads the whole list and filters by program in the browser.
 - Non-administrators: 403 `PERMISSION_DENIED`.
 
-## 6. Phone layout
+## 6. Cards and phones
 
-Below `40rem` (`PHONE_MEDIA_QUERY`) the screen shows one card per assignment instead of the table, the client card stacks its button below the select, and the assign dialog fills the screen (`Modal fullScreenOnPhone`), following `frontend_models/routine-assignment/mobile_view`. Only one layout is rendered at a time.
+The assignments are one card each, one below the other, with the same layout on desktop and phones (shared `RecordList` and `RecordCard`); there is no table. Each card has `ProgramIcon`, the routine name with "#id · program" under it in grey (just "Rutina #id" and "#id" when the routine list failed), and the period ("Desde 25 nov 2026" or "… – …") in grey in the bottom-right corner. Approved is the normal case, so only other routine statuses get a badge on the right. Without the routine list (see section 5) the program and badge are left out. No "⋯" menu: assignments cannot be changed. Sorted by routine number, not by the API's newest-first order.
+
+Below `40rem` the client card stacks its button below the select and the assign dialog fills the screen (`Modal fullScreenOnPhone`), following `frontend_models/routine-assignment/mobile_view`.
 
 ## 7. Trying it
 

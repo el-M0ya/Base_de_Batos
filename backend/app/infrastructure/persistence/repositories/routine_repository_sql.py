@@ -101,18 +101,20 @@ class RoutineRepositorySql(RoutineRepository):
                 INSERT INTO routine (
                     status,
                     creation_date,
+                    name,
                     id_workout_program,
                     id_trainer_creator,
                     id_client,
                     id_routine_origin
-                ) VALUES (%s, %s, %s, %s, %s, %s)
-                RETURNING id_routine, status, creation_date,
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                RETURNING id_routine, status, creation_date, name,
                           id_workout_program, id_trainer_creator, id_client,
                           id_routine_origin
                 """,
                 (
                     routine.status.value,
                     routine.creation_date,
+                    routine.name,
                     routine.id_workout_program,
                     routine.id_trainer_creator,
                     routine.id_client,
@@ -202,6 +204,7 @@ class RoutineRepositorySql(RoutineRepository):
             saved = Routine(
                 id_workout_program=routine.id_workout_program,
                 id_trainer_creator=routine.id_trainer_creator,
+                name=row["name"],
                 id_routine=routine_id,
                 status=RoutineStatus(row["status"]),
                 creation_date=row["creation_date"],
@@ -223,7 +226,7 @@ class RoutineRepositorySql(RoutineRepository):
         try:
             cursor = await self._conn.execute(
                 """
-                SELECT r.id_routine, r.status, r.creation_date,
+                SELECT r.id_routine, r.status, r.creation_date, r.name,
                        r.id_workout_program, r.id_trainer_creator, r.id_client,
                        r.id_routine_origin
                 FROM routine r
@@ -238,6 +241,7 @@ class RoutineRepositorySql(RoutineRepository):
             routine = Routine(
                 id_workout_program=row["id_workout_program"],
                 id_trainer_creator=row["id_trainer_creator"],
+                name=row["name"],
                 id_routine=row["id_routine"],
                 status=RoutineStatus(row["status"]),
                 creation_date=row["creation_date"],
@@ -316,7 +320,7 @@ class RoutineRepositorySql(RoutineRepository):
         try:
             cursor = await self._conn.execute(
                 """
-                SELECT id_routine, status, creation_date,
+                SELECT id_routine, status, creation_date, name,
                        id_workout_program, id_trainer_creator, id_client,
                        id_routine_origin
                 FROM routine
@@ -330,6 +334,7 @@ class RoutineRepositorySql(RoutineRepository):
                 Routine(
                     id_workout_program=row["id_workout_program"],
                     id_trainer_creator=row["id_trainer_creator"],
+                    name=row["name"],
                     id_routine=row["id_routine"],
                     status=RoutineStatus(row["status"]),
                     creation_date=row["creation_date"],
@@ -340,6 +345,51 @@ class RoutineRepositorySql(RoutineRepository):
             ]
         except (ForeignKeyViolation, CheckViolation) as error:
             raise _translate_error(error) from error
+
+    async def list_by_creator(
+        self,
+        id_trainer: int,
+        status: RoutineStatus | None = None,
+        id_workout_program: int | None = None,
+    ) -> list[Routine]:
+        """Return routines created by a trainer, newest first.
+
+        Optional status and program filters are applied with parameterized SQL.
+        """
+        conditions = ["r.id_trainer_creator = %s"]
+        params: list[object] = [id_trainer]
+        if status is not None:
+            conditions.append("r.status = %s")
+            params.append(status.value)
+        if id_workout_program is not None:
+            conditions.append("r.id_workout_program = %s")
+            params.append(id_workout_program)
+
+        where_clause = " AND ".join(conditions)
+        cursor = await self._conn.execute(
+            f"""
+            SELECT r.id_routine, r.status, r.creation_date,
+                   r.id_workout_program, r.id_trainer_creator, r.id_client,
+                   r.id_routine_origin
+            FROM routine AS r
+            WHERE {where_clause}
+            ORDER BY r.creation_date DESC, r.id_routine DESC
+            """,
+            tuple(params),
+        )
+        rows = await cursor.fetchall()
+        return [
+            Routine(
+                id_workout_program=row["id_workout_program"],
+                id_trainer_creator=row["id_trainer_creator"],
+                id_routine=row["id_routine"],
+                status=RoutineStatus(row["status"]),
+                creation_date=row["creation_date"],
+                id_client=row["id_client"],
+                id_routine_origin=row["id_routine_origin"],
+            )
+            for row in rows
+        ]
 
     # ------------------------------------------------------------------
     # Validations
@@ -436,7 +486,8 @@ class RoutineRepositorySql(RoutineRepository):
                          WHERE review.id_routine = source.id_routine
                      )
                    RETURNING source.id_routine, source.status,
-                             source.creation_date, source.id_workout_program,
+                             source.creation_date, source.name,
+                             source.id_workout_program,
                              source.id_trainer_creator, source.id_client,
                              source.id_routine_origin""",
                 (id_routine, expected_status.value),
@@ -451,6 +502,7 @@ class RoutineRepositorySql(RoutineRepository):
                 id_routine=row["id_routine"],
                 status=RoutineStatus(row["status"]),
                 creation_date=row["creation_date"],
+                name=row["name"],
                 id_workout_program=row["id_workout_program"],
                 id_trainer_creator=row["id_trainer_creator"],
                 id_client=row["id_client"],

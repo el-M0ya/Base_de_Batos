@@ -1,5 +1,5 @@
 import { CircleCheck, ClipboardList, Hourglass } from 'lucide-react';
-import { SummaryCard, SummaryCards } from '../../../shared/components/SummaryCards';
+import { SummaryCard, SummaryCards } from '../../../shared/components/dashboard/SummaryCards';
 import { messages } from '../../../shared/i18n/messages';
 import { isOpenAdjustmentStatus, type AdjustmentRequest } from '../api/types';
 

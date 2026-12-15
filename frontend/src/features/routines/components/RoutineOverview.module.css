@@ -1,0 +1,71 @@
+/* Phones and tablets: one column (mix + groups, plan, history). */
+.layout {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.side {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.panel {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.panelTitle {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+/* Wide screens: the plan on the left, the rest in a column on the right. */
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-areas: 'plan side';
+    grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+    align-items: start;
+  }
+
+  .withHistory {
+    grid-template-areas:
+      'plan side'
+      'plan history';
+    grid-template-rows: auto 1fr;
+  }
+
+  .side {
+    grid-area: side;
+  }
+
+  .plan {
+    grid-area: plan;
+  }
+
+  .history {
+    grid-area: history;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .layout,
+  .side {
+    gap: var(--space-4);
+  }
+
+  .panel {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+}

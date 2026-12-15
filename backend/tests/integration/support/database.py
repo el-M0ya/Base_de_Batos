@@ -20,6 +20,8 @@ from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
+import os
+
 from app.infrastructure.persistence import connection as db_connection
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -49,6 +51,13 @@ class TestDatabaseSettings(BaseSettings):
 _settings = TestDatabaseSettings()
 TEST_DB_NAME = _settings.name
 
+
+TEST_DB_NAME = os.environ.get("TEST_DB_NAME", "basedebatos_test")
+TEST_DB_USER = os.environ.get("TEST_DB_USER", "basedebatos")
+TEST_DB_PASSWORD = os.environ.get("TEST_DB_PASSWORD", "basedebatos")
+TEST_DB_HOST = os.environ.get("TEST_DB_HOST", "localhost")
+TEST_DB_PORT = int(os.environ.get("TEST_DB_PORT", "5432"))
+
 # Scripts must be applied in this numeric order.
 SCRIPT_FILES = [
     "001_identity_and_sites.sql",
@@ -64,7 +73,7 @@ SCRIPT_FILES = [
     "012_routine_replacement.sql",
     "013_assignment_indexes.sql",
     "014_training_session_integrity.sql",
-    "015_remove_exercise_intensity.sql",
+    "015_routine_name.sql",
     "016_exercise_identity_uniqueness.sql",
 ]
 

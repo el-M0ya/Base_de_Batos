@@ -1,0 +1,63 @@
+/* Page layout, same width and padding as the routine list. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: var(--space-6);
+  color: var(--color-text);
+}
+
+/* "← Volver a rutinas": quiet link that turns violet on hover, no underline. */
+.back,
+.back:hover {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.back:hover {
+  color: var(--color-primary-hover);
+}
+
+.lineage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+/* Lavender pill links to the replaced / replacing routine. */
+.lineageLink,
+.lineageLink:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-info-bg);
+  color: var(--color-info);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.lineageLink:hover {
+  color: var(--color-text);
+}
+
+@media (max-width: 39.99rem) {
+  .page {
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+}

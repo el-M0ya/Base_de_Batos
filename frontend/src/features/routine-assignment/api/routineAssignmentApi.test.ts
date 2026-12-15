@@ -75,14 +75,20 @@ describe('routineAssignmentApi: queries', () => {
 
   it('maps the proposed routine summaries with names, percentages and newest first', async () => {
     stubGet({
-      '/routines': [rawRoutine(1001, '2026-11-25'), rawRoutine(1007, '2026-11-29')],
+      '/routines': [
+        rawRoutine(1001, '2026-11-25'),
+        { ...rawRoutine(1007, '2026-11-29'), name: 'Fuerza tren superior · fase 2' },
+      ],
     });
 
     const routines = await routineAssignmentApi.listRoutines();
 
     expect(routines.map((routine) => routine.id)).toEqual(['1007', '1001']);
+    expect(routines[0]?.name).toBe('Fuerza tren superior · fase 2');
+    // 1001 comes without a name, as the backend sends it until issue #241.
     expect(routines[1]).toEqual({
       id: '1001',
+      name: 'Rutina #1001',
       programId: '11',
       programName: 'Fuerza',
       creatorName: 'Marcos García',

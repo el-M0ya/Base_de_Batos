@@ -1,0 +1,87 @@
+/* Surface card with the FORJA border, like the authorization phone cards. */
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* Icon or avatar, the titles, and the "⋯" menu or badge pushed to the right. */
+.cardHeader {
+  display: grid;
+  grid-template-areas: 'leading titles trailing';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* With a note: the "⋯" on top and the note under it, in the bottom-right corner. */
+.withNote {
+  grid-template-areas:
+    'leading titles trailing'
+    'leading titles note';
+}
+
+.leading {
+  display: flex;
+  grid-area: leading;
+}
+
+.titles {
+  display: grid;
+  grid-area: titles;
+}
+
+/* Soft lavender at normal weight: it names the program without competing with the title. */
+.eyebrow {
+  color: var(--color-info);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+}
+
+/* Long names wrap instead of being cut, so nothing is hidden on phones. */
+.title {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* A long email or address may break anywhere instead of widening the card. */
+.subtitle {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.trailing {
+  display: flex;
+  grid-area: trailing;
+  justify-self: end;
+}
+
+.note {
+  grid-area: note;
+  justify-self: end;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* Chips, role or badges. */
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* Phones: the note gets its own line, still on the right, so the title keeps the width. */
+@media (max-width: 39.99rem) {
+  .withNote {
+    grid-template-areas:
+      'leading titles trailing'
+      'note note note';
+  }
+}

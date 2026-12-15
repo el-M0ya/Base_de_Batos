@@ -30,6 +30,7 @@ from app.application.ports.informational_reports import InformationalReportsQuer
 from app.application.services.muscle_group_resolver import MuscleGroupResolver
 from app.application.services.user_session_service import UserSessionService
 from app.application.use_cases.authenticate_user import AuthenticateUserUseCase
+from app.application.use_cases.change_password import ChangePasswordUseCase
 from app.application.use_cases.create_adjustment_request import (
     CreateAdjustmentRequestUseCase,
 )
@@ -49,6 +50,7 @@ from app.application.use_cases.get_training_program import (
     GetTrainingProgramUseCase,
 )
 from app.application.use_cases.list_muscle_groups import ListMuscleGroupsUseCase
+from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
 from app.application.use_cases.list_pending_reviews import ListPendingReviewsUseCase
 from app.application.use_cases.list_routine_validations import (
     ListRoutineValidationsUseCase,
@@ -272,6 +274,13 @@ def get_resolve_session_use_case(
     sessions: UserSessionService = Depends(get_user_session_service),
 ) -> ResolveSessionUseCase:
     return ResolveSessionUseCase(users, tokens, sessions)
+
+
+def get_change_password_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    hasher: PasswordHasher = Depends(get_password_hasher),
+) -> ChangePasswordUseCase:
+    return ChangePasswordUseCase(users, hasher)
 
 
 def _unauthorized(detail: str) -> HTTPException:
@@ -623,6 +632,12 @@ async def get_list_routine_validations_use_case(
 ) -> AsyncGenerator[ListRoutineValidationsUseCase, None]:
     """Yield a ``ListRoutineValidationsUseCase`` bound to the request transaction."""
     yield ListRoutineValidationsUseCase(routines, authorisations)
+
+def get_list_my_routines_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+) -> ListMyRoutinesUseCase:
+    """Build the creator-owned routine listing flow over the request transaction."""
+    return ListMyRoutinesUseCase(routines)
 
 
 async def get_session_repository(

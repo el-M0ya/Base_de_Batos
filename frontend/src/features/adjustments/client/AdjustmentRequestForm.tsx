@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Alert } from '../../../shared/components/Alert';
-import { Button } from '../../../shared/components/Button';
-import { SelectField, type SelectOption } from '../../../shared/components/SelectField';
-import { TextArea } from '../../../shared/components/TextArea';
+import { Alert } from '../../../shared/components/feedback/Alert';
+import { Button } from '../../../shared/components/forms/Button';
+import { SelectField, type SelectOption } from '../../../shared/components/forms/SelectField';
+import { TextArea } from '../../../shared/components/forms/TextArea';
 import { messages } from '../../../shared/i18n/messages';
 import { adjustmentErrorMessage } from '../api/adjustmentErrorMessage';
 import type {

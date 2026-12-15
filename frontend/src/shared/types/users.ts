@@ -1,106 +1,115 @@
 /**
- * Tipos de dominio para la administración de usuarios y perfiles (E4-06).
+ * Domain types for user account and profile administration (E4-06).
  *
  * @remarks
- * Estos tipos modelan la información que el administrador consulta y gestiona
- * sobre cuentas y perfiles. Se definen aquí, en `shared/types`, para que la
- * feature `users` y cualquier otra feature puedan usarlos sin importarse entre
- * sí, respetando la regla de dependencia de E3-02.
- *
- * La forma de estos tipos se basa en `specs.md` (RF-02, RF-03, RF-04, RF-05)
- * y en el dominio del informe de base de datos (USER, TRAINER, CLIENT). No
- * asume la forma exacta de los endpoints de E4-02: esa correspondencia se
- * resuelve en el adaptador de API (`features/users/api.ts`) cuando E4-02 esté
- * disponible.
+ * They model what the administrator reads and manages about accounts and
+ * profiles. They live in `shared/types` so the `users` feature and any other
+ * feature can use them without importing from each other (E3-02 dependency
+ * rule). The mapping to the backend's `UserResponse` (uppercase roles,
+ * `active` flag, nested profiles) is done in `features/users/api/usersApi.ts`.
  */
 export type UserRole = 'administrator' | 'trainer' | 'client';
 
 /**
- * Estado de una cuenta de usuario.
+ * Status of a user account.
  *
  * @remarks
- * La desactivación es una baja lógica (RNF-11): se conserva el registro para
- * mantener la trazabilidad de rutinas, asignaciones y sesiones.
+ * Deactivation is a soft delete (RNF-11): the record is kept so routines,
+ * assignments and sessions stay traceable.
  */
 export type AccountStatus = 'active' | 'inactive';
 
 /**
- * Capacidades de sesión de un usuario.
+ * Session capabilities of a user.
  *
  * @remarks
- * `can_generate` permite generar rutinas; `can_validate` permite revisarlas.
- * Ambas son por programa y con vigencia, pero en la sesión se guarda el valor
- * derivado del usuario autenticado.
+ * `can_generate` lets the user generate routines; `can_validate` lets them
+ * review routines. Both are per program and time-bound, but the session keeps
+ * the value derived for the signed-in user.
  */
 export interface UserCapabilities {
-  /** Puede generar rutinas en un programa. */
+  /** Can generate routines in a program. */
   can_generate: boolean;
-  /** Puede validar (revisar/aprobar/rechazar) rutinas en un programa. */
+  /** Can validate (review, approve, reject) routines in a program. */
   can_validate: boolean;
 }
 
 /**
- * Perfil de entrenador (RF-04).
+ * Trainer profile (RF-04).
  */
 export interface TrainerProfile {
-  /** Especialidad del entrenador. */
+  /** Trainer's specialty. */
   specialty: string;
 }
 
 /**
- * Perfil de cliente (RF-05).
+ * Client profile (RF-05).
  */
 export interface ClientProfile {
-  /** Edad del cliente (entero positivo). */
+  /** Client's age (positive integer). */
   age: number;
-  /** Identificador de la sede a la que pertenece el cliente. */
+  /** Identifier of the client's site. */
   idSite: number;
 }
 
 /**
- * Cuenta de usuario con su perfil especializado.
+ * User account with its specialized profile.
  *
  * @remarks
- * El rol determina qué perfil está presente: `trainer` trae `trainerProfile`,
- * `client` trae `clientProfile` y `administrator` no trae perfil especializado.
+ * The role decides which profile is present: `trainer` has `trainerProfile`,
+ * `client` has `clientProfile` and `administrator` has none.
  */
 export interface UserAccount {
-  /** Identificador único de la cuenta. */
+  /** Unique account identifier. */
   id: number;
-  /** Correo electrónico único (U-1). */
+  /** Full name (`app_user.name`, at most {@link USER_NAME_MAX_LENGTH} characters). */
+  name: string;
+  /** Unique email (U-1). */
   email: string;
-  /** Rol persistido de la cuenta. */
+  /** Persisted role of the account. */
   role: UserRole;
-  /** Estado de la cuenta. */
+  /** Account status. */
   status: AccountStatus;
-  /** Perfil de entrenador, presente solo cuando el rol es `trainer`. */
+  /** Trainer profile, only when the role is `trainer`. */
   trainerProfile?: TrainerProfile;
-  /** Perfil de cliente, presente solo cuando el rol es `client`. */
+  /** Client profile, only when the role is `client`. */
   clientProfile?: ClientProfile;
 }
 
 /**
- * Datos para crear una nueva cuenta de usuario.
+ * Longest full name the database accepts (`app_user.name VARCHAR(150)`).
+ *
+ * @remarks
+ * The backend schema only checks that the name is not empty, so a longer name
+ * would fail in the database. The form stops it first.
+ */
+export const USER_NAME_MAX_LENGTH = 150;
+
+/**
+ * Data to create a new user account.
  */
 export interface CreateUserInput {
-  /** Correo electrónico (se normaliza a minúsculas). */
+  /** Full name (trimmed before sending). */
+  name: string;
+  /** Email (normalized to lowercase). */
   email: string;
-  /** Rol de la cuenta. */
+  /** Account role. */
   role: UserRole;
-  /** Especialidad del entrenador (solo si el rol es `trainer`). */
+  /** Trainer's specialty (only when the role is `trainer`). */
   specialty?: string;
-  /** Edad del cliente (solo si el rol es `client`). */
+  /** Client's age (only when the role is `client`). */
   age?: number;
-  /** Identificador de la sede del cliente (solo si el rol es `client`). */
+  /** Identifier of the client's site (only when the role is `client`). */
   idSite?: number;
-  /** Contraseña en texto plano (el backend la almacena con hash). */
+  /** Plain-text password (the backend stores a hash). */
   password: string;
 }
 
 /**
- * Errores de campo del formulario de usuario.
+ * Field errors of the user form.
  */
 export interface UserFormFieldErrors {
+  name?: string;
   email?: string;
   password?: string;
   role?: string;
@@ -110,40 +119,46 @@ export interface UserFormFieldErrors {
 }
 
 /**
- * Datos editables de una cuenta existente.
+ * Editable data of an existing account. Every field is optional.
+ *
+ * @remarks
+ * Profiles travel whole, as the backend expects them: a client profile always
+ * carries both age and site. Send only the profile of the account's role.
  */
 export interface UpdateUserInput {
-  /** Nuevo estado de la cuenta (`active` o `inactive`). */
+  /** New full name (trimmed before sending). */
+  name?: string;
+  /** New account status (`active` or `inactive`). */
   status?: AccountStatus;
-  /** Nueva especialidad del entrenador. */
-  specialty?: string;
-  /** Nueva edad del cliente. */
-  age?: number;
-  /** Nuevo identificador de la sede del cliente. */
-  idSite?: number;
+  /** New password, set by an administrator when the person forgot theirs. */
+  password?: string;
+  /** New trainer profile (trainer accounts only). */
+  trainerProfile?: TrainerProfile;
+  /** New client profile (client accounts only). */
+  clientProfile?: ClientProfile;
 }
 
 /**
- * Error de respuesta de la API de usuarios.
+ * Error answered by the users API.
  *
  * @remarks
- * `code` es un código estable que permite al frontend mostrar el mensaje
- * adecuado sin depender del texto del backend (por ejemplo, `duplicateEmail`).
+ * `code` is stable, so the frontend can pick the right text without depending
+ * on the backend's wording (for example, `duplicateEmail`).
  */
 export interface UserApiError {
-  /** Código estable del error. */
+  /** Stable error code. */
   code: 'duplicateEmail' | 'notFound' | 'forbidden' | 'invalidInput' | 'server';
-  /** Mensaje legible para el usuario, en español. */
+  /** Text for the user, in Spanish (from `messages.ts`). */
   message: string;
-  /** Campo al que se refiere el error, si corresponde. */
+  /** Field the error refers to, when there is one. */
   field?: string;
 }
 
 /**
- * Resultado de una operación de la API de usuarios.
+ * Result of a users API operation.
  *
  * @remarks
- * Un resultado es exitoso (`ok`) o fallido (`error`). Nunca ambos.
+ * A result either succeeds (`ok`) or fails (`error`), never both.
  */
 export type UserApiResult<T> = { ok: true; data: T } | { ok: false; error: UserApiError };
 

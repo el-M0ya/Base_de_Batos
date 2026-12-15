@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Button } from '../../../shared/components/Button';
+import { Button } from '../../../shared/components/forms/Button';
 import { messages } from '../../../shared/i18n/messages';
 import type { RoutineExerciseType } from '../../../shared/types/routine';
 import { EXERCISE_TYPES, PROPORTION_STEP, proportionTotal } from '../generationForm';

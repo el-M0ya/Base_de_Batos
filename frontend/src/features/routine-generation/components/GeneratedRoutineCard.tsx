@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { ArrowRight, CircleCheck } from 'lucide-react';
-import { Button } from '../../../shared/components/Button';
+import { Button } from '../../../shared/components/forms/Button';
 import { messages } from '../../../shared/i18n/messages';
 import type {
   Routine,
@@ -80,7 +80,7 @@ export function GeneratedRoutineCard({
         </span>
         <div>
           <h2 id={titleId} ref={headingRef} tabIndex={-1} className={styles.title}>
-            {t.result.title}
+            {t.result.title(routine.name)}
           </h2>
           <p className={styles.status}>{t.result.status}</p>
         </div>

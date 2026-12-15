@@ -1,0 +1,4 @@
+.value {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

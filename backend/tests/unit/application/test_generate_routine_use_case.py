@@ -37,6 +37,7 @@ from app.domain.entities.routine import RoutineStatus
 from app.domain.entities.routine_structure import BlockType, RoutineBlock
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 from app.domain.entities.workout_program import WorkoutProgram
+from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 from app.domain.strategies.balanced_strategy import BalancedRoutineGenerationStrategy
 from app.domain.strategies.routine_generation_strategy import (
     GeneratedExercise,
@@ -107,11 +108,13 @@ def _input_dto(
     total_exercises: int = 4,
     proportions: dict[ExerciseType, Decimal] | None = None,
     strategy_name: str = "balanced",
+    name: str = "Hipertrofia tren superior",
 ) -> GenerateRoutineInputDTO:
     """Build a valid request unless a test overrides one criterion."""
     return GenerateRoutineInputDTO(
         actor=actor or ActorDTO(id_user=TRAINER_ID, role=UserRole.TRAINER),
         id_workout_program=PROGRAM_ID,
+        name=name,
         strategy_name=strategy_name,
         total_exercises=total_exercises,
         target_intensity=IntensityLevel.HIGH,
@@ -224,6 +227,7 @@ class GenerateRoutineUseCaseTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result.routine.id_routine, 1)
         self.assertEqual(result.routine.status, RoutineStatus.DRAFT)
+        self.assertEqual(result.routine.name, "Hipertrofia tren superior")
         self.assertEqual(result.routine.id_workout_program, PROGRAM_ID)
         self.assertEqual(result.routine.id_trainer_creator, TRAINER_ID)
         self.assertEqual(result.routine.creation_date, GENERATION_DATE)
@@ -259,11 +263,15 @@ class GenerateRoutineUseCaseTests(unittest.IsolatedAsyncioTestCase):
         saved_routine, saved_structure = routines.saved[0]
         self.assertIs(saved_routine, result.routine)
         self.assertIs(saved_structure, result.structure)
-        self.assertEqual(
-            saved_routine.parameters.covered_muscle_group_ids,
-            [1],
-        )
+        self.assertEqual(saved_routine.parameters.covered_muscle_group_ids, [1])
         self.assertEqual(len(saved_routine.contains), 4)
+
+    async def test_generation_input_requires_a_valid_name(self) -> None:
+        """Name validation happens in the input DTO, before any generation."""
+        for name in (None, "", "   ", "x" * 101):
+            with self.subTest(name=name):
+                with self.assertRaises(InvalidDomainValue):
+                    _input_dto(name=name)  # type: ignore[arg-type]
 
     async def test_uses_requested_strategy_through_registry(self) -> None:
         programs = InMemoryWorkoutProgramRepository([_program(CHEST)])

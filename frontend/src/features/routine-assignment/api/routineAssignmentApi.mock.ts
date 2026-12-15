@@ -81,6 +81,7 @@ function createInitialState(): MockState {
     routines: [
       {
         id: '1001',
+        name: 'Fuerza tren superior',
         programId: 'program-1',
         creatorId: DEMO_TRAINER_ID,
         creationDate: '2026-11-25',
@@ -91,6 +92,7 @@ function createInitialState(): MockState {
       },
       {
         id: '1004',
+        name: 'Movilidad suave',
         programId: 'program-3',
         creatorId: DEMO_CHIEF_ID,
         creationDate: '2026-11-20',
@@ -101,6 +103,7 @@ function createInitialState(): MockState {
       },
       {
         id: '998',
+        name: 'Fuerza máxima · fase 1',
         programId: 'program-1',
         creatorId: DEMO_TRAINER_ID,
         creationDate: '2026-11-05',
@@ -111,6 +114,7 @@ function createInitialState(): MockState {
       },
       {
         id: '1007',
+        name: 'Fuerza tren superior · fase 2',
         programId: 'program-1',
         creatorId: DEMO_CHIEF_ID,
         creationDate: '2026-11-29',
@@ -121,6 +125,7 @@ function createInitialState(): MockState {
       },
       {
         id: '1009',
+        name: 'Hipertrofia de pierna',
         programId: 'program-2',
         creatorId: DEMO_TRAINER_ID,
         creationDate: '2026-11-18',
@@ -131,6 +136,7 @@ function createInitialState(): MockState {
       },
       {
         id: '1002',
+        name: 'Hipertrofia general · bloque A',
         programId: 'program-2',
         creatorId: DEMO_CHIEF_ID,
         creationDate: '2026-11-12',
@@ -141,6 +147,7 @@ function createInitialState(): MockState {
       },
       {
         id: '1010',
+        name: 'Recuperación activa',
         programId: 'program-3',
         creatorId: DEMO_TRAINER_ID,
         creationDate: '2026-12-01',
@@ -151,6 +158,7 @@ function createInitialState(): MockState {
       },
       {
         id: '1012',
+        name: 'Resistencia aeróbica',
         programId: 'program-4',
         creatorId: DEMO_CHIEF_ID,
         creationDate: '2026-12-02',

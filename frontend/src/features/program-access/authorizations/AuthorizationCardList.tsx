@@ -1,16 +1,40 @@
-import { Avatar } from '../../../shared/components/Avatar';
+import { Avatar } from '../../../shared/components/identity/Avatar';
+import { RecordCard } from '../../../shared/components/lists/RecordCard';
+import { RecordList } from '../../../shared/components/lists/RecordList';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
+import { sortAlphabetically } from '../../../shared/utils/sortAlphabetically';
 import type { TrainerAuthorization } from '../api/types';
-import styles from '../components/ProgramAccessCards.module.css';
 import { AuthorizationActions } from './AuthorizationActions';
 import { PermissionChips } from './PermissionChips';
 
-const t = messages.programAccess.authorizations.cards;
+const t = messages.programAccess.authorizations;
+
+/** Writes the validity period, e.g. "1 sept 2026 – 31 ago 2027" or "Desde 1 sept 2026". */
+function validityText({ startDate, endDate }: TrainerAuthorization): string {
+  const start = formatDate(startDate);
+  return endDate === null
+    ? t.validity.openEnded(start)
+    : t.validity.range(start, formatDate(endDate));
+}
+
+/**
+ * Sorts by trainer, then by program, like the table it replaces.
+ *
+ * @remarks
+ * Sorting by program first and then by trainer gives that order because the
+ * sort is stable: authorizations of the same trainer keep the program order.
+ */
+function byTrainerAndProgram(authorizations: readonly TrainerAuthorization[]) {
+  return sortAlphabetically(
+    sortAlphabetically(authorizations, (authorization) => authorization.programName),
+    (authorization) => authorization.trainerName,
+  );
+}
 
 /** Props of the authorization cards. */
 export interface AuthorizationCardListProps {
-  /** Authorizations to display, already sorted by trainer and program. */
+  /** Authorizations to display. */
   authorizations: readonly TrainerAuthorization[];
   /** Opens the edit form of an authorization. */
   onEdit: (authorization: TrainerAuthorization) => void;
@@ -19,12 +43,12 @@ export interface AuthorizationCardListProps {
 }
 
 /**
- * Phone layout of the authorizations: one card each (movil_view prototype).
+ * The authorizations as a column of cards, one below the other, on every screen.
  *
  * @remarks
- * Shows the same data as `AuthorizationTable`: avatar, trainer and program at
- * the top with the "⋯" menu, the permission chips, and a strip with the start
- * and end dates. The count above the cards replaces the table's caption.
+ * Avatar, trainer with the program under it and the "⋯" menu on top, the
+ * validity period in gray under the menu, and the permission chips below.
+ * Sorted by trainer and then by program.
  *
  * @param props - List properties.
  */
@@ -34,38 +58,24 @@ export function AuthorizationCardList({
   onDelete,
 }: AuthorizationCardListProps) {
   return (
-    <div className={styles.cards}>
-      <p className={styles.count}>{t.count(authorizations.length)}</p>
-      <ul className={styles.list} aria-label={t.listLabel}>
-        {authorizations.map((authorization) => (
-          <li key={`${authorization.trainerId}-${authorization.programId}`} className={styles.card}>
-            <div className={styles.cardHeader}>
-              <Avatar />
-              <div className={styles.titles}>
-                <span className={styles.title}>{authorization.trainerName}</span>
-                <span className={styles.subtitle}>{authorization.programName}</span>
-              </div>
-              <AuthorizationActions
-                authorization={authorization}
-                onEdit={onEdit}
-                onDelete={onDelete}
-              />
-            </div>
-            <PermissionChips scope={authorization.scope} />
-            <p className={styles.meta}>
-              <span>
-                {t.start}: <strong>{formatDate(authorization.startDate)}</strong>
-              </span>
-              <span>
-                {t.end}:{' '}
-                <strong>
-                  {authorization.endDate === null ? t.noEnd : formatDate(authorization.endDate)}
-                </strong>
-              </span>
-            </p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <RecordList label={t.cards.listLabel} count={t.cards.count(authorizations.length)}>
+      {byTrainerAndProgram(authorizations).map((authorization) => (
+        <RecordCard
+          key={`${authorization.trainerId}-${authorization.programId}`}
+          leading={<Avatar />}
+          title={authorization.trainerName}
+          subtitle={authorization.programName}
+          trailing={
+            <AuthorizationActions
+              authorization={authorization}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          }
+          note={validityText(authorization)}
+          details={<PermissionChips scope={authorization.scope} />}
+        />
+      ))}
+    </RecordList>
   );
 }

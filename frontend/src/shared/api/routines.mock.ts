@@ -31,10 +31,17 @@ function today(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-/** Deterministic demo routines used when no backend is available. */
-const pendingSummaries: RoutineSummary[] = [
+/** Trainer who plays "me" in the demo (creator of "Mis rutinas"). */
+const DEMO_CREATOR_ID = 10;
+
+/**
+ * Every demo routine, newest first. The program, pending and creator lists
+ * are all filtered from here, so they never disagree with each other.
+ */
+const demoSummaries: RoutineSummary[] = [
   {
     id: 1001,
+    name: 'Fuerza tren superior',
     idWorkoutProgram: 1,
     idTrainerCreator: 10,
     creationDate: '2026-11-25',
@@ -42,6 +49,7 @@ const pendingSummaries: RoutineSummary[] = [
   },
   {
     id: 1002,
+    name: 'Movilidad de cadera',
     idWorkoutProgram: 2,
     idTrainerCreator: 11,
     creationDate: '2026-11-24',
@@ -49,16 +57,50 @@ const pendingSummaries: RoutineSummary[] = [
   },
   {
     id: 1003,
+    name: 'Fuerza tren inferior',
     idWorkoutProgram: 1,
     idTrainerCreator: 12,
     creationDate: '2026-11-23',
     status: 'PENDING_REVIEW',
+  },
+  {
+    id: 1004,
+    name: 'Movilidad y control articular',
+    idWorkoutProgram: 2,
+    idTrainerCreator: 10,
+    creationDate: '2026-11-20',
+    status: 'REJECTED',
+  },
+  {
+    id: 1005,
+    name: 'Fuerza básica · semana 1',
+    idWorkoutProgram: 1,
+    idTrainerCreator: 10,
+    creationDate: '2026-11-15',
+    status: 'APPROVED',
+  },
+  {
+    id: 1006,
+    name: 'Resistencia general',
+    idWorkoutProgram: 3,
+    idTrainerCreator: 10,
+    creationDate: '2026-11-10',
+    status: 'DRAFT',
+  },
+  {
+    id: 1007,
+    name: 'Fuerza máxima · fase 1',
+    idWorkoutProgram: 1,
+    idTrainerCreator: 10,
+    creationDate: '2026-11-05',
+    status: 'REPLACED',
   },
 ];
 
 /** Full routine detail for id 1001 (mirrors the STITCH jefe-de-sala panel). */
 const routine1001: Routine = {
   id: 1001,
+  name: 'Fuerza tren superior',
   idWorkoutProgram: 1,
   idTrainerCreator: 10,
   creationDate: '2026-11-25',
@@ -72,14 +114,14 @@ const routine1001: Routine = {
     coveredMuscleGroupIds: [1, 2, 3, 4],
   },
   composition: [
-    { idExercise: 1, executionOrder: 1, sets: 4, repetitions: 6, restSeconds: 120 },
-    { idExercise: 2, executionOrder: 2, sets: 4, repetitions: 8, restSeconds: 120 },
-    { idExercise: 3, executionOrder: 3, sets: 3, repetitions: 12, restSeconds: 90 },
-    { idExercise: 4, executionOrder: 4, sets: 3, repetitions: 10, restSeconds: 90 },
-    { idExercise: 5, executionOrder: 5, sets: 3, repetitions: 15, restSeconds: 60 },
-    { idExercise: 6, executionOrder: 6, sets: 2, repetitions: 12, restSeconds: 60 },
-    { idExercise: 7, executionOrder: 7, sets: 3, repetitions: 10, restSeconds: 60 },
-    { idExercise: 8, executionOrder: 8, sets: 2, repetitions: 15, restSeconds: 45 },
+    { idExercise: 101, executionOrder: 1, sets: 4, repetitions: 6, restSeconds: 120 },
+    { idExercise: 103, executionOrder: 2, sets: 4, repetitions: 8, restSeconds: 120 },
+    { idExercise: 105, executionOrder: 3, sets: 3, repetitions: 12, restSeconds: 90 },
+    { idExercise: 102, executionOrder: 4, sets: 3, repetitions: 10, restSeconds: 90 },
+    { idExercise: 106, executionOrder: 5, sets: 3, repetitions: 15, restSeconds: 60 },
+    { idExercise: 107, executionOrder: 6, sets: 2, repetitions: 12, restSeconds: 60 },
+    { idExercise: 110, executionOrder: 7, sets: 3, repetitions: 10, restSeconds: 60 },
+    { idExercise: 111, executionOrder: 8, sets: 2, repetitions: 15, restSeconds: 45 },
   ],
   structure: {
     blocks: [
@@ -90,8 +132,8 @@ const routine1001: Routine = {
         rounds: 3,
         restBetweenRoundsSec: 60,
         blocks: [
-          { type: 'set', order: 1, exerciseId: 1, sets: 4, reps: 6, restSec: 120 },
-          { type: 'set', order: 2, exerciseId: 2, sets: 4, reps: 8, restSec: 120 },
+          { type: 'set', order: 1, exerciseId: 101, sets: 4, reps: 6, restSec: 120 },
+          { type: 'set', order: 2, exerciseId: 103, sets: 4, reps: 8, restSec: 120 },
         ],
       },
       {
@@ -100,8 +142,8 @@ const routine1001: Routine = {
         rounds: 3,
         restBetweenRoundsSec: 60,
         blocks: [
-          { type: 'set', order: 1, exerciseId: 3, sets: 3, reps: 12, restSec: 90 },
-          { type: 'set', order: 2, exerciseId: 4, sets: 3, reps: 10, restSec: 90 },
+          { type: 'set', order: 1, exerciseId: 105, sets: 3, reps: 12, restSec: 90 },
+          { type: 'set', order: 2, exerciseId: 102, sets: 3, reps: 10, restSec: 90 },
         ],
       },
       { type: 'rest', order: 4, durationSec: 120 },
@@ -123,6 +165,7 @@ const validations1001: RoutineValidation[] = [
 /** Demo routine rejected by the reviewer, used to test resubmission by the creator. */
 const routine1004: Routine = {
   id: 1004,
+  name: 'Movilidad y control articular',
   idWorkoutProgram: 2,
   idTrainerCreator: 10,
   creationDate: '2026-11-20',
@@ -136,8 +179,8 @@ const routine1004: Routine = {
     coveredMuscleGroupIds: [2, 3],
   },
   composition: [
-    { idExercise: 5, executionOrder: 1, sets: 3, repetitions: 10, restSeconds: 90 },
-    { idExercise: 6, executionOrder: 2, sets: 3, repetitions: 12, restSeconds: 60 },
+    { idExercise: 105, executionOrder: 1, sets: 3, repetitions: 10, restSeconds: 90 },
+    { idExercise: 112, executionOrder: 2, sets: 3, repetitions: 12, restSeconds: 60 },
   ],
   structure: {
     blocks: [
@@ -152,7 +195,8 @@ const DEMO_ACTIVE_CLIENT_ID = 'user-client@forjafit.demo';
 
 /** Complete routine returned only to the client above in the static demo. */
 const activeClientRoutine: Routine = {
-  id: 2001,
+  id: 1001,
+  name: 'Fuerza tren superior',
   idWorkoutProgram: 1,
   idTrainerCreator: 10,
   creationDate: '2026-06-01',
@@ -166,8 +210,8 @@ const activeClientRoutine: Routine = {
     coveredMuscleGroupIds: [1, 2],
   },
   composition: [
-    { idExercise: 1, executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 60 },
-    { idExercise: 2, executionOrder: 2, sets: 3, repetitions: 10, restSeconds: 60 },
+    { idExercise: 101, executionOrder: 1, sets: 3, repetitions: 8, restSeconds: 60 },
+    { idExercise: 103, executionOrder: 2, sets: 3, repetitions: 10, restSeconds: 60 },
   ],
   structure: {
     blocks: [
@@ -178,13 +222,59 @@ const activeClientRoutine: Routine = {
         rounds: 3,
         restBetweenRoundsSec: 75,
         blocks: [
-          { type: 'set', order: 1, exerciseId: 1, sets: 3, reps: 8, restSec: 60 },
-          { type: 'set', order: 2, exerciseId: 2, sets: 3, reps: 10, restSec: 60 },
+          { type: 'set', order: 1, exerciseId: 101, sets: 3, reps: 8, restSec: 60 },
+          { type: 'set', order: 2, exerciseId: 103, sets: 3, reps: 10, restSec: 60 },
         ],
       },
     ],
   },
 };
+
+/** Short detail for the demo routines that have no hand-written one. */
+function minimalRoutine(summary: RoutineSummary): Routine {
+  return {
+    ...summary,
+    parameters: {
+      totalExercises: 6,
+      intensityLevel: 'MEDIUM',
+      strengthRatio: 50,
+      cardioRatio: 30,
+      flexibilityRatio: 20,
+      coveredMuscleGroupIds: [1, 2],
+    },
+    composition: [
+      { idExercise: 101, executionOrder: 1, sets: 3, repetitions: 10, restSeconds: 60 },
+      { idExercise: 103, executionOrder: 2, sets: 3, repetitions: 12, restSeconds: 60 },
+    ],
+    structure: {
+      blocks: [
+        { type: 'warmup', order: 1, durationMin: 5 },
+        {
+          type: 'circuit',
+          order: 2,
+          rounds: 3,
+          restBetweenRoundsSec: 60,
+          blocks: [
+            { type: 'set', order: 1, exerciseId: 101, sets: 3, reps: 10, restSec: 60 },
+            { type: 'set', order: 2, exerciseId: 103, sets: 3, reps: 12, restSec: 60 },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+/** Demo routines with a hand-written detail; the rest use `minimalRoutine`. */
+const detailedRoutines: Routine[] = [routine1001, routine1004];
+
+/** Detail of a demo or generated routine, or `undefined` when the id is unknown. */
+function findRoutine(id: number): Routine | undefined {
+  const detailed = detailedRoutines.find((routine) => routine.id === id);
+  if (detailed !== undefined) return detailed;
+  const summary = demoSummaries.find((routine) => routine.id === id);
+  if (summary !== undefined) return minimalRoutine(summary);
+  return generatedRoutines.get(id);
+}
 
 const validations1004: RoutineValidation[] = [
   {
@@ -293,6 +383,7 @@ function pickExercises(input: GenerateRoutineInput, muscleGroupIds: number[]): D
  * in the same order: parameters, program, authorization, coverage, catalog.
  */
 function buildGeneratedRoutine(input: GenerateRoutineInput, id: number): Routine {
+  const name = validRoutineName(input.name);
   const sum = Object.values(input.proportions).reduce((total, value) => total + value, 0);
   if (!Number.isInteger(input.totalExercises) || input.totalExercises < 1) {
     throw new ApiError(422, 'total_exercises must be greater than 0.', 'INVALID_INPUT');
@@ -324,6 +415,7 @@ function buildGeneratedRoutine(input: GenerateRoutineInput, id: number): Routine
   const exercises = pickExercises(input, muscleGroupIds);
   return {
     id,
+    name,
     idWorkoutProgram: input.programId,
     idTrainerCreator: 10,
     creationDate: today(),
@@ -354,11 +446,28 @@ function buildGeneratedRoutine(input: GenerateRoutineInput, id: number): Routine
   };
 }
 
+/** Longest routine name the backend accepts (`routine.name VARCHAR(100)`, issue #241). */
+const MAX_ROUTINE_NAME_LENGTH = 100;
+
+/**
+ * Trimmed routine name, checked like the backend does (issue #241).
+ *
+ * @throws ApiError 422 `INVALID_INPUT` when the name is blank or too long.
+ */
+function validRoutineName(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed === '' || trimmed.length > MAX_ROUTINE_NAME_LENGTH) {
+    throw new ApiError(422, 'name must have between 1 and 100 characters.', 'INVALID_INPUT');
+  }
+  return trimmed;
+}
+
 /** In-memory implementation used for local development and tests. */
 export const routineApiMock: {
   listAuthorizedPrograms(): Promise<AuthorizedRoutineProgram[]>;
   listByProgram(programId: number): Promise<RoutineSummary[]>;
   listPending(): Promise<RoutineSummary[]>;
+  listByCreator(): Promise<RoutineSummary[]>;
   getRoutine(id: number): Promise<Routine>;
   getActiveRoutineForClient(clientId: string): Promise<Routine>;
   generateRoutine(input: GenerateRoutineInput): Promise<Routine>;
@@ -374,31 +483,24 @@ export const routineApiMock: {
 
   /** Returns demo routines associated with the selected program. */
   async listByProgram(programId: number): Promise<RoutineSummary[]> {
-    return resolve(
-      [routine1001, routine1004]
-        .filter((routine) => routine.idWorkoutProgram === programId)
-        .map((routine) => ({
-          id: routine.id,
-          idWorkoutProgram: routine.idWorkoutProgram,
-          idTrainerCreator: routine.idTrainerCreator,
-          creationDate: routine.creationDate,
-          status: routine.status,
-        })),
-    );
+    return resolve(demoSummaries.filter((routine) => routine.idWorkoutProgram === programId));
   },
 
-  /** Returns the deterministic pending-review list. */
+  /** Returns the demo routines waiting for a review. */
   async listPending(): Promise<RoutineSummary[]> {
-    return resolve(pendingSummaries);
+    return resolve(demoSummaries.filter((routine) => routine.status === 'PENDING_REVIEW'));
   },
 
-  /** Returns the demo routine detail for known ids, 404 otherwise. */
+  /** Returns the routines created by the demo trainer. */
+  async listByCreator(): Promise<RoutineSummary[]> {
+    return resolve(demoSummaries.filter((routine) => routine.idTrainerCreator === DEMO_CREATOR_ID));
+  },
+
+  /** Returns the detail of a demo or generated routine, 404 otherwise. */
   async getRoutine(id: number): Promise<Routine> {
-    if (id === 1001) return resolve(routine1001);
-    if (id === 1004) return resolve(routine1004);
-    const generated = generatedRoutines.get(id);
-    if (generated !== undefined) return resolve(generated);
-    throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+    const routine = findRoutine(id);
+    if (routine !== undefined) return resolve(routine);
+    throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
   },
 
   /** Returns the assigned routine only for the demo client that owns it. */
@@ -416,22 +518,18 @@ export const routineApiMock: {
 
   /** Records a demo review decision; rejection requires observations. */
   async reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput> {
-    if (id !== 1001) {
-      throw new ApiError(
-        404,
-        'La rutina no existe o no está pendiente de revisión.',
-        'ROUTINE_NOT_FOUND',
-      );
+    const routine = findRoutine(id);
+    if (routine === undefined) {
+      throw new ApiError(404, 'routine not found.', 'RESOURCE_NOT_FOUND');
+    }
+    if (routine.status !== 'PENDING_REVIEW') {
+      throw new ApiError(422, 'the routine is not pending review.', 'INVALID_INPUT');
     }
     if (
       input.decision === 'REJECTED' &&
       (!input.observations || input.observations.trim() === '')
     ) {
-      throw new ApiError(
-        422,
-        'Las observaciones son obligatorias para rechazar una rutina.',
-        'OBSERVATIONS_REQUIRED',
-      );
+      throw new ApiError(422, 'observations are required to reject a routine.', 'INVALID_INPUT');
     }
     return {
       idValidation: 6000 + (Date.now() % 1000),
@@ -445,16 +543,20 @@ export const routineApiMock: {
   },
 
   /** Requests a demo successor; marks the source as replaced. */
-  async replaceRoutine(id: number, _input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput> {
-    if (id !== 1001) {
-      throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+  async replaceRoutine(id: number, input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput> {
+    const source = findRoutine(id);
+    if (id !== 1001 || source === undefined) {
+      throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
     }
+    // Without a new name the successor keeps the source's one, as the backend does.
+    const successorName = input.name === undefined ? source.name : validRoutineName(input.name);
     replacementCounter += 1;
     const successorId = 2000 + replacementCounter;
     return {
       idReplacedRoutine: id,
       replacedStatus: 'REPLACED',
       idSuccessorRoutine: successorId,
+      successorName,
       idRoutineOrigin: id,
       idWorkoutProgram: 1,
       idTrainerCreator: 10,
@@ -463,17 +565,18 @@ export const routineApiMock: {
     };
   },
 
-  /** Returns the demo validation history for routine 1001. */
+  /** Returns a routine's review history: empty when nobody has reviewed it yet. */
   async listValidations(id: number): Promise<RoutineValidation[]> {
     if (id === 1001) return resolve(validations1001);
     if (id === 1004) return resolve(validations1004);
-    throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+    if (findRoutine(id) !== undefined) return resolve([]);
+    throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
   },
 
   /** Resubmits a rejected routine for a new review cycle. */
   async resubmitRoutine(id: number, _input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput> {
     if (id !== 1004) {
-      throw new ApiError(404, 'La rutina no existe.', 'ROUTINE_NOT_FOUND');
+      throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
     }
     return {
       idRoutine: id,

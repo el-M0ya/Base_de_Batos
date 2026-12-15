@@ -27,6 +27,30 @@ class RoutineStatus(str, Enum):
     REPLACED = "REPLACED"
 
 
+MAX_ROUTINE_NAME_LENGTH = 100
+
+
+def normalize_routine_name(value: object) -> str:
+    """Return a trimmed routine name or raise ``InvalidDomainValue``.
+
+    Names are labels, not identifiers, so they are deliberately not unique.
+    SQL enforces the same rules through ``VARCHAR(100)`` and
+    ``chk_routine_name_not_blank``.
+    """
+    if not isinstance(value, str):
+        raise InvalidDomainValue("name", value, "a non-empty string")
+    cleaned = value.strip()
+    if not cleaned:
+        raise InvalidDomainValue("name", value, "a non-empty string")
+    if len(cleaned) > MAX_ROUTINE_NAME_LENGTH:
+        raise InvalidDomainValue(
+            "name",
+            value,
+            f"at most {MAX_ROUTINE_NAME_LENGTH} characters after trimming",
+        )
+    return cleaned
+
+
 def _ensure_positive_int(value: object, field_name: str) -> None:
     if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
         raise InvalidDomainValue(field_name, value, "an integer greater than 0")
@@ -41,6 +65,7 @@ def _ensure_date(value: object, field_name: str) -> None:
 class Routine:
     id_workout_program: int
     id_trainer_creator: int
+    name: str = "Rutina"
     id_routine: Optional[int] = None
     status: RoutineStatus = RoutineStatus.DRAFT
     creation_date: date = field(default_factory=date.today)
@@ -68,6 +93,7 @@ class Routine:
 
     def _validate_fields(self) -> None:
         self.status = self._coerce_status(self.status)
+        self.name = normalize_routine_name(self.name)
         _ensure_positive_int(self.id_workout_program, "id_workout_program")
         _ensure_positive_int(self.id_trainer_creator, "id_trainer_creator")
         _ensure_date(self.creation_date, "creation_date")
@@ -155,8 +181,8 @@ class Routine:
 
     def __str__(self) -> str:
         return (
-            f"Routine(id={self.id_routine}, program={self.id_workout_program}, "
-            f"status={self.status.value})"
+            f"Routine(id={self.id_routine}, name={self.name!r}, "
+            f"program={self.id_workout_program}, status={self.status.value})"
         )
 
     @property

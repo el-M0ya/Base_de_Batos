@@ -1,4 +1,5 @@
 import { httpClient } from '../../../shared/api/httpClient';
+import { routineName } from '../../../shared/i18n/routineName';
 import type { RoutineStatus } from '../../../shared/types/routine';
 import type { PersonOption } from '../../../shared/types/users';
 import type {
@@ -67,6 +68,8 @@ interface RawAssignment {
  */
 interface RawRoutineSummary {
   id_routine: RawId;
+  /** Sent once backend issue #241 is done; until then the routine shows "Rutina #id". */
+  name?: string | null;
   id_workout_program: RawId;
   id_trainer_creator: RawId;
   creation_date: string;
@@ -121,6 +124,7 @@ function mapRoutine(raw: RawRoutineSummary, directory: Directory): AssignableRou
   const creatorId = String(raw.id_trainer_creator);
   return {
     id: String(raw.id_routine),
+    name: routineName(raw.name, raw.id_routine),
     programId,
     programName: directory.programs.get(programId)?.name ?? unknownName(programId),
     creatorName: directory.users.get(creatorId)?.name ?? unknownName(creatorId),

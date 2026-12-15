@@ -45,6 +45,14 @@ html {
   color-scheme: dark;
 }
 
+/* "Tamaño del texto: Grande" (Configuración, shared/preferences). Every size in
+ * the app is in rem, so raising the root font scales the whole layout. A
+ * percentage keeps the size chosen in the browser as the base (18px by default).
+ * Media queries in rem still use the browser's size, so breakpoints do not move. */
+html[data-text-size='large'] {
+  font-size: 112.5%;
+}
+
 body {
   min-height: 100vh; /* el fondo cubre toda la ventana */
   background: var(--color-bg);

@@ -31,6 +31,11 @@ export const messages = {
     cardio: 'Cardio',
     flexibilidad: 'Flexibilidad',
   },
+  intensityLevels: {
+    LOW: 'Bajo',
+    MEDIUM: 'Medio',
+    HIGH: 'Alto',
+  },
   states: {
     loading: 'Cargando…',
     errorTitle: 'No se pudieron cargar los datos',
@@ -77,11 +82,19 @@ export const messages = {
     exporting: 'Exportando…',
     hint: 'Exporta la vista activa respetando el orden actual de las columnas.',
     failed: 'No se pudo generar el PDF. Inténtalo de nuevo.',
+    captureFailed: 'No se pudo capturar el gráfico para el PDF.',
+    retryCapture: 'Reintentar captura',
+    exportTableOnly: 'Exportar solo la tabla',
     generatedOn: (date: string) => `Generado el ${date}`,
   },
   reports: {
     title: 'Informes',
     subtitle: 'Consulta las estadísticas del sistema y expórtalas a PDF.',
+    summaryLabel: 'Resumen de informes disponibles',
+    catalogCount: (count: number) =>
+      `${count} ${plural(count, { one: 'informe', other: 'informes' })}`,
+    availableCount: (count: number) =>
+      `${count} ${plural(count, { one: 'disponible', other: 'disponibles' })}`,
     summary: (count: number) =>
       `${count} ${plural(count, { one: 'informe', other: 'informes' })} para tu perfil`,
     searchLabel: 'Buscar informes',
@@ -92,8 +105,83 @@ export const messages = {
       available: (count: number) => `Disponibles (${count})`,
       comingSoon: (count: number) => `Próximamente (${count})`,
     },
+    filters: {
+      programLabel: 'Programa',
+      programPlaceholder: 'Selecciona un programa',
+      programRequired: 'Selecciona un programa.',
+      reviewerLabel: 'Revisor',
+      reviewerPlaceholder: 'Selecciona un revisor',
+      reviewerRequired: 'Selecciona un revisor.',
+      reviewerFixedLabel: 'Revisor asignado',
+      startDateLabel: 'Fecha inicial (opcional)',
+      endDateLabel: 'Fecha final (opcional)',
+      invalidStartDate: 'Introduce una fecha inicial válida.',
+      invalidEndDate: 'Introduce una fecha final válida.',
+      invalidDateRange: 'La fecha final no puede ser anterior a la fecha inicial.',
+      apply: 'Aplicar filtros',
+      loadingOptions: 'Cargando opciones…',
+      optionsErrorTitle: 'No se pudieron cargar las opciones',
+      optionsErrorDescription: 'Comprueba tu conexión e inténtalo de nuevo.',
+    },
     status: {
+      available: 'Disponible',
       comingSoon: 'Próximamente',
+    },
+    formats: {
+      table: 'Tabla',
+      tableAndChart: 'Tabla y gráfico',
+      comparativeTable: 'Comparativa y tabla',
+    },
+    rep01: {
+      tableLabel: 'Rutinas generadas por programa',
+      chartTitle: 'Cantidad de rutinas por intensidad',
+      chartValueLabel: 'Cantidad de rutinas',
+      columns: {
+        trainerName: 'Entrenador creador',
+        creationDate: 'Fecha de creación',
+        status: 'Estado',
+        totalExercises: 'Número de ejercicios',
+        intensityLevel: 'Intensidad',
+        cardioRatio: 'Proporción de cardio',
+        strengthRatio: 'Proporción de fuerza',
+        flexibilityRatio: 'Proporción de flexibilidad',
+        coveredMuscleGroupIds: 'IDs de grupos musculares cubiertos',
+      },
+      pdfFileName: 'rutinas-generadas-por-programa',
+      pdfProgramLabel: 'Programa',
+    },
+    rep02: {
+      tableLabel: 'Ejercicios utilizados por programa',
+      chartTitle: 'Usos de ejercicios por combinación',
+      chartValueLabel: 'Número de usos',
+      columns: {
+        exerciseName: 'Ejercicio',
+        routineIntensity: 'Intensidad objetivo',
+        muscleGroupName: 'Grupo muscular',
+        usageCount: 'Número de usos',
+      },
+      pdfFileName: 'ejercicios-utilizados-por-programa',
+      pdfProgramLabel: 'Programa',
+    },
+    rep03: {
+      tableLabel: 'Validaciones por revisor',
+      chartTitle: 'Cantidad de validaciones por decisión',
+      chartValueLabel: 'Cantidad de validaciones',
+      noObservations: 'Sin observaciones',
+      decisions: {
+        approved: 'Aprobada',
+        rejected: 'Rechazada',
+        unknown: (decision: string) => `Desconocida: ${decision}`,
+      },
+      columns: {
+        idRoutine: 'ID de rutina',
+        reviewerName: 'Revisor',
+        validationDate: 'Fecha de validación',
+        decision: 'Decisión',
+        observations: 'Observaciones',
+      },
+      pdfFileName: 'rutinas-validadas-por-revisor',
+      pdfReviewerLabel: 'Revisor',
     },
     viewReport: 'Ver informe',
     detail: {
@@ -106,6 +194,165 @@ export const messages = {
       notFoundTitle: 'Informe no encontrado',
       notFoundDescription: 'El informe solicitado no existe.',
       chartLoading: 'Cargando gráfica…',
+    },
+    programDistribution: {
+      chartTitle: 'Ejercicios por programa y grupo muscular',
+      chartValueLabel: 'Ejercicios utilizados',
+      tableLabel: 'Distribución de rutinas por programa',
+      columns: {
+        program: 'Programa',
+        muscleGroup: 'Grupo muscular',
+        intensity: 'Intensidad',
+        exerciseCount: 'Ejercicios',
+        routineCount: 'Rutinas',
+        balance: 'Criterio de equilibrio',
+      },
+      missingMuscleGroup: 'Sin grupo muscular',
+      balanceMet: 'Cumple',
+      balanceNotMet: 'No cumple',
+      balancePending: 'Criterios pendientes',
+      pdfSubtitle: 'Distribución de ejercicios por programa, grupo muscular e intensidad',
+      pdfFileName: 'distribucion-programas',
+      pdfProgramsSubtitle: (programNames: string) => `Programas: ${programNames}`,
+      filterLegend: 'Programas a comparar',
+      noProgramsSelectedTitle: 'Selecciona al menos un programa',
+      noProgramsSelectedDescription: 'Activa los programas que quieras comparar.',
+      chartEmptyTitle: 'No hay ejercicios para graficar',
+      chartEmptyDescription:
+        'Las rutinas de los programas seleccionados todavía no tienen ejercicios. La tabla muestra el detalle.',
+      exerciseCountValue: (count: number) =>
+        `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
+      routineCountValue: (count: number) =>
+        `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
+    },
+    programPerformance: {
+      sectionContexts: {
+        correlation: 'Coeficiente de Pearson (r)',
+        abandonment: 'Estado del análisis',
+        adjustments: 'Comparativa por sede',
+      },
+      correlation: {
+        insightLabel: 'Correlación más fuerte',
+        insightValue: (value: string) => `r = ${value}`,
+        observationCount: (count: number) =>
+          `${count} ${plural(count, { one: 'observación', other: 'observaciones' })}`,
+        relationships: {
+          positive: 'A mayor intensidad, mayor finalización de sesiones',
+          negative: 'A mayor intensidad, menor finalización de sesiones',
+          none: 'Sin relación lineal entre intensidad y finalización',
+        },
+        rangeLabel: 'Rango posible',
+        rangeValue: (min: string, max: string) => `${min} a ${max}`,
+        chartTitle: 'Correlación entre intensidad y finalización de sesiones',
+        chartValueLabel: 'Coeficiente de correlación',
+        tableLabel: 'Correlación entre intensidad y rendimiento por programa',
+        emptyTitle: 'No hay programas para mostrar',
+        emptyDescription: 'El servidor no devolvió resultados de correlación.',
+        chartEmptyTitle: 'No hay correlaciones calculadas',
+        chartEmptyDescription:
+          'La tabla muestra por qué no se pudo calcular la correlación de algunos programas.',
+        columns: {
+          program: 'Programa',
+          correlation: 'Correlación',
+          observations: 'Observaciones',
+          status: 'Estado del cálculo',
+        },
+        statuses: {
+          CALCULATED: 'Calculada',
+          INSUFFICIENT_DATA: 'Datos insuficientes',
+          NO_VARIANCE: 'Sin variación',
+        },
+        unknownStatus: 'Estado no disponible',
+        pdfFileName: 'correlacion-intensidad-rendimiento',
+        pdfSubtitle: 'Correlación de intensidad y rendimiento por programa',
+      },
+      abandonment: {
+        pendingStatus: 'Definición pendiente',
+        pendingDescription:
+          'El ranking se mostrará cuando se defina cómo calcular el abandono por ejercicio.',
+        unsupportedStatus: 'Ranking no disponible',
+        unsupportedDescription: 'El servidor todavía no proporciona filas que se puedan mostrar.',
+      },
+      adjustments: {
+        chartTitle: 'Cumplimiento de clientes con ajustes y promedio de la sede',
+        cohortSeries: 'Clientes que solicitaron ajustes',
+        siteSeries: 'Promedio general de la sede',
+        tableLabel: 'Comparación de clientes con ajustes y promedio de la sede',
+        emptyTitle: 'No hay comparaciones para mostrar',
+        emptyDescription: 'El servidor no devolvió comparaciones entre clientes y sedes.',
+        siteFilterLabel: 'Sede',
+        programFilterLabel: 'Programa',
+        allSites: 'Todas las sedes',
+        allPrograms: 'Todos los programas',
+        filteredEmptyTitle: 'No hay comparaciones con estos filtros',
+        filteredEmptyDescription: 'Prueba con otra sede u otro programa.',
+        pdfFilterSubtitle: (siteName: string, programName: string) =>
+          `Sede: ${siteName} · Programa: ${programName}`,
+        chartEmptyTitle: 'No hay tasas comparables para la gráfica',
+        chartEmptyDescription: 'La tabla conserva las comparaciones aunque falte una de las tasas.',
+        columns: {
+          program: 'Programa',
+          site: 'Sede',
+          cohortSize: 'Clientes con ajustes',
+          cohortRate: 'Cumplimiento del grupo',
+          siteRate: 'Promedio de la sede',
+        },
+        cohortSizeValue: (count: number) =>
+          `${count} ${plural(count, { one: 'cliente con ajustes', other: 'clientes con ajustes' })}`,
+        pdfFileName: 'comparacion-clientes-con-ajustes',
+        pdfSubtitle: 'Cumplimiento de clientes con ajustes frente al promedio de su sede',
+      },
+    },
+    routinePerformance: {
+      routineSelectorLabel: 'Rutina seleccionada',
+      routineSelectorHint:
+        'Elige una rutina para consultar sus ejercicios y el progreso de sus clientes.',
+      selectRoutineOption: '— Selecciona una rutina —',
+      routineOptionLabel: (routineName: string, programName: string, creationDate: string) =>
+        `${routineName} · ${programName} · ${creationDate}`,
+      loadingPrograms: 'Cargando programas disponibles…',
+      loadingRoutines: 'Cargando rutinas…',
+      noProgramsTitle: 'No hay programas disponibles',
+      noProgramsDescription: 'No hay programas disponibles para consultar este informe.',
+      noRoutinesTitle: 'No hay rutinas disponibles',
+      noRoutinesDescription: 'No se encontraron rutinas en los programas disponibles.',
+      selectRoutineTitle: 'Selecciona una rutina para ver el informe',
+      selectRoutineDescription:
+        'Elige una rutina en el selector superior para consultar su intensidad y desempeño.',
+      noActiveRoutineTitle: 'No tienes una rutina activa asignada',
+      noActiveRoutineDescription:
+        'Actualmente no cuentas con una rutina activa en tu perfil. Consulta con un entrenador para que te asigne una.',
+      clientContextTitle: 'Tu rutina activa actual',
+      clientContextDescription: 'Visualizando tu progreso personal en la rutina asignada.',
+      clientActiveStatus: 'Activa',
+      routineId: 'ID de rutina',
+      program: 'Programa',
+      targetIntensity: 'Intensidad objetivo',
+      exercises: 'Ejercicios incluidos',
+      summaryLabel: 'Resumen de la rutina seleccionada',
+      exerciseCount: (count: number) =>
+        `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
+      loadingPerformance: 'Cargando el rendimiento de la rutina…',
+      noPerformanceTitle: 'No hay resultados para esta rutina',
+      noPerformanceDescription:
+        'La rutina seleccionada todavía no tiene asignaciones o sesiones registradas.',
+      chartTitle: 'Tasa de finalización por cliente',
+      chartDescriptor: 'Porcentaje de sesiones completadas',
+      chartEmptyTitle: 'No hay tasas para representar',
+      chartEmptyDescription:
+        'La tabla conserva los clientes que todavía no tienen sesiones registradas.',
+      chartBarAccessibleName: (clientName: string, percent: string) =>
+        `Tasa de finalización de ${clientName}: ${percent}`,
+      tableLabel: 'Rendimiento de clientes en la rutina seleccionada',
+      unknownClient: 'Cliente sin identificar',
+      columns: {
+        client: 'Cliente',
+        sessions: 'Sesiones registradas',
+        completedSessions: 'Sesiones completadas',
+        completionRate: 'Tasa de finalización',
+      },
+      pdfFileName: 'desempeno-clientes-rutina',
+      pdfSubtitle: 'Tasas de finalización de sesiones por cliente',
     },
     sectionsLabel: 'Secciones del informe',
     noResults: 'No hay informes que coincidan',
@@ -143,26 +390,40 @@ export const messages = {
       },
     },
   },
+  routineName: {
+    /** Shown while the backend still sends routines without a name (issue #241). */
+    fallback: (routineId: string) => `Rutina #${routineId}`,
+    /** Small secondary reference next to the name, so equal names can be told apart. */
+    reference: (routineId: string) => `#${routineId}`,
+  },
   routineList: {
     title: 'Rutinas',
     subtitle: 'Consulta rutinas creadas por otros entrenadores en tus programas autorizados.',
     loading: 'Cargando rutinas…',
     loadingPrograms: 'Cargando programas autorizados…',
-    tableLabel: 'Tabla de rutinas',
+    listLabel: 'Lista de rutinas',
     programLabel: 'Programa',
-    programPlaceholder: 'Selecciona un programa',
-    selectProgramTitle: 'Selecciona un programa',
-    selectProgramDescription: 'Elige un programa para consultar sus rutinas.',
+    allPrograms: 'Todos los programas',
+    statusLabel: 'Estado',
+    statusFilter: {
+      ALL: 'Todas',
+      PENDING_REVIEW: 'Pendientes',
+      APPROVED: 'Aprobadas',
+      REJECTED: 'Rechazadas',
+      DRAFT: 'Borradores',
+      REPLACED: 'Sustituidas',
+    },
+    count: (count: number) => `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
+    createdOn: (date: string) => `Creada el ${date}`,
     noProgramsTitle: 'No hay programas autorizados',
     noProgramsDescription: 'No tienes programas disponibles para consultar rutinas.',
-    noRoutinesTitle: 'No hay rutinas para este programa',
-    noRoutinesDescription: 'No se encontraron rutinas disponibles en el programa seleccionado.',
-    columns: {
-      routineId: 'Identificador',
-      trainerCreatorId: 'ID del entrenador creador',
-      creationDate: 'Fecha de creación',
-      status: 'Estado',
-    },
+    noRoutinesTitle: 'No hay rutinas',
+    noRoutinesDescription: 'Todavía no hay rutinas en tus programas autorizados.',
+    noProgramRoutinesTitle: 'No hay rutinas para este programa',
+    noProgramRoutinesDescription:
+      'No se encontraron rutinas disponibles en el programa seleccionado.',
+    noStatusRoutinesTitle: 'No hay rutinas con este estado',
+    noStatusRoutinesDescription: 'Prueba con otro estado u otro programa.',
     status: {
       DRAFT: 'Borrador',
       PENDING_REVIEW: 'Pendiente de revisión',
@@ -170,48 +431,12 @@ export const messages = {
       REJECTED: 'Rechazada',
       REPLACED: 'Sustituida',
     },
-    openDetail: 'Ver detalle',
-    openDetailAccessibleName: (routineId: string) => `Ver detalle de la rutina ${routineId}`,
   },
   routineDetail: {
-    title: (routineId: string) => `Rutina #${routineId}`,
     loading: 'Cargando rutina…',
     notFoundTitle: 'Rutina no encontrada',
     notFoundDescription: 'La rutina solicitada no está disponible.',
     back: 'Volver a rutinas',
-    sections: {
-      general: 'Información general',
-      parameters: 'Parámetros de generación',
-      composition: 'Composición',
-      structure: 'Estructura de bloques',
-    },
-    fields: {
-      routineId: 'Identificador',
-      program: 'Programa',
-      trainerCreator: 'Entrenador creador',
-      creationDate: 'Fecha de creación',
-      status: 'Estado',
-      totalExercises: 'Cantidad total de ejercicios',
-      intensity: 'Intensidad objetivo',
-      strengthRatio: 'Proporción de fuerza',
-      cardioRatio: 'Proporción de cardio',
-      flexibilityRatio: 'Proporción de flexibilidad',
-      coveredMuscleGroups: 'Grupos musculares cubiertos',
-      exercise: 'Ejercicio',
-      order: 'Orden',
-      sets: 'Series',
-      repetitions: 'Repeticiones',
-      rest: 'Descanso',
-      duration: 'Duración',
-      rounds: 'Rondas',
-      restBetweenRounds: 'Descanso entre rondas',
-      notes: 'Notas',
-    },
-    intensity: {
-      LOW: 'Baja',
-      MEDIUM: 'Media',
-      HIGH: 'Alta',
-    },
     blockTypes: {
       WARM_UP: 'Calentamiento',
       CIRCUIT: 'Circuito',
@@ -219,22 +444,42 @@ export const messages = {
       REST: 'Descanso',
       EXERCISE: 'Ejercicio',
     },
-    tableLabel: 'Composición de ejercicios',
     exerciseFallback: (exerciseId: string) => `Ejercicio #${exerciseId}`,
     muscleGroupFallback: (groupId: string) => `Grupo muscular #${groupId}`,
     programReference: (programId: string) => `Programa #${programId}`,
     trainerReference: (trainerId: string) => `Entrenador #${trainerId}`,
+    reviewerReference: (reviewerId: string) => `Revisor #${reviewerId}`,
+    createdBy: (name: string) => `Creada por ${name}`,
+    replaces: (routineId: string) => `Sustituye a la rutina #${routineId}`,
+    replacedBy: (routineId: string) => `Sustituida por la rutina #${routineId}`,
+    summaryLabel: 'Resumen de la rutina',
+    tiles: {
+      exercises: 'Ejercicios',
+      intensity: 'Intensidad',
+      muscleGroups: 'Grupos musculares',
+    },
+    panels: {
+      mix: 'Tipo de entrenamiento',
+      muscleGroups: 'Grupos musculares',
+      plan: 'Plan de entrenamiento',
+      validations: 'Historial de revisiones',
+    },
+    mixLabel: 'Reparto por tipo de ejercicio',
+    noMuscleGroups: 'No hay grupos musculares registrados.',
+    noValidations: 'Esta rutina todavía no tiene revisiones.',
+    validationsLoading: 'Cargando el historial de revisiones…',
+    validationsError: 'No se pudo cargar el historial de revisiones.',
+    reviewedBy: (name: string) => `por ${name}`,
+    minutes: (value: number) => `${value} min`,
+    setsByRepetitions: (sets: number, repetitions: number) =>
+      `${sets} ${plural(sets, { one: 'serie', other: 'series' })} × ${repetitions} ${plural(repetitions, { one: 'repetición', other: 'repeticiones' })}`,
+    restValue: (duration: string) => `${duration} de descanso`,
+    restBetweenRoundsValue: (duration: string) => `${duration} entre rondas`,
     emptyCompositionTitle: 'No hay ejercicios en la composición',
     emptyCompositionDescription: 'Esta rutina no contiene ejercicios registrados.',
-    emptyStructureTitle: 'No hay bloques definidos en la estructura',
-    emptyStructureDescription: 'Esta rutina no contiene bloques de entrenamiento.',
     unknownBlock: 'Bloque no reconocido',
-    unknownOrder: 'Orden no disponible',
     seconds: (value: number) => `${value} s`,
     roundsValue: (value: number) => `${value} ${plural(value, { one: 'ronda', other: 'rondas' })}`,
-    repetitionsValue: (value: number) =>
-      `${value} ${plural(value, { one: 'repetición', other: 'repeticiones' })}`,
-    setsValue: (value: number) => `${value} ${plural(value, { one: 'serie', other: 'series' })}`,
   },
   clientAssignedRoutine: {
     title: 'Tu rutina activa',
@@ -244,19 +489,46 @@ export const messages = {
     identityErrorTitle: 'No se pudo identificar tu cuenta',
     identityErrorDescription: 'Inicia sesión con tu cuenta de cliente para consultar tu rutina.',
     assignedRoutine: 'Rutina asignada',
-    distribution: 'Distribución de ejercicios',
-    noGroups: 'No hay grupos musculares identificados.',
+    activeSince: (date: string) => `Desde el ${date}`,
+    activeBetween: (start: string, end: string) => `Del ${start} al ${end}`,
+  },
+  trainingSessions: {
+    sectionTitle: 'Sesiones de entrenamiento',
+    registerTitle: 'Registrar sesión',
+    historyTitle: 'Historial de sesiones',
+    historyLabel: 'Historial de sesiones',
+    dateLabel: 'Fecha de entrenamiento',
+    startLabel: 'Hora de inicio',
+    endLabel: 'Hora de finalización',
+    intensityLabel: 'Intensidad percibida',
+    observationsLabel: 'Observaciones opcionales',
+    completedLabel: 'Sesión completada',
+    completed: 'Completada',
+    incomplete: 'Incompleta',
+    intensityValue: (value: number) => `${value}/10`,
+    intensityUnknown: 'Sin intensidad',
+    emptyTitle: 'Aún no hay sesiones registradas',
+    emptyDescription: 'Registra la primera sesión de esta asignación.',
+    loadingHistory: 'Cargando historial',
+    noAssignmentTitle: 'No hay una asignación activa disponible',
+    noAssignmentDescription:
+      'No puedes registrar ni consultar sesiones hasta que exista una rutina activa asignada.',
+    loadingAssignment: 'Cargando asignación activa',
+    assignmentErrorTitle: 'No se pudo cargar la asignación activa',
+    registerButton: 'Registrar sesión',
+    registering: 'Registrando sesión',
+    success: 'Sesión registrada correctamente.',
+    historyErrorTitle: 'No se pudo cargar el historial',
+    serverErrorTitle: 'No se pudo registrar la sesión',
+    dateRequired: 'Selecciona la fecha del entrenamiento.',
+    startRequired: 'Selecciona la hora de inicio.',
+    endRequired: 'Selecciona la hora de finalización.',
+    intensityRequired: 'Introduce una intensidad entre 1 y 10.',
+    endAfterStart: 'La hora de finalización debe ser posterior a la de inicio.',
   },
   dashboard: {
     greeting: (email: string) => `Hola, ${email}`,
     subtitle: 'Esto es lo que tienes pendiente hoy.',
-    // A trainer with `can_validate` is shown as room chief ("Jefe de sala").
-    roles: {
-      administrator: 'Administrador',
-      trainer: 'Entrenador',
-      roomChief: 'Jefe de sala',
-      client: 'Cliente',
-    },
     card: {
       loadError: 'No se pudo cargar esta información.',
     },
@@ -296,7 +568,6 @@ export const messages = {
     },
     activeRoutine: {
       title: 'Mi rutina actual',
-      routine: (routineId: string) => `Rutina #${routineId}`,
       intensity: { LOW: 'baja', MEDIUM: 'media', HIGH: 'alta' },
       summary: (intensity: string, exercises: number) =>
         `Intensidad ${intensity} · ${exercises} ${plural(exercises, { one: 'ejercicio', other: 'ejercicios' })}`,
@@ -395,7 +666,99 @@ export const messages = {
     authorizations: 'Autorizaciones',
     enrollments: 'Inscripciones',
     routineAssignment: 'Asignación de rutinas',
+    // Not in the menu: top bar gear (desktop) and drawer link (phones).
+    settings: 'Configuración',
     logout: 'Cerrar sesión',
+    // Menu group headings (shown uppercase by CSS).
+    groups: {
+      general: 'General',
+      management: 'Gestión',
+      training: 'Entrenamiento',
+      analysis: 'Análisis',
+    },
+    // Labels of the phone bottom bar when the menu label is too long for a tab.
+    short: {
+      routineAssignment: 'Asignaciones',
+      adjustments: 'Ajustes',
+    },
+  },
+  // Session role names (see shared/i18n/roleLabel.ts); used by Inicio and the app shell.
+  // A trainer with `can_validate` is shown as room chief ("Jefe de sala").
+  roles: {
+    administrator: 'Administrador',
+    trainer: 'Entrenador',
+    roomChief: 'Jefe de sala',
+    client: 'Cliente',
+  },
+  // App shell: sidebar, top bar and phone navigation (frontend_models/app-shell).
+  shell: {
+    brand: 'FORJA',
+    mainNavigation: 'Navegación principal',
+    breadcrumb: 'Ubicación',
+    // Phone navigation.
+    menu: 'Menú',
+    openMenu: 'Abrir menú',
+    closeMenu: 'Cerrar menú',
+    quickNavigation: 'Accesos rápidos',
+  },
+  // Configuración page (frontend_models/settings); its title is `nav.settings`.
+  settings: {
+    subtitle: 'Tu cuenta y tus preferencias en este navegador',
+    account: {
+      title: 'Mi cuenta',
+      // Accessible name of the trainer's capability chips.
+      capabilities: 'Permisos de rutinas',
+      canGenerate: 'Puede generar rutinas',
+      canValidate: 'Puede validar rutinas',
+      note: 'Para cambiar tus datos, contacta con un administrador.',
+      adminNote: 'Puedes cambiar tus datos en Usuarios.',
+    },
+    security: {
+      title: 'Seguridad',
+      password: 'Contraseña',
+      // The one wording of the length rule: row help, field hint and field error.
+      passwordRule: 'Usa al menos 8 caracteres',
+      changePassword: 'Cambiar contraseña',
+      passwordChanged: 'Contraseña actualizada',
+    },
+    changePassword: {
+      title: 'Cambiar contraseña',
+      currentPassword: 'Contraseña actual',
+      newPassword: 'Nueva contraseña',
+      repeatPassword: 'Repetir nueva contraseña',
+      cancel: 'Cancelar',
+      save: 'Guardar contraseña',
+      errors: {
+        currentRequired: 'Introduce tu contraseña actual.',
+        newRequired: 'Introduce la nueva contraseña.',
+        tooShort: 'Usa al menos 8 caracteres.',
+        tooLong: 'Usa como máximo 256 caracteres.',
+        sameAsCurrent: 'La nueva contraseña debe ser distinta de la actual.',
+        repeatRequired: 'Repite la nueva contraseña.',
+        mismatch: 'Las contraseñas no coinciden.',
+        // Server answers (changePasswordErrorMessage).
+        wrongCurrent: 'La contraseña actual no es correcta.',
+        invalidNew:
+          'La nueva contraseña no es válida: usa entre 8 y 256 caracteres y que sea distinta de la actual.',
+        unavailable: 'El servidor todavía no permite cambiar la contraseña.',
+        failed: 'No se pudo cambiar la contraseña. Inténtalo de nuevo.',
+      },
+    },
+    accessibility: {
+      title: 'Accesibilidad',
+      textSize: 'Tamaño del texto',
+      textSizes: {
+        normal: 'Normal',
+        large: 'Grande',
+      },
+    },
+    about: {
+      title: 'Acerca de',
+      version: 'Versión',
+      mode: 'Modo',
+      demoMode: 'Demostración',
+      realMode: 'Conectado al servidor',
+    },
   },
   comingSoon: {
     title: 'Próximamente',
@@ -410,11 +773,12 @@ export const messages = {
   users: {
     title: 'Usuarios',
     subtitle: 'Crea cuentas y gestiona el acceso de administradores, entrenadores y clientes.',
-    table: {
-      email: 'Correo',
-      role: 'Rol',
-      status: 'Estado',
-      actions: 'Acciones',
+    cards: {
+      listLabel: 'Cuentas',
+      count: (count: number) => `${count} ${plural(count, { one: 'cuenta', other: 'cuentas' })}`,
+      loading: 'Cargando cuentas…',
+      emptyTitle: 'Todavía no hay cuentas',
+      emptyDescription: 'Crea la primera con «Crear cuenta».',
     },
     createButton: 'Crear cuenta',
     deactivateButton: 'Desactivar',
@@ -423,27 +787,45 @@ export const messages = {
       inactive: 'Inactiva',
     },
     deactivateConfirm: '¿Estás seguro de que deseas desactivar esta cuenta?',
-    editPanelTitle: (email: string) => `Editar ${email}`,
+    specialties: {
+      GENERAL: 'General',
+      HIPERTROFIA: 'Hipertrofia',
+      CARDIO: 'Cardio',
+      REHABILITACION: 'Rehabilitación',
+      FUNCIONAL: 'Funcional',
+      ROUTINE_EDITOR: 'Editor de rutinas',
+    },
     errors: {
       loadFailed: 'No se pudieron cargar los usuarios.',
       createFailed: 'No se pudo crear la cuenta.',
       updateFailed: 'No se pudo modificar la cuenta.',
       deactivateFailed: 'No se pudo desactivar la cuenta.',
+      duplicateEmail: (email: string) => `Ya existe una cuenta con el correo "${email}".`,
+      notFound: 'No se encontró la cuenta. Puede que ya no exista.',
+      invalidInput: 'Revisa los datos de la cuenta.',
+      forbidden: 'Solo un administrador puede gestionar cuentas.',
     },
     validation: {
-      emailRequired: 'Introduce tu correo electrónico.',
+      nameRequired: 'Escribe el nombre completo.',
+      nameTooLong: (max: number) => `El nombre puede tener como máximo ${max} caracteres.`,
+      emailRequired: 'Escribe el correo de la cuenta.',
       emailInvalid: 'El correo no tiene un formato válido.',
-      passwordRequired: 'Introduce una contraseña.',
+      passwordRequired: 'Escribe una contraseña.',
+      passwordTooShort: (min: number) => `Usa al menos ${min} caracteres.`,
+      passwordTooLong: (max: number) => `Usa como máximo ${max} caracteres.`,
+      repeatPasswordRequired: 'Repite la nueva contraseña.',
+      passwordMismatch: 'Las contraseñas no coinciden.',
       roleInvalid: 'Selecciona un rol válido.',
-      ageInvalid: 'Introduce una edad válida (mayor que cero).',
+      specialtyInvalid: 'Selecciona una especialidad de la lista.',
+      ageInvalid: (min: number, max: number) => `Escribe una edad entre ${min} y ${max} años.`,
       siteRequired: 'Selecciona una sede.',
-      noChanges: 'Modifica al menos un campo.',
-      agePositive: 'La edad debe ser mayor que cero.',
-      siteInvalid: 'Selecciona una sede válida.',
     },
     form: {
       createTitle: 'Nueva cuenta',
+      editTitle: 'Editar cuenta',
       createHint: 'Completa los datos para registrar una cuenta nueva.',
+      nameLabel: 'Nombre completo',
+      namePlaceholder: 'Ej. Laura Pérez',
       emailLabel: 'Correo electrónico',
       emailPlaceholder: 'correo@ejemplo.com',
       passwordLabel: 'Contraseña',
@@ -454,24 +836,41 @@ export const messages = {
       roleTrainer: 'Entrenador',
       roleClient: 'Cliente',
       specialtyLabel: 'Especialidad',
-      specialtyPlaceholder: 'Ej. fuerza, rehabilitación...',
       ageLabel: 'Edad',
       siteLabel: 'Sede',
+      siteSelect: 'Selecciona una sede',
+      sitesLoading: 'Cargando sedes…',
+      sitesFailed: 'No se pudieron cargar las sedes. Cierra y vuelve a intentarlo.',
+      noSites: 'Todavía no hay sedes. Primero crea una en Sedes.',
+      missingSite: (id: string) => `Sede #${id}`,
       createButton: 'Crear cuenta',
+    },
+    resetPassword: {
+      menuItem: 'Restablecer contraseña',
+      title: 'Restablecer contraseña',
+      newPassword: 'Nueva contraseña',
+      repeatPassword: 'Repite la nueva contraseña',
+      save: 'Guardar contraseña',
+      failed: 'No se pudo cambiar la contraseña. Inténtalo de nuevo.',
+      done: (name: string) =>
+        `Contraseña de ${name} actualizada. Comunícasela por un medio seguro.`,
     },
   },
   sites: {
     title: 'Sedes',
     subtitle: 'Gestiona las sedes donde se desarrollan los entrenamientos.',
     createButton: 'Nueva sede',
-    listLabel: 'Listado de sedes',
-    tableLabel: 'Catálogo de sedes',
     loadError: 'No se pudo cargar el catálogo de sedes.',
     deleteError: 'No se pudo eliminar la sede.',
     saveError: 'No se pudo guardar la sede. Inténtalo nuevamente.',
-    table: {
-      address: 'Dirección',
-      registered: 'Registrado',
+    cards: {
+      listLabel: 'Sedes',
+      count: (count: number) => `${count} ${plural(count, { one: 'sede', other: 'sedes' })}`,
+      loading: 'Cargando sedes…',
+      emptyTitle: 'Todavía no hay sedes',
+      emptyDescription: 'Crea la primera con «Nueva sede».',
+      // The date arrives already formatted.
+      registered: (date: string) => `Registrada el ${date}`,
     },
     form: {
       createTitle: 'Nueva sede',
@@ -491,16 +890,21 @@ export const messages = {
     title: 'Programas de entrenamiento',
     subtitle: 'Gestiona objetivos y grupos musculares cubiertos por cada programa.',
     createButton: 'Nuevo programa',
-    listLabel: 'Listado de programas de entrenamiento',
-    tableLabel: 'Catálogo de programas de entrenamiento',
     loadError: 'No se pudo cargar el catálogo de programas.',
     deleteError: 'No se pudo eliminar el programa.',
     saveError: 'No se pudo guardar el programa. Inténtalo nuevamente.',
-    table: {
-      objective: 'Objetivo',
-      muscleGroups: 'Grupos musculares',
-      configuredCount: (count: number) =>
-        `${count} ${plural(count, { one: 'configurado', other: 'configurados' })}`,
+    cards: {
+      listLabel: 'Programas de entrenamiento',
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'programa', other: 'programas' })}`,
+      loading: 'Cargando programas…',
+      emptyTitle: 'Todavía no hay programas',
+      emptyDescription: 'Crea el primero con «Nuevo programa».',
+      // Accessible name of the green chips of one program.
+      muscleGroupsLabel: (program: string) => `Grupos musculares de ${program}`,
+      // Shown instead of the chips when the group names are not available.
+      muscleGroupCount: (count: number) =>
+        `${count} ${plural(count, { one: 'grupo muscular', other: 'grupos musculares' })}`,
     },
     form: {
       createTitle: 'Nuevo programa',
@@ -530,14 +934,18 @@ export const messages = {
     title: 'Grupos musculares',
     subtitle: 'Gestiona el catálogo utilizado por los programas de entrenamiento.',
     createButton: 'Nuevo grupo',
-    listLabel: 'Listado de grupos musculares',
-    tableLabel: 'Catálogo de grupos musculares',
     loadError: 'No se pudo cargar el catálogo de grupos musculares.',
     deleteError: 'No se pudo eliminar el grupo muscular.',
     saveError: 'No se pudo guardar el grupo muscular. Inténtalo nuevamente.',
-    table: {
-      description: 'Descripción',
-      created: 'Creado',
+    cards: {
+      listLabel: 'Grupos musculares',
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'grupo muscular', other: 'grupos musculares' })}`,
+      loading: 'Cargando grupos musculares…',
+      emptyTitle: 'Todavía no hay grupos musculares',
+      emptyDescription: 'Crea el primero con «Nuevo grupo».',
+      // The date arrives already formatted.
+      created: (date: string) => `Creado el ${date}`,
     },
     form: {
       createTitle: 'Nuevo grupo muscular',
@@ -554,10 +962,29 @@ export const messages = {
   },
   exercises: {
     title: 'Ejercicios',
-    subtitle: 'Consulta y reclasifica los ejercicios que has creado.',
-    tableLabel: 'Tabla de ejercicios',
+    subtitle: 'Consulta el banco de ejercicios con su grupo muscular, tipo e intensidad.',
     loadError: 'No se pudieron cargar los ejercicios.',
+    // Only trainers register exercises (RF-11); administrators only consult them.
+    createButton: 'Nuevo ejercicio',
     pdfFileName: 'ejercicios',
+    cards: {
+      listLabel: 'Ejercicios',
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
+      loading: 'Cargando ejercicios…',
+      emptyTitle: 'Todavía no hay ejercicios',
+      emptyDescription: 'Los ejercicios registrados aparecerán aquí.',
+      // Only the creating trainer may reclassify, so only their cards get the button.
+      reclassify: 'Reclasificar',
+      // Accessible name: tells the buttons of different cards apart.
+      reclassifyLabel: (name: string) => `Reclasificar ${name}`,
+      createdByYou: 'Creado por ti',
+      createdBy: (name: string) => `Creado por ${name}`,
+      trainerFallback: (trainerId: string) => `Entrenador #${trainerId}`,
+      // The date arrives already formatted.
+      registered: (date: string) => `Registrado el ${date}`,
+    },
+    // Column headers of the PDF export.
     table: {
       muscleGroup: 'Grupo muscular',
       type: 'Tipo',
@@ -583,12 +1010,25 @@ export const messages = {
       intensityRequired: 'La intensidad es obligatoria.',
       saving: 'Guardando…',
     },
-    // Fallback texts by HTTP status, used when the server sends no message.
+    createForm: {
+      title: 'Nuevo ejercicio',
+      nameRequired: 'El nombre es obligatorio.',
+      nameTooLong: (max: number) => `El nombre admite como máximo ${max} caracteres.`,
+      descriptionHint: 'Opcional. Explica cómo se realiza.',
+      submit: 'Registrar ejercicio',
+    },
+    // Chosen by error code, then by HTTP status (exerciseErrorMessage).
     errors: {
       forbidden: 'No tienes permiso para reclasificar este ejercicio.',
-      conflict: 'La clasificación ya existe.',
-      invalid: 'La clasificación no es válida.',
+      createForbidden: 'Solo los entrenadores pueden registrar ejercicios.',
+      duplicate: 'Ya existe un ejercicio con ese nombre en ese grupo muscular.',
+      duplicateNamed: (name: string) =>
+        `Ya existe «${name}» en ese grupo muscular. Usa otro nombre u otro grupo.`,
+      muscleGroupNotFound: 'El grupo muscular seleccionado ya no existe.',
+      exerciseNotFound: 'El ejercicio ya no existe.',
+      invalid: 'Revisa los datos del ejercicio.',
       updateFailed: 'No se pudo actualizar el ejercicio.',
+      createFailed: 'No se pudo registrar el ejercicio.',
     },
   },
   routines: {
@@ -609,24 +1049,6 @@ export const messages = {
       rejected: 'Rechazada',
       replaced: 'Sustituida',
     },
-    detail: {
-      title: 'Detalle de la rutina',
-      parameters: 'Parámetros de generación',
-      totalExercises: 'Total de ejercicios',
-      intensity: 'Intensidad objetivo',
-      composition: 'Composición de ejercicios',
-      order: 'Orden',
-      sets: 'Series',
-      repetitions: 'Repeticiones',
-      rest: 'Descanso (seg.)',
-      structure: 'Estructura de bloques',
-      blocks: 'Bloques',
-      exercises: 'Ejercicios',
-      validations: 'Historial de revisiones',
-      noValidations: 'Esta rutina no tiene revisiones registradas.',
-      origin: 'Rutina de origen',
-      successor: 'Rutina generada tras la revisión',
-    },
     errors: {
       loadFailed: 'No se pudo cargar la rutina.',
       notFound: 'La rutina solicitada no existe.',
@@ -636,11 +1058,22 @@ export const messages = {
       confirm: 'Confirmar reenvío',
       cancel: 'Cancelar',
     },
+    creator: {
+      title: 'Mis rutinas',
+      subtitle: 'Consulta el estado de las rutinas que creaste.',
+      loadError: 'No se pudieron cargar tus rutinas.',
+      cards: {
+        listLabel: 'Rutinas creadas por ti',
+        count: (count: number) => `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
+        loading: 'Cargando tus rutinas…',
+        emptyTitle: 'Aún no has creado rutinas',
+        emptyDescription: 'Tus rutinas generadas aparecerán aquí.',
+      },
+    },
   },
   routineReview: {
     title: 'Revisión de rutinas',
     subtitle: 'Revisa, aprueba o solicita una nueva generación para las rutinas pendientes.',
-    tableLabel: 'Bandeja de revisiones pendientes',
     loadError: 'No se pudieron cargar las rutinas pendientes.',
     pdfFileName: 'revisiones-rutinas',
     kpi: {
@@ -658,25 +1091,26 @@ export const messages = {
       reports: 'Reportes y Calidad',
     },
     list: {
-      title: 'Rutinas en Cola de Auditoría',
+      title: 'Rutinas en cola de auditoría',
       subtitle: 'Orden de prioridad por tiempo en espera.',
       reviewNow: 'En auditoría ahora',
       auditRoutine: 'Auditar rutina',
-      columns: {
-        id: 'ID Rutina',
-        name: 'Nombre de la Rutina',
-        creator: 'Entrenador Responsable',
-        decision: 'Dictamen Técnico',
-        date: 'Fecha y Hora',
-        reviewer: 'Revisor Oficial',
-      },
+      viewRoutine: 'Ver rutina',
+      viewRoutineLabel: (name: string) => `Ver la rutina ${name}`,
+    },
+    cards: {
+      listLabel: 'Rutinas pendientes de revisión',
+      count: (count: number) => `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
+      loading: 'Cargando rutinas pendientes…',
+      emptyTitle: 'No hay rutinas pendientes de revisión',
+      emptyDescription: 'Las rutinas que requieran revisión aparecerán aquí.',
     },
     decision: {
-      title: 'Dictamen Técnico',
+      title: 'Dictamen técnico',
       role: 'Jefe de Sala',
-      resolution: 'Resolución Oficial',
-      approve: 'Aprobar Formalmente',
-      replace: 'Pedir Nueva Generación',
+      resolution: 'Resolución oficial',
+      approve: 'Aprobar formalmente',
+      replace: 'Pedir nueva generación',
       newParameters: 'Nuevos Parámetros Requeridos',
       forCreator: 'Para el entrenador creador',
       targetIntensity: 'Nueva Intensidad Objetivo',
@@ -685,11 +1119,10 @@ export const messages = {
       cardio: 'Cardio',
       flexibility: 'Flexibilidad',
       exerciseLimit: 'Límite de Ejercicios por Sesión',
-      observationsLabel: 'Observaciones Técnicas Mandatorias',
-      observationsRequired: 'Obligatorio',
+      observationsLabel: 'Observaciones técnicas obligatorias',
       observationsHint:
         'Las observaciones biomecánicas y de seguridad quedarán registradas en la auditoría del sistema.',
-      submit: 'Emitir Dictamen y Notificar al Entrenador',
+      submit: 'Emitir dictamen y notificar al entrenador',
       draft: 'Guardar borrador de auditoría',
       validationError: 'Las observaciones son obligatorias para rechazar una rutina.',
     },
@@ -705,9 +1138,8 @@ export const messages = {
     },
     errors: {
       forbidden: 'No tienes permiso para revisar esta rutina.',
-      notFound: 'La rutina no existe o no está pendiente de revisión.',
-      conflict: 'La rutina ya fue revisada.',
-      invalid: 'La decisión de revisión no es válida.',
+      notFound: 'La rutina ya no existe.',
+      invalid: 'La rutina ya fue revisada o la decisión no es válida.',
       serverError: 'No se pudo completar la revisión. Inténtalo de nuevo.',
     },
   },
@@ -721,7 +1153,6 @@ export const messages = {
       subtitle: 'Pide cambios en tus rutinas asignadas y consulta la respuesta de tu entrenador.',
       createButton: 'Solicitar ajuste',
       listLabel: 'Historial de solicitudes de ajuste',
-      tableLabel: 'Tabla de solicitudes de ajuste',
       created: (trainer: string) => `Solicitud enviada. ${trainer} la revisará pronto.`,
       emptyTitle: 'Aún no has solicitado ajustes',
       emptyDescription: 'Cuando necesites cambiar una rutina asignada, pulsa «Solicitar ajuste».',
@@ -731,8 +1162,7 @@ export const messages = {
       eyebrow: 'Entrenamiento',
       title: 'Ajustes asignados',
       subtitle: 'Solicitudes de ajuste en las que un cliente te eligió como entrenador.',
-      listLabel: 'Listado de solicitudes asignadas',
-      tableLabel: 'Tabla de solicitudes asignadas',
+      listLabel: 'Solicitudes asignadas',
       resolveButton: 'Resolver',
       resolveRow: (client: string) => `Resolver la solicitud de ${client}`,
       resolved: 'Ajuste registrado. El cliente ya tiene asignada la rutina ajustada.',
@@ -753,15 +1183,15 @@ export const messages = {
       open: 'Pendientes',
       resolved: 'Resueltas',
     },
-    table: {
-      client: 'Cliente',
-      routine: 'Rutina',
-      trainer: 'Entrenador',
-      status: 'Estado',
-      requestDate: 'Fecha',
-      actions: 'Acciones',
+    // One card per request, on both screens.
+    cards: {
+      count: (count: number) =>
+        `${count} ${plural(count, { one: 'solicitud', other: 'solicitudes' })}`,
+      requestedBy: (client: string) => `Solicitada por ${client}`,
+      handledBy: (trainer: string) => `Entrenador: ${trainer}`,
+      requestedOn: (date: string) => `Solicitada el ${date}`,
       viewButton: 'Ver detalle',
-      viewRow: (subject: string) => `Ver detalle de ${subject}`,
+      viewLabel: (subject: string) => `Ver detalle de ${subject}`,
     },
     // Read-only detail of a request: who, which routine, why and what happened.
     details: {
@@ -844,8 +1274,6 @@ export const messages = {
       title: 'Autorizaciones',
       subtitle: 'Gestiona qué entrenadores pueden generar o validar rutinas en cada programa.',
       createButton: 'Nueva autorización',
-      listLabel: 'Listado de autorizaciones',
-      tableLabel: 'Tabla de autorizaciones',
       loading: 'Cargando autorizaciones…',
       loadErrorTitle: 'No se pudieron cargar las autorizaciones',
       loadErrorDescription: 'Ocurrió un problema de conexión con el servidor. Inténtalo de nuevo.',
@@ -863,30 +1291,23 @@ export const messages = {
         programLabel: 'Programa',
         allPrograms: 'Todos los programas',
       },
-      columns: {
-        trainer: 'Entrenador',
-        program: 'Programa',
-        permissions: 'Permisos',
-        validity: 'Vigencia',
-      },
-      // Phone layout (frontend_models/authorizations/movil_view): one card per authorization.
+      // One card per authorization, on every screen size.
       cards: {
         listLabel: 'Lista de autorizaciones',
         count: (count: number) =>
           `${count} ${plural(count, { one: 'autorización', other: 'autorizaciones' })}`,
-        start: 'Inicio',
-        end: 'Fin',
-        noEnd: 'Sin definir',
       },
-      // Accessible name of each row's "⋯" menu.
+      // Accessible name of each card's "⋯" menu.
       actionsLabel: (trainer: string, program: string) =>
         `Acciones de la autorización de ${trainer} en ${program}`,
-      // Chips of the Permisos column: only the allowed operations are shown.
+      // Accessible name of a card's permission chips.
+      permissionsLabel: 'Permisos',
+      // Permission chips: only the allowed operations are shown.
       permission: {
         generate: 'Generar',
         validate: 'Validar',
       },
-      // Vigencia column; the dates arrive already formatted.
+      // Period of each card; the dates arrive already formatted.
       validity: {
         range: (start: string, end: string) => `${start} – ${end}`,
         openEnded: (start: string) => `Desde ${start}`,
@@ -935,8 +1356,6 @@ export const messages = {
       clientsErrorTitle: 'No se pudieron cargar los clientes',
       noClientsTitle: 'Aún no hay clientes activos',
       noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder inscribirla.',
-      listLabel: 'Inscripciones del cliente',
-      tableLabel: 'Tabla de inscripciones',
       loading: 'Cargando inscripciones…',
       loadErrorTitle: 'No se pudieron cargar las inscripciones',
       loadErrorDescription:
@@ -944,17 +1363,13 @@ export const messages = {
       emptyTitle: 'Este cliente aún no tiene inscripciones registradas.',
       emptyDescription: 'Inscríbelo con «Inscribir en programa».',
       created: 'Inscripción registrada.',
-      columns: {
-        program: 'Programa',
-        enrollmentDate: 'Fecha de inscripción',
-      },
-      // Phone layout (frontend_models/enrollments mobile_view): one card per enrollment.
+      // One card per enrollment, on every screen size.
       cards: {
         listLabel: 'Lista de inscripciones',
         count: (count: number) =>
           `${count} ${plural(count, { one: 'inscripción', other: 'inscripciones' })}`,
-        programLabel: 'Programa',
-        dateLabel: 'Fecha de inscripción',
+        // The date arrives already formatted; neutral wording (no "inscrito/inscrita").
+        enrolledOn: (date: string) => `Inscripción: ${date}`,
       },
       form: {
         title: 'Inscribir en programa',
@@ -1003,7 +1418,7 @@ export const messages = {
     noProgramsTitle: 'No tienes programas autorizados para generar rutinas.',
     noProgramsDescription: 'Pide a un administrador que te autorice en un programa.',
     result: {
-      title: 'Rutina generada',
+      title: (name: string) => `Rutina «${name}» generada`,
       status: 'La rutina quedó pendiente de validación.',
       summaryLabel: 'Resumen de la rutina',
       program: 'Programa',
@@ -1019,6 +1434,9 @@ export const messages = {
       viewRoutine: 'Ver rutina',
     },
     form: {
+      name: 'Nombre de la rutina',
+      namePlaceholder: 'Ej.: Fuerza tren superior',
+      nameHint: 'Así la verán los entrenadores y los clientes.',
       program: 'Programa',
       programPlaceholder: 'Selecciona un programa',
       programUnverifiedHint:
@@ -1045,6 +1463,8 @@ export const messages = {
       alto: 'Alta',
     },
     validation: {
+      nameRequired: 'Escribe un nombre para la rutina.',
+      nameTooLong: (max: number) => `El nombre puede tener como máximo ${max} caracteres.`,
       programRequired: 'Elige un programa.',
       totalExercisesInvalid: (min: number, max: number) =>
         `Introduce un número entero entre ${min} y ${max}.`,
@@ -1057,7 +1477,7 @@ export const messages = {
       notEnoughExercises: (type: string) =>
         `No hay suficientes ejercicios de ${type} en los grupos musculares del programa. Baja su proporción o el total de ejercicios.`,
       invalidParameters:
-        'Revisa los parámetros: las proporciones deben sumar 100 % y el total de ejercicios debe ser mayor que 0.',
+        'Revisa los parámetros: la rutina necesita un nombre, las proporciones deben sumar 100 % y el total de ejercicios debe ser mayor que 0.',
       generateFailed: 'No se pudo generar la rutina. Inténtalo de nuevo.',
     },
   },
@@ -1076,8 +1496,6 @@ export const messages = {
       loadError: 'No se pudieron cargar los programas del cliente.',
       none: 'Este cliente no está inscrito en ningún programa.',
     },
-    listLabel: 'Asignaciones del cliente',
-    tableLabel: 'Tabla de asignaciones',
     heading: (count: number) => `Asignaciones vigentes (${count})`,
     loading: 'Cargando asignaciones…',
     loadErrorTitle: 'No se pudieron cargar las asignaciones',
@@ -1087,19 +1505,12 @@ export const messages = {
     emptyDescription: 'Asígnale su primera rutina con «Asignar rutina».',
     routinesLoadError:
       'No se pudieron cargar las rutinas, así que no se muestran su programa ni su estado.',
-    routineLabel: (id: string) => `Rutina #${id}`,
-    columns: {
-      routine: 'Rutina',
-      program: 'Programa',
-      status: 'Estado de la rutina',
-      validity: 'Vigencia',
-    },
-    // Vigencia column and cards; the dates arrive already formatted.
+    // Period of each card; the dates arrive already formatted.
     validity: {
       range: (start: string, end: string) => `${start} – ${end}`,
       openEnded: (start: string) => `Desde ${start}`,
     },
-    // Phone layout (frontend_models/routine-assignment mobile_view): one card per assignment.
+    // One card per assignment, on every screen size.
     cards: {
       listLabel: 'Lista de asignaciones',
     },
@@ -1115,8 +1526,8 @@ export const messages = {
       allPrograms: 'Todos los programas',
       routineLabel: 'Rutina',
       routinePlaceholder: 'Selecciona una rutina',
-      routineOption: (id: string, program: string, date: string) =>
-        `Rutina #${id} · ${program} · ${date}`,
+      routineOption: (name: string, program: string, date: string) =>
+        `${name} · ${program} · ${date}`,
       routineRequired: 'Elige una rutina.',
       noRoutinesInProgram: 'No hay rutinas en este programa.',
       startDateLabel: 'Fecha de asignación',

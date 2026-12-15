@@ -25,6 +25,28 @@ class LoginInputDTO:
 
 
 @dataclass(frozen=True)
+class ChangePasswordInputDTO:
+    """Password change payload for the authenticated account."""
+
+    current_password: str
+    new_password: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.current_password, str) or not self.current_password:
+            raise InvalidDomainValue(
+                "current_password",
+                self.current_password,
+                "a non-empty password",
+            )
+        if not isinstance(self.new_password, str) or not self.new_password:
+            raise InvalidDomainValue(
+                "new_password",
+                self.new_password,
+                "a non-empty password",
+            )
+
+
+@dataclass(frozen=True)
 class UserSessionDTO:
     """Authenticated identity, persisted role, and derived capabilities."""
 

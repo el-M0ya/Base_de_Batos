@@ -9,10 +9,11 @@ import { describe, expect, it } from 'vitest';
 import type { MenuEntry } from './routes';
 import { isMenuEntryVisible, menuEntries, routes } from './routes';
 import type { UserRole, UserCapabilities } from '../shared/types/roles';
-import { RoutineListContainer } from '../features/routines/RoutineListContainer';
-import { RoutineDetailContainer } from '../features/routines/RoutineDetailContainer';
+import { RoutineListContainer } from '../features/routines/list/RoutineListContainer';
+import { RoutineDetailContainer } from '../features/routines/detail/RoutineDetailContainer';
 import { RoutineGenerationPage } from '../features/routine-generation/RoutineGenerationPage';
 import { RoutineAssignmentPage } from '../features/routine-assignment/RoutineAssignmentPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 
 function sessionWith(
   role: UserRole,
@@ -184,19 +185,21 @@ describe('rutas de rutinas', () => {
     );
   });
 
-  it('registra el detalle oculto del menú y exige generación', () => {
+  it('registra el detalle oculto del menú para quien genera o valida', () => {
     const detailRoute = routeFor('/routines/:id');
-    const validator = sessionWith('trainer', {
+    const withoutPermissions = sessionWith('trainer', {
       can_generate: false,
-      can_validate: true,
+      can_validate: false,
     });
 
     expect(detailRoute.element).toBe(RoutineDetailContainer);
     expect(detailRoute.roles).toEqual(['trainer']);
-    expect(detailRoute.capabilities).toEqual(['can_generate']);
+    expect(detailRoute.capabilities).toEqual(['can_generate', 'can_validate']);
     expect(detailRoute.hideInMenu).toBe(true);
     expect(menuEntries.some((entry) => entry.path === detailRoute.path)).toBe(false);
-    expect(isMenuEntryVisible(detailRoute, validator.hasRole, validator.hasCapability)).toBe(false);
+    expect(
+      isMenuEntryVisible(detailRoute, withoutPermissions.hasRole, withoutPermissions.hasCapability),
+    ).toBe(false);
   });
 
   it('registra la consulta de rutina activa solo para clientes', () => {
@@ -253,5 +256,17 @@ describe('routine assignment route (E8-03)', () => {
     expect(isMenuEntryVisible(entryFor('/routine-assignments'), hasRole, hasCapability)).toBe(
       expected,
     );
+  });
+});
+
+describe('settings route', () => {
+  it('is open to every signed-in user and stays out of the menu', () => {
+    const route = routes.find((candidate) => candidate.path === '/settings');
+
+    expect(route?.element).toBe(SettingsPage);
+    expect(route?.roles).toBeUndefined();
+    expect(route?.capabilities).toBeUndefined();
+    expect(route?.public).toBeUndefined();
+    expect(menuEntries.map((entry) => entry.path)).not.toContain('/settings');
   });
 });

@@ -1,4 +1,5 @@
 import { httpClient } from './httpClient';
+import { routineName } from '../i18n/routineName';
 import type {
   ReplaceRoutineInput,
   ReplaceRoutineOutput,
@@ -35,6 +36,8 @@ export interface RoutineApi {
   listByProgram(programId: number): Promise<RoutineSummary[]>;
   /** Lists routines pending review that the authenticated reviewer may validate. */
   listPending(): Promise<RoutineSummary[]>;
+  /** Lists all routines created by the authenticated trainer (for /routines/creator). */
+  listByCreator(): Promise<RoutineSummary[]>;
   /** Retrieves a complete routine by identifier (header, parameters, composition, JSONB structure). */
   getRoutine(id: number): Promise<Routine>;
   /** Retrieves the active routine assigned to the identified client. */
@@ -54,6 +57,8 @@ export interface RoutineApi {
 /** Raw shape returned by the pending-review endpoint. */
 interface RawRoutineSummary {
   id_routine: number | string;
+  /** Sent once backend issue #241 is done; until then the routine shows "Rutina #id". */
+  name?: string | null;
   id_workout_program: number | string;
   id_trainer_creator: number | string;
   creation_date: string;
@@ -70,6 +75,8 @@ interface RawAuthorizedProgram {
 /** Raw shape returned by the get-routine endpoint. */
 interface RawRoutine {
   id_routine: number | string;
+  /** Sent once backend issue #241 is done; until then the routine shows "Rutina #id". */
+  name?: string | null;
   id_workout_program: number | string;
   id_trainer_creator: number | string;
   creation_date: string;
@@ -108,6 +115,8 @@ interface RawReplaceOutput {
   id_replaced_routine: number;
   replaced_status: string;
   id_successor_routine: number;
+  /** Sent once backend issue #241 is done. */
+  successor_name?: string | null;
   id_routine_origin: number;
   id_workout_program: number;
   id_trainer_creator: number;
@@ -158,8 +167,10 @@ function mapIdentifier(value: unknown, field: string): number {
 }
 
 function mapSummary(raw: RawRoutineSummary): RoutineSummary {
+  const id = mapIdentifier(raw.id_routine, 'id_routine');
   return {
-    id: mapIdentifier(raw.id_routine, 'id_routine'),
+    id,
+    name: routineName(raw.name, id),
     idWorkoutProgram: mapIdentifier(raw.id_workout_program, 'id_workout_program'),
     idTrainerCreator: mapIdentifier(raw.id_trainer_creator, 'id_trainer_creator'),
     creationDate: raw.creation_date,
@@ -201,8 +212,10 @@ function mapRoutine(raw: RawRoutine): Routine {
   const structureRaw = raw.structure as {
     blocks?: Array<Record<string, unknown>>;
   };
+  const id = mapIdentifier(raw.id_routine, 'id_routine');
   return {
-    id: mapIdentifier(raw.id_routine, 'id_routine'),
+    id,
+    name: routineName(raw.name, id),
     idWorkoutProgram: mapIdentifier(raw.id_workout_program, 'id_workout_program'),
     idTrainerCreator: mapIdentifier(raw.id_trainer_creator, 'id_trainer_creator'),
     creationDate: raw.creation_date,
@@ -266,6 +279,7 @@ function mapReplaceOutput(raw: RawReplaceOutput): ReplaceRoutineOutput {
     idReplacedRoutine: raw.id_replaced_routine,
     replacedStatus: mapStatus(raw.replaced_status),
     idSuccessorRoutine: raw.id_successor_routine,
+    successorName: routineName(raw.successor_name, raw.id_successor_routine),
     idRoutineOrigin: raw.id_routine_origin,
     idWorkoutProgram: raw.id_workout_program,
     idTrainerCreator: raw.id_trainer_creator,
@@ -316,6 +330,12 @@ export const routineApi: RoutineApi = {
     return records.map(mapSummary);
   },
 
+  /** Retrieves all routines created by the authenticated trainer. */
+  async listByCreator(): Promise<RoutineSummary[]> {
+    const records = await httpClient.get<RawRoutineSummary[]>(`${ROUTINES_ENDPOINT}?creator=me`);
+    return records.map(mapSummary);
+  },
+
   /** Retrieves a complete routine by its identifier. */
   async getRoutine(id: number): Promise<Routine> {
     return httpClient.get<RawRoutine>(`${ROUTINES_ENDPOINT}/${id}`).then(mapRoutine);
@@ -333,6 +353,7 @@ export const routineApi: RoutineApi = {
   async generateRoutine(input: GenerateRoutineInput): Promise<Routine> {
     // The trailing slash matches the FastAPI route and avoids a redirect.
     const raw = await httpClient.post<RawRoutine>(`${ROUTINES_ENDPOINT}/`, {
+      name: input.name,
       id_workout_program: input.programId,
       total_exercises: input.totalExercises,
       target_intensity: input.targetIntensity,
@@ -354,6 +375,7 @@ export const routineApi: RoutineApi = {
   /** Requests a successor routine for a reviewed routine. */
   async replaceRoutine(id: number, input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput> {
     const raw = await httpClient.post<RawReplaceOutput>(`${ROUTINES_ENDPOINT}/${id}/replacement`, {
+      ...(input.name !== undefined ? { name: input.name } : {}),
       strategy_name: input.strategyName,
       total_exercises: input.totalExercises,
       target_intensity: input.targetIntensity,

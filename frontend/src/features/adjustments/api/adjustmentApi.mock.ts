@@ -32,6 +32,22 @@ const CLIENTS: readonly AdjustmentOption[] = [
 ];
 
 /** `assignment` row: an open assignment has no `endDate`. */
+/** Program of each demo routine; adjusted routines keep the original's program. */
+const ROUTINE_PROGRAMS: Record<string, { programId: number; programName: string }> = {
+  'routine-1': { programId: 1, programName: 'Hipertrofia' },
+  'routine-2': { programId: 2, programName: 'Fuerza' },
+  'routine-3': { programId: 3, programName: 'Movilidad y rehabilitación' },
+  'routine-4': { programId: 2, programName: 'Fuerza' },
+  'routine-5': { programId: 3, programName: 'Movilidad y rehabilitación' },
+  'routine-6': { programId: 4, programName: 'Acondicionamiento general' },
+  'routine-7': { programId: 1, programName: 'Hipertrofia' },
+};
+
+/** Program fields of a request for a routine, or none when the routine has no known program. */
+function programOf(routineId: string): Pick<AdjustmentRequest, 'programId' | 'programName'> {
+  return ROUTINE_PROGRAMS[routineId] ?? {};
+}
+
 interface MockAssignment {
   clientId: string;
   routineId: string;
@@ -142,6 +158,7 @@ function createInitialState(): MockState {
         clientName: 'Rodrigo Ramos',
         routineId: 'routine-1',
         routineName: 'Hipertrofia tren superior',
+        ...programOf('routine-1'),
         trainerId: DEMO_TRAINER_ID,
         trainerName: 'Marcos García',
         reason: 'Siento dolor en el hombro izquierdo al hacer fondos y press inclinado.',
@@ -154,6 +171,7 @@ function createInitialState(): MockState {
         clientName: 'Rodrigo Ramos',
         routineId: 'routine-2',
         routineName: 'Fuerza máxima · fase 2',
+        ...programOf('routine-2'),
         trainerId: DEMO_TRAINER_ID,
         trainerName: 'Marcos García',
         reason: 'Sobrecarga en la espalda baja durante el peso muerto.',
@@ -174,6 +192,7 @@ function createInitialState(): MockState {
         clientName: 'Rodrigo Ramos',
         routineId: 'routine-3',
         routineName: 'Movilidad y control articular',
+        ...programOf('routine-3'),
         trainerId: DEMO_CHIEF_ID,
         trainerName: 'Ana Lorente',
         reason: 'Gané rango de movimiento en los tobillos y quiero más volumen.',
@@ -194,6 +213,7 @@ function createInitialState(): MockState {
         clientName: 'Carlos Mendieta',
         routineId: 'routine-6',
         routineName: 'Resistencia general',
+        ...programOf('routine-6'),
         trainerId: DEMO_TRAINER_ID,
         trainerName: 'Marcos García',
         reason: 'No puedo completar el circuito final por falta de tiempo.',
@@ -206,6 +226,7 @@ function createInitialState(): MockState {
         clientName: 'Elena Valdés',
         routineId: 'routine-7',
         routineName: 'Hipertrofia tren inferior',
+        ...programOf('routine-7'),
         trainerId: DEMO_CHIEF_ID,
         trainerName: 'Ana Lorente',
         reason: 'Molestia en la rodilla derecha con las sentadillas profundas.',
@@ -387,6 +408,7 @@ export const adjustmentApiMock: AdjustmentApi = {
       clientName: findOption(CLIENTS, clientId)?.name ?? clientId,
       routineId: routine.id,
       routineName: routine.name,
+      ...programOf(routine.id),
       trainerId: trainer.id,
       trainerName: trainer.name,
       reason,

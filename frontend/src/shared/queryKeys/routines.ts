@@ -17,3 +17,8 @@ export function normalizeRoutineClientId(identifier: EntityId | null | undefined
 export function activeClientRoutineQueryKey(clientId: EntityId | null | undefined) {
   return ['routines', 'active-client', normalizeRoutineClientId(clientId)] as const;
 }
+
+/** Shared cache key for the programs the signed-in trainer is authorized on. */
+export function authorizedRoutineProgramsQueryKey() {
+  return ['routines', 'authorized-programs'] as const;
+}

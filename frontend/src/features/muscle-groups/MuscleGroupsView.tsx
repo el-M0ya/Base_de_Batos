@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ApiError } from '../../shared/api/apiError';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
-import { Modal } from '../../shared/components/Modal';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
+import { Modal } from '../../shared/components/feedback/Modal';
 import {
   useCreateMuscleGroup,
   useDeleteMuscleGroup,
@@ -11,7 +11,7 @@ import {
   useUpdateMuscleGroup,
 } from '../../shared/hooks/useMuscleGroups';
 import { MuscleGroupForm } from './MuscleGroupForm';
-import { MuscleGroupTable } from './MuscleGroupTable';
+import { MuscleGroupCardList } from './MuscleGroupCardList';
 import type { MuscleGroup, MuscleGroupInput } from '../../shared/types/muscleGroup';
 import { messages } from '../../shared/i18n/messages';
 import styles from './MuscleGroupsView.module.css';
@@ -23,7 +23,7 @@ const common = messages.common;
  * Presentational CRUD screen for the muscle-group catalog.
  *
  * @remarks
- * Query and mutation state is kept here while the form and table remain
+ * Query and mutation state is kept here while the form and the cards remain
  * presentational. The page wrapper supplies the QueryClient boundary.
  */
 export function MuscleGroupsView() {
@@ -96,9 +96,9 @@ export function MuscleGroupsView() {
         <Alert onDismiss={() => setOperationError(undefined)}>{operationError}</Alert>
       )}
 
-      <section className={styles.content} aria-label={t.listLabel}>
-        <MuscleGroupTable
-          data={groups}
+      <section className={styles.content}>
+        <MuscleGroupCardList
+          groups={groups}
           isLoading={groupsQuery.isLoading}
           onEdit={openEditForm}
           onDelete={setDeletingGroup}

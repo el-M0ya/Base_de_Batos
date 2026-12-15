@@ -8,7 +8,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/apiError';
 import { authApiReal, isInactiveAccountError } from './authApi';
-import { authApiMock } from './authApi.mock';
+import { authApiMock, resetAuthApiMock } from './authApi.mock';
 
 /** Builds a fake HTTP response with a JSON body and the given status code. */
 function jsonResponse(status: number, body: unknown): Response {
@@ -35,6 +35,7 @@ const RAW_CHIEF = {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  resetAuthApiMock();
 });
 
 describe('authApiReal', () => {
@@ -96,6 +97,40 @@ describe('authApiReal', () => {
 
     await expect(authApiReal.me('jwt-123')).rejects.toBeInstanceOf(ApiError);
   });
+
+  it('changePassword sends both passwords to /auth/change-password and accepts 204', async () => {
+    const fetchMock = mockFetch(new Response(null, { status: 204 }));
+
+    await expect(
+      authApiReal.changePassword('jwt-123', 'old-secret', 'new-secret'),
+    ).resolves.toBeUndefined();
+
+    const [url, init] = fetchMock.mock.calls[0] as [URL, RequestInit];
+    expect(url.pathname).toMatch(/\/auth\/change-password$/);
+    expect(init.method).toBe('POST');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer jwt-123');
+    expect(JSON.parse(init.body as string)).toEqual({
+      current_password: 'old-secret',
+      new_password: 'new-secret',
+    });
+  });
+
+  it('changePassword passes on the error code of a wrong current password', async () => {
+    mockFetch(
+      jsonResponse(400, {
+        code: 'INVALID_CURRENT_PASSWORD',
+        message: 'The current password is incorrect.',
+      }),
+    );
+
+    const error = await authApiReal
+      .changePassword('jwt-123', 'wrong', 'new-secret')
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).status).toBe(400);
+    expect((error as ApiError).code).toBe('INVALID_CURRENT_PASSWORD');
+  });
 });
 
 describe('authApiMock', () => {
@@ -127,6 +162,60 @@ describe('authApiMock', () => {
       role: 'client',
     });
     await expect(authApiMock.me('demo:nadie@forjafit.demo')).resolves.toBeNull();
+  });
+});
+
+describe('authApiMock.changePassword', () => {
+  const TOKEN = 'demo:client@forjafit.demo';
+
+  async function errorOf(promise: Promise<void>): Promise<ApiError> {
+    const error = await promise.catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    return error as ApiError;
+  }
+
+  it('changes the demo password: the new one signs in, the old one no longer', async () => {
+    await authApiMock.changePassword(TOKEN, 'client2026', 'client-nueva');
+
+    await expect(authApiMock.login('client@forjafit.demo', 'client-nueva')).resolves.toMatchObject({
+      token: TOKEN,
+    });
+    const error = await authApiMock.login('client@forjafit.demo', 'client2026').catch((e) => e);
+    expect((error as ApiError).status).toBe(401);
+  });
+
+  it('rejects a wrong current password with 400, not 401', async () => {
+    const error = await errorOf(authApiMock.changePassword(TOKEN, 'mala', 'client-nueva'));
+
+    expect(error.status).toBe(400);
+    expect(error.code).toBe('INVALID_CURRENT_PASSWORD');
+  });
+
+  it.each([
+    ['too short', 'corta'],
+    ['too long', 'x'.repeat(257)],
+    ['equal to the current one', 'client2026'],
+  ])('rejects a new password %s with 422', async (_case, newPassword) => {
+    const error = await errorOf(authApiMock.changePassword(TOKEN, 'client2026', newPassword));
+
+    expect(error.status).toBe(422);
+    expect(error.code).toBe('INVALID_INPUT');
+  });
+
+  it('rejects an unknown token with 401', async () => {
+    const error = await errorOf(
+      authApiMock.changePassword('demo:nadie@forjafit.demo', 'x', 'client-nueva'),
+    );
+
+    expect(error.status).toBe(401);
+  });
+
+  it('resetAuthApiMock restores the original demo passwords', async () => {
+    await authApiMock.changePassword(TOKEN, 'client2026', 'client-nueva');
+
+    resetAuthApiMock();
+
+    await expect(authApiMock.login('client@forjafit.demo', 'client2026')).resolves.toBeDefined();
   });
 });
 

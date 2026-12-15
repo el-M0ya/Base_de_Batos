@@ -14,7 +14,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from app.application.dto.actor import ActorDTO
-from app.domain.entities.routine import Routine
+from app.domain.entities.routine import Routine, normalize_routine_name
 from app.domain.entities.routine_parameters import RoutineParameters
 from app.domain.entities.routine_structure import RoutineStructure
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
@@ -33,14 +33,16 @@ def _ensure_positive_int(value: object, field_name: str) -> None:
 class GenerateRoutineInputDTO:
     """Request that asks a trainer to generate a routine for a program.
 
-    ``exercise_type_proportions`` maps an exercise type to its fraction of the
-    requested exercises. The values are validated by the use case because the
-    proportion rule (sum exactly 1) belongs to the generation criteria, not to
-    the shape of the request.
+    ``name`` is the trainer-chosen label and is normalized here so every layer
+    sees the trimmed value. ``exercise_type_proportions`` maps an exercise type
+    to its fraction of the requested exercises. The values are validated by the
+    use case because the proportion rule (sum exactly 1) belongs to the
+    generation criteria, not to the shape of the request.
     """
 
     actor: ActorDTO
     id_workout_program: int
+    name: str
     strategy_name: str
     total_exercises: int
     target_intensity: IntensityLevel | str
@@ -54,6 +56,7 @@ class GenerateRoutineInputDTO:
         if not isinstance(self.actor, ActorDTO):
             raise InvalidDomainValue("actor", self.actor, "an ActorDTO instance")
         _ensure_positive_int(self.id_workout_program, "id_workout_program")
+        object.__setattr__(self, "name", normalize_routine_name(self.name))
         if self.id_routine_origin is not None:
             _ensure_positive_int(self.id_routine_origin, "id_routine_origin")
         if not isinstance(self.strategy_name, str) or not self.strategy_name.strip():

@@ -1,10 +1,10 @@
 import { Dumbbell } from 'lucide-react';
-import { DashboardCard } from '../../../shared/components/DashboardCard';
-import { dashboardCardStatus } from '../../../shared/components/dashboardCardStatus';
+import { DashboardCard } from '../../../shared/components/dashboard/DashboardCard';
+import { dashboardCardStatus } from '../../../shared/components/dashboard/dashboardCardStatus';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
-import type { ActiveRoutine } from '../api/types';
-import { useActiveRoutine } from '../api/useActiveRoutine';
+import type { ActiveRoutine } from '../../../shared/types/activeRoutine';
+import { useActiveRoutine } from '../../../shared/hooks/useActiveRoutine';
 import styles from './ActiveRoutineCard.module.css';
 
 const t = messages.dashboard.activeRoutine;
@@ -67,8 +67,8 @@ function RoutineDetails({ routine }: { routine: ActiveRoutine }) {
   return (
     <div className={styles.details}>
       <div className={styles.heading}>
-        <span className={styles.program}>{routine.programName}</span>
-        <span className={styles.routineChip}>{t.routine(routine.routineId)}</span>
+        <span className={styles.name}>{routine.name}</span>
+        <span className={styles.programChip}>{routine.programName}</span>
       </div>
       <p className={styles.summary}>
         {t.summary(t.intensity[routine.intensity], routine.exercises.length)}

@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Alert } from '../../../shared/components/Alert';
-import { EmptyState } from '../../../shared/components/EmptyState';
-import { ErrorState } from '../../../shared/components/ErrorState';
-import { LoadingState } from '../../../shared/components/LoadingState';
+import { Alert } from '../../../shared/components/feedback/Alert';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
+import { ErrorState } from '../../../shared/components/feedback/ErrorState';
+import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { messages } from '../../../shared/i18n/messages';
 import { AdjustmentDetailDialog } from '../components/AdjustmentDetailDialog';
-import { AdjustmentRequestTable } from '../components/AdjustmentRequestTable';
+import { AdjustmentCardList } from '../components/AdjustmentCardList';
 import { AdjustmentResolutionDialog } from './AdjustmentResolutionDialog';
 import { AdjustmentSummary } from '../components/AdjustmentSummary';
 import { isOpenAdjustmentStatus, type AdjustmentRequest } from '../api/types';
@@ -72,16 +72,14 @@ export function AssignedAdjustmentsView({ trainerId }: AssignedAdjustmentsViewPr
     return (
       <>
         <AdjustmentSummary requests={requestsQuery.data} />
-        <section className={styles.content} aria-label={t.listLabel}>
-          <AdjustmentRequestTable
-            requests={requestsQuery.data}
-            ariaLabel={t.tableLabel}
-            perspective="trainer"
-            onView={setViewingRequest}
-            onResolve={openResolution}
-            canResolve={canResolve}
-          />
-        </section>
+        <AdjustmentCardList
+          requests={requestsQuery.data}
+          label={t.listLabel}
+          perspective="trainer"
+          onView={setViewingRequest}
+          onResolve={openResolution}
+          canResolve={canResolve}
+        />
       </>
     );
   }

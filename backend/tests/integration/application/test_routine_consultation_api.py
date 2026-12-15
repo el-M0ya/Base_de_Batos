@@ -71,6 +71,7 @@ def _make_routine(
         id_routine=id_routine,
         id_workout_program=id_workout_program,
         id_trainer_creator=id_trainer_creator,
+        name=f"Rutina {id_routine}",
         status=status,
         creation_date=creation_date or date(2026, 1, 10),
     )
@@ -183,6 +184,7 @@ class RoutineConsultationApiIntegrationTests(unittest.TestCase):
             self.assertEqual(len(body), 1)
             dto = RoutineSummaryDTO(**body[0])
             self.assertEqual(dto.id_routine, 2)
+            self.assertEqual(dto.name, "Rutina 2")
             self.assertEqual(dto.id_workout_program, self.program_a)
             self.assertEqual(dto.id_trainer_creator, self.trainer_b.id_user)
             self.assertIsInstance(dto.creation_date, str)

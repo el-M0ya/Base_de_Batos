@@ -1,4 +1,4 @@
-import { RowActions } from '../../../shared/components/RowActions';
+import { RowActions } from '../../../shared/components/actions/RowActions';
 import { messages } from '../../../shared/i18n/messages';
 import type { TrainerAuthorization } from '../api/types';
 
@@ -18,9 +18,9 @@ export interface AuthorizationActionsProps {
  * "⋯" menu with Editar and Eliminar for one authorization.
  *
  * @remarks
- * Shared by the desktop table and the phone cards, so both offer exactly the
- * same actions. An authorization has no single name, so it names the menu
- * after the trainer and the program instead of using `actionsColumn`.
+ * Sits on the top right of each authorization card. An authorization has no
+ * single name, so it names the menu after the trainer and the program
+ * instead of using `messages.common.rowActions`.
  *
  * @param props - Menu properties.
  */

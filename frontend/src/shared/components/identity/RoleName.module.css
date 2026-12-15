@@ -1,0 +1,18 @@
+.roleName {
+  font-weight: var(--weight-bold);
+}
+
+.client {
+  color: var(--color-role-client);
+}
+
+.trainer {
+  color: var(--color-role-trainer);
+}
+
+/* Bold violet. The lighter hover violet (as in the prototype) keeps 4.9:1
+ * contrast on the dark surfaces; plain --color-primary would be 3.9:1 (fails AA). */
+.administrator {
+  color: var(--color-primary-hover);
+  font-weight: var(--weight-extrabold);
+}

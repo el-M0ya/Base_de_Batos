@@ -23,7 +23,7 @@ vi.mock('../../../shared/api/routinesApiSelector', () => ({
 }));
 
 import { useCreateAdjustmentRequest, useResolveAdjustmentRequest } from './useAdjustments';
-import { useClientActiveRoutine } from '../../routines/useRoutines';
+import { useClientActiveRoutine } from '../../routines/api/useRoutines';
 
 const clientId = 'client-from-resolution-response';
 const otherClientId = 'unrelated-client';
@@ -32,6 +32,7 @@ const requestId = 'adjustment-request-1';
 
 const oldRoutine: Routine = {
   id: 21,
+  name: 'Rutina demo 21',
   idWorkoutProgram: 12,
   idTrainerCreator: 7,
   creationDate: '2026-03-01',
@@ -88,6 +89,7 @@ function createRoutineApi(): RoutineApi {
     listAuthorizedPrograms: vi.fn(),
     listByProgram: vi.fn(),
     listPending: vi.fn(),
+    listByCreator: vi.fn(),
     getRoutine: vi.fn(),
     getActiveRoutineForClient: mocks.getActiveRoutineForClient,
     generateRoutine: vi.fn(),

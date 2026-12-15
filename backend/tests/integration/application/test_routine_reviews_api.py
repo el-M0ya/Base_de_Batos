@@ -201,20 +201,25 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
         )
 
     def _seed_pending_routine(
-        self, id_routine: int, id_trainer_creator: int, id_workout_program: int
+        self,
+        id_routine: int,
+        id_trainer_creator: int,
+        id_workout_program: int,
+        name: str = "Rutina pendiente de revisión",
     ) -> None:
         """Insert a routine directly in PENDING_REVIEW status for review tests."""
         _execute(
             """
             INSERT INTO routine (
-                id_routine, status, creation_date,
+                id_routine, status, creation_date, name,
                 id_workout_program, id_trainer_creator, id_client, id_routine_origin
-            ) VALUES (%s, %s, %s, %s, %s, NULL, NULL)
+            ) VALUES (%s, %s, %s, %s, %s, %s, NULL, NULL)
             """,
             (
                 id_routine,
                 "PENDING_REVIEW",
                 REVIEW_DATE,
+                name,
                 id_workout_program,
                 id_trainer_creator,
             ),
@@ -306,9 +311,9 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
         _execute(
             """
             INSERT INTO routine (
-                id_routine, status, creation_date,
+                id_routine, status, creation_date, name,
                 id_workout_program, id_trainer_creator, id_client, id_routine_origin
-            ) VALUES (2, 'APPROVED', %s, %s, %s, NULL, NULL)
+            ) VALUES (2, 'APPROVED', %s, 'Rutina aprobada', %s, %s, NULL, NULL)
             """,
             (REVIEW_DATE, PROGRAM_ID, REVIEWER_ID),
         )
@@ -453,9 +458,9 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
         _execute(
             """
             INSERT INTO routine (
-                id_routine, status, creation_date,
+                id_routine, status, creation_date, name,
                 id_workout_program, id_trainer_creator, id_client, id_routine_origin
-            ) VALUES (1, 'APPROVED', %s, %s, %s, NULL, NULL)
+            ) VALUES (1, 'APPROVED', %s, 'Rutina aprobada', %s, %s, NULL, NULL)
             """,
             (REVIEW_DATE, PROGRAM_ID, REVIEWER_ID),
         )

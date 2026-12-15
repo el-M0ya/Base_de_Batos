@@ -1,4 +1,4 @@
-import { SelectField, type SelectOption } from '../../../shared/components/SelectField';
+import { SelectField, type SelectOption } from '../../../shared/components/forms/SelectField';
 import { messages } from '../../../shared/i18n/messages';
 import type { ProgramAccessOptions } from '../api/types';
 import styles from '../components/ProgramAccessView.module.css';

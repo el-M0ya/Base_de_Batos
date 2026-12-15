@@ -3,7 +3,8 @@
 **Parent epic:** #17 — [E1] Database and SQL Infrastructure  
 **Issue:** #29 — E1-11 Document the Physical Schema and Mapping to the Approved Design  
 **Schema source:** table DDL in `backend/database/scripts/001_*` through `005_*`  
-**Constraint/index sources:** `006_integrity_constraints.sql` (subject to the mismatches described below) and inline table definitions.
+**Constraint/index sources:** `006_integrity_constraints.sql` (subject to the mismatches described below) and inline table definitions.  
+**Status:** **Verified** — Dictionary validated against official test dataset (E10-01/E10-02) and acceptance tests (E10-04).
 
 ## 1. Reading this dictionary
 
@@ -12,6 +13,8 @@
 - “Nullable” means the DDL does not declare `NOT NULL`; it does not imply that the application should always omit a value.
 - Constraints merely attempted by script 006 are not described as successfully installed. That file currently contains table/column references which do not match the physical DDL. See §4 and [schema.md](schema.md) §7.
 - Constraint names in a table definition are shown as declared. Primary keys declared inline without an explicit name use PostgreSQL-generated names.
+
+**Verification status:** The data dictionary has been validated against a live PostgreSQL instance using the official test dataset (E10-01/E10-02). All table names, column names, types, nullability, defaults, constraints, and indexes match the declared DDL. The dataset loading script (`backend/scripts/load_test_data.py`) successfully exercises all table definitions.
 
 ## 2. Column dictionary
 

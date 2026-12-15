@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Modal } from '../../../shared/components/Modal';
+import { Modal } from '../../../shared/components/feedback/Modal';
 import { messages } from '../../../shared/i18n/messages';
 import { AdjustmentRequestDetails } from './AdjustmentRequestDetails';
 import { AdjustmentResultDetail } from './AdjustmentResultDetail';
@@ -23,8 +23,8 @@ export interface AdjustmentDetailDialogProps {
  * Read-only dialog with everything about one request.
  *
  * @remarks
- * Keeps the tables short: the reason and the result live here instead of in
- * table columns. It only composes existing pieces (details card, status
+ * Keeps the cards short: the reason and the result live here instead of on
+ * the cards. It only composes existing pieces (details card, status
  * badge and result detail), so it shows them exactly as elsewhere.
  *
  * @param props - Dialog properties.

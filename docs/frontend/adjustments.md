@@ -26,20 +26,20 @@ features/adjustments/
 └─ trainer/      trainer screen
 ```
 
-| Piece              | File                                    | Job                                                                                                  |
-| ------------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Contract           | `api/types.ts`                          | Domain types, `AdjustmentApi`, error codes, R12 helpers (`isOpenAdjustmentStatus`).                  |
-| HTTP adapter       | `api/adjustmentApi.ts`                  | Maps the backend's snake_case payloads (section 4) to the camelCase model.                           |
-| In-memory API      | `api/adjustmentApi.mock.ts`             | Demo data and the same rules as the backend, including the resolve transaction.                      |
-| Selector           | `api/adjustmentApiSelector.ts`          | Real adapter when `VITE_API_MODE=real`, mock otherwise.                                              |
-| Hooks              | `api/useAdjustments.ts`                 | TanStack Query queries and mutations; every key starts with `'adjustments'`.                         |
-| Error messages     | `api/adjustmentErrorMessage.ts`         | Error code (or HTTP status as fallback) → Spanish text from `messages.ts`.                           |
-| Table              | `components/AdjustmentRequestTable.tsx` | Counterpart, routine, status, date and one action per row; sorting from `DataTable`.                 |
-| Detail dialog      | `components/AdjustmentDetailDialog.tsx` | Reason and result of a request (keeps the table short).                                              |
-| Summary            | `components/AdjustmentSummary.tsx`      | Total, pending (pending + in progress) and resolved counts.                                          |
-| Client screen      | `client/ClientAdjustmentsView.tsx`      | History, summary, request dialog and form.                                                           |
-| Trainer screen     | `trainer/AssignedAdjustmentsView.tsx`   | Assigned requests, resolution dialog and form.                                                       |
-| Composition editor | `trainer/CompositionEditor.tsx`         | Controlled editor; its pure logic (text drafts, move, remove, validate) is in `compositionDraft.ts`. |
+| Piece              | File                                    | Job                                                                                                                                                                                                                                                                                      |
+| ------------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contract           | `api/types.ts`                          | Domain types, `AdjustmentApi`, error codes, R12 helpers (`isOpenAdjustmentStatus`).                                                                                                                                                                                                      |
+| HTTP adapter       | `api/adjustmentApi.ts`                  | Maps the backend's snake_case payloads (section 4) to the camelCase model.                                                                                                                                                                                                               |
+| In-memory API      | `api/adjustmentApi.mock.ts`             | Demo data and the same rules as the backend, including the resolve transaction.                                                                                                                                                                                                          |
+| Selector           | `api/adjustmentApiSelector.ts`          | Real adapter when `VITE_API_MODE=real`, mock otherwise.                                                                                                                                                                                                                                  |
+| Hooks              | `api/useAdjustments.ts`                 | TanStack Query queries and mutations; every key starts with `'adjustments'`.                                                                                                                                                                                                             |
+| Error messages     | `api/adjustmentErrorMessage.ts`         | Error code (or HTTP status as fallback) → Spanish text from `messages.ts`.                                                                                                                                                                                                               |
+| Card list          | `components/AdjustmentCardList.tsx`     | One `RecordCard` per request, newest first (`adjustmentListOrder.ts`): program icon and name, routine, counterpart, status icon (`hideLabel`: the text is only for screen readers and the tooltip), request date and one button (**Resolver** or **Ver detalle**). Used by both screens. |
+| Detail dialog      | `components/AdjustmentDetailDialog.tsx` | Reason and result of a request (keeps the cards short).                                                                                                                                                                                                                                  |
+| Summary            | `components/AdjustmentSummary.tsx`      | Total, pending (pending + in progress) and resolved counts.                                                                                                                                                                                                                              |
+| Client screen      | `client/ClientAdjustmentsView.tsx`      | History, summary, request dialog and form.                                                                                                                                                                                                                                               |
+| Trainer screen     | `trainer/AssignedAdjustmentsView.tsx`   | Assigned requests, resolution dialog and form.                                                                                                                                                                                                                                           |
+| Composition editor | `trainer/CompositionEditor.tsx`         | Controlled editor; its pure logic (text drafts, move, remove, validate) is in `compositionDraft.ts`.                                                                                                                                                                                     |
 
 ## 3. Rules enforced
 
@@ -48,7 +48,7 @@ features/adjustments/
 | R12: one open request (pending or in progress) per client and routine                                         | The form warns as soon as such a routine is selected and disables submit            | `409 PENDING_REQUEST_EXISTS`            |
 | The routine must be currently assigned to the client                                                          | Only open assignments are offered                                                   | `422 ROUTINE_NOT_ASSIGNED`              |
 | RF-34: only the selected trainer resolves                                                                     | The list only has the trainer's requests; **Resolver** only on their open ones      | `403 TRAINER_MISMATCH` (the real check) |
-| A request is resolved once (U-11)                                                                             | Resolved rows only offer **Ver detalle**                                            | `409 REQUEST_NOT_OPEN`                  |
+| A request is resolved once (U-11)                                                                             | Resolved cards only offer **Ver detalle**                                           | `409 REQUEST_NOT_OPEN`                  |
 | Composition: only original exercises, no duplicates, at least one; `sets > 0`, `repetitions > 0`, `rest >= 0` | Editor cannot add exercises nor remove the last one; fields validated before submit | `422 INVALID_COMPOSITION`               |
 
 The UI checks are conveniences; the backend must enforce every rule, because the API can be called directly.
@@ -75,6 +75,8 @@ Base path `/api/v1/adjustment-requests`. Field names follow the backend entities
   "client_name": "…",
   "id_routine": 9,
   "routine_name": "…",
+  "id_workout_program": 4,
+  "program_name": "…",
   "id_trainer": 2,
   "trainer_name": "…",
   "reason": "…",
@@ -83,6 +85,8 @@ Base path `/api/v1/adjustment-requests`. Field names follow the backend entities
   "result": null
 }
 ```
+
+`id_workout_program` and `program_name` are **optional** (the routine's program, for the card's icon and eyebrow); without them the card shows the plain program icon and no program line, so the backend can leave them out.
 
 `status` is one of `PENDING`, `IN_PROGRESS`, `RESOLVED`, `CANCELLED`. When resolved, `result` is
 `{ "adjustment_description", "response_date", "id_trainer_resolver", "trainer_resolver_name", "id_routine_resulting", "routine_resulting_name" }`.

@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ApiError } from '../../shared/api/apiError';
-import { Alert } from '../../shared/components/Alert';
-import { Button } from '../../shared/components/Button';
-import { Modal } from '../../shared/components/Modal';
+import { Alert } from '../../shared/components/feedback/Alert';
+import { Button } from '../../shared/components/forms/Button';
+import { Modal } from '../../shared/components/feedback/Modal';
 import { useMuscleGroups } from '../../shared/hooks/useMuscleGroups';
 import { TrainingProgramForm } from './TrainingProgramForm';
-import { TrainingProgramTable } from './TrainingProgramTable';
+import { TrainingProgramCardList } from './TrainingProgramCardList';
 import {
   useCreateTrainingProgram,
   useDeleteTrainingProgram,
   useTrainingPrograms,
   useUpdateTrainingProgram,
-} from './useTrainingPrograms';
-import type { TrainingProgram, TrainingProgramInput } from './types';
+} from './api/useTrainingPrograms';
+import type { TrainingProgram, TrainingProgramInput } from './api/types';
 import { messages } from '../../shared/i18n/messages';
 import styles from './TrainingProgramsView.module.css';
 
@@ -25,7 +25,8 @@ const common = messages.common;
  *
  * @remarks
  * The view coordinates program mutations and the muscle-group options query,
- * while form, association editor and table remain reusable components.
+ * while form, association editor and cards remain reusable components. The
+ * same muscle-group query names each program's groups on its card.
  */
 export function TrainingProgramsView() {
   const programsQuery = useTrainingPrograms();
@@ -98,9 +99,10 @@ export function TrainingProgramsView() {
         <Alert onDismiss={() => setOperationError(undefined)}>{operationError}</Alert>
       )}
 
-      <section className={styles.content} aria-label={t.listLabel}>
-        <TrainingProgramTable
-          data={programs}
+      <section className={styles.content}>
+        <TrainingProgramCardList
+          programs={programs}
+          muscleGroups={muscleGroupsQuery.data ?? []}
           isLoading={programsQuery.isLoading}
           onEdit={openEditForm}
           onDelete={setDeletingProgram}

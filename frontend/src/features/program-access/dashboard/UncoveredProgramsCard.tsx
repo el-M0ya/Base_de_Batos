@@ -1,6 +1,6 @@
 import { ShieldAlert, TriangleAlert } from 'lucide-react';
-import { DashboardCard } from '../../../shared/components/DashboardCard';
-import { dashboardCardStatus } from '../../../shared/components/dashboardCardStatus';
+import { DashboardCard } from '../../../shared/components/dashboard/DashboardCard';
+import { dashboardCardStatus } from '../../../shared/components/dashboard/dashboardCardStatus';
 import { messages } from '../../../shared/i18n/messages';
 import { findCoverageGaps } from '../api/coverage';
 import { todayIsoDate } from '../../../shared/utils/isoDate';
