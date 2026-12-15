@@ -20,6 +20,11 @@ router = APIRouter(prefix="/routines", tags=["routines"])
 
 class ReplaceRoutineRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    # Optional: the use case copies the source name when it is omitted.
+    name: str | None = Field(
+        default=None,
+        description="Optional successor name (1-100 characters after trimming).",
+    )
     strategy_name: str = Field(default="balanced", min_length=1, max_length=100)
     total_exercises: int = Field(gt=0)
     target_intensity: str = Field(min_length=1, max_length=50)
@@ -31,6 +36,7 @@ class RoutineReplacementResponse(BaseModel):
     id_replaced_routine: int
     replaced_status: RoutineStatus
     id_successor_routine: int
+    successor_name: str
     id_routine_origin: int
     id_workout_program: int
     id_trainer_creator: int
@@ -55,6 +61,7 @@ async def replace_routine(
             ReplaceRoutineInputDTO(
                 actor=actor,
                 id_routine=id_routine,
+                name=request.name,
                 strategy_name=request.strategy_name,
                 total_exercises=request.total_exercises,
                 target_intensity=request.target_intensity,
@@ -75,6 +82,7 @@ async def replace_routine(
         id_replaced_routine=source.id_routine,
         replaced_status=source.status,
         id_successor_routine=successor.id_routine,
+        successor_name=successor.name,
         id_routine_origin=successor.id_routine_origin or source.id_routine,
         id_workout_program=successor.id_workout_program,
         id_trainer_creator=successor.id_trainer_creator,

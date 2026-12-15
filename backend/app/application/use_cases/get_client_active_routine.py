@@ -61,6 +61,7 @@ class GetClientActiveRoutineUseCase:
 
         return ClientActiveRoutineOutputDTO(
             id_routine=routine.id_routine,
+            name=routine.name,
             id_workout_program=routine.id_workout_program,
             id_trainer_creator=routine.id_trainer_creator,
             creation_date=routine.creation_date,

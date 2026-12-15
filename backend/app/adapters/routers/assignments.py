@@ -114,6 +114,7 @@ class ActiveRoutineResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id_routine: int
+    name: str
     id_workout_program: int
     id_trainer_creator: int
     creation_date: date
@@ -156,6 +157,7 @@ def _map_active_routine_to_response(
 
     return ActiveRoutineResponse(
         id_routine=dto.id_routine,
+        name=dto.name,
         id_workout_program=dto.id_workout_program,
         id_trainer_creator=dto.id_trainer_creator,
         creation_date=dto.creation_date,

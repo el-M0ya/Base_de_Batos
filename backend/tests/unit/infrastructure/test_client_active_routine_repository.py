@@ -57,6 +57,7 @@ def _make_row(overrides: Optional[dict] = None) -> dict:
         "id_routine": 101,
         "status": "PENDING_REVIEW",
         "creation_date": date(2026, 7, 1),
+        "name": "Fuerza base 101",
         "id_workout_program": 201,
         "id_trainer_creator": 301,
         "id_client": 401,
@@ -131,6 +132,7 @@ class ClientActiveRoutineRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(routine.id_routine, 101)
         self.assertEqual(routine.status, RoutineStatus.PENDING_REVIEW)
         self.assertEqual(routine.creation_date, date(2026, 7, 1))
+        self.assertEqual(routine.name, "Fuerza base 101")
         self.assertEqual(routine.id_workout_program, 201)
         self.assertEqual(routine.id_trainer_creator, 301)
 

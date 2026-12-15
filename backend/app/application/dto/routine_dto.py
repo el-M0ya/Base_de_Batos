@@ -41,6 +41,7 @@ class RoutineSummaryDTO:
     """Routine metadata exposed by the consultation query."""
 
     id_routine: int
+    name: str
     id_workout_program: int
     id_trainer_creator: int
     creation_date: date
@@ -54,6 +55,7 @@ class RoutineSummaryDTO:
             )
         return cls(
             id_routine=routine.id_routine,
+            name=routine.name,
             id_workout_program=routine.id_workout_program,
             id_trainer_creator=routine.id_trainer_creator,
             creation_date=routine.creation_date,

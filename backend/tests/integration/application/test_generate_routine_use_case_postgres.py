@@ -248,6 +248,7 @@ class GenerateRoutineUseCasePostgresTests(IntegrationTestCase):
         return GenerateRoutineInputDTO(
             actor=ActorDTO(id_user=TRAINER_ID, role=UserRole.TRAINER),
             id_workout_program=PROGRAM_ID,
+            name="Fuerza básica · semana 1",
             strategy_name="balanced",
             total_exercises=2,
             target_intensity=IntensityLevel.HIGH,
@@ -364,6 +365,7 @@ class GenerateRoutineUseCasePostgresTests(IntegrationTestCase):
         use_case_input = GenerateRoutineInputDTO(
             actor=ActorDTO(id_user=TRAINER_ID, role=UserRole.TRAINER),
             id_workout_program=PROGRAM_ID,
+            name="Fuerza básica · semana 1",
             strategy_name="balanced",
             total_exercises=1,
             target_intensity=IntensityLevel.HIGH,

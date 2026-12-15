@@ -366,6 +366,7 @@ def create_routines(
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
             id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            name=f"Hipertrofia tren superior · semana {i + 1}",
             status=RoutineStatus.PENDING_REVIEW,
             creation_date=date(2026, 1, 15) + timedelta(days=i),
             total_exercises=8 + (i % 5),
@@ -383,6 +384,7 @@ def create_routines(
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
             id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            name=f"Fuerza básica · semana {i + 1}",
             status=RoutineStatus.APPROVED,
             creation_date=date(2026, 2, 1) + timedelta(days=i),
             total_exercises=8 + (i % 5),
@@ -400,6 +402,7 @@ def create_routines(
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
             id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            name=f"Cardio progresivo · semana {i + 1}",
             status=RoutineStatus.REJECTED,
             creation_date=date(2026, 2, 15) + timedelta(days=i),
             total_exercises=6 + (i % 4),
@@ -417,6 +420,7 @@ def create_routines(
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
             id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            name=f"Fuerza revisada · semana {i + 1}",
             status=RoutineStatus.REPLACED,
             creation_date=date(2026, 3, 1) + timedelta(days=i),
             total_exercises=10,
@@ -435,6 +439,7 @@ def create_routines(
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
             id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            name=f"Movilidad y fuerza · semana {i + 1}",
             status=RoutineStatus.DRAFT,
             creation_date=date(2026, 3, 15) + timedelta(days=i),
             total_exercises=8,
