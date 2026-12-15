@@ -368,7 +368,7 @@ class RoutineRepositorySql(RoutineRepository):
         where_clause = " AND ".join(conditions)
         cursor = await self._conn.execute(
             f"""
-            SELECT r.id_routine, r.status, r.creation_date,
+            SELECT r.id_routine, r.name, r.status, r.creation_date,
                    r.id_workout_program, r.id_trainer_creator, r.id_client,
                    r.id_routine_origin
             FROM routine AS r
@@ -380,6 +380,7 @@ class RoutineRepositorySql(RoutineRepository):
         rows = await cursor.fetchall()
         return [
             Routine(
+                name=row["name"],
                 id_workout_program=row["id_workout_program"],
                 id_trainer_creator=row["id_trainer_creator"],
                 id_routine=row["id_routine"],
@@ -390,6 +391,76 @@ class RoutineRepositorySql(RoutineRepository):
             )
             for row in rows
         ]
+
+    async def list_all(self) -> list[Routine]:
+        """Return all routines for administrator management screens."""
+        cursor = await self._conn.execute(
+            """
+            SELECT id_routine, name, status, creation_date,
+                   id_workout_program, id_trainer_creator, id_client,
+                   id_routine_origin, total_exercises, intensity_level,
+                   cardio_ratio, strength_ratio, flexibility_ratio,
+                   covered_muscle_group_ids
+            FROM routine
+            JOIN parameters_routine USING (id_routine)
+            ORDER BY creation_date DESC, id_routine DESC
+            """
+        )
+        rows = await cursor.fetchall()
+        routines: list[Routine] = []
+        for row in rows:
+            routine = Routine(
+                name=row["name"],
+                id_workout_program=row["id_workout_program"],
+                id_trainer_creator=row["id_trainer_creator"],
+                id_routine=row["id_routine"],
+                status=RoutineStatus(row["status"]),
+                creation_date=row["creation_date"],
+                id_client=row["id_client"],
+                id_routine_origin=row["id_routine_origin"],
+            )
+            routine.parameters = RoutineParameters(
+                id_routine=row["id_routine"],
+                total_exercises=row["total_exercises"],
+                intensity_level=row["intensity_level"],
+                cardio_ratio=row["cardio_ratio"],
+                strength_ratio=row["strength_ratio"],
+                flexibility_ratio=row["flexibility_ratio"],
+                covered_muscle_group_ids=row["covered_muscle_group_ids"],
+            )
+            routines.append(routine)
+        return routines
+
+    async def resubmit_rejected(
+        self, id_routine: int, id_trainer_creator: int
+    ) -> Routine:
+        """Conditionally resubmit a rejected routine owned by the caller."""
+        cursor = await self._conn.execute(
+            """
+            UPDATE routine
+            SET status = 'PENDING_REVIEW'
+            WHERE id_routine = %s
+              AND id_trainer_creator = %s
+              AND status = 'REJECTED'
+            RETURNING id_routine, name, status, creation_date,
+                      id_workout_program, id_trainer_creator, id_client,
+                      id_routine_origin
+            """,
+            (id_routine, id_trainer_creator),
+        )
+        row = await cursor.fetchone()
+        if row is None:
+            raise ResourceNotFound("rejected routine", id_routine)
+        return Routine(
+            name=row["name"],
+            id_workout_program=row["id_workout_program"],
+            id_trainer_creator=row["id_trainer_creator"],
+            id_routine=row["id_routine"],
+            status=RoutineStatus(row["status"]),
+            creation_date=row["creation_date"],
+            id_client=row["id_client"],
+            id_routine_origin=row["id_routine_origin"],
+        )
 
     # ------------------------------------------------------------------
     # Validations

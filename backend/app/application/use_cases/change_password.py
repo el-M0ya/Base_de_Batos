@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.application.dto.auth_dto import ChangePasswordInputDTO, UserSessionDTO
-from app.application.exceptions import AuthenticationFailed, InvalidInput
+from app.application.exceptions import AuthenticationFailed, InvalidCurrentPassword, InvalidInput
 from app.application.ports.password_hasher import PasswordHasher
 from app.domain.repositories.user_repository import UserRepository
 
@@ -33,7 +33,7 @@ class ChangePasswordUseCase:
             raise AuthenticationFailed("The authenticated user is not available.")
 
         if not self._passwords.verify(input_dto.current_password, user.password_hash):
-            raise AuthenticationFailed("The current password is incorrect.")
+            raise InvalidCurrentPassword()
 
         if self._passwords.verify(input_dto.new_password, user.password_hash):
             raise InvalidInput("The new password must be different from the current password.")

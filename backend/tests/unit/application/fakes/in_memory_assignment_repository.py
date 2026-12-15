@@ -58,7 +58,21 @@ class InMemoryAssignmentRepository(AssignmentRepository):
                 "the routine has already been assigned to this client",
             )
 
+        self._next_id = max(self._next_id, max(self.assignments, default=0) + 1)
         saved = replace(assignment, id_assignment=self._next_id)
         self._next_id += 1
         self.assignments[saved.id_assignment] = saved
         return saved
+
+    async def close_assignment(self, id_assignment: int, end_date: date) -> Assignment:
+        for assignment in self.assignments.values():
+            if (
+                assignment.id_assignment == id_assignment
+                and assignment.is_active(end_date)
+            ):
+                closed = replace(assignment, end_date=end_date)
+                self.assignments[id_assignment] = closed
+                return closed
+        from app.application.exceptions import ResourceNotFound
+
+        raise ResourceNotFound("active assignment", id_assignment)

@@ -48,9 +48,10 @@ class GetRoutineUseCase:
 
         routine, structure = loaded
 
-        await self._require_generation_authorisation(
-            input_dto.actor, routine.id_workout_program
-        )
+        if not input_dto.actor.is_admin():
+            await self._require_generation_authorisation(
+                input_dto.actor, routine.id_workout_program
+            )
 
         return GeneratedRoutineOutputDTO(
             routine=routine,

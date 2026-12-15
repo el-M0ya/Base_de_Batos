@@ -14,7 +14,7 @@ from app.application.dto.routine_review_dto import (
     ListRoutineValidationsInputDTO,
     RoutineValidationOutputDTO,
 )
-from app.application.exceptions import ResourceNotFound
+from app.application.exceptions import PermissionDenied, ResourceNotFound
 from app.application.services.authorization import require_validation_authorisation
 from app.domain.repositories.authorisation_repository import AuthorisationRepository
 from app.domain.repositories.routine_repository import RoutineRepository
@@ -41,12 +41,21 @@ class ListRoutineValidationsUseCase:
 
         routine, _structure = loaded
 
-        await require_validation_authorisation(
-            input_dto.actor,
-            routine.id_workout_program,
-            date.today(),
-            self._authorisations,
-        )
+        actor = input_dto.actor
+        if actor.is_admin():
+            pass
+        elif actor.is_trainer() and actor.id_user == routine.id_trainer_creator:
+            pass
+        else:
+            try:
+                await require_validation_authorisation(
+                    actor,
+                    routine.id_workout_program,
+                    date.today(),
+                    self._authorisations,
+                )
+            except PermissionDenied:
+                raise
 
         validations = await self._routines.list_validations(input_dto.id_routine)
         return [

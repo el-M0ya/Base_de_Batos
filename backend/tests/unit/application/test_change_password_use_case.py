@@ -13,7 +13,11 @@ from fakes.in_memory_user_repository import InMemoryUserRepository
 
 from app.application.dto.actor import CapabilitiesDTO
 from app.application.dto.auth_dto import ChangePasswordInputDTO, UserSessionDTO
-from app.application.exceptions import AuthenticationFailed, InvalidInput
+from app.application.exceptions import (
+    AuthenticationFailed,
+    InvalidCurrentPassword,
+    InvalidInput,
+)
 from app.application.use_cases.change_password import ChangePasswordUseCase
 from app.domain.entities.user import User
 from app.domain.value_objects.user_role import UserRole
@@ -61,7 +65,7 @@ class ChangePasswordUseCaseTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.hasher.verify("new-secret-123", updated.password_hash))
 
     async def test_rejects_incorrect_current_password(self) -> None:
-        with self.assertRaises(AuthenticationFailed):
+        with self.assertRaises(InvalidCurrentPassword):
             await self.use_case.execute(
                 _session(),
                 ChangePasswordInputDTO(
