@@ -41,9 +41,7 @@ function ExerciseStep({
   step: PlanExerciseStep;
   exercisesById: ReadonlyMap<string, Exercise>;
 }) {
-  // Real ids are numbers; the exercise mock prefixes them with "exercise-".
-  const exercise =
-    exercisesById.get(String(step.exerciseId)) ?? exercisesById.get(`exercise-${step.exerciseId}`);
+  const exercise = exercisesById.get(String(step.exerciseId));
   const name = exercise?.name.trim() || t.exerciseFallback(String(step.exerciseId));
 
   return (

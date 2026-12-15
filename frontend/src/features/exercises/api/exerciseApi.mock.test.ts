@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ApiError } from '../../../shared/api/apiError';
+import { DEMO_EXERCISES } from '../../../shared/api/routineCatalog.mock';
+import { routineApiMock } from '../../../shared/api/routines.mock';
 import { sessionStore } from '../../../shared/auth/sessionStore';
 import type { AuthenticatedUser } from '../../../shared/types/roles';
 import { exerciseApiMock, resetExerciseApiMock } from './exerciseApi.mock';
@@ -62,16 +64,16 @@ describe('exerciseApiMock.create', () => {
 
   it('rejects a duplicate name in the same group and names the existing exercise', async () => {
     const error = await apiErrorOf(() =>
-      exerciseApiMock.create({ ...input, name: 'press  DE banca', muscleGroupId: '1' }),
+      exerciseApiMock.create({ ...input, name: 'press  DE banca con BARRA', muscleGroupId: '1' }),
     );
 
     expect(error).toMatchObject({ status: 409, code: 'EXERCISE_DUPLICATE' });
-    expect(error.details).toMatchObject({ existing: { name: 'Press de banca' } });
+    expect(error.details).toMatchObject({ existing: { name: 'Press de banca con barra' } });
   });
 
   it('accepts the same name in another muscle group', async () => {
     await expect(
-      exerciseApiMock.create({ ...input, name: 'Press de banca', muscleGroupId: '2' }),
+      exerciseApiMock.create({ ...input, name: 'Press de banca con barra', muscleGroupId: '2' }),
     ).resolves.toMatchObject({ muscleGroupName: 'Espalda' });
   });
 
@@ -90,6 +92,25 @@ describe('exerciseApiMock.create', () => {
 
     resetExerciseApiMock();
 
-    expect(await exerciseApiMock.list()).toHaveLength(3);
+    expect(await exerciseApiMock.list()).toHaveLength(DEMO_EXERCISES.length);
+  });
+});
+
+describe('exerciseApiMock: demo catalog', () => {
+  // Generated routines pick from DEMO_EXERCISES, the seed itself; the
+  // hand-written demo routines must reference ids from it too.
+  it('knows every exercise of the demo routines, so they show a name', async () => {
+    const routines = await Promise.all([
+      routineApiMock.getRoutine(1001),
+      routineApiMock.getRoutine(1004),
+      routineApiMock.getRoutine(1005),
+      routineApiMock.getActiveRoutineForClient('user-client@forjafit.demo'),
+    ]);
+
+    const known = new Set((await exerciseApiMock.list()).map((exercise) => exercise.id));
+    const used = routines.flatMap((routine) =>
+      routine.composition.map((entry) => String(entry.idExercise)),
+    );
+    expect(used.filter((id) => !known.has(id))).toEqual([]);
   });
 });

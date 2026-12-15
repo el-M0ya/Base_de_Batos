@@ -90,7 +90,7 @@ const routine: Routine = {
 
 const exercises: Exercise[] = [
   {
-    id: 'exercise-1',
+    id: '1',
     name: 'Press de banca',
     exerciseType: 'fuerza',
     intensity: 'alto',
@@ -99,7 +99,7 @@ const exercises: Exercise[] = [
     trainerId: '7',
   },
   {
-    id: 'exercise-2',
+    id: '2',
     name: 'Remo sentado',
     exerciseType: 'fuerza',
     intensity: 'medio',
