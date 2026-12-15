@@ -1,35 +1,13 @@
-import { useState, useRef } from 'react';
-import { Alert } from '../../../shared/components/feedback/Alert';
-import { buildPdfTable } from '../../../shared/export/buildPdfTable';
-import { captureChartAsPng } from '../../../shared/export/captureChart';
-import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
-import { sortRows } from '../../../shared/components/DataTable/sortRows';
+﻿import type { Rep02Result } from '../api/types';
+import { useRep02 } from '../api/useReports';
+import { rep02ChartData } from './rep02Data';
+import { ProgramReportFilters } from './ReportFilters';
+import { ReportDetailView } from './ReportDetailView';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
-import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { UserRole } from '../../../shared/types/roles';
-import { useAuth } from '../../../shared/auth/useAuth';
-import type { Rep02Result } from '../api/types';
-import { useRep02 } from '../api/useReports';
-import { findReport } from './reportsRegistry';
-import { ProgramReportFilters } from './ReportFilters';
-import { ReportSectionPanel } from './ReportSectionPanel';
-import { ReportView } from './ReportView';
-import { rep02ChartData } from './rep02Data';
-import styles from './Rep02View.module.css';
 
 const t = messages.reports.rep02;
-
-interface AppliedRep02Filters {
-  programId: number;
-  startDate: string | undefined;
-  endDate: string | undefined;
-}
-
-interface ActiveSort {
-  accessor: keyof Rep02Result;
-  direction: 'asc' | 'desc';
-}
 
 const columns: ColumnDef<Rep02Result>[] = [
   { accessor: 'exerciseName', header: t.columns.exerciseName },
@@ -38,94 +16,80 @@ const columns: ColumnDef<Rep02Result>[] = [
   { accessor: 'usageCount', header: t.columns.usageCount },
 ];
 
-/** Standalone view for REP-02. */
+/** Standalone presentational container for REP-02. */
 export function Rep02View() {
-  const { user } = useAuth();
-  const report = findReport('rep-02');
-  const [applied, setApplied] = useState<AppliedRep02Filters | null>(null);
-  const [sort, setSort] = useState<ActiveSort>({
-    accessor: 'exerciseName',
-    direction: 'asc',
-  });
-  // Ref to the chart container, used to capture it for PDF export.
-  const chartRef = useRef<HTMLDivElement>(null);
-  const query = useRep02({
-    programId: applied?.programId ?? null,
-    startDate: applied?.startDate,
-    endDate: applied?.endDate,
-  });
-
-  if (report === undefined) {
-    return <Alert>{messages.reports.detail.notFoundTitle}</Alert>;
-  }
-
-  const allowedRoles: UserRole[] = report.roles;
-  if (user === null || !allowedRoles.includes(user.role)) {
-    return <Alert>{messages.auth.notAuthorized}</Alert>;
-  }
-
-  const reportTitle = report.title;
-
-  let state: 'loading' | 'error' | 'empty' | 'ready';
-  if (query.isLoading) state = 'loading';
-  else if (query.isError) state = 'error';
-  else if (applied === null || query.data === undefined || query.data.length === 0) state = 'empty';
-  else state = 'ready';
-
-  const rows = query.data ?? [];
-  const chartData = rep02ChartData(rows);
-
-  async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
-    const subtitleParts = [`${t.pdfProgramLabel}: ${applied?.programId ?? ''}`];
-    if (applied?.startDate) subtitleParts.push(`Del ${formatDate(applied.startDate)}`);
-    if (applied?.endDate) subtitleParts.push(`al ${formatDate(applied.endDate)}`);
-    const options: PdfExportOptions = {
-      title: reportTitle,
-      fileName: t.pdfFileName,
-      subtitle: subtitleParts.join(' · '),
-      table: buildPdfTable(columns, sortRows(rows, sort.accessor, sort.direction)),
-    };
-    if (withChart && chartRef.current !== null) {
-      options.chartImage = await captureChartAsPng(chartRef.current);
-    }
-    return options;
-  }
-
-  async function getExport(): Promise<PdfExportOptions> {
-    return buildExportOptions(true);
-  }
-
-  async function getExportWithoutChart(): Promise<PdfExportOptions> {
-    return buildExportOptions(false);
-  }
-
   return (
-    <ReportView
-      report={report}
-      state={state}
-      filters={<ProgramReportFilters onApply={(filters) => setApplied(filters)} />}
-      getExport={getExport}
-      getExportWithoutChart={getExportWithoutChart}
-      onRetry={() => void query.refetch()}
+    <ReportDetailView<
+      Rep02Result,
+      { programId: number; startDate: string | undefined; endDate: string | undefined },
+      typeof messages.reports.rep02
     >
-      {state === 'ready' && (
-        <div className={styles.content}>
-          <ReportSectionPanel
-            chart={{
-              title: t.chartTitle,
-              valueLabel: t.chartValueLabel,
-              data: chartData,
-            }}
-            chartRef={chartRef}
-            columns={columns}
-            rows={rows}
-            tableLabel={t.tableLabel}
-            onSortChange={(accessor, direction) => {
-              if (accessor !== null && direction !== undefined) setSort({ accessor, direction });
-            }}
-          />
-        </div>
-      )}
-    </ReportView>
+      config={{
+        code: 'rep-02',
+        useQuery: useRep02,
+        Filters: ProgramReportFilters,
+        columns,
+        getChartData: rep02ChartData,
+        initialSort: { accessor: 'exerciseName', direction: 'asc' },
+        t,
+        buildPdfSubtitle: (
+          applied: {
+            programId: number;
+            startDate: string | undefined;
+            endDate: string | undefined;
+          } | null,
+          t: typeof messages.reports.rep02,
+        ): string[] => {
+          const parts = [`${t.pdfProgramLabel}: ${applied?.programId ?? ''}`];
+          if (applied?.startDate) parts.push(`Del ${applied.startDate}`);
+          if (applied?.endDate) parts.push(`al ${applied.endDate}`);
+          return parts;
+        },
+        canView: (user: { role: UserRole; id: string | number } | null): boolean => {
+          if (user === null) return false;
+          return user.role === 'administrator' || user.role === 'trainer';
+        },
+        autoApply: (
+          user: { role: UserRole; id: string | number } | null,
+          adminOptions: {
+            data:
+              | {
+                  programs?: { id: string; name: string }[];
+                  trainers?: { id: string; name: string }[];
+                }
+              | undefined;
+            isLoading: boolean;
+            isError: boolean;
+          },
+          trainerOptions: {
+            data: { id: number; name: string }[] | undefined;
+            isLoading: boolean;
+            isError: boolean;
+          },
+        ): {
+          programId: number;
+          startDate: string | undefined;
+          endDate: string | undefined;
+        } | null => {
+          if (!user) return null;
+
+          let programs: { id: string; name: string }[] = [];
+          if (user.role === 'administrator' && adminOptions.data?.programs) {
+            programs = adminOptions.data.programs.map((p) => ({ id: p.id, name: p.name }));
+          } else if (user.role === 'trainer' && trainerOptions.data) {
+            programs = trainerOptions.data.map((p) => ({ id: String(p.id), name: p.name }));
+          }
+
+          if (programs.length === 0) return null;
+
+          programs.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+
+          const firstProgram = programs[0];
+          if (!firstProgram) return null;
+
+          return { programId: Number(firstProgram.id), startDate: undefined, endDate: undefined };
+        },
+      }}
+    />
   );
 }

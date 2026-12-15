@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, Clock, SearchX } from 'lucide-react';
+import { ArrowLeft, Clock, SearchX, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { ErrorState } from '../../../shared/components/feedback/ErrorState';
@@ -14,14 +14,16 @@ const t = messages.reports.detail;
 
 /**
  * What the report body shows:
- * - `coming-soon`: the backend query does not exist yet;
- * - `loading` / `error`: fetching the data, or it failed;
- * - `empty`: the filters returned no rows;
- * - `insufficient`: there are rows, but too few for a meaningful analysis;
- * - `ready`: the results (`children`).
+ * - coming-soon: the backend query does not exist yet;
+ * - idle: waiting for initial filter selection because no option can be preselected;
+ * - loading / error: fetching the data, or it failed;
+ * - empty: an executed query returned zero rows;
+ * - insufficient: there are rows, but too few for a meaningful analysis;
+ * - 
+eady: the results (children).
  */
 export type ReportViewState =
-  'coming-soon' | 'loading' | 'error' | 'empty' | 'insufficient' | 'ready';
+  'coming-soon' | 'idle' | 'loading' | 'error' | 'empty' | 'insufficient' | 'ready';
 
 /** Props of the report view. */
 export interface ReportViewProps {
@@ -37,7 +39,7 @@ export interface ReportViewProps {
   getExportWithoutChart?: () => PdfExportOptions | Promise<PdfExportOptions>;
   /** Retries loading after an error. */
   onRetry?: () => void;
-  /** Results, usually one or more `ReportSectionPanel`. */
+  /** Results, usually one or more ReportSectionPanel. */
   children?: ReactNode;
 }
 
@@ -84,7 +86,7 @@ export function ReportView({
         )}
       </header>
 
-      {state !== 'coming-soon' && filters !== undefined && (
+      {state !== 'coming-soon' && state !== 'idle' && filters !== undefined && (
         <div className={styles.filters}>{filters}</div>
       )}
 
@@ -112,6 +114,14 @@ function ReportBody({
           icon={<Clock size={28} />}
           title={messages.comingSoon.title}
           description={t.comingSoonDescription}
+        />
+      );
+    case 'idle':
+      return (
+        <EmptyState
+          icon={<SlidersHorizontal size={28} />}
+          title={t.idleTitle}
+          description={t.idleDescription}
         />
       );
     case 'loading':

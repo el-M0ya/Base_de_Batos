@@ -135,7 +135,6 @@ function ProgramReportFiltersForm({
         disabled={options.length === 0}
         onChange={(event) => setProgramId(event.target.value)}
       />
-      <div aria-hidden="true" />
       <DateRangeFields
         startDate={startDate}
         endDate={endDate}
@@ -277,7 +276,6 @@ function AdministratorReviewerFilters({
         disabled={options.length === 0}
         onChange={(event) => setReviewerId(event.target.value)}
       />
-      <div aria-hidden="true" />
       <DateRangeFields
         startDate={startDate}
         endDate={endDate}
@@ -321,7 +319,6 @@ function TrainerReviewerFilters(props: ReviewerReportFiltersProps) {
         value={user.email}
         readOnly
       />
-      <div aria-hidden="true" />
       <DateRangeFields
         startDate={startDate}
         endDate={endDate}
