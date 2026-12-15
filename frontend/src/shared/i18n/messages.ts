@@ -65,6 +65,11 @@ export const messages = {
       before: '¿Seguro que deseas eliminar ',
       after: '? Esta acción no se puede deshacer.',
     },
+    // Generic confirmation for non-delete actions (e.g. deactivate); the item name is rendered in bold between both parts.
+    confirm: {
+      before: '¿Seguro que deseas ',
+      after: '?',
+    },
   },
   dataTable: {
     defaultLabel: 'Tabla de datos',
@@ -845,6 +850,9 @@ export const messages = {
       inactive: 'Inactiva',
     },
     deactivateConfirm: '¿Estás seguro de que deseas desactivar esta cuenta?',
+    deactivate: {
+      title: 'Desactivar cuenta',
+    },
     specialties: {
       GENERAL: 'General',
       HIPERTROFIA: 'Hipertrofia',
