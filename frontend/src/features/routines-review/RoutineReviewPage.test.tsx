@@ -127,7 +127,8 @@ describe('RoutineReviewPage', () => {
     expect(screen.getByRole('list', { name: 'Rutinas pendientes de revisión' })).toHaveTextContent(
       'Rutina #1001',
     );
-    expect(screen.getByText('Fuerza · Creada por Laura Pérez')).toBeInTheDocument();
+    expect(screen.getByText('Fuerza')).toBeInTheDocument();
+    expect(screen.getByText('Creada por Laura Pérez')).toBeInTheDocument();
     expect(screen.queryByText(/Entrenador #10/)).not.toBeInTheDocument();
     expect(mocks.useAccountNames).toHaveBeenCalledWith([10]);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();

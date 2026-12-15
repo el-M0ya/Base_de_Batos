@@ -114,14 +114,14 @@ export function RoutineListView({
               <ListCard
                 to={`/routines/${routine.id}`}
                 title={messages.routineDetail.title(String(routine.id))}
-                leading={<ProgramIcon />}
+                titleAside={
+                  showProgramName
+                    ? (programNames.get(routine.idWorkoutProgram) ??
+                      messages.routineDetail.programReference(String(routine.idWorkoutProgram)))
+                    : undefined
+                }
+                leading={<ProgramIcon programId={routine.idWorkoutProgram} />}
                 meta={[
-                  ...(showProgramName
-                    ? [
-                        programNames.get(routine.idWorkoutProgram) ??
-                          messages.routineDetail.programReference(String(routine.idWorkoutProgram)),
-                      ]
-                    : []),
                   messages.routineDetail.createdBy(
                     creatorNames.get(routine.idTrainerCreator) ??
                       messages.routineDetail.trainerReference(String(routine.idTrainerCreator)),

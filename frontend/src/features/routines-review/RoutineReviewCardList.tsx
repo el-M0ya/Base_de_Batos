@@ -66,9 +66,10 @@ export function RoutineReviewCardList({
         return (
           <RecordCard
             key={routine.id}
-            leading={<ProgramIcon />}
+            leading={<ProgramIcon programId={routine.idWorkoutProgram} />}
             title={title}
-            subtitle={`${program} · ${messages.routineDetail.createdBy(creator)}`}
+            titleAside={program}
+            subtitle={messages.routineDetail.createdBy(creator)}
             trailing={
               <Button variant="primary" onClick={() => onReview(routine)} disabled={!canValidate}>
                 {t.list.auditRoutine}

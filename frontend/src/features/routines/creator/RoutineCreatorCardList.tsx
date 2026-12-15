@@ -46,7 +46,7 @@ export function RoutineCreatorCardList({
           <ListCard
             key={routine.id}
             to={`/routines/${routine.id}`}
-            leading={<ProgramIcon />}
+            leading={<ProgramIcon programId={routine.idWorkoutProgram} />}
             title={routineDetail.title(String(routine.id))}
             titleAside={
               programNames.get(routine.idWorkoutProgram) ??

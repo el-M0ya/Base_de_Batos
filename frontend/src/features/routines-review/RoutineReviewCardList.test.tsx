@@ -46,8 +46,9 @@ describe('RoutineReviewCardList', () => {
     expect(cards).toHaveLength(2);
     expect(cards[0]).toHaveTextContent('Rutina #1002');
     expect(cards[1]).toHaveTextContent('Rutina #1001');
-    expect(cards[0]).toHaveTextContent('Fuerza · Creada por Carlos Gómez');
-    expect(cards[1]).toHaveTextContent('Fuerza · Creada por Laura Pérez');
+    expect(cards[0]).toHaveTextContent('Rutina #1002Fuerza');
+    expect(cards[0]).toHaveTextContent('Creada por Carlos Gómez');
+    expect(cards[1]).toHaveTextContent('Creada por Laura Pérez');
     expect(within(list).queryByText(/Entrenador #10/)).not.toBeInTheDocument();
     expect(within(list).queryByText('Pendiente de revisión')).not.toBeInTheDocument();
     expect(within(list).getByText('Creada el 26 nov 2026')).toBeInTheDocument();
@@ -103,7 +104,7 @@ describe('RoutineReviewCardList', () => {
       />,
     );
 
-    expect(screen.getByText('Programa #2 · Creada por Carlos Gómez')).toBeInTheDocument();
+    expect(screen.getByText('Programa #2')).toBeInTheDocument();
   });
 
   it('runs the selected audit action for its routine', async () => {
