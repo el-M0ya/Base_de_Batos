@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { BadgeTone } from './Badge';
 import styles from './StatusBadge.module.css';
@@ -11,8 +10,13 @@ export interface StatusBadgeProps {
   icon: LucideIcon;
   /** `medium` (default) fits tables and forms; `large` gives cards a bigger icon square. */
   size?: 'medium' | 'large';
-  /** Status text; always written, so color and icon are never the only cue. */
-  children: ReactNode;
+  /**
+   * Draws only the icon square; the text stays for screen readers and shows
+   * as a tooltip. For cards, where the icon alone is easy to read.
+   */
+  hideLabel?: boolean;
+  /** Status text; written unless `hideLabel`, so color and icon are not the only cue. */
+  children: string;
 }
 
 /**
@@ -31,16 +35,22 @@ export interface StatusBadgeProps {
  *
  * @param props - Badge properties.
  */
-export function StatusBadge({ tone, icon: Icon, size = 'medium', children }: StatusBadgeProps) {
+export function StatusBadge({
+  tone,
+  icon: Icon,
+  size = 'medium',
+  hideLabel = false,
+  children,
+}: StatusBadgeProps) {
   const squareClass = [styles.square, styles[tone], size === 'large' ? styles.large : '']
     .filter(Boolean)
     .join(' ');
   return (
-    <span className={styles.status}>
+    <span className={styles.status} title={hideLabel ? children : undefined}>
       <span className={squareClass} aria-hidden="true">
         <Icon size={size === 'large' ? 20 : 16} />
       </span>
-      <span>{children}</span>
+      <span className={hideLabel ? styles.visuallyHidden : undefined}>{children}</span>
     </span>
   );
 }

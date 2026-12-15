@@ -32,4 +32,15 @@ describe('StatusBadge', () => {
     expect(square).toHaveClass('large');
     expect(square?.querySelector('svg')).toHaveAttribute('width', '20');
   });
+
+  it('draws only the icon when the label is hidden, keeping the text for screen readers', () => {
+    const { container } = renderWithProviders(
+      <StatusBadge tone="success" icon={CircleCheck} size="large" hideLabel>
+        Aprobada
+      </StatusBadge>,
+    );
+
+    expect(screen.getByText('Aprobada')).toHaveClass('visuallyHidden');
+    expect(container.firstElementChild).toHaveAttribute('title', 'Aprobada');
+  });
 });

@@ -9,6 +9,8 @@ export interface RoutineStatusBadgeProps {
   status: RoutineStatus;
   /** Icon square size; `large` on cards. */
   size?: 'medium' | 'large';
+  /** Shows only the icon; the status stays readable for screen readers and as a tooltip. */
+  hideLabel?: boolean;
 }
 
 /**
@@ -20,10 +22,14 @@ export interface RoutineStatusBadgeProps {
  *
  * @param props - Badge properties.
  */
-export function RoutineStatusBadge({ status, size = 'medium' }: RoutineStatusBadgeProps) {
+export function RoutineStatusBadge({
+  status,
+  size = 'medium',
+  hideLabel = false,
+}: RoutineStatusBadgeProps) {
   const { tone, icon } = ROUTINE_STATUS_LOOK[status];
   return (
-    <StatusBadge tone={tone} icon={icon} size={size}>
+    <StatusBadge tone={tone} icon={icon} size={size} hideLabel={hideLabel}>
       {messages.routineList.status[status]}
     </StatusBadge>
   );
