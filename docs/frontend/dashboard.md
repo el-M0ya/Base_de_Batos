@@ -6,24 +6,33 @@ What the home page shows to each role, how its cards are organized, the backend 
 
 ## 1. What each role sees
 
-`/` shows the public landing page without a session and this dashboard with one (`app/router.tsx`). The page greets the user ("Hola, {email}"), shows their role and, below, a few cards with what is pending for that role. The cards show what the menu cannot: counts and current data, not links to every section.
+`/` shows the public landing page without a session and this dashboard with one (`app/router.tsx`). The page opens with a hero card (today's date, a greeting for the time of day, the email and role, a line per role and the role's main action button) and, below, a few cards with what is pending for that role. The cards show what the menu cannot: counts, the next items to handle and current data.
 
-| Role                                     | Cards                                           |
-| ---------------------------------------- | ----------------------------------------------- |
-| Administrator                            | Usuarios activos, Programas sin cobertura       |
-| Room chief (trainer with `can_validate`) | Rutinas por revisar, Ajustes asignados          |
-| Trainer                                  | Ajustes asignados                               |
-| Client                                   | Mi rutina actual, Mi última solicitud de ajuste |
+The greeting adds the account name ("Buenas tardes, Laura Pérez") when `GET /users/names` returns it, and stays short otherwise. Main action: administrator "Gestionar usuarios", trainer with `can_generate` "Generar rutina", room chief without it "Revisar rutinas", client "Ver mi rutina"; a trainer without capabilities gets none.
+
+| Role                                     | Cards                                               |
+| ---------------------------------------- | --------------------------------------------------- |
+| Administrator                            | Usuarios activos, Cobertura de programas            |
+| Room chief (trainer with `can_validate`) | Rutinas por revisar, Mis rutinas, Ajustes asignados |
+| Trainer (with `can_generate`)            | Mis rutinas, Ajustes asignados                      |
+| Client                                   | Mi rutina actual, Mi última solicitud de ajuste     |
+
+"Mis rutinas" needs `can_generate`; "Rutinas por revisar" needs `can_validate`.
 
 The role chip says "Jefe de sala" for a trainer with `can_validate`, as in the prototypes.
 
 ## 2. Pieces
 
-Each card belongs to the feature that owns its data and reuses that feature's queries, so the dashboard and the full screen share their cache. `app/DashboardView.tsx` only decides which cards to show; it lives in `app/` because it puts together pieces of several features, like `routes.tsx`, and features never import each other.
+Each card belongs to the feature that owns its data and reuses that feature's queries, so the dashboard and the full screen share their cache. `app/home/DashboardView.tsx` only decides which cards to show; it lives in `app/` because it puts together pieces of several features, like `routes.tsx`, and features never import each other.
 
 | Piece                   | File                                                          | Job                                                                                                             |
 | ----------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Page                    | `app/DashboardView.tsx`                                       | Greeting, role chip, and the cards for the role (`roleCards`).                                                  |
+| Page                    | `app/home/DashboardView.tsx`                                  | Hero and the cards for the role (`roleCards`).                                                                  |
+| Hero                    | `app/home/HomeHero.tsx`, `app/home/homeGreeting.ts`           | Date, greeting by hour, account, role line and main action (pure helpers in `homeGreeting.ts`).                 |
+| Rows                    | `shared/components/dashboard/DashboardRow(List).tsx`          | Clickable items inside a card (lighter than `ListCard`: no own border).                                         |
+| Bar                     | `shared/components/dashboard/SegmentedBar.tsx`                | Colored split with a legend that carries every number as text.                                                  |
+| Empty state             | `shared/components/dashboard/DashboardEmpty.tsx`              | Green check ("nothing pending") or neutral icon ("nothing yet").                                                |
+| Mis rutinas             | `features/routines/dashboard/MyRoutinesCard.tsx`              | Counters by status (`routineCounts.ts`) and the three newest routines of `useMyRoutines()`.                     |
 | Card frame              | `shared/components/dashboard/DashboardCard.tsx`               | Title with icon; loading placeholder, error with "Reintentar", or the content and an optional "Ir a …" link.    |
 | Card status             | `shared/components/dashboard/dashboardCardStatus.ts`          | One or more query states → `loading`, `error` or `ready` (any error wins; waits for every query).               |
 | Big number              | `shared/components/dashboard/DashboardStat.tsx`               | "3 rutinas esperan tu revisión" as one sentence.                                                                |
@@ -60,9 +69,9 @@ A client's id is their user id (the backend checks `actor.id_user == id_client`)
 
 ## 5. Layout
 
-Staff cards sit in two columns, one below `48rem`. The client's routine takes two of three columns from `64rem` (the adjustment card takes the third) and both stack below. On phones the exercise chips move under the exercise name, following `frontend_models/dashboard/mobile_client`. Prototypes: `frontend_models/dashboard/{pc_client,mobile_client,trainer_view,admin-roomchief_view}`.
+Staff cards fill as many columns of at least `20rem` as fit (two or three on desktop, one on phones) and come in one after the other. Each card has an accent color (icon square and a soft glow at the top); the client's routine has the stronger glow of the page's main card. Count cards list the next three items as rows (oldest pending first; newest for "Mis rutinas"). The client's routine takes two of three columns from `64rem` (the adjustment card takes the third) and both stack below. On phones the exercise chips move under the exercise name, following `frontend_models/dashboard/mobile_client`. Prototypes: `frontend_models/dashboard/{pc_client,mobile_client,trainer_view,admin-roomchief_view}`.
 
-Simplified from the prototypes: no drop shadows or background glow (FORJA builds depth with surfaces and borders), no hover on the exercise rows (they are not clickable), and no empty state for "Usuarios activos".
+Redesigned in the style of the routine pages (`RoutineHero`, summary tiles, `ListCard`): glow instead of drop shadows, no hover on the exercise rows (they are not clickable), and no empty state for "Usuarios activos".
 
 ## 6. Trying it
 
@@ -80,4 +89,4 @@ Simplified from the prototypes: no drop shadows or background glow (FORJA builds
 - **Backend (#131):** without the adjustment endpoints, "Ajustes asignados" and "Mi última solicitud de ajuste" show their error state in real mode.
 - **Backend, optional:** `GET /assignments/clients/{id}/active-routine` could include the program name, the exercise names and the assignment dates. The card would then need one request instead of four; the frontend join keeps working meanwhile.
 - **Coverage and inactive trainers:** an authorization of a deactivated trainer still counts as coverage, because the authorization list does not say whether the trainer is active.
-- **Greeting:** `/auth/me` returns no name, so the page greets with the email. `GET /users` has a `name`, but only for administrators.
+- **Greeting:** `/auth/me` returns no name; the name comes from `GET /users/names` (`useAccountNames`). Without it the title is only the greeting and the email shows below.
