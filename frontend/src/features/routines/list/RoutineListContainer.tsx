@@ -3,7 +3,8 @@ import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { useAccountNames } from '../../../shared/hooks/useAccountNames';
 import { messages } from '../../../shared/i18n/messages';
-import { useAuthorizedRoutinePrograms, useRoutinesForPrograms } from '../api/useRoutines';
+import { useAuthorizedRoutinePrograms } from '../../../shared/hooks/useAuthorizedRoutinePrograms';
+import { useRoutinesForPrograms } from '../api/useRoutines';
 import {
   countRoutinesByStatus,
   routinesOfProgram,

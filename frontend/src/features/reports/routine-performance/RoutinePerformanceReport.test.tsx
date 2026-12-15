@@ -11,7 +11,7 @@ import { RoutinePerformanceResults } from './RoutinePerformanceResults';
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   useActiveRoutine: vi.fn(),
-  useAuthorizedPrograms: vi.fn(),
+  useAuthorizedRoutinePrograms: vi.fn(),
   useProgramDistributions: vi.fn(),
   useRoutineOptionsForPrograms: vi.fn(),
   useRoutinePerformance: vi.fn(),
@@ -23,8 +23,10 @@ vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('../../../shared/hooks/useActiveRoutine', () => ({
   useActiveRoutine: mocks.useActiveRoutine,
 }));
+vi.mock('../../../shared/hooks/useAuthorizedRoutinePrograms', () => ({
+  useAuthorizedRoutinePrograms: mocks.useAuthorizedRoutinePrograms,
+}));
 vi.mock('../api/useReportsData', () => ({
-  useAuthorizedPrograms: mocks.useAuthorizedPrograms,
   useProgramDistributions: mocks.useProgramDistributions,
   useRoutineOptionsForPrograms: mocks.useRoutineOptionsForPrograms,
   useRoutinePerformance: mocks.useRoutinePerformance,
@@ -126,7 +128,7 @@ beforeEach(() => {
   mocks.captureChartAsPng.mockResolvedValue('data:image/png;base64,abc');
   mocks.useAuth.mockReturnValue({ user: { id: 'trainer-demo', role: 'trainer' } });
   mocks.useActiveRoutine.mockReturnValue(idleQuery);
-  mocks.useAuthorizedPrograms.mockReturnValue({
+  mocks.useAuthorizedRoutinePrograms.mockReturnValue({
     ...idleQuery,
     data: [{ id: 1, name: 'Fuerza general' }],
   });

@@ -18,6 +18,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../api/useRoutines', () => ({
   useRoutineDetail: mocks.useRoutineDetail,
+}));
+
+vi.mock('../../../shared/hooks/useAuthorizedRoutinePrograms', () => ({
   useAuthorizedRoutinePrograms: () => ({ data: [{ id: 12, name: 'Fuerza general' }] }),
 }));
 

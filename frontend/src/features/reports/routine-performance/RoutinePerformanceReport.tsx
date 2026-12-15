@@ -5,11 +5,8 @@ import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
 import { useAuth } from '../../../shared/auth/useAuth';
 import { useActiveRoutine } from '../../../shared/hooks/useActiveRoutine';
-import {
-  useAuthorizedPrograms,
-  useProgramDistributions,
-  useRoutineOptionsForPrograms,
-} from '../api/useReportsData';
+import { useAuthorizedRoutinePrograms } from '../../../shared/hooks/useAuthorizedRoutinePrograms';
+import { useProgramDistributions, useRoutineOptionsForPrograms } from '../api/useReportsData';
 import type { RoutineOption } from '../api/types';
 import type { ReportDefinition } from '../components/reportsRegistry';
 import { formatDate } from '../../../shared/i18n/formatDate';
@@ -46,7 +43,7 @@ export function RoutinePerformanceReport({ report }: { report: ReportDefinition 
 
 /** Trainer selector constrained to programs the trainer is authorized to use. */
 function TrainerRoutineSelection({ report }: { report: ReportDefinition }) {
-  const query = useAuthorizedPrograms();
+  const query = useAuthorizedRoutinePrograms();
   const programs = (query.data ?? []).map((program) => ({ id: program.id, name: program.name }));
 
   return (
