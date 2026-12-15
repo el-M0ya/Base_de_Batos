@@ -54,9 +54,17 @@ function DialogContent({ role, client, onClose, onSaved }: DialogContentProps) {
   if (optionsQuery.data === undefined || enrollmentsQuery.data === undefined) {
     return <LoadingState message={t.optionsLoading} />;
   }
+  // A trainer without authorizations has no program to offer: say why.
+  if (role === 'trainer' && optionsQuery.data.programs.length === 0) {
+    return <Alert variant="info">{t.noProgramsTrainer}</Alert>;
+  }
   const enrolled = new Set(enrollmentsQuery.data.map((enrollment) => enrollment.programId));
   const available = optionsQuery.data.programs.filter((program) => !enrolled.has(program.id));
-  if (available.length === 0) return <Alert variant="info">{t.allEnrolled}</Alert>;
+  if (available.length === 0) {
+    return (
+      <Alert variant="info">{role === 'trainer' ? t.allEnrolledTrainer : t.allEnrolled}</Alert>
+    );
+  }
 
   return (
     <EnrollmentForm

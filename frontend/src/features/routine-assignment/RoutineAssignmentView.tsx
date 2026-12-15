@@ -187,7 +187,12 @@ export function RoutineAssignmentView({ role }: RoutineAssignmentViewProps) {
     }
     if (optionsQuery.data === undefined) return <LoadingState message={t.clientsLoading} />;
     if (client === undefined) {
-      return <EmptyState title={t.noClientsTitle} description={t.noClientsDescription} />;
+      return (
+        <EmptyState
+          title={t.noClientsTitle}
+          description={role === 'trainer' ? t.noClientsDescriptionTrainer : t.noClientsDescription}
+        />
+      );
     }
     return (
       <>
@@ -218,7 +223,7 @@ export function RoutineAssignmentView({ role }: RoutineAssignmentViewProps) {
   return (
     <main className={styles.page}>
       <header>
-        <p className={styles.eyebrow}>{messages.common.adminEyebrow}</p>
+        <p className={styles.eyebrow}>{messages.common.trainingEyebrow}</p>
         <h1 className={styles.title}>{t.title}</h1>
         <p className={styles.subtitle}>{t.subtitle}</p>
       </header>

@@ -12,6 +12,7 @@ import {
   useCreateAssignment,
 } from '../api/useRoutineAssignment';
 import { AssignRoutineForm } from './AssignRoutineForm';
+import { routinesOfferedTo } from './assignmentForm';
 
 const t = messages.routineAssignment.form;
 
@@ -58,13 +59,16 @@ function DialogContent({ role, client, onClose, onSaved }: DialogContentProps) {
   if (optionsQuery.data === undefined || routinesQuery.data === undefined) {
     return <LoadingState message={t.loading} />;
   }
-  if (routinesQuery.data.length === 0) return <Alert variant="info">{t.noRoutines}</Alert>;
+  const routines = routinesOfferedTo(role, routinesQuery.data);
+  if (routines.length === 0) {
+    return <Alert variant="info">{role === 'trainer' ? t.noRoutinesTrainer : t.noRoutines}</Alert>;
+  }
 
   return (
     <AssignRoutineForm
       client={client}
       programs={optionsQuery.data.programs}
-      routines={routinesQuery.data}
+      routines={routines}
       enrolledProgramIds={
         programsQuery.data === undefined
           ? undefined

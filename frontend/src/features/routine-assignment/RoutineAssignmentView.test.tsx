@@ -212,4 +212,41 @@ describe('RoutineAssignmentView: trainer (#204)', () => {
     expect(screen.getByText('Fuerza tren superior')).toBeInTheDocument();
     expect(screen.queryByText('Movilidad suave')).not.toBeInTheDocument();
   });
+
+  it("offers only the approved routines of the trainer's programs", async () => {
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="trainer" />);
+    await cards();
+
+    await user.click(screen.getByRole('button', { name: 'Asignar rutina' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Asignar rutina' });
+    const picker = await within(dialog).findByLabelText('Rutina');
+    const offered = within(picker)
+      .getAllByRole('option')
+      .map((option) => option.getAttribute('value'))
+      .filter((value) => value !== '');
+
+    // 998 (rejected) and 1002 (replaced) are in program-1/2 but not approved.
+    expect(offered.sort()).toEqual(['1001', '1007', '1009']);
+    expect(within(within(dialog).getByLabelText('Programa')).getAllByRole('option')).toHaveLength(
+      3,
+    );
+  });
+
+  it('says so when the trainer has no approved routines', async () => {
+    vi.spyOn(routineAssignmentApiMock, 'listRoutines').mockResolvedValue([]);
+    const { user } = renderWithQueryClient(<RoutineAssignmentView role="trainer" />);
+    await cards();
+
+    await user.click(screen.getByRole('button', { name: 'Asignar rutina' }));
+
+    expect(
+      await screen.findByText('Aún no hay rutinas aprobadas en tus programas.'),
+    ).toBeInTheDocument();
+  });
+
+  it('uses the training eyebrow, not the administration one', async () => {
+    renderWithQueryClient(<RoutineAssignmentView role="trainer" />);
+
+    expect(await screen.findByText('Entrenamiento')).toBeInTheDocument();
+  });
 });

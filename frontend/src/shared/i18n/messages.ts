@@ -1346,7 +1346,8 @@ export const messages = {
           'El entrenador dejará de poder generar o validar rutinas en este programa. Esta acción no se puede deshacer.',
       },
     },
-    // Admin screen of client enrollments (RF-17); texts from frontend_models/enrollments.
+    // Client enrollments (RF-17) for trainers and administrators (#204); texts from
+    // frontend_models/enrollments.
     enrollments: {
       title: 'Inscripciones',
       subtitle:
@@ -1356,6 +1357,8 @@ export const messages = {
       clientsErrorTitle: 'No se pudieron cargar los clientes',
       noClientsTitle: 'Aún no hay clientes activos',
       noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder inscribirla.',
+      // Trainers cannot create accounts.
+      noClientsDescriptionTrainer: 'Pide a un administrador que cree la cuenta del cliente.',
       loading: 'Cargando inscripciones…',
       loadErrorTitle: 'No se pudieron cargar las inscripciones',
       loadErrorDescription:
@@ -1383,6 +1386,9 @@ export const messages = {
         optionsLoading: 'Cargando programas…',
         optionsError: 'No se pudieron cargar los programas. Cierra y vuelve a intentarlo.',
         allEnrolled: 'Este cliente ya está inscrito en todos los programas.',
+        allEnrolledTrainer: 'Este cliente ya está inscrito en todos tus programas.',
+        noProgramsTrainer:
+          'No tienes programas autorizados. Pide a un administrador que te autorice en uno.',
       },
     },
     // See `programAccessErrorMessage.ts` for how codes and statuses map here.
@@ -1400,7 +1406,7 @@ export const messages = {
       invalidAuthorization:
         'Revisa los datos: comprueba las fechas y que el entrenador y el programa sigan existiendo.',
       invalidEnrollment: 'Revisa los datos: comprueba la fecha de inscripción.',
-      forbidden: 'Solo un administrador puede gestionar autorizaciones e inscripciones.',
+      forbidden: 'No tienes permiso para gestionar este programa.',
       createAuthorizationFailed: 'No se pudo crear la autorización. Inténtalo de nuevo.',
       updateAuthorizationFailed: 'No se pudo guardar la autorización. Inténtalo de nuevo.',
       deleteAuthorizationFailed: 'No se pudo eliminar la autorización. Inténtalo de nuevo.',
@@ -1489,6 +1495,8 @@ export const messages = {
     clientsErrorTitle: 'No se pudieron cargar los clientes',
     noClientsTitle: 'Aún no hay clientes activos',
     noClientsDescription: 'Crea una cuenta de cliente en «Usuarios» para poder asignarle rutinas.',
+    // Trainers cannot create accounts.
+    noClientsDescriptionTrainer: 'Pide a un administrador que cree la cuenta del cliente.',
     // Enrolled programs inside the client card.
     programs: {
       label: 'Programas inscritos',
@@ -1539,6 +1547,8 @@ export const messages = {
       loading: 'Cargando rutinas…',
       loadError: 'No se pudieron cargar las rutinas. Cierra el diálogo e inténtalo de nuevo.',
       noRoutines: 'Aún no hay rutinas para asignar.',
+      // Trainers may only assign approved routines (#204).
+      noRoutinesTrainer: 'Aún no hay rutinas aprobadas en tus programas.',
     },
     // Panel shown once a routine is picked; the status badge sits next to the title.
     details: {
@@ -1570,7 +1580,7 @@ export const messages = {
       invalidDateRange: 'La fecha de fin no puede ser anterior a la fecha de asignación.',
       invalidDate: 'Introduce fechas válidas.',
       invalidAssignment: 'Revisa los datos: comprueba las fechas y la rutina elegida.',
-      forbidden: 'Solo un administrador puede asignar rutinas.',
+      forbidden: 'No tienes permiso para asignar rutinas de este programa.',
       createFailed: 'No se pudo asignar la rutina. Inténtalo de nuevo.',
     },
   },

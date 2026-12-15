@@ -168,4 +168,38 @@ describe('EnrollmentsView: trainer (#204)', () => {
         .map((option) => option.textContent),
     ).toEqual(['Selecciona un programa', 'Hipertrofia general']);
   });
+
+  it("says so when the client is already in every one of the trainer's programs", async () => {
+    await programAccessApiMock.createEnrollment({
+      clientId: 'client-2',
+      programId: 'program-1',
+      enrollmentDate: '2026-11-01',
+    });
+    const { user } = renderWithQueryClient(<EnrollmentsView role="trainer" />);
+    await waitFor(async () => expect(await cards()).toHaveLength(2));
+
+    await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
+
+    expect(
+      await screen.findByText('Este cliente ya está inscrito en todos tus programas.'),
+    ).toBeInTheDocument();
+  });
+
+  it('tells a trainer without authorized programs to ask an administrator', async () => {
+    const options = await programAccessApiMock.getEnrollmentOptions('trainer');
+    vi.spyOn(programAccessApiMock, 'getEnrollmentOptions').mockResolvedValue({
+      ...options,
+      programs: [],
+    });
+    const { user } = renderWithQueryClient(<EnrollmentsView role="trainer" />);
+    await screen.findByLabelText('Cliente');
+
+    await user.click(screen.getByRole('button', { name: 'Inscribir en programa' }));
+
+    expect(
+      await screen.findByText(
+        'No tienes programas autorizados. Pide a un administrador que te autorice en uno.',
+      ),
+    ).toBeInTheDocument();
+  });
 });
