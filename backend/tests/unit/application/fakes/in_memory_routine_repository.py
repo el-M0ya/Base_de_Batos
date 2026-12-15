@@ -23,6 +23,7 @@ class InMemoryRoutineRepository(RoutineRepository):
         self.structures: dict[int, RoutineStructure] = {}
         self.validations: dict[int, list[RoutineValidation]] = {}
         self.saved: list[tuple[Routine, RoutineStructure]] = []
+        self.last_list_by_creator: Optional[dict] = None
         self.fail_on_save = False
         self.fail_on_mark_replaced = False
         self._next_id = 1
@@ -74,6 +75,37 @@ class InMemoryRoutineRepository(RoutineRepository):
                 if routine.id_workout_program == id_workout_program
             ),
             key=lambda routine: routine.id_routine or 0,
+        )
+
+    async def list_by_creator(
+        self,
+        id_trainer: int,
+        status: RoutineStatus | None = None,
+        id_workout_program: int | None = None,
+    ) -> list[Routine]:
+        """Return the trainer's routines, newest first, with optional filters."""
+        self.last_list_by_creator = {
+            "id_trainer": id_trainer,
+            "status": status,
+            "id_workout_program": id_workout_program,
+        }
+        matches = [
+            routine
+            for routine in self.routines.values()
+            if routine.id_trainer_creator == id_trainer
+            and (status is None or routine.status is status)
+            and (
+                id_workout_program is None
+                or routine.id_workout_program == id_workout_program
+            )
+        ]
+        return sorted(
+            matches,
+            key=lambda routine: (
+                routine.creation_date,
+                routine.id_routine or 0,
+            ),
+            reverse=True,
         )
 
     async def save_validation(

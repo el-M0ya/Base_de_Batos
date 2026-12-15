@@ -30,6 +30,18 @@ class RoutineRepository(ABC):
         """Return routines belonging to a workout program."""
 
     @abstractmethod
+    async def list_by_creator(
+        self,
+        id_trainer: int,
+        status: RoutineStatus | None = None,
+        id_workout_program: int | None = None,
+    ) -> list[Routine]:
+        """Return routines created by a trainer, newest first.
+
+        Every status is included unless a filter is supplied.
+        """
+
+    @abstractmethod
     async def save_validation(
         self, validation: RoutineValidation
     ) -> RoutineValidation:

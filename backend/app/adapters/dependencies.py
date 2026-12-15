@@ -50,6 +50,7 @@ from app.application.use_cases.get_training_program import (
     GetTrainingProgramUseCase,
 )
 from app.application.use_cases.list_muscle_groups import ListMuscleGroupsUseCase
+from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
 from app.application.use_cases.list_pending_reviews import ListPendingReviewsUseCase
 from app.application.use_cases.list_routines_for_trainer import (
     ListRoutinesForTrainerUseCase,
@@ -620,6 +621,13 @@ def get_list_pending_reviews_use_case(
 ) -> ListPendingReviewsUseCase:
     """Build the pending-reviews listing flow over the same request transaction."""
     return ListPendingReviewsUseCase(routines, authorisations)
+
+
+def get_list_my_routines_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+) -> ListMyRoutinesUseCase:
+    """Build the creator-owned routine listing flow over the request transaction."""
+    return ListMyRoutinesUseCase(routines)
 
 
 async def get_session_repository(
