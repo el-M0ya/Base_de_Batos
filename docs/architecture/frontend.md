@@ -67,7 +67,7 @@ features/<feature>/
 
 Las pantallas de gestión muestran sus registros como una columna de tarjetas, una debajo de
 otra, con el mismo diseño en escritorio y en el teléfono: Usuarios, Sedes, Programas de
-entrenamiento, Grupos musculares, Ejercicios, Autorizaciones, Inscripciones y Asignaciones.
+entrenamiento, Grupos musculares, Ejercicios, Autorizaciones, Inscripciones, Asignaciones y Ajustes.
 Las tablas (`DataTable`) quedan para los informes y otras vistas de datos.
 
 - `RecordList` pone el contador ("3 sedes") sobre la lista; los estados de carga y vacío

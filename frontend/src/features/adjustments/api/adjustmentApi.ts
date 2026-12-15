@@ -17,7 +17,7 @@ import type {
  * @remarks
  * Proposed contract for E8-07 (backend not merged yet). Field names follow the
  * backend entities `AdjustmentRequest` and `AdjustmentResult`; the `*_name`
- * fields are display names the backend joins in so the tables need no extra
+ * fields are display names the backend joins in so the cards need no extra
  * requests. Confirm both with the backend team before switching to real mode.
  */
 const ADJUSTMENTS_ENDPOINT = '/adjustment-requests';
@@ -42,6 +42,9 @@ interface RawAdjustmentRequest {
   client_name: string;
   id_routine: RawId;
   routine_name: string;
+  /** Optional: lets the cards show the routine's program (docs/frontend/adjustments.md §4). */
+  id_workout_program?: RawId | null;
+  program_name?: string | null;
   id_trainer: RawId;
   trainer_name: string;
   reason: string;
@@ -103,6 +106,14 @@ function mapResult(raw: RawAdjustmentResult): AdjustmentResult {
   };
 }
 
+/** Maps the optional program of a request; omits it unless both fields arrive. */
+function mapProgram(
+  raw: RawAdjustmentRequest,
+): Pick<AdjustmentRequest, 'programId' | 'programName'> {
+  if (raw.id_workout_program == null || raw.program_name == null) return {};
+  return { programId: Number(raw.id_workout_program), programName: raw.program_name };
+}
+
 /** Maps a backend request to the frontend model. */
 function mapRequest(raw: RawAdjustmentRequest): AdjustmentRequest {
   return {
@@ -111,6 +122,7 @@ function mapRequest(raw: RawAdjustmentRequest): AdjustmentRequest {
     clientName: raw.client_name,
     routineId: String(raw.id_routine),
     routineName: raw.routine_name,
+    ...mapProgram(raw),
     trainerId: String(raw.id_trainer),
     trainerName: raw.trainer_name,
     reason: raw.reason,
