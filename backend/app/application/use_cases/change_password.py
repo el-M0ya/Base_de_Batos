@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from app.application.dto.auth_dto import ChangePasswordInputDTO, UserSessionDTO
-from app.application.exceptions import AuthenticationFailed, InvalidCurrentPassword, InvalidInput
+from app.application.exceptions import (
+    AuthenticationFailed,
+    InvalidCurrentPassword,
+    InvalidInput,
+)
 from app.application.ports.password_hasher import PasswordHasher
 from app.domain.repositories.user_repository import UserRepository
 

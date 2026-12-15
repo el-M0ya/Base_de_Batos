@@ -8,6 +8,7 @@ callers, independently of the delivery mechanism (HTTP, CLI, tests...):
 * ``BusinessRuleViolation``   - the operation is valid but not allowed now;
 * ``PermissionDenied``        - the actor cannot perform the operation;
 * ``InvalidInput``            - the supplied data is not valid;
+* ``InvalidCurrentPassword``  - the current password for a password change is wrong;
 * ``AuthenticationFailed``    - the credentials do not identify an active account;
 * ``InvalidToken``            - the access token is invalid or unusable;
 * ``ExpiredToken``            - the access token has expired.
@@ -83,18 +84,9 @@ class AuthenticationFailed(ApplicationError):
 
 
 class InvalidCurrentPassword(ApplicationError):
-    """The authenticated user's current password did not match."""
+    """The current password supplied to change it is wrong."""
 
-    def __init__(self) -> None:
-        super().__init__("The current password is incorrect.")
-
-
-class AdjustmentWorkflowError(ApplicationError):
-    """A stable error in the routine-adjustment HTTP workflow."""
-
-    def __init__(self, code: str, status_code: int, detail: str) -> None:
-        self.code = code
-        self.status_code = status_code
+    def __init__(self, detail: str = "The current password is incorrect.") -> None:
         self.detail = detail
         super().__init__(detail)
 

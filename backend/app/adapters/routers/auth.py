@@ -16,7 +16,11 @@ from app.application.dto.auth_dto import (
     LoginInputDTO,
     UserSessionDTO,
 )
-from app.application.exceptions import ApplicationError, AuthenticationFailed
+from app.application.exceptions import (
+    ApplicationError,
+    AuthenticationFailed,
+    InvalidCurrentPassword,
+)
 from app.application.use_cases.authenticate_user import AuthenticateUserUseCase
 from app.application.use_cases.change_password import ChangePasswordUseCase
 from app.domain.exceptions.domain_exceptions import DomainException
@@ -42,7 +46,7 @@ class ChangePasswordRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     current_password: str = Field(min_length=1, max_length=256)
-    new_password: str = Field(min_length=1, max_length=256)
+    new_password: str = Field(min_length=8, max_length=256)
 
 
 class CapabilitiesResponse(BaseModel):
@@ -120,6 +124,15 @@ async def change_password(
                 new_password=request.new_password,
             ),
         )
+    except InvalidCurrentPassword as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "message": str(error),
+                "code": "INVALID_CURRENT_PASSWORD",
+                "details": None,
+            },
+        ) from error
     except (ApplicationError, DomainException) as error:
         raise to_http_exception(error) from error
 

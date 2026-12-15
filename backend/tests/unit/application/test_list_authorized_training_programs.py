@@ -114,6 +114,48 @@ class ListAuthorizedTrainingProgramsUseCaseTests(unittest.IsolatedAsyncioTestCas
         repository.list_authorized.assert_awaited_once_with(42, date.today())
         repository.get_authorisation.assert_awaited_once_with(42, 7)
 
+    async def test_generate_only_authorization_exposes_generate_flag(self) -> None:
+        program = WorkoutProgram("Fuerza", "Desarrollo de fuerza", id_workout_program=7)
+        repository = AsyncMock()
+        repository.list_authorized.return_value = [program]
+        repository.get_authorisation.return_value = Authorisation(
+            id_trainer=42,
+            id_workout_program=7,
+            can_generate=True,
+            can_validate=False,
+            start_date=date(2020, 1, 1),
+        )
+        use_case = ListAuthorizedTrainingProgramsUseCase(repository)
+        trainer = ActorDTO(id_user=42, role=UserRole.TRAINER)
+
+        result = await use_case.execute(trainer)
+
+        self.assertEqual(
+            [(item.id_workout_program, item.can_generate, item.can_validate) for item in result],
+            [(7, True, False)],
+        )
+
+    async def test_both_permissions_authorization_exposes_both_flags(self) -> None:
+        program = WorkoutProgram("Fuerza", "Desarrollo de fuerza", id_workout_program=7)
+        repository = AsyncMock()
+        repository.list_authorized.return_value = [program]
+        repository.get_authorisation.return_value = Authorisation(
+            id_trainer=42,
+            id_workout_program=7,
+            can_generate=True,
+            can_validate=True,
+            start_date=date(2020, 1, 1),
+        )
+        use_case = ListAuthorizedTrainingProgramsUseCase(repository)
+        trainer = ActorDTO(id_user=42, role=UserRole.TRAINER)
+
+        result = await use_case.execute(trainer)
+
+        self.assertEqual(
+            [(item.id_workout_program, item.can_generate, item.can_validate) for item in result],
+            [(7, True, True)],
+        )
+
     async def test_non_trainer_is_denied_without_querying_programs(self) -> None:
         repository = AsyncMock()
         use_case = ListAuthorizedTrainingProgramsUseCase(repository)
@@ -123,3 +165,23 @@ class ListAuthorizedTrainingProgramsUseCaseTests(unittest.IsolatedAsyncioTestCas
             await use_case.execute(client)
 
         repository.list_authorized.assert_not_awaited()
+
+    async def test_program_without_active_authorization_is_excluded(self) -> None:
+        program = WorkoutProgram("Fuerza", "Desarrollo de fuerza", id_workout_program=7)
+        repository = AsyncMock()
+        repository.list_authorized.return_value = [program]
+        # Authorization exists but is not active on today (expired).
+        repository.get_authorisation.return_value = Authorisation(
+            id_trainer=42,
+            id_workout_program=7,
+            can_generate=True,
+            can_validate=False,
+            start_date=date(2020, 1, 1),
+            end_date=date(2020, 12, 31),
+        )
+        use_case = ListAuthorizedTrainingProgramsUseCase(repository)
+        trainer = ActorDTO(id_user=42, role=UserRole.TRAINER)
+
+        result = await use_case.execute(trainer)
+
+        self.assertEqual(result, [])
