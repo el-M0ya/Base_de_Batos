@@ -49,6 +49,7 @@ const createWrapper = () => {
 const pendingSummaries: RoutineSummary[] = [
   {
     id: 1001,
+    name: 'Rutina demo 1001',
     idWorkoutProgram: 1,
     idTrainerCreator: 10,
     creationDate: '2026-11-25',

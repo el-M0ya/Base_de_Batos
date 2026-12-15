@@ -1,4 +1,5 @@
 import { httpClient } from '../../../shared/api/httpClient';
+import { routineName } from '../../../shared/i18n/routineName';
 import type { Rep01Result, Rep02Result, Rep03Result, ReportsApi } from './types';
 
 /** A Python `Decimal` as Pydantic serializes it (`"0.75"`); numbers are accepted too. */
@@ -29,6 +30,8 @@ interface RawRoutinePerformanceRow {
 
 interface RawRoutineOption {
   id_routine: number;
+  /** Requested in backend issue #241; until then the routine shows "Rutina #id". */
+  routine_name?: string | null;
   creation_date: string;
   intensity_level: string;
   total_exercises: number;
@@ -190,6 +193,7 @@ export const reportsApi: ReportsApi = {
     );
     return rows.map((row) => ({
       routineId: row.id_routine,
+      routineName: routineName(row.routine_name, row.id_routine),
       creationDate: row.creation_date,
       intensityLevel: row.intensity_level,
       exerciseCount: row.total_exercises,

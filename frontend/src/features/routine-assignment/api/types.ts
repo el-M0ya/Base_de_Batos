@@ -73,15 +73,12 @@ export interface RoutineDistribution {
   flexibility: number;
 }
 
-/**
- * Routine the administrator can pick, with what the detail panel shows.
- *
- * @remarks
- * Routines have no name; the screen labels them "Rutina #id".
- */
+/** Routine the administrator can pick, with what the detail panel shows. */
 export interface AssignableRoutine {
   /** Routine identifier. */
   id: string;
+  /** Name the trainer gave the routine. */
+  name: string;
   /** Program the routine belongs to. */
   programId: string;
   /** Display name of the program. */

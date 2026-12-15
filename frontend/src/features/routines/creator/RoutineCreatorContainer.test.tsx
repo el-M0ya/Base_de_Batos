@@ -24,6 +24,7 @@ vi.mock('../../../shared/hooks/useAuthorizedRoutinePrograms', () => ({
 const routines: RoutineSummary[] = [
   {
     id: 1001,
+    name: 'Rutina demo 1001',
     idWorkoutProgram: 1,
     idTrainerCreator: 10,
     creationDate: '2026-11-25',
@@ -31,6 +32,7 @@ const routines: RoutineSummary[] = [
   },
   {
     id: 1004,
+    name: 'Rutina demo 1004',
     idWorkoutProgram: 2,
     idTrainerCreator: 10,
     creationDate: '2026-11-20',
@@ -73,8 +75,8 @@ describe('RoutineCreatorContainer', () => {
     renderContainer();
 
     expect(screen.getByText('Mis rutinas')).toBeInTheDocument();
-    expect(screen.getByText('Rutina #1001')).toBeInTheDocument();
-    expect(screen.getByText('Rutina #1004')).toBeInTheDocument();
+    expect(screen.getByText('Rutina demo 1001')).toBeInTheDocument();
+    expect(screen.getByText('Rutina demo 1004')).toBeInTheDocument();
   });
 
   it('passes creator names to the view', () => {

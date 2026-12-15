@@ -46,12 +46,14 @@ const report: ReportDefinition = getReportDefinition('rep-04');
 
 const routine1001: RoutineOption = {
   routineId: 1001,
+  routineName: 'Rutina demo 1001',
   creationDate: '2026-11-25',
   intensityLevel: 'MEDIUM',
   exerciseCount: 2,
 };
 const routine1004: RoutineOption = {
   routineId: 1004,
+  routineName: 'Rutina demo 1004',
   creationDate: '2026-11-20',
   intensityLevel: 'HIGH',
   exerciseCount: 1,
@@ -150,8 +152,10 @@ describe('RoutinePerformanceReport', () => {
     const select = screen.getByRole('combobox', {
       name: messages.reports.routinePerformance.routineSelectorLabel,
     });
-    expect(within(select).getByRole('option', { name: /Rutina #1001/ })).toBeInTheDocument();
-    expect(within(select).queryByRole('option', { name: /Rutina #1004/ })).not.toBeInTheDocument();
+    expect(within(select).getByRole('option', { name: /Rutina demo 1001/ })).toBeInTheDocument();
+    expect(
+      within(select).queryByRole('option', { name: /Rutina demo 1004/ }),
+    ).not.toBeInTheDocument();
 
     await user.selectOptions(select, '1001');
     expect(
@@ -167,8 +171,8 @@ describe('RoutinePerformanceReport', () => {
     const select = screen.getByRole('combobox', {
       name: messages.reports.routinePerformance.routineSelectorLabel,
     });
-    expect(within(select).getByRole('option', { name: /Rutina #1001/ })).toBeInTheDocument();
-    expect(within(select).getByRole('option', { name: /Rutina #1004/ })).toBeInTheDocument();
+    expect(within(select).getByRole('option', { name: /Rutina demo 1001/ })).toBeInTheDocument();
+    expect(within(select).getByRole('option', { name: /Rutina demo 1004/ })).toBeInTheDocument();
     expect(mocks.useProgramDistributions).toHaveBeenCalled();
   });
 

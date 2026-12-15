@@ -5,6 +5,7 @@ import { resetRoutineApiMock, routineApiMock } from './routines.mock';
 
 /** Valid request for the demo program "Fuerza" (id 1). */
 const validInput: GenerateRoutineInput = {
+  name: 'Fuerza tren superior',
   programId: 1,
   totalExercises: 8,
   targetIntensity: 'medio',
@@ -40,6 +41,35 @@ describe('routine API mock: generation', () => {
         code: 'RESOURCE_NOT_FOUND',
       });
     });
+  });
+
+  it('keeps the trimmed name and rejects a blank or too long one (issue #241)', async () => {
+    const routine = await routineApiMock.generateRoutine({ ...validInput, name: '  Fuerza A ' });
+
+    expect(routine.name).toBe('Fuerza A');
+    for (const name of ['   ', 'x'.repeat(101)]) {
+      const error = await generationError({ ...validInput, name });
+      expect(error).toMatchObject({ status: 422, code: 'INVALID_INPUT' });
+    }
+  });
+
+  it('lets a successor keep the replaced routine name unless a new one is given', async () => {
+    const kept = await routineApiMock.replaceRoutine(1001, {
+      strategyName: 'balanced',
+      totalExercises: 8,
+      targetIntensity: 'medio',
+      exerciseTypeProportions: { fuerza: 50, cardio: 30, flexibilidad: 20 },
+    });
+    const renamed = await routineApiMock.replaceRoutine(1001, {
+      name: 'Fuerza tren superior · fase 2',
+      strategyName: 'balanced',
+      totalExercises: 8,
+      targetIntensity: 'medio',
+      exerciseTypeProportions: { fuerza: 50, cardio: 30, flexibilidad: 20 },
+    });
+
+    expect(kept.successorName).toBe('Fuerza tren superior');
+    expect(renamed.successorName).toBe('Fuerza tren superior · fase 2');
   });
 
   it('reports which programs allow generation', async () => {

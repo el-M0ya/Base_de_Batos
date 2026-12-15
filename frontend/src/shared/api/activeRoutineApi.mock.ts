@@ -8,6 +8,7 @@ const SIMULATED_DELAY_MS = 300;
 
 const DEMO_ROUTINE: ActiveRoutine = {
   routineId: '41',
+  name: 'Cuerpo completo · nivel medio',
   programName: 'Fuerza y potencia',
   intensity: 'MEDIUM',
   startDate: '2026-12-02',

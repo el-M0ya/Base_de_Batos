@@ -223,7 +223,7 @@ function StaffRoutineSelection({
               {programOptions.map((option) => (
                 <option key={option.routineId} value={option.routineId}>
                   {t.routineOptionLabel(
-                    option.routineId,
+                    option.routineName,
                     option.programName,
                     formatDate(option.creationDate),
                   )}

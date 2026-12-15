@@ -8,11 +8,11 @@ How the trainer's routine generation screen is organized (E6-04, #119), the rule
 
 Route `/generate-routine`, menu entry **Generar rutina**, for trainers with the `can_generate` capability (RF-18).
 
-1. The trainer picks one of their **authorized programs**. The program's muscle groups appear as read-only tags: the routine must cover what the program covers, so they cannot be edited here (RF-20).
+1. The trainer **names the routine** (required, at most 100 characters; trainers and clients see it everywhere) and picks one of their **authorized programs**. The program's muscle groups appear as read-only tags: the routine must cover what the program covers, so they cannot be edited here (RF-20).
 2. They choose the **target intensity** (Baja / Media / Alta) and the **number of exercises** (1 to 20, 8 by default).
 3. They set the **share of each exercise type** with three independent sliders in 5 % steps. A split bar shows the distribution live, and the total turns red while it is not 100 % (RF-21). **Limpiar** restores 50 / 30 / 20.
 4. **Generar rutina** sends the request; the button shows "Generando…" and the form is locked meanwhile.
-5. On success a **result card replaces the form**: program, intensity, number of exercises, the exercises by name in execution order, and the prescription. The routine starts **pending review**.
+5. On success a **result card replaces the form**: "Rutina «name» generada", program, intensity, number of exercises, the exercises by name in execution order, and the prescription. The routine starts **pending review**.
    - **Generar otra** brings the form back with the same settings.
    - **Ver rutina** opens the routine detail (`/routines/:id`, E6-05).
 6. On failure an alert above the form explains what happened; when the catalog cannot fill one exercise type, it names that type (CA-06).
@@ -57,6 +57,7 @@ features/routine-generation/
 | Rule                                                        | UI                                                   | Server (mock today, backend for real) |
 | ----------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------- |
 | Only trainers with a generation authorization use the form  | Route and menu entry need `trainer` + `can_generate` | 403 per program                       |
+| The routine has a name of 1 to 100 characters (#241)        | Message under the field on submit; `maxLength` 100   | 422                                   |
 | A program must be chosen                                    | Message under the select on submit                   | 422 (schema)                          |
 | Number of exercises is a whole number > 0                   | 1 to 20, message under the field on submit           | 422                                   |
 | Proportions add up to exactly 1                             | Red total and disabled button until 100 %            | 422                                   |
@@ -81,6 +82,7 @@ Base path `/api/v1`.
 
 ```json
 {
+  "name": "Fuerza tren superior",
   "id_workout_program": 1,
   "total_exercises": 8,
   "target_intensity": "medio",
@@ -92,6 +94,7 @@ Base path `/api/v1`.
 }
 ```
 
+- `name` is trimmed before sending. The backend field is requested in issue #241; until it exists, FastAPI rejects the extra field (`extra="forbid"`), so generation only works in mock mode until #241 is merged.
 - `target_intensity` is `bajo`, `medio` or `alto`; the type keys are `fuerza`, `cardio`, `flexibilidad`.
 - The form works in whole percentages; the adapter converts them to fractions **sent as strings**, so the backend's `Decimal` receives the exact value (it rejects any sum that is not exactly 1).
 - `strategy_name` (default `balanced`) and `generation_date` (default today, on the server) are not sent.

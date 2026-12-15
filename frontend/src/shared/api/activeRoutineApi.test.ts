@@ -6,6 +6,7 @@ import { activeRoutineApi, toActiveRoutine, type RawActiveRoutine } from './acti
 /** Active routine as the backend sends it, with the composition out of order. */
 const rawRoutine: RawActiveRoutine = {
   id_routine: 41,
+  name: 'Cuerpo completo',
   id_workout_program: 3,
   parameters: { intensity_level: 'HIGH' },
   composition: [
@@ -28,6 +29,7 @@ describe('toActiveRoutine', () => {
   it('joins the dates, the program name and the exercise names, in execution order', () => {
     expect(toActiveRoutine(rawRoutine, assignments, programs, exercises)).toEqual({
       routineId: '41',
+      name: 'Cuerpo completo',
       programName: 'Fuerza y potencia',
       intensity: 'HIGH',
       startDate: '2026-12-02',

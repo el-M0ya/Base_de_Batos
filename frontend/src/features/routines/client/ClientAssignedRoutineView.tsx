@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardList, UserRound } from 'lucide-react';
+import { CalendarDays, UserRound } from 'lucide-react';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { MuscleGroup } from '../../../shared/types/muscleGroup';
@@ -43,7 +43,6 @@ export function ClientAssignedRoutineView({
   muscleGroups,
 }: ClientAssignedRoutineViewProps) {
   const facts: RoutineHeroFact[] = [
-    { icon: <ClipboardList size={16} />, text: t.title(String(routine.id)) },
     {
       icon: <UserRound size={16} />,
       text: t.createdBy(creatorName ?? t.trainerReference(String(routine.idTrainerCreator))),
@@ -65,8 +64,8 @@ export function ClientAssignedRoutineView({
   return (
     <main className={styles.page}>
       <RoutineHero
-        eyebrow={pageText.assignedRoutine}
-        title={pageText.title}
+        eyebrow={pageText.title}
+        title={routine.name}
         status={routine.status}
         facts={facts}
       />

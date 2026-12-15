@@ -78,6 +78,7 @@ vi.mock('../../shared/components/feedback/Alert', () => ({
 
 const routine: RoutineSummary = {
   id: 1001,
+  name: 'Rutina demo 1001',
   idWorkoutProgram: 1,
   idTrainerCreator: 10,
   creationDate: '2026-11-25',
@@ -130,10 +131,10 @@ describe('RoutineReviewPage', () => {
     renderView();
     expect(screen.getByText('Revisión de rutinas')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Rutinas pendientes de revisión' })).toHaveTextContent(
-      'Rutina #1001',
+      'Rutina demo 1001',
     );
     expect(screen.getByText('Fuerza')).toBeInTheDocument();
-    expect(screen.getByText('Creada por Laura Pérez')).toBeInTheDocument();
+    expect(screen.getByText(/Creada por Laura Pérez/)).toBeInTheDocument();
     expect(screen.queryByText(/Entrenador #10/)).not.toBeInTheDocument();
     expect(mocks.useAccountNames).toHaveBeenCalledWith([10]);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();

@@ -9,6 +9,7 @@ import { PendingReviewsCard } from './PendingReviewsCard';
 function pendingRoutine(id: number): RoutineSummary {
   return {
     id,
+    name: `Rutina demo ${id}`,
     idWorkoutProgram: 1,
     idTrainerCreator: 2,
     creationDate: '2026-12-01',

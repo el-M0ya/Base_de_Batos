@@ -11,6 +11,7 @@ import { MuscleGroupTags } from './components/MuscleGroupTags';
 import { ProportionSliders } from './components/ProportionSliders';
 import {
   DEFAULT_PROPORTIONS,
+  MAX_ROUTINE_NAME_LENGTH,
   TOTAL_EXERCISES,
   proportionTotal,
   type GenerationFormErrors,
@@ -45,7 +46,7 @@ export interface RoutineGenerationFormProps {
 }
 
 /**
- * Generation parameters: program, intensity, exercise count and split (RF-20, RF-21).
+ * Generation parameters: name, program, intensity, exercise count and split (RF-20, RF-21).
  *
  * @remarks
  * Presentational only: the container holds the values, so they survive while
@@ -84,6 +85,17 @@ export function RoutineGenerationForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <TextField
+        label={t.name}
+        placeholder={t.namePlaceholder}
+        value={values.name}
+        onChange={(event) => update({ name: event.target.value })}
+        maxLength={MAX_ROUTINE_NAME_LENGTH}
+        error={errors.name}
+        hint={t.nameHint}
+        disabled={isGenerating}
+      />
+
       <div className={styles.program}>
         <SelectField
           label={t.program}

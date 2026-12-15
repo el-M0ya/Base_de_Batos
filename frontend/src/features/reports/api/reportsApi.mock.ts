@@ -157,6 +157,7 @@ const routineOptionsByProgram: Record<number, RoutineOption[]> = {
   1: [
     {
       routineId: 1001,
+      routineName: 'Fuerza tren superior',
       creationDate: '2026-11-25',
       intensityLevel: 'HIGH',
       exerciseCount: 8,
@@ -165,6 +166,7 @@ const routineOptionsByProgram: Record<number, RoutineOption[]> = {
   2: [
     {
       routineId: 1004,
+      routineName: 'Movilidad y control articular',
       creationDate: '2026-11-20',
       intensityLevel: 'MEDIUM',
       exerciseCount: 6,

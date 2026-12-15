@@ -50,15 +50,15 @@ export function routinesOfProgram(
 }
 
 /**
- * Label of a routine in the picker: "Rutina #1001 · Fuerza · 25 nov 2026".
+ * Label of a routine in the picker: "Fuerza tren superior · Fuerza · 25 nov 2026".
  *
  * @remarks
- * Routines have no name, so the program and creation date tell them apart.
+ * Names are not unique, so the program and creation date tell equal ones apart.
  *
  * @param routine - Routine to label.
  */
 export function routineOptionLabel(routine: AssignableRoutine): string {
-  return t.routineOption(routine.id, routine.programName, formatDate(routine.creationDate));
+  return t.routineOption(routine.name, routine.programName, formatDate(routine.creationDate));
 }
 
 /**

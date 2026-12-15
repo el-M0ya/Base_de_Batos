@@ -42,6 +42,7 @@ vi.mock('../../routines-review/api/useRoutineReview', () => ({
 
 const routine: Routine = {
   id: 41,
+  name: 'Rutina demo 41',
   idWorkoutProgram: 12,
   idTrainerCreator: 7,
   creationDate: '2026-03-01',
@@ -187,7 +188,7 @@ describe('RoutineDetailContainer', () => {
     const user = userEvent.setup();
     render(detailRoute());
 
-    expect(screen.getByRole('heading', { name: /Rutina #/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Rutina demo 41' })).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(
       'No se pudo cargar el historial de revisiones.',
     );

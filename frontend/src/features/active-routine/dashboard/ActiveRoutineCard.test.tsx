@@ -19,7 +19,7 @@ describe('ActiveRoutineCard', () => {
     renderCard(DEMO_CLIENT_ID);
 
     expect(await screen.findByText('Fuerza y potencia')).toBeInTheDocument();
-    expect(screen.getByText('Rutina #41')).toBeInTheDocument();
+    expect(screen.getByText('Cuerpo completo · nivel medio')).toBeInTheDocument();
     expect(screen.getByText('Intensidad media · 6 ejercicios')).toBeInTheDocument();
 
     const exercises = within(screen.getByRole('list', { name: 'Ejercicios de la rutina' }));

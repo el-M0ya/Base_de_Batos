@@ -79,6 +79,8 @@ export interface RoutinePerformanceRow {
 export interface RoutineOption {
   /** Routine identifier. */
   routineId: number;
+  /** Name the trainer gave the routine. */
+  routineName: string;
   /** Routine creation date. */
   creationDate: string;
   /** Routine target intensity. */

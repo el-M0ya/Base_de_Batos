@@ -24,6 +24,7 @@ describe('shared routine API', () => {
       .mockResolvedValueOnce([
         {
           id_routine: '41',
+          name: '  Fuerza A ',
           id_workout_program: '12',
           id_trainer_creator: '7',
           creation_date: '2026-03-01',
@@ -37,6 +38,7 @@ describe('shared routine API', () => {
     await expect(routineApi.listByProgram(12)).resolves.toEqual([
       {
         id: 41,
+        name: 'Fuerza A',
         idWorkoutProgram: 12,
         idTrainerCreator: 7,
         creationDate: '2026-03-01',
@@ -45,6 +47,22 @@ describe('shared routine API', () => {
     ]);
     expect(get).toHaveBeenNthCalledWith(1, '/training-programs/authorized');
     expect(get).toHaveBeenNthCalledWith(2, '/training-programs/12/routines');
+  });
+
+  it('names a routine "Rutina #id" while the backend sends no name (issue #241)', async () => {
+    get.mockResolvedValueOnce([
+      {
+        id_routine: 41,
+        id_workout_program: 12,
+        id_trainer_creator: 7,
+        creation_date: '2026-03-01',
+        status: 'PENDING_REVIEW',
+      },
+    ]);
+
+    const [routine] = await routineApi.listPending();
+
+    expect(routine?.name).toBe('Rutina #41');
   });
 
   it('maps E6-05 detail responses to the shared routine model', async () => {
@@ -229,6 +247,7 @@ describe('shared routine API', () => {
   it('generates a routine sending the proportions as exact fractions', async () => {
     post.mockResolvedValueOnce({
       id_routine: 50,
+      name: 'Fuerza A',
       id_workout_program: 12,
       id_trainer_creator: 7,
       creation_date: '2026-12-05',
@@ -248,6 +267,7 @@ describe('shared routine API', () => {
     });
 
     const routine = await routineApi.generateRoutine({
+      name: 'Fuerza A',
       programId: 12,
       totalExercises: 1,
       targetIntensity: 'medio',
@@ -255,6 +275,7 @@ describe('shared routine API', () => {
     });
 
     expect(post).toHaveBeenCalledWith('/routines/', {
+      name: 'Fuerza A',
       id_workout_program: 12,
       total_exercises: 1,
       target_intensity: 'medio',
@@ -262,6 +283,7 @@ describe('shared routine API', () => {
     });
     expect(routine).toMatchObject({
       id: 50,
+      name: 'Fuerza A',
       status: 'PENDING_REVIEW',
       parameters: { strengthRatio: 50, cardioRatio: 35, flexibilityRatio: 15 },
       composition: [{ idExercise: 99, sets: 3, repetitions: 10, restSeconds: 60 }],

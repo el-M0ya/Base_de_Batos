@@ -19,9 +19,13 @@ function renderPage() {
   );
 }
 
-/** Waits for the program list and picks a program by name. */
+/** Name typed in every generation, so the result heading can be checked. */
+const ROUTINE_NAME = 'Fuerza A';
+
+/** Waits for the program list, names the routine and picks a program by name. */
 async function chooseProgram(user: ReturnType<typeof renderPage>['user'], name: string) {
   const select = await screen.findByRole('combobox', { name: t.form.program });
+  await user.type(screen.getByRole('textbox', { name: t.form.name }), ROUTINE_NAME);
   await user.selectOptions(select, name);
 }
 
@@ -52,7 +56,9 @@ describe('RoutineGenerationPage', () => {
 
     await user.click(screen.getByRole('button', { name: t.form.submit }));
 
-    expect(await screen.findByRole('heading', { name: t.result.title })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: t.result.title(ROUTINE_NAME) }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: t.form.submit })).not.toBeInTheDocument();
     expect(await screen.findByText('Press inclinado con mancuernas')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(8);
@@ -69,6 +75,7 @@ describe('RoutineGenerationPage', () => {
 
     await user.click(await screen.findByRole('button', { name: t.result.generateAnother }));
 
+    expect(screen.getByRole('textbox', { name: t.form.name })).toHaveValue(ROUTINE_NAME);
     expect(screen.getByRole('combobox', { name: t.form.program })).toHaveDisplayValue('Fuerza');
     expect(screen.getByRole('radio', { name: 'Alta' })).toBeChecked();
   });
@@ -83,13 +90,14 @@ describe('RoutineGenerationPage', () => {
     expect(screen.getByText('Detalle de rutina')).toBeInTheDocument();
   });
 
-  it('asks for a program before generating', async () => {
+  it('asks for a name and a program before generating', async () => {
     const generate = vi.spyOn(routineApiMock, 'generateRoutine');
     const { user } = renderPage();
     await screen.findByRole('combobox', { name: t.form.program });
 
     await user.click(screen.getByRole('button', { name: t.form.submit }));
 
+    expect(screen.getByText(t.validation.nameRequired)).toBeInTheDocument();
     expect(screen.getByText(t.validation.programRequired)).toBeInTheDocument();
     expect(generate).not.toHaveBeenCalled();
   });

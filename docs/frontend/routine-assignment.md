@@ -11,7 +11,7 @@ How the routine assignment screen is organized (E8-03, #127), the rules it enfor
 1. The backend lists assignments per client only, so the screen works on one client at a time. The first client (alphabetical) is selected on arrival; the **Cliente** field changes it.
 2. The client card shows the programs the client is enrolled in (**Programas inscritos**), so the administrator knows which routines the server will accept.
 3. **Asignaciones vigentes (n)** lists the client's active assignments: routine, program, routine status and period (**Vigencia**). Assignments cannot be edited or closed: the backend has no endpoints for it.
-4. **Asignar rutina** opens a dialog: optional program filter, routine (labelled "Rutina #id · program · creation date", any status), then a detail panel (program, creator, creation date, exercises, intensity, distribution, status) and an enrollment indicator. Assignment date (today by default) and optional end date.
+4. **Asignar rutina** opens a dialog: optional program filter, routine (labelled "name · program · creation date", any status), then a detail panel (program, creator, creation date, exercises, intensity, distribution, status) and an enrollment indicator. Assignment date (today by default) and optional end date.
 5. **Asignar** sends the request. Server errors appear at the top of the dialog; on success the dialog closes, a confirmation appears and the list refreshes.
 
 An assignment is **active** when it has started and not ended (`assignment_date ≤ today ≤ end_date`). An assignment with a future start is saved but not listed until that day, so the confirmation says when it will appear.
@@ -110,7 +110,7 @@ Today an administrator cannot read routines: `GET /routines/{id}` and `GET /trai
 
 ## 6. Cards and phones
 
-The assignments are one card each, one below the other, with the same layout on desktop and phones (shared `RecordList` and `RecordCard`); there is no table. Each card has `ProgramIcon`, "Rutina #id" with its program under it in grey, and the period ("Desde 25 nov 2026" or "… – …") in grey in the bottom-right corner. Approved is the normal case, so only other routine statuses get a badge on the right. Without the routine list (see section 5) the program and badge are left out. No "⋯" menu: assignments cannot be changed. Sorted by routine number, not by the API's newest-first order.
+The assignments are one card each, one below the other, with the same layout on desktop and phones (shared `RecordList` and `RecordCard`); there is no table. Each card has `ProgramIcon`, the routine name with "#id · program" under it in grey (just "Rutina #id" and "#id" when the routine list failed), and the period ("Desde 25 nov 2026" or "… – …") in grey in the bottom-right corner. Approved is the normal case, so only other routine statuses get a badge on the right. Without the routine list (see section 5) the program and badge are left out. No "⋯" menu: assignments cannot be changed. Sorted by routine number, not by the API's newest-first order.
 
 Below `40rem` the client card stacks its button below the select and the assign dialog fills the screen (`Modal fullScreenOnPhone`), following `frontend_models/routine-assignment/mobile_view`.
 

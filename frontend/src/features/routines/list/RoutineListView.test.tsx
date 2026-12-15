@@ -12,6 +12,7 @@ const programs = [
 
 const approvedRoutine: RoutineSummary = {
   id: 31,
+  name: 'Press y sentadilla',
   idWorkoutProgram: 7,
   idTrainerCreator: 4,
   creationDate: '2025-11-12',
@@ -22,6 +23,7 @@ const routines: RoutineSummary[] = [
   approvedRoutine,
   {
     id: 40,
+    name: 'Movilidad de hombro',
     idWorkoutProgram: 12,
     idTrainerCreator: 5,
     creationDate: '2025-11-20',
@@ -60,14 +62,14 @@ describe('RoutineListView', () => {
     expect(screen.getByRole('heading', { name: 'Rutinas' })).toBeInTheDocument();
     expect(screen.getByText('2 rutinas')).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Lista de rutinas' });
-    const card = within(list).getByRole('link', { name: /Rutina #31/ });
+    const card = within(list).getByRole('link', { name: /Press y sentadilla/ });
     expect(card).toHaveAttribute('href', '/routines/31');
     expect(card).toHaveTextContent('Fuerza general');
     expect(card).toHaveTextContent('Creada por Laura Pérez');
     expect(card).toHaveTextContent('Creada el 12 nov 2025');
     expect(card).toHaveTextContent('Aprobada');
     // Without a resolved name, the card keeps the id reference.
-    const otherCard = within(list).getByRole('link', { name: /Rutina #40/ });
+    const otherCard = within(list).getByRole('link', { name: /Movilidad de hombro/ });
     expect(otherCard).toHaveTextContent('Movilidad');
     expect(otherCard).toHaveTextContent('Creada por Entrenador #5');
   });
@@ -75,7 +77,7 @@ describe('RoutineListView', () => {
   it('leaves out the program name once a program is chosen', () => {
     renderView({ selectedProgramId: '7', routines: [approvedRoutine], totalCount: 1 });
 
-    expect(screen.getByRole('link', { name: /Rutina #31/ })).not.toHaveTextContent(
+    expect(screen.getByRole('link', { name: /Press y sentadilla/ })).not.toHaveTextContent(
       'Fuerza general',
     );
   });

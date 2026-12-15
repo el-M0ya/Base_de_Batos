@@ -23,11 +23,16 @@ export const DEFAULT_PROPORTIONS: Readonly<Record<RoutineExerciseType, number>> 
 /** Slider step, in percentage points; multiples of 5 keep the fractions exact. */
 export const PROPORTION_STEP = 5;
 
+/** Longest routine name the backend accepts (`routine.name VARCHAR(100)`, issue #241). */
+export const MAX_ROUTINE_NAME_LENGTH = 100;
+
 /** Allowed number of exercises; the backend only requires more than 0. */
 export const TOTAL_EXERCISES = { min: 1, max: 20, initial: 8 } as const;
 
 /** What the trainer has entered in the form. */
 export interface GenerationFormValues {
+  /** Routine name as typed; trimmed when sent. */
+  name: string;
   /** Selected program id as the select holds it; `''` while none is chosen. */
   programId: string;
   /** Selected target intensity. */
@@ -40,6 +45,8 @@ export interface GenerationFormValues {
 
 /** Field errors shown after a submit attempt. */
 export interface GenerationFormErrors {
+  /** Name blank or too long. */
+  name?: string;
   /** No program chosen. */
   programId?: string;
   /** Exercise count missing, not whole or out of range. */
@@ -49,10 +56,11 @@ export interface GenerationFormErrors {
 /**
  * Values of a fresh form.
  *
- * @returns No program, medium intensity, 8 exercises and the 50/30/20 split.
+ * @returns No name, no program, medium intensity, 8 exercises and the 50/30/20 split.
  */
 export function initialGenerationFormValues(): GenerationFormValues {
   return {
+    name: '',
     programId: '',
     targetIntensity: 'medio',
     totalExercises: String(TOTAL_EXERCISES.initial),
@@ -90,6 +98,11 @@ function parseTotalExercises(text: string): number | undefined {
  */
 export function validateGenerationForm(values: GenerationFormValues): GenerationFormErrors {
   const errors: GenerationFormErrors = {};
+  const name = values.name.trim();
+  if (name === '') errors.name = validation.nameRequired;
+  else if (name.length > MAX_ROUTINE_NAME_LENGTH) {
+    errors.name = validation.nameTooLong(MAX_ROUTINE_NAME_LENGTH);
+  }
   if (values.programId === '') errors.programId = validation.programRequired;
   if (parseTotalExercises(values.totalExercises) === undefined) {
     errors.totalExercises = validation.totalExercisesInvalid(
@@ -108,6 +121,7 @@ export function validateGenerationForm(values: GenerationFormValues): Generation
  */
 export function toGenerateRoutineInput(values: GenerationFormValues): GenerateRoutineInput {
   return {
+    name: values.name.trim(),
     programId: Number(values.programId),
     totalExercises: Number(values.totalExercises),
     targetIntensity: values.targetIntensity,

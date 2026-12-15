@@ -80,7 +80,7 @@ export function GeneratedRoutineCard({
         </span>
         <div>
           <h2 id={titleId} ref={headingRef} tabIndex={-1} className={styles.title}>
-            {t.result.title}
+            {t.result.title(routine.name)}
           </h2>
           <p className={styles.status}>{t.result.status}</p>
         </div>
