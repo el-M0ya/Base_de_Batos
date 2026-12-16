@@ -58,6 +58,7 @@ const rows: Rep03Result[] = [
   {
     idValidation: 501,
     idRoutine: 1001,
+    routineName: 'Rutina 1001',
     idReviewer: 7,
     reviewerName: 'Marcos Garc\u00eda',
     validationDate: '2026-12-01',
@@ -67,6 +68,7 @@ const rows: Rep03Result[] = [
   {
     idValidation: 502,
     idRoutine: 1001,
+    routineName: 'Rutina 1001',
     idReviewer: 7,
     reviewerName: 'Marcos Garc\u00eda',
     validationDate: '2026-12-05',
@@ -76,6 +78,7 @@ const rows: Rep03Result[] = [
   {
     idValidation: 503,
     idRoutine: 1007,
+    routineName: 'Rutina 1007',
     idReviewer: 7,
     reviewerName: 'Marcos Garc\u00eda',
     validationDate: '2026-12-08',
@@ -416,7 +419,9 @@ describe('REP-03 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall).toBeDefined();
+    if (!exportCall) throw new Error('Export call not found');
     expect(exportCall.table.body[0]).toContain('1001');
     expect(exportCall.table.body[0]).toContain('Marcos Garc\u00eda');
     expect(exportCall.table.body[0]).toContain('Aprobada');
@@ -461,7 +466,9 @@ describe('REP-03 view', () => {
 
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall).toBeDefined();
+    if (!exportCall) throw new Error('Export call not found');
     expect(exportCall.table.body[0]).toContain('Aprobada');
     expect(exportCall.table.body[1]).toContain('Rechazada');
   });
@@ -494,7 +501,9 @@ describe('REP-03 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall).toBeDefined();
+    if (!exportCall) throw new Error('Export call not found');
     expect(exportCall.subtitle).toContain('Revisor: 7');
     // formatDate uses UTC, so 2026-12-01 becomes 1 dic 2026
     expect(exportCall.subtitle).toContain('Del 1 dic 2026');
@@ -569,7 +578,9 @@ describe('REP-03 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.captureChartAsPng).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall).toBeDefined();
+    if (!exportCall) throw new Error('Export call not found');
     expect(exportCall.chartImage).toBe('data:image/png;base64,abc');
   });
 
@@ -604,7 +615,9 @@ describe('REP-03 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall).toBeDefined();
+    if (!exportCall) throw new Error('Export call not found');
     expect(exportCall.chartImage).toBeUndefined();
   });
 });

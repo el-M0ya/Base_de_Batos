@@ -46,7 +46,9 @@ export interface Rep02Result {
 export interface Rep03Result {
   idValidation: number;
   idRoutine: number;
-  idReviewer: number;
+  /** Name the trainer gave the routine, when the backend provides it. */
+  routineName: string | undefined;
+  idReviewer: string | number;
   reviewerName: string;
   validationDate: string;
   decision: string;

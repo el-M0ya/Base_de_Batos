@@ -1,6 +1,6 @@
-﻿import type { Rep03Result } from '../api/types';
+import type { Rep03Result } from '../api/types';
 import { useRep03 } from '../api/useReports';
-import { rep03ChartData, translateRep03Decision } from './rep03Data';
+import { rep03ChartData } from './rep03Data';
 import { ReviewerReportFilters } from './ReportFilters';
 import { ReportDetailView } from './ReportDetailView';
 import type { ColumnDef } from '../../../shared/components/DataTable/columns';
@@ -13,26 +13,16 @@ const columns: ColumnDef<Rep03Result>[] = [
   { accessor: 'idRoutine', header: t.columns.idRoutine },
   { accessor: 'reviewerName', header: t.columns.reviewerName },
   { accessor: 'validationDate', header: t.columns.validationDate },
-  {
-    accessor: 'decision',
-    header: t.columns.decision,
-    render: (row) => translateRep03Decision(row.decision),
-    format: (value) => translateRep03Decision(String(value ?? '')),
-  },
-  {
-    accessor: 'observations',
-    header: t.columns.observations,
-    render: (row) => row.observations ?? t.noObservations,
-    format: (value) => String(value ?? t.noObservations),
-  },
+  { accessor: 'decision', header: t.columns.decision },
+  { accessor: 'observations', header: t.columns.observations },
 ];
 
-/** Standalone view for REP-03. */
+/** Standalone presentational container for REP-03. */
 export function Rep03View() {
   return (
     <ReportDetailView<
       Rep03Result,
-      { reviewerId: number; startDate: string | undefined; endDate: string | undefined },
+      { reviewerId: string | number; startDate: string | undefined; endDate: string | undefined },
       typeof messages.reports.rep03
     >
       config={{
@@ -41,19 +31,19 @@ export function Rep03View() {
         Filters: ReviewerReportFilters,
         columns,
         getChartData: rep03ChartData,
-        initialSort: { accessor: 'idRoutine', direction: 'asc' },
+        initialSort: { accessor: 'validationDate', direction: 'desc' },
         t,
         buildPdfSubtitle: (
           applied: {
-            reviewerId: number;
+            reviewerId: string | number;
             startDate: string | undefined;
             endDate: string | undefined;
           } | null,
           t: typeof messages.reports.rep03,
         ): string[] => {
           const parts = [`${t.pdfReviewerLabel}: ${applied?.reviewerId ?? ''}`];
-          if (applied?.startDate) parts.push(`Del ${applied.startDate}`);
-          if (applied?.endDate) parts.push(`al ${applied.endDate}`);
+          if (applied?.startDate) parts.push(`${t.datePrefix} ${applied.startDate}`);
+          if (applied?.endDate) parts.push(`${t.dateUntil} ${applied.endDate}`);
           return parts;
         },
         canView: (user: { role: UserRole; id: string | number } | null): boolean => {
@@ -72,7 +62,7 @@ export function Rep03View() {
             isLoading: boolean;
             isError: boolean;
           },
-          _trainerOptions: {
+          trainerOptions: {
             data: { id: number; name: string }[] | undefined;
             isLoading: boolean;
             isError: boolean;
@@ -84,32 +74,21 @@ export function Rep03View() {
         } | null => {
           if (!user) return null;
 
-          // For administrators: select first active trainer
+          let reviewers: { id: string; name: string }[] = [];
           if (user.role === 'administrator' && adminOptions.data?.trainers) {
-            const trainers = adminOptions.data.trainers.map((tr) => ({ id: tr.id, name: tr.name }));
-            if (trainers.length === 0) return null;
-
-            trainers.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
-
-            const firstTrainer = trainers[0];
-            if (!firstTrainer) return null;
-
-            return {
-              reviewerId: Number(firstTrainer.id),
-              startDate: undefined,
-              endDate: undefined,
-            };
+            reviewers = adminOptions.data.trainers.map((t) => ({ id: t.id, name: t.name }));
+          } else if (user.role === 'trainer' && trainerOptions.data) {
+            reviewers = trainerOptions.data.map((t) => ({ id: String(t.id), name: t.name }));
           }
 
-          // For trainers: use their own user id as reviewer id
-          if (user.role === 'trainer') {
-            const reviewerId = Number(user.id);
-            if (!Number.isNaN(reviewerId) && reviewerId > 0) {
-              return { reviewerId, startDate: undefined, endDate: undefined };
-            }
-          }
+          if (reviewers.length === 0) return null;
 
-          return null;
+          reviewers.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+
+          const firstReviewer = reviewers[0];
+          if (!firstReviewer) return null;
+
+          return { reviewerId: Number(firstReviewer.id), startDate: undefined, endDate: undefined };
         },
       }}
     />
