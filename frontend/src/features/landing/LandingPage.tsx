@@ -1,4 +1,11 @@
-import { useState, type MouseEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react';
 import { Link } from 'react-router-dom';
 import { messages } from '../../shared/i18n/messages';
 import strengthImage from './images/strength.jpg';
@@ -40,6 +47,13 @@ const DISCIPLINES = {
 type Discipline = keyof typeof DISCIPLINES;
 const DISCIPLINE_IDS: readonly Discipline[] = ['strength', 'metcon', 'mobility'];
 
+function prefersReducedMotion() {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 /**
  * Public home page (`/` without a session), from frontend_models/main page.
  *
@@ -51,13 +65,53 @@ const DISCIPLINE_IDS: readonly Discipline[] = ['strength', 'metcon', 'mobility']
  */
 export function LandingPage() {
   const [activeDiscipline, setActiveDiscipline] = useState<Discipline>('strength');
+  const disciplineStageRef = useRef<HTMLDivElement>(null);
   const discipline = DISCIPLINES[activeDiscipline];
+
+  const resetStageTilt = useCallback(() => {
+    disciplineStageRef.current?.style.setProperty('--stage-tilt-x', '0deg');
+    disciplineStageRef.current?.style.setProperty('--stage-tilt-y', '0deg');
+  }, []);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const resetIfReduced = () => {
+      if (media.matches) resetStageTilt();
+    };
+
+    resetIfReduced();
+    media.addEventListener('change', resetIfReduced);
+    return () => media.removeEventListener('change', resetIfReduced);
+  }, [resetStageTilt]);
+
+  const tiltStage = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse') {
+      return;
+    }
+    if (prefersReducedMotion()) {
+      resetStageTilt();
+      return;
+    }
+
+    const stage = disciplineStageRef.current;
+    if (!stage) return;
+
+    const bounds = stage.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+
+    const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
+    stage.style.setProperty('--stage-tilt-x', `${(-vertical * 4).toFixed(2)}deg`);
+    stage.style.setProperty('--stage-tilt-y', `${(horizontal * 5).toFixed(2)}deg`);
+  };
 
   const scrollToSection = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     event.preventDefault();
     document.getElementById(id)?.scrollIntoView({
       block: 'start',
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   };
 
@@ -102,7 +156,13 @@ export function LandingPage() {
             </a>
           </div>
 
-          <div className={styles.disciplineStage}>
+          <div
+            ref={disciplineStageRef}
+            className={styles.disciplineStage}
+            onPointerMove={tiltStage}
+            onPointerLeave={resetStageTilt}
+            onPointerCancel={resetStageTilt}
+          >
             <img
               key={activeDiscipline}
               className={styles.stageImage}
