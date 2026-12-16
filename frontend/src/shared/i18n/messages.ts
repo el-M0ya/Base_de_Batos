@@ -197,6 +197,16 @@ export const messages = {
         rejected: 'Rechazadas',
         approvalRate: 'Tasa de aprobación',
       },
+      datePrefix: 'Validada el',
+      dateDelimiter: 'Del',
+      dateUntil: 'al',
+      sortLabel: 'Ordenar por',
+      sortAsc: 'Orden ascendente',
+      sortDesc: 'Orden descendente',
+      toggleMore: 'Ver más',
+      toggleLess: 'Ver menos',
+      viewRoutine: 'Ver rutina',
+      viewRoutineAria: (id: number | string) => `Ver rutina #${id}`,
       resultsHeaderLabel: (count: number, reviewerName: string) =>
         `${count} ${plural(count, { one: 'validación', other: 'validaciones' })} de ${reviewerName}`,
       legendItem: (decision: string, count: number, percentage: number) =>

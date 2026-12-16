@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { messages } from '../../../shared/i18n/messages';
 import type { Rep03Result } from '../api/types';
 import {
   translateRep03Decision,
@@ -11,7 +12,11 @@ import {
   getDecisionIcon,
   sortReviewerValidations,
   resultsCount,
+  REVIEWER_VALIDATIONS_SORT_OPTIONS,
+  SORT_LABELS,
 } from './reviewerValidationsData';
+
+const t = messages.reports.rep03;
 
 const sampleRows: Rep03Result[] = [
   {
@@ -46,13 +51,13 @@ const sampleRows: Rep03Result[] = [
 describe('reviewerValidationsData', () => {
   describe('translateRep03Decision', () => {
     it('translates APPROVED', () => {
-      expect(translateRep03Decision('APPROVED')).toBe('Aprobada');
+      expect(translateRep03Decision('APPROVED')).toBe(t.decisions.approved);
     });
     it('translates REJECTED', () => {
-      expect(translateRep03Decision('REJECTED')).toBe('Rechazada');
+      expect(translateRep03Decision('REJECTED')).toBe(t.decisions.rejected);
     });
     it('handles unknown decision', () => {
-      expect(translateRep03Decision('UNKNOWN')).toBe('Desconocida: UNKNOWN');
+      expect(translateRep03Decision('UNKNOWN')).toBe(t.decisions.unknown('UNKNOWN'));
     });
   });
 
@@ -60,8 +65,8 @@ describe('reviewerValidationsData', () => {
     it('groups by decision', () => {
       const data = reviewerValidationsChartData(sampleRows);
       expect(data).toHaveLength(2);
-      const approved = data.find((d) => d.label === 'Aprobada');
-      const rejected = data.find((d) => d.label === 'Rechazada');
+      const approved = data.find((d) => d.label === t.decisions.approved);
+      const rejected = data.find((d) => d.label === t.decisions.rejected);
       expect(approved?.value).toBe(2);
       expect(rejected?.value).toBe(1);
     });
@@ -73,13 +78,13 @@ describe('reviewerValidationsData', () => {
       expect(segments).toHaveLength(2);
       expect(segments[0]).toEqual({
         key: 'approved',
-        label: 'Aprobada',
+        label: t.decisions.approved,
         value: 2,
         color: 'var(--color-success)',
       });
       expect(segments[1]).toEqual({
         key: 'rejected',
-        label: 'Rechazada',
+        label: t.decisions.rejected,
         value: 1,
         color: 'var(--color-error)',
       });
@@ -112,7 +117,7 @@ describe('reviewerValidationsData', () => {
     it('returns fallback routine name', () => {
       const row = sampleRows[0];
       if (!row) throw new Error('Test setup error: sampleRows[0] is undefined');
-      expect(getRoutineName(row)).toBe('Rutina #1001');
+      expect(getRoutineName(row)).toBe(`Rutina #${row.idRoutine}`);
     });
   });
 
@@ -120,7 +125,7 @@ describe('reviewerValidationsData', () => {
     it('formats ISO date', () => {
       // The exact format depends on locale, but should contain the date parts
       const formatted = formatValidationDate('2026-12-01');
-      expect(formatted).toContain('Validada el');
+      expect(formatted).toContain(t.datePrefix);
       expect(formatted).toContain('dic');
     });
   });
@@ -153,9 +158,9 @@ describe('reviewerValidationsData', () => {
       const secondRow = rows[1];
       const thirdRow = rows[2];
       if (firstRow && secondRow && thirdRow) {
-        expect(getRoutineName(firstRow)).toBe('Rutina #1004'); // newest first (2026-12-08)
-        expect(getRoutineName(secondRow)).toBe('Rutina #1007'); // 2026-12-05
-        expect(getRoutineName(thirdRow)).toBe('Rutina #1001'); // 2026-12-01
+        expect(getRoutineName(firstRow)).toBe(`Rutina #1004`); // newest first (2026-12-08)
+        expect(getRoutineName(secondRow)).toBe(`Rutina #1007`); // 2026-12-05
+        expect(getRoutineName(thirdRow)).toBe(`Rutina #1001`); // 2026-12-01
       }
     });
 
@@ -165,9 +170,9 @@ describe('reviewerValidationsData', () => {
       const secondRow = rows[1];
       const thirdRow = rows[2];
       if (firstRow && secondRow && thirdRow) {
-        expect(getRoutineName(firstRow)).toBe('Rutina #1001');
-        expect(getRoutineName(secondRow)).toBe('Rutina #1004');
-        expect(getRoutineName(thirdRow)).toBe('Rutina #1007');
+        expect(getRoutineName(firstRow)).toBe(`Rutina #1001`);
+        expect(getRoutineName(secondRow)).toBe(`Rutina #1004`);
+        expect(getRoutineName(thirdRow)).toBe(`Rutina #1007`);
       }
     });
 
@@ -181,6 +186,24 @@ describe('reviewerValidationsData', () => {
         expect(secondRow.observations).toBe('Revisar la intensidad');
         expect(thirdRow.observations).toBe('Buena progresión');
       }
+    });
+  });
+
+  describe('sort options', () => {
+    it('uses translated labels', () => {
+      const dateOption = REVIEWER_VALIDATIONS_SORT_OPTIONS.find((o) => o.value === 'validationDate');
+      const routineOption = REVIEWER_VALIDATIONS_SORT_OPTIONS.find((o) => o.value === 'idRoutine');
+      const decisionOption = REVIEWER_VALIDATIONS_SORT_OPTIONS.find((o) => o.value === 'decision');
+      expect(dateOption?.label).toBe(t.columns.validationDate);
+      expect(routineOption?.label).toBe(t.columns.idRoutine);
+      expect(decisionOption?.label).toBe(t.columns.decision);
+    });
+  });
+
+  describe('sort labels', () => {
+    it('returns translated asc/desc labels', () => {
+      expect(SORT_LABELS.asc).toBe(t.sortAsc);
+      expect(SORT_LABELS.desc).toBe(t.sortDesc);
     });
   });
 

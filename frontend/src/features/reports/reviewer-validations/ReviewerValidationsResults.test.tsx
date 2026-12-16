@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import { messages } from '../../../shared/i18n/messages';
 import type { Rep03Result } from '../api/types';
 import { ReviewerValidationsResults } from './ReviewerValidationsResults';
 import { ValidationCard } from './ValidationCard';
+
+const t = messages.reports.rep03;
 
 const sampleRows: Rep03Result[] = [
   {
@@ -54,20 +57,19 @@ function renderResults(props: Partial<{
 describe('ReviewerValidationsResults', () => {
   it('renders summary tiles with correct counts', () => {
     renderResults();
-    expect(screen.getByText('Validaciones')).toBeInTheDocument();
+    expect(screen.getByText(t.tiles.totalValidations)).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument(); // total
-    expect(screen.getByText('Aprobadas')).toBeInTheDocument();
-    expect(screen.getByText('Rechazadas')).toBeInTheDocument();
-    expect(screen.getByText('Tasa de aprobación')).toBeInTheDocument();
+    expect(screen.getByText(t.tiles.approved)).toBeInTheDocument();
+    expect(screen.getByText(t.tiles.rejected)).toBeInTheDocument();
+    expect(screen.getByText(t.tiles.approvalRate)).toBeInTheDocument();
     expect(screen.getByText('50 %')).toBeInTheDocument();
   });
 
   it('renders segmented bar with legend', () => {
     renderResults();
-    // SegmentedBar renders legend items with "Aprobada 1" and "Rechazada 1"
-    // Use getAllByText to find the legend items (not the badge)
-    const aprobadaItems = screen.getAllByText('Aprobada');
-    const rechazadaItems = screen.getAllByText('Rechazada');
+    // SegmentedBar renders legend items with translated labels
+    const aprobadaItems = screen.getAllByText(t.decisions.approved);
+    const rechazadaItems = screen.getAllByText(t.decisions.rejected);
     // One from the legend, one from the badge
     expect(aprobadaItems.length).toBeGreaterThanOrEqual(1);
     expect(rechazadaItems.length).toBeGreaterThanOrEqual(1);
@@ -88,14 +90,18 @@ describe('ReviewerValidationsResults', () => {
 
   it('renders sort select and direction button', () => {
     renderResults();
-    expect(screen.getByLabelText('Ordenar por')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Orden ascendente' })).toBeInTheDocument();
+    expect(screen.getByLabelText(t.sortLabel)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t.sortAsc })).toBeInTheDocument();
   });
 
   it('renders validation cards', () => {
     renderResults();
-    expect(screen.getByText('Rutina #1001')).toBeInTheDocument();
-    expect(screen.getByText('Rutina #1007')).toBeInTheDocument();
+    const firstRow = sampleRows[0];
+    const secondRow = sampleRows[1];
+    if (firstRow && secondRow) {
+      expect(screen.getByText(`Rutina #${firstRow.idRoutine}`)).toBeInTheDocument();
+      expect(screen.getByText(`Rutina #${secondRow.idRoutine}`)).toBeInTheDocument();
+    }
   });
 
   it('shows results count in header', () => {

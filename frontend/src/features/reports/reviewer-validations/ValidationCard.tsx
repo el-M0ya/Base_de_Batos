@@ -3,10 +3,15 @@ import { useState } from 'react';
 import { Badge } from '../../../shared/components/badges/Badge';
 import { RoundIcon } from '../../../shared/components/identity/RoundIcon';
 import { ButtonLink } from '../../../shared/components/forms/ButtonLink';
-import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import type { Rep03Result } from '../api/types';
-import { translateRep03Decision, getDecisionTone, getDecisionIcon } from './reviewerValidationsData';
+import {
+  translateRep03Decision,
+  getDecisionTone,
+  getDecisionIcon,
+  formatValidationDate,
+  getRoutineName,
+} from './reviewerValidationsData';
 import styles from './ValidationCard.module.css';
 
 const t = messages.reports.rep03;
@@ -49,10 +54,10 @@ export function ValidationCard({ row, canViewRoutine }: ValidationCardProps) {
         />
         <div className={styles.content}>
           <div className={styles.header}>
-            <span className={styles.title}>{`Rutina #${row.idRoutine}`}</span>
+            <span className={styles.title}>{getRoutineName(row)}</span>
             <Badge tone={tone} compact>{decisionLabel}</Badge>
           </div>
-          <p className={styles.date}>{`Validada el ${formatDate(row.validationDate)}`}</p>
+          <p className={styles.date}>{formatValidationDate(row.validationDate)}</p>
           <div className={styles.observations}>
             <div className={styles.quoteWrapper}>
               <p className={`${styles.quote} ${expanded || !isLong ? '' : styles.clamped}`}>
@@ -69,7 +74,7 @@ export function ValidationCard({ row, canViewRoutine }: ValidationCardProps) {
                 aria-expanded={expanded}
                 aria-controls="obs-text"
               >
-                {expanded ? 'Ver menos' : 'Ver más'}
+                {expanded ? t.toggleLess : t.toggleMore}
                 <ChevronDown size={14} aria-hidden="true" style={{ transform: expanded ? 'rotate(180deg)' : 'none' }} />
               </button>
             )}
@@ -79,10 +84,10 @@ export function ValidationCard({ row, canViewRoutine }: ValidationCardProps) {
               <ButtonLink
                 to={`/routines/${row.idRoutine}`}
                 variant="ghost"
-                aria-label={`Ver rutina #${row.idRoutine}`}
+                aria-label={t.viewRoutineAria(row.idRoutine)}
               >
                 <ExternalLink size={14} aria-hidden="true" />
-                Ver rutina
+                {t.viewRoutine}
               </ButtonLink>
             </div>
           )}

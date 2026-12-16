@@ -59,7 +59,7 @@ export function getRoutineName(row: Rep03Result): string {
 
 /** Format validation date for display. */
 export function formatValidationDate(date: string): string {
-  return `Validada el ${formatDate(date)}`;
+  return `${t.datePrefix} ${formatDate(date)}`;
 }
 
 /** Get decision badge tone. */
@@ -92,9 +92,9 @@ export function sortReviewerValidations(
 
 /** Sort options for the results. */
 export const REVIEWER_VALIDATIONS_SORT_OPTIONS = [
-  { value: 'validationDate', label: 'Fecha de validación' },
-  { value: 'idRoutine', label: 'Rutina' },
-  { value: 'decision', label: 'Decisión' },
+  { value: 'validationDate', label: t.columns.validationDate },
+  { value: 'idRoutine', label: t.columns.idRoutine },
+  { value: 'decision', label: t.columns.decision },
 ] as const;
 
 /** Default sort: newest validation date first. */
@@ -107,8 +107,8 @@ export function buildFilterSummary(
   endDate: string | undefined,
 ): string {
   const parts = [`${t.filterReviewerLabel}: ${reviewerName}`];
-  if (startDate) parts.push(`Del ${formatDate(startDate)}`);
-  if (endDate) parts.push(`al ${formatDate(endDate)}`);
+  if (startDate) parts.push(`${t.dateDelimiter} ${formatDate(startDate)}`);
+  if (endDate) parts.push(`${t.dateUntil} ${formatDate(endDate)}`);
   return parts.join(' · ');
 }
 
@@ -119,8 +119,8 @@ export function resultsCount(count: number): string {
 
 /** Sort direction labels for accessibility. */
 export const SORT_LABELS = {
-  asc: 'Orden ascendente',
-  desc: 'Orden descendente',
+  asc: t.sortAsc,
+  desc: t.sortDesc,
 } as const;
 
 /** Builds legend items for the segmented bar chart. */

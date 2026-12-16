@@ -3,7 +3,10 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ReviewerValidationsReport } from './ReviewerValidationsReport';
+import { messages } from '../../../shared/i18n/messages';
 import type { Rep03Result } from '../api/types';
+
+const t = messages.reports.rep03;
 
 const mockRows: Rep03Result[] = [
   {
@@ -53,7 +56,7 @@ vi.mock('../../components/ReportFilters', () => ({
         })
       }
     >
-      Aplicar filtros REP-03
+      {messages.reports.filters.apply}
     </button>
   ),
 }));
@@ -151,25 +154,29 @@ describe('ReviewerValidationsReport', () => {
       await waitFor(() => {
         expect(screen.getByText(/2 validaciones de Ana Lorente/)).toBeInTheDocument();
       });
-      expect(screen.getByText('Rutina #1001')).toBeInTheDocument();
-      expect(screen.getByText('Rutina #1007')).toBeInTheDocument();
+      const firstRow = mockRows[0];
+      const secondRow = mockRows[1];
+      if (firstRow && secondRow) {
+        expect(screen.getByText(`Rutina #${firstRow.idRoutine}`)).toBeInTheDocument();
+        expect(screen.getByText(`Rutina #${secondRow.idRoutine}`)).toBeInTheDocument();
+      }
     });
 
     it('shows summary tiles', async () => {
       renderReportReady({ role: 'administrator', id: 'user-admin@forjafit.demo', capabilities: { can_validate: false } });
       await waitFor(() => {
-        expect(screen.getByText('Validaciones')).toBeInTheDocument();
-        expect(screen.getByText('Aprobadas')).toBeInTheDocument();
-        expect(screen.getByText('Rechazadas')).toBeInTheDocument();
-        expect(screen.getByText('Tasa de aprobación')).toBeInTheDocument();
+        expect(screen.getByText(t.tiles.totalValidations)).toBeInTheDocument();
+        expect(screen.getByText(t.tiles.approved)).toBeInTheDocument();
+        expect(screen.getByText(t.tiles.rejected)).toBeInTheDocument();
+        expect(screen.getByText(t.tiles.approvalRate)).toBeInTheDocument();
       });
     });
 
     it('shows segmented bar chart', async () => {
       renderReportReady({ role: 'administrator', id: 'user-admin@forjafit.demo', capabilities: { can_validate: false } });
       await waitFor(() => {
-        const aprobadaItems = screen.getAllByText('Aprobada');
-        const rechazadaItems = screen.getAllByText('Rechazada');
+        const aprobadaItems = screen.getAllByText(t.decisions.approved);
+        const rechazadaItems = screen.getAllByText(t.decisions.rejected);
         expect(aprobadaItems.length).toBeGreaterThanOrEqual(1);
         expect(rechazadaItems.length).toBeGreaterThanOrEqual(1);
         const oneItems = screen.getAllByText('1');
@@ -189,7 +196,10 @@ describe('ReviewerValidationsReport', () => {
     it('shows "Ver rutina" link', async () => {
       renderReportReady({ role: 'trainer', id: 'user-chief@forjafit.demo', capabilities: { can_validate: true } });
       await waitFor(() => {
-        expect(screen.getByRole('link', { name: 'Ver rutina #1001' })).toBeInTheDocument();
+        const firstRow = mockRows[0];
+        if (firstRow) {
+          expect(screen.getByRole('link', { name: t.viewRoutineAria(firstRow.idRoutine) })).toBeInTheDocument();
+        }
       });
     });
   });
@@ -197,8 +207,8 @@ describe('ReviewerValidationsReport', () => {
   describe('trainer without can_validate', () => {
     it('shows explanatory state instead of results', () => {
       renderReportNoValidate({ role: 'trainer', id: 'user-trainer@forjafit.demo', capabilities: { can_validate: false } });
-      expect(screen.getByText('Solo los jefes de sala validan rutinas')).toBeInTheDocument();
-      expect(screen.getByText('Este informe muestra las rutinas que has validado. Tu cuenta no tiene permiso de validación.')).toBeInTheDocument();
+      expect(screen.getByText(t.trainerNoValidatePermissionTitle)).toBeInTheDocument();
+      expect(screen.getByText(t.trainerNoValidatePermissionDescription)).toBeInTheDocument();
     });
 
     it('does not send query with reviewerId', () => {
@@ -212,7 +222,7 @@ describe('ReviewerValidationsReport', () => {
   describe('unauthorized user', () => {
     it('blocks client', () => {
       renderReportNoValidate({ role: 'client', id: 'user-client@forjafit.demo', capabilities: { can_validate: false } });
-      expect(screen.getByText('No tienes permiso para acceder a esta página.')).toBeInTheDocument();
+      expect(screen.getByText(messages.auth.notAuthorized)).toBeInTheDocument();
     });
   });
 });

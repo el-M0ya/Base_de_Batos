@@ -69,8 +69,8 @@ export function ReviewerValidationsResults({
   };
 
   const filterParts = [`${t.filterReviewerLabel}: ${reviewerName}`];
-  if (startDate) filterParts.push(`Del ${formatDate(startDate)}`);
-  if (endDate) filterParts.push(`al ${formatDate(endDate)}`);
+  if (startDate) filterParts.push(`${t.dateDelimiter} ${formatDate(startDate)}`);
+  if (endDate) filterParts.push(`${t.dateUntil} ${formatDate(endDate)}`);
 
   return (
     <div className={styles.results}>
@@ -91,7 +91,7 @@ export function ReviewerValidationsResults({
         </h2>
         <div className={styles.controls}>
           <SelectField
-            label="Ordenar por"
+            label={t.sortLabel}
             options={REVIEWER_VALIDATIONS_SORT_OPTIONS}
             value={String(sortBy)}
             onChange={(e) => onSortChange(e.target.value)}
