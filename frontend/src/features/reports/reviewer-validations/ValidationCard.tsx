@@ -1,4 +1,5 @@
 import { ChevronDown, CircleCheck, CircleX } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { Badge } from '../../../shared/components/badges/Badge';
 import { RoundIcon } from '../../../shared/components/identity/RoundIcon';
@@ -29,7 +30,7 @@ export interface ValidationCardProps {
  * background lift on hover. Shows: leading icon (check/X), routine name,
  * validation date, decision badge, observations (or "Sin observaciones").
  * Long observations are clamped to 4 lines with a "Ver más" toggle.
- * The "Ver rutina" link was removed per issue #251 feedback.
+ * The whole card is a link to the routine detail page.
  *
  * @param props - Card properties.
  */
@@ -44,7 +45,7 @@ export function ValidationCard({ row }: ValidationCardProps) {
   const isLong = observationsText.length > 120; // approximate threshold for 4 lines
 
   return (
-    <div className={styles.card}>
+    <Link to={`/routines/${row.idRoutine}`} className={styles.card}>
       <div className={styles.cardInner}>
         <RoundIcon
           icon={iconName === 'check' ? CircleCheck : CircleX}
@@ -80,6 +81,6 @@ export function ValidationCard({ row }: ValidationCardProps) {
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

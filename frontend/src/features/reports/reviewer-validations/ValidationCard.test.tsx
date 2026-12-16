@@ -40,10 +40,10 @@ const mockRowNoObs: Rep03Result = {
   observations: null,
 };
 
-function renderCard(row: Rep03Result, canViewRoutine = true) {
+function renderCard(row: Rep03Result) {
   return render(
     <MemoryRouter>
-      <ValidationCard row={row} canViewRoutine={canViewRoutine} />
+      <ValidationCard row={row} />
     </MemoryRouter>,
   );
 }
