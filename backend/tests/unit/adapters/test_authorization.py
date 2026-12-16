@@ -130,3 +130,65 @@ class ProtectedSiteEndpointTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(received["actor"].id_user, 7)
         self.assertEqual(received["actor"].role, UserRole.ADMIN)
+
+
+class ProtectedEnrolmentEndpointTests(unittest.TestCase):
+    def tearDown(self) -> None:
+        app.dependency_overrides.clear()
+
+    def test_post_enrolment_requires_authentication(self) -> None:
+        client = TestClient(app)
+
+        response = client.post(
+            "/api/v1/enrolments",
+            json={"id_client": 1, "id_workout_program": 2},
+        )
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_get_client_enrolments_requires_authentication(self) -> None:
+        client = TestClient(app)
+
+        response = client.get("/api/v1/enrolments/client/1")
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_post_enrolment_rejects_non_admin(self) -> None:
+        app.dependency_overrides[get_current_actor] = lambda: ActorDTO(
+            id_user=2, role=UserRole.TRAINER
+        )
+        client = TestClient(app)
+
+        response = client.post(
+            "/api/v1/enrolments",
+            json={"id_client": 1, "id_workout_program": 2},
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_get_client_enrolments_rejects_non_admin(self) -> None:
+        app.dependency_overrides[get_current_actor] = lambda: ActorDTO(
+            id_user=3, role=UserRole.CLIENT
+        )
+        client = TestClient(app)
+
+        response = client.get("/api/v1/enrolments/client/1")
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_list_enrolments_requires_authentication(self) -> None:
+        client = TestClient(app)
+
+        response = client.get("/api/v1/enrolments")
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_list_enrolments_rejects_non_admin(self) -> None:
+        app.dependency_overrides[get_current_actor] = lambda: ActorDTO(
+            id_user=2, role=UserRole.TRAINER
+        )
+        client = TestClient(app)
+
+        response = client.get("/api/v1/enrolments")
+
+        self.assertEqual(response.status_code, 403)
