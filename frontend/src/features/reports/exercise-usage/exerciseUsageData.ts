@@ -255,7 +255,7 @@ export function computeExerciseUsage(
 ): ExerciseUsageComputed {
   // 1. Apply muscle group filter first
   const filteredRows = filterByMuscleGroup(
-    rows.map((r, i) => ({ ...r, rank: 0 })), // temporary rank, will be reassigned after sort
+    rows.map((r) => ({ ...r, rank: 0 })), // temporary rank, will be reassigned after sort
     selectedMuscleGroup,
   );
 
@@ -264,8 +264,6 @@ export function computeExerciseUsage(
   // For other fields, use the standard sortRows function
   let sortedRows: RankedExerciseUsageRow[];
   if (sort.accessor === 'routineIntensity') {
-    const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
-
     function compareIntensity(a: RankedExerciseUsageRow, b: RankedExerciseUsageRow): number {
       const aKey = getIntensitySortKey(a.routineIntensity);
       const bKey = getIntensitySortKey(b.routineIntensity);
@@ -340,7 +338,6 @@ export function getMuscleGroupDistribution(
 export function getIntensityDistribution(
   computed: ExerciseUsageComputed,
 ): Array<{ key: string; label: string; value: number; color: string }> {
-  const { byIntensity } = computed.totals;
   const { byIntensity: byIntensityPct } = computed.percentages;
 
   // Colors match the intensity tokens in tokens.css

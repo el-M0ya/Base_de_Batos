@@ -5,7 +5,6 @@ import {
   computeExerciseUsage,
   DEFAULT_SORT,
   type ExerciseUsageComputed,
-  type ExerciseUsageSort,
 } from './exerciseUsageData';
 import type { Rep02Result } from '../api/types';
 
@@ -164,10 +163,19 @@ describe('ExerciseUsageResults', () => {
   });
 
   it('forwards chartRef to distribution panel', () => {
-    const chartRef = vi.fn();
-    render(<ExerciseUsageResults {...defaultProps} chartRef={chartRef} />);
+    const chartRef = { current: null } as React.RefObject<HTMLDivElement | null>;
+    const mockFn = vi.fn();
+    const chartRefProxy = new Proxy(chartRef, {
+      set(target, prop, value) {
+        if (prop === 'current') {
+          mockFn(value);
+        }
+        return Reflect.set(target, prop, value);
+      },
+    });
+    render(<ExerciseUsageResults {...defaultProps} chartRef={chartRefProxy} />);
 
     const panel = screen.getByRole('region', { name: /Distribución de ejercicios/ });
-    expect(chartRef).toHaveBeenCalledWith(panel);
+    expect(mockFn).toHaveBeenCalledWith(panel);
   });
 });

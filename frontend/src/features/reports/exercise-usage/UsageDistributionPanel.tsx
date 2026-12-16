@@ -1,6 +1,5 @@
-import { forwardRef, type RefObject } from 'react';
+import { forwardRef } from 'react';
 import { SegmentedBar, type BarSegment } from '../../../shared/components/dashboard/SegmentedBar';
-import { Badge } from '../../../shared/components/badges/Badge';
 import type { ExerciseUsageComputed, IntensityLevel } from './exerciseUsageData';
 import styles from './UsageDistributionPanel.module.css';
 
@@ -8,7 +7,7 @@ interface UsageDistributionPanelProps {
   /** Computed data from exerciseUsageData. */
   computed: ExerciseUsageComputed;
   /** Ref for PDF chart capture. */
-  chartRef?: RefObject<HTMLDivElement | null>;
+  chartRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 const INTENSITY_LABELS: Record<IntensityLevel, string> = {
@@ -34,9 +33,8 @@ export const UsageDistributionPanel = forwardRef<HTMLDivElement, UsageDistributi
       if (typeof ref === 'function') ref(el);
       else if (ref && 'current' in ref) ref.current = el;
       // Only forward to chartRef if it's provided (not undefined)
-      if (chartRef !== undefined) {
-        if (typeof chartRef === 'function') chartRef(el);
-        else if (chartRef && 'current' in chartRef) chartRef.current = el;
+      if (chartRef !== undefined && chartRef !== null) {
+        chartRef.current = el;
       }
     };
 

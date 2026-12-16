@@ -2,16 +2,15 @@ import { useState, useRef, useCallback } from 'react';
 import { Alert } from '../../../shared/components/feedback/Alert';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
 import { captureChartAsPng } from '../../../shared/export/captureChart';
-import { exportToPdf, type PdfExportOptions } from '../../../shared/export/exportToPdf';
 import { messages } from '../../../shared/i18n/messages';
 import { formatDate } from '../../../shared/i18n/formatDate';
+import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import type { UserRole } from '../../../shared/types/roles';
 import { useAuth } from '../../../shared/auth/useAuth';
-import type { Rep02Result } from '../api/types';
 import { useRep02 } from '../api/useReports';
 import { findReport } from '../components/reportsRegistry';
 import { ProgramReportFilters } from '../components/ReportFilters';
-import { ChoiceChips, type ChoiceChipOption } from '../../../shared/components/forms/ChoiceChips';
+import { ChoiceChips } from '../../../shared/components/forms/ChoiceChips';
 import { ExerciseUsageResults } from './ExerciseUsageResults';
 import { ReportView } from '../components/ReportView';
 import {

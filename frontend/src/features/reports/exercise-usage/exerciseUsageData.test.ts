@@ -6,7 +6,8 @@ import {
   getIntensityDistribution,
   DEFAULT_SORT,
   type ExerciseUsageSort,
-  type ExerciseUsageComputed,
+  type RankedExerciseUsageRow,
+  type PdfExportRow,
 } from './exerciseUsageData';
 
 /** Creates a minimal Rep02Result for testing. */
@@ -121,20 +122,23 @@ describe('exerciseUsageData', () => {
       const result = computeExerciseUsage(sampleRows, 'all', DEFAULT_SORT);
 
       expect(result.rankedRows).toHaveLength(sampleRows.length);
-      expect(result.rankedRows[0].rank).toBe(1);
-      expect(result.rankedRows[0].exerciseName).toBe('Press de banca plano');
-      expect(result.rankedRows[0].usageCount).toBe(142);
-      expect(result.rankedRows[1].rank).toBe(2);
-      expect(result.rankedRows[1].exerciseName).toBe('Sentadilla trasera libre');
-      expect(result.rankedRows[1].usageCount).toBe(128);
+      const rows = result.rankedRows;
+      const row0 = rows[0] as RankedExerciseUsageRow;
+      const row1 = rows[1] as RankedExerciseUsageRow;
+      expect(row0.rank).toBe(1);
+      expect(row0.exerciseName).toBe('Press de banca plano');
+      expect(row0.usageCount).toBe(142);
+      expect(row1.rank).toBe(2);
+      expect(row1.exerciseName).toBe('Sentadilla trasera libre');
+      expect(row1.usageCount).toBe(128);
     });
 
     it('assigns consecutive rank numbers starting from 1', () => {
       const result = computeExerciseUsage(sampleRows, 'all', DEFAULT_SORT);
 
-      for (let i = 0; i < result.rankedRows.length; i++) {
-        expect(result.rankedRows[i].rank).toBe(i + 1);
-      }
+      result.rankedRows.forEach((row, i) => {
+        expect(row.rank).toBe(i + 1);
+      });
     });
 
     it('filters by muscle group when selectedMuscleGroup is not "all"', () => {
@@ -142,17 +146,24 @@ describe('exerciseUsageData', () => {
 
       expect(result.rankedRows.every((r) => r.idMuscleGroup === 1)).toBe(true);
       expect(result.rankedRows.length).toBe(2); // Press de banca HIGH + MEDIUM
-      expect(result.rankedRows[0].rank).toBe(1);
-      expect(result.rankedRows[1].rank).toBe(2);
+      const rows = result.rankedRows;
+      const row0 = rows[0] as RankedExerciseUsageRow;
+      const row1 = rows[1] as RankedExerciseUsageRow;
+      expect(row0.rank).toBe(1);
+      expect(row1.rank).toBe(2);
     });
 
     it('recalculates ranks after filtering', () => {
       const result = computeExerciseUsage(sampleRows, '2', DEFAULT_SORT); // Piernas = id 2
 
       expect(result.rankedRows).toHaveLength(3); // Sentadilla HIGH, Sentadilla LOW, Peso muerto
-      expect(result.rankedRows[0].rank).toBe(1);
-      expect(result.rankedRows[1].rank).toBe(2);
-      expect(result.rankedRows[2].rank).toBe(3);
+      const rows = result.rankedRows;
+      const row0 = rows[0] as RankedExerciseUsageRow;
+      const row1 = rows[1] as RankedExerciseUsageRow;
+      const row2 = rows[2] as RankedExerciseUsageRow;
+      expect(row0.rank).toBe(1);
+      expect(row1.rank).toBe(2);
+      expect(row2.rank).toBe(3);
     });
 
     it('sorts by exerciseName ascending when requested (locale-aware)', () => {
@@ -181,7 +192,7 @@ describe('exerciseUsageData', () => {
       const result = computeExerciseUsage(sampleRows, 'all', sort);
 
       const names = result.rankedRows.map((r) => r.exerciseName);
-      expect(names[0]).toBe('Sentadilla trasera libre');
+      expect(names[0] as string).toBe('Sentadilla trasera libre');
     });
 
     it('sorts by muscleGroupName', () => {
@@ -190,8 +201,8 @@ describe('exerciseUsageData', () => {
 
       const groups = result.rankedRows.map((r) => r.muscleGroupName);
       // Alphabetical: Brazos, Core, Espalda, Espalda, Hombros, Pecho, Pecho, Piernas, Piernas, Piernas
-      expect(groups[0]).toBe('Brazos');
-      expect(groups[1]).toBe('Core');
+      expect(groups[0] as string).toBe('Brazos');
+      expect(groups[1] as string).toBe('Core');
     });
 
     it('sorts by routineIntensity (Baja → Alta = LOW, MEDIUM, HIGH)', () => {
@@ -200,8 +211,8 @@ describe('exerciseUsageData', () => {
 
       const intensities = result.rankedRows.map((r) => r.routineIntensity);
       // LOW first, then MEDIUM, then HIGH
-      expect(intensities[0]).toBe('LOW');
-      expect(intensities[intensities.length - 1]).toBe('HIGH');
+      expect(intensities[0] as string).toBe('LOW');
+      expect(intensities[intensities.length - 1] as string).toBe('HIGH');
     });
 
     it('sorts by routineIntensity descending (Alta → Baja)', () => {
@@ -209,8 +220,8 @@ describe('exerciseUsageData', () => {
       const result = computeExerciseUsage(sampleRows, 'all', sort);
 
       const intensities = result.rankedRows.map((r) => r.routineIntensity);
-      expect(intensities[0]).toBe('HIGH');
-      expect(intensities[intensities.length - 1]).toBe('LOW');
+      expect(intensities[0] as string).toBe('HIGH');
+      expect(intensities[intensities.length - 1] as string).toBe('LOW');
     });
 
     it('handles empty rows array', () => {
@@ -272,7 +283,7 @@ describe('exerciseUsageData', () => {
       expect(result.totals.byIntensity.HIGH).toBe(142);
       expect(result.totals.byIntensity.MEDIUM).toBe(80);
       expect(result.totals.byIntensity.LOW).toBe(0);
-      expect(result.totals.byMuscleGroup).toHaveProperty(1);
+      expect(result.totals.byMuscleGroup).toHaveProperty('1');
       expect(Object.keys(result.totals.byMuscleGroup)).toHaveLength(1);
     });
   });
@@ -347,12 +358,18 @@ describe('exerciseUsageData', () => {
       const result = computeExerciseUsage(sampleRows, 'all', DEFAULT_SORT);
 
       const chips = result.muscleGroupChips.slice(1); // skip "Todos"
-      expect(chips[0].label).toBe('Piernas'); // 263
-      expect(chips[1].label).toBe('Pecho'); // 222
-      expect(chips[2].label).toBe('Espalda'); // 185
-      expect(chips[3].label).toBe('Brazos'); // 60
-      expect(chips[4].label).toBe('Hombros'); // 55
-      expect(chips[5].label).toBe('Core'); // 30
+      const chip0 = chips[0] as { label: string };
+      const chip1 = chips[1] as { label: string };
+      const chip2 = chips[2] as { label: string };
+      const chip3 = chips[3] as { label: string };
+      const chip4 = chips[4] as { label: string };
+      const chip5 = chips[5] as { label: string };
+      expect(chip0.label).toBe('Piernas'); // 263
+      expect(chip1.label).toBe('Pecho'); // 222
+      expect(chip2.label).toBe('Espalda'); // 185
+      expect(chip3.label).toBe('Brazos'); // 60
+      expect(chip4.label).toBe('Hombros'); // 55
+      expect(chip5.label).toBe('Core'); // 30
     });
 
     it('chip counts reflect full dataset (not filtered by selectedMuscleGroup)', () => {
@@ -372,11 +389,12 @@ describe('exerciseUsageData', () => {
       const result = computeExerciseUsage(sampleRows, 'all', DEFAULT_SORT);
 
       expect(result.pdfRows).toHaveLength(sampleRows.length);
-      for (let i = 0; i < result.pdfRows.length; i++) {
-        expect(result.pdfRows[i].rank).toBe(result.rankedRows[i].rank);
-        expect(result.pdfRows[i].exerciseName).toBe(result.rankedRows[i].exerciseName);
-        expect(result.pdfRows[i].usageCount).toBe(result.rankedRows[i].usageCount);
-      }
+      result.pdfRows.forEach((row, i) => {
+        const rankedRow = result.rankedRows[i] as RankedExerciseUsageRow;
+        expect(row.rank).toBe(rankedRow.rank);
+        expect(row.exerciseName).toBe(rankedRow.exerciseName);
+        expect(row.usageCount).toBe(rankedRow.usageCount);
+      });
     });
 
     it('reflects muscle group filter', () => {
@@ -390,7 +408,7 @@ describe('exerciseUsageData', () => {
       const sort: ExerciseUsageSort = { accessor: 'exerciseName', direction: 'asc' };
       const result = computeExerciseUsage(sampleRows, 'all', sort);
 
-      expect(result.pdfRows[0].exerciseName).toBe('Curl de bíceps con mancuernas');
+      expect((result.pdfRows[0] as PdfExportRow).exerciseName).toBe('Curl de bíceps con mancuernas');
     });
   });
 
@@ -402,8 +420,8 @@ describe('exerciseUsageData', () => {
       expect(distribution).toHaveLength(6); // 6 unique muscle groups in sample
       expect(distribution.every((g) => !g.isOthers)).toBe(true);
       // Sorted by count descending
-      expect(distribution[0].name).toBe('Piernas');
-      expect(distribution[1].name).toBe('Pecho');
+      expect((distribution[0] as { name: string }).name).toBe('Piernas');
+      expect((distribution[1] as { name: string }).name).toBe('Pecho');
     });
 
     it('groups excess into "Otros" when > MAX_MUSCLE_GROUPS', () => {
@@ -422,9 +440,10 @@ describe('exerciseUsageData', () => {
       const distribution = getMuscleGroupDistribution(result);
 
       expect(distribution).toHaveLength(7); // 6 top + 1 "Otros"
-      expect(distribution[6].isOthers).toBe(true);
-      expect(distribution[6].name).toBe('Otros');
-      expect(distribution[6].count).toBe(70); // 40 + 30
+      const otros = distribution[6] as { isOthers: boolean; name: string; count: number };
+      expect(otros.isOthers).toBe(true);
+      expect(otros.name).toBe('Otros');
+      expect(otros.count).toBe(70); // 40 + 30
     });
 
     it('preserves percentage sum in "Otros"', () => {
@@ -453,21 +472,24 @@ describe('exerciseUsageData', () => {
       const distribution = getIntensityDistribution(result);
 
       expect(distribution).toHaveLength(3);
-      expect(distribution[0].label).toBe('Alta');
-      expect(distribution[1].label).toBe('Media');
-      expect(distribution[2].label).toBe('Baja');
+      expect((distribution[0] as { label: string }).label).toBe('Alta');
+      expect((distribution[1] as { label: string }).label).toBe('Media');
+      expect((distribution[2] as { label: string }).label).toBe('Baja');
     });
 
     it('includes correct percentages and colors', () => {
       const result = computeExerciseUsage(sampleRows, 'all', DEFAULT_SORT);
       const distribution = getIntensityDistribution(result);
 
-      expect(distribution[0].value).toBe(72); // HIGH
-      expect(distribution[0].color).toBe('var(--color-intensity-high)');
-      expect(distribution[1].value).toBe(18); // MEDIUM
-      expect(distribution[1].color).toBe('var(--color-intensity-medium)');
-      expect(distribution[2].value).toBe(9); // LOW
-      expect(distribution[2].color).toBe('var(--color-intensity-low)');
+      const seg0 = distribution[0] as { value: number; color: string };
+      const seg1 = distribution[1] as { value: number; color: string };
+      const seg2 = distribution[2] as { value: number; color: string };
+      expect(seg0.value).toBe(72); // HIGH
+      expect(seg0.color).toBe('var(--color-intensity-high)');
+      expect(seg1.value).toBe(18); // MEDIUM
+      expect(seg1.color).toBe('var(--color-intensity-medium)');
+      expect(seg2.value).toBe(9); // LOW
+      expect(seg2.color).toBe('var(--color-intensity-low)');
     });
 
     it('value is the percentage (for SegmentedBar)', () => {
@@ -476,7 +498,7 @@ describe('exerciseUsageData', () => {
 
       // SegmentedBar uses value for width proportion
       // The percentages are the values
-      expect(distribution[0].value).toBe(result.percentages.byIntensity.HIGH);
+      expect((distribution[0] as { value: number }).value).toBe(result.percentages.byIntensity.HIGH);
     });
   });
 });

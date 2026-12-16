@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type RefObject } from 'react';
+import { type RefObject } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '../../../shared/components/forms/Button';
 import { SelectField } from '../../../shared/components/forms/SelectField';
@@ -33,11 +33,6 @@ const SORT_OPTIONS: { value: ExerciseUsageSortAccessor; label: string }[] = [
   { value: 'routineIntensity', label: 'Intensidad (Baja → Alta)' },
 ];
 
-const DIRECTION_LABELS = {
-  asc: '↑',
-  desc: '↓',
-} as const;
-
 /**
  * Results view for the exercise usage report.
  * Desktop: two-column layout (ranking + distribution panel).
@@ -51,8 +46,8 @@ export function ExerciseUsageResults({
   expanded,
   onToggleExpand,
 }: ExerciseUsageResultsProps) {
-  const { rankedRows, totals } = computed;
-  const maxUsageCount = rankedRows.length > 0 ? rankedRows[0].usageCount : 0;
+  const { rankedRows } = computed;
+  const maxUsageCount = rankedRows.at(0)?.usageCount ?? 0;
 
   const displayRows = expanded ? rankedRows : rankedRows.slice(0, 10);
   const hasMore = rankedRows.length > 10;
@@ -63,7 +58,6 @@ export function ExerciseUsageResults({
       <div className={styles.sortControls} aria-label="Opciones de ordenación">
         <div className={styles.sortSelectWrapper}>
           <SelectField
-            id="rep02-sort-field"
             label="Ordenar por"
             options={SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
             value={sort.accessor}
@@ -78,7 +72,6 @@ export function ExerciseUsageResults({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
           aria-label={sort.direction === 'desc' ? 'Ordenar ascendente' : 'Ordenar descendente'}
           aria-pressed={true}
           onClick={() =>

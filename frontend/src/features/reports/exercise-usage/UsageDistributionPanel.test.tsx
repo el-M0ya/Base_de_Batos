@@ -86,11 +86,20 @@ describe('UsageDistributionPanel', () => {
   });
 
   it('forwards ref to root element for PDF capture', () => {
-    const ref = vi.fn();
-    render(<UsageDistributionPanel computed={makeComputed()} chartRef={ref} />);
+    const ref = { current: null } as React.RefObject<HTMLDivElement | null>;
+    const mockFn = vi.fn();
+    const refProxy = new Proxy(ref, {
+      set(target, prop, value) {
+        if (prop === 'current') {
+          mockFn(value);
+        }
+        return Reflect.set(target, prop, value);
+      },
+    });
+    render(<UsageDistributionPanel computed={makeComputed()} chartRef={refProxy} />);
 
     const panel = screen.getByRole('region', { name: /Distribución de ejercicios/ });
-    expect(ref).toHaveBeenCalledWith(panel);
+    expect(mockFn).toHaveBeenCalledWith(panel);
   });
 
   it('shows intensity percentages from computed data in SegmentedBar legend', () => {

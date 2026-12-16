@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../../../shared/i18n/messages';
 import type { Rep02Result } from '../api/types';
 import { ExerciseUsageReport } from './ExerciseUsageReport';
-import { computeExerciseUsage, DEFAULT_SORT } from './exerciseUsageData';
 
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
