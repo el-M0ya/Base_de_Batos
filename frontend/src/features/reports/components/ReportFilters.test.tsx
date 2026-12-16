@@ -89,7 +89,11 @@ describe('ProgramReportFilters', () => {
     const programSelect = screen.getByLabelText(messages.reports.filters.programLabel);
     expect(
       Array.from((programSelect as HTMLSelectElement).options).map((option) => option.text),
-    ).toEqual([messages.reports.filters.programPlaceholder, 'Fuerza general', 'Movilidad y control articular']);
+    ).toEqual([
+      messages.reports.filters.programPlaceholder,
+      'Fuerza general',
+      'Movilidad y control articular',
+    ]);
 
     await userEvent.selectOptions(programSelect, '1');
     await userEvent.click(screen.getByRole('button', { name: messages.reports.filters.apply }));

@@ -64,7 +64,9 @@ export function ReviewerValidationsResults({
 
   const formatDate = (value: string): string => {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
+    return Number.isNaN(date.getTime())
+      ? value
+      : new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
   };
 
   const filterParts = [`${t.filterReviewerLabel}: ${reviewerName}`];
@@ -74,10 +76,29 @@ export function ReviewerValidationsResults({
   return (
     <div className={styles.results}>
       <SummaryCards label={t.summaryRegionLabel}>
-        <SummaryCard label={t.tiles.totalValidations} value={summary.total} icon={CircleCheck} tone="white" />
-        <SummaryCard label={t.tiles.approved} value={summary.approved} icon={CircleCheck} tone="success" />
-        <SummaryCard label={t.tiles.rejected} value={summary.rejected} icon={CircleX} tone="error" />
-        <SummaryCard label={t.tiles.approvalRate} value={`${summary.approvalRate} %`} icon={CircleCheck} />
+        <SummaryCard
+          label={t.tiles.totalValidations}
+          value={summary.total}
+          icon={CircleCheck}
+          tone="white"
+        />
+        <SummaryCard
+          label={t.tiles.approved}
+          value={summary.approved}
+          icon={CircleCheck}
+          tone="success"
+        />
+        <SummaryCard
+          label={t.tiles.rejected}
+          value={summary.rejected}
+          icon={CircleX}
+          tone="error"
+        />
+        <SummaryCard
+          label={t.tiles.approvalRate}
+          value={`${summary.approvalRate} %`}
+          icon={CircleCheck}
+        />
       </SummaryCards>
 
       <div className={styles.chartWrapper} aria-label={t.chartAriaLabel}>

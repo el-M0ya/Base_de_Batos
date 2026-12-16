@@ -112,11 +112,7 @@ export function ReviewerValidationsReport() {
   // Handle trainer without can_validate: show explanatory state, don't run query
   if (isTrainer && !hasValidateCapability) {
     return (
-      <ReportView
-        report={report}
-        state="ready"
-        filters={null}
-      >
+      <ReportView report={report} state="ready" filters={null}>
         <div className={styles.noPermission}>
           <p>{t.trainerNoValidatePermissionTitle}</p>
           <p>{t.trainerNoValidatePermissionDescription}</p>
@@ -140,7 +136,9 @@ export function ReviewerValidationsReport() {
     const trainer = adminOptions.data?.trainers?.find((t) => String(t.id) === String(user.id));
     reviewerName = trainer?.name ?? user.email;
   } else if (applied?.reviewerId && adminOptions.data?.trainers) {
-    const trainer = adminOptions.data.trainers.find((t) => String(t.id) === String(applied.reviewerId));
+    const trainer = adminOptions.data.trainers.find(
+      (t) => String(t.id) === String(applied.reviewerId),
+    );
     reviewerName = trainer?.name ?? String(applied.reviewerId);
   }
 
@@ -192,9 +190,7 @@ export function ReviewerValidationsReport() {
   const getExportWithoutChart = async (): Promise<PdfExportOptions> => buildExportOptions(false);
 
   // Render card function
-  const renderCard = (row: Rep03Result) => (
-    <ValidationCard key={row.idValidation} row={row} />
-  );
+  const renderCard = (row: Rep03Result) => <ValidationCard key={row.idValidation} row={row} />;
 
   const reportViewProps: ReportViewProps = {
     report: reportDef,

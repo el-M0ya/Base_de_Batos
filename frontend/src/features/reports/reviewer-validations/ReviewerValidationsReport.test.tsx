@@ -43,11 +43,21 @@ vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('../api/useReports', () => ({ useRep03: mocks.useRep03 }));
 vi.mock('../api/useReportOptions', () => ({ useAdminReportOptions: mocks.useAdminReportOptions }));
 vi.mock('../../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
-vi.mock('../../../shared/export/captureChart', () => ({ captureChartAsPng: mocks.captureChartAsPng }));
+vi.mock('../../../shared/export/captureChart', () => ({
+  captureChartAsPng: mocks.captureChartAsPng,
+}));
 
 // Mock the filter component
 vi.mock('../../components/ReportFilters', () => ({
-  ReviewerReportFilters: ({ onApply }: { onApply: (filters: { reviewerId: string; startDate: string | undefined; endDate: string | undefined }) => void }) => (
+  ReviewerReportFilters: ({
+    onApply,
+  }: {
+    onApply: (filters: {
+      reviewerId: string;
+      startDate: string | undefined;
+      endDate: string | undefined;
+    }) => void;
+  }) => (
     <button
       type="button"
       onClick={() =>
@@ -67,7 +77,9 @@ vi.mock('../../components/ReportFilters', () => ({
  * Renders the report with pre-applied filters to test the ready state directly.
  * This avoids the async auto-apply logic which is tested separately.
  */
-function renderReportReady(user: { role: string; id: string; capabilities: { can_validate: boolean } } | null) {
+function renderReportReady(
+  user: { role: string; id: string; capabilities: { can_validate: boolean } } | null,
+) {
   mocks.useAuth.mockReturnValue({ user });
   mocks.useRep03.mockReturnValue({
     data: mockRows,
@@ -110,7 +122,9 @@ function renderReportReady(user: { role: string; id: string; capabilities: { can
 /**
  * Renders the report for a trainer without can_validate (tests the early return).
  */
-function renderReportNoValidate(user: { role: string; id: string; capabilities: { can_validate: boolean } } | null) {
+function renderReportNoValidate(
+  user: { role: string; id: string; capabilities: { can_validate: boolean } } | null,
+) {
   mocks.useAuth.mockReturnValue({ user });
   mocks.useRep03.mockReturnValue({
     data: undefined,
@@ -152,7 +166,11 @@ beforeEach(() => {
 describe('ReviewerValidationsReport', () => {
   describe('admin user', () => {
     it('shows results when query returns data', async () => {
-      renderReportReady({ role: 'administrator', id: 'user-admin@forjafit.demo', capabilities: { can_validate: false } });
+      renderReportReady({
+        role: 'administrator',
+        id: 'user-admin@forjafit.demo',
+        capabilities: { can_validate: false },
+      });
       await waitFor(() => {
         expect(screen.getByText(/2 validaciones de Ana Lorente/)).toBeInTheDocument();
       });
@@ -165,7 +183,11 @@ describe('ReviewerValidationsReport', () => {
     });
 
     it('shows summary tiles', async () => {
-      renderReportReady({ role: 'administrator', id: 'user-admin@forjafit.demo', capabilities: { can_validate: false } });
+      renderReportReady({
+        role: 'administrator',
+        id: 'user-admin@forjafit.demo',
+        capabilities: { can_validate: false },
+      });
       await waitFor(() => {
         expect(screen.getByText(t.tiles.totalValidations)).toBeInTheDocument();
         // Approved count and rejected count both appear (also in legend)
@@ -175,7 +197,11 @@ describe('ReviewerValidationsReport', () => {
     });
 
     it('shows segmented bar chart', async () => {
-      renderReportReady({ role: 'administrator', id: 'user-admin@forjafit.demo', capabilities: { can_validate: false } });
+      renderReportReady({
+        role: 'administrator',
+        id: 'user-admin@forjafit.demo',
+        capabilities: { can_validate: false },
+      });
       await waitFor(() => {
         const aprobadaItems = screen.getAllByText(t.decisions.approved);
         const rechazadaItems = screen.getAllByText(t.decisions.rejected);
@@ -189,18 +215,28 @@ describe('ReviewerValidationsReport', () => {
 
   describe('trainer with can_validate (room chief)', () => {
     it('shows results when query returns data', async () => {
-      renderReportReady({ role: 'trainer', id: 'user-chief@forjafit.demo', capabilities: { can_validate: true } });
+      renderReportReady({
+        role: 'trainer',
+        id: 'user-chief@forjafit.demo',
+        capabilities: { can_validate: true },
+      });
       await waitFor(() => {
         expect(screen.getByText(/2 validaciones de Ana Lorente/)).toBeInTheDocument();
       });
     });
 
     it('does not show "Ver rutina" link', async () => {
-      renderReportReady({ role: 'trainer', id: 'user-chief@forjafit.demo', capabilities: { can_validate: true } });
+      renderReportReady({
+        role: 'trainer',
+        id: 'user-chief@forjafit.demo',
+        capabilities: { can_validate: true },
+      });
       await waitFor(() => {
         const firstRow = mockRows[0];
         if (firstRow) {
-          expect(screen.queryByRole('link', { name: t.viewRoutineAria(firstRow.idRoutine) })).not.toBeInTheDocument();
+          expect(
+            screen.queryByRole('link', { name: t.viewRoutineAria(firstRow.idRoutine) }),
+          ).not.toBeInTheDocument();
         }
       });
     });
@@ -208,22 +244,32 @@ describe('ReviewerValidationsReport', () => {
 
   describe('trainer without can_validate', () => {
     it('shows explanatory state instead of results', () => {
-      renderReportNoValidate({ role: 'trainer', id: 'user-trainer@forjafit.demo', capabilities: { can_validate: false } });
+      renderReportNoValidate({
+        role: 'trainer',
+        id: 'user-trainer@forjafit.demo',
+        capabilities: { can_validate: false },
+      });
       expect(screen.getByText(t.trainerNoValidatePermissionTitle)).toBeInTheDocument();
       expect(screen.getByText(t.trainerNoValidatePermissionDescription)).toBeInTheDocument();
     });
 
     it('does not send query with reviewerId', () => {
-      renderReportNoValidate({ role: 'trainer', id: 'user-trainer@forjafit.demo', capabilities: { can_validate: false } });
-      expect(mocks.useRep03).toHaveBeenCalledWith(
-        expect.objectContaining({ reviewerId: '' }),
-      );
+      renderReportNoValidate({
+        role: 'trainer',
+        id: 'user-trainer@forjafit.demo',
+        capabilities: { can_validate: false },
+      });
+      expect(mocks.useRep03).toHaveBeenCalledWith(expect.objectContaining({ reviewerId: '' }));
     });
   });
 
   describe('unauthorized user', () => {
     it('blocks client', () => {
-      renderReportNoValidate({ role: 'client', id: 'user-client@forjafit.demo', capabilities: { can_validate: false } });
+      renderReportNoValidate({
+        role: 'client',
+        id: 'user-client@forjafit.demo',
+        capabilities: { can_validate: false },
+      });
       expect(screen.getByText(messages.auth.notAuthorized)).toBeInTheDocument();
     });
   });

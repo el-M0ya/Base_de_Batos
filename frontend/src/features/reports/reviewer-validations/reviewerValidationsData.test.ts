@@ -206,7 +206,9 @@ describe('reviewerValidationsData', () => {
 
   describe('sort options', () => {
     it('uses translated labels', () => {
-      const dateOption = REVIEWER_VALIDATIONS_SORT_OPTIONS.find((o) => o.value === 'validationDate');
+      const dateOption = REVIEWER_VALIDATIONS_SORT_OPTIONS.find(
+        (o) => o.value === 'validationDate',
+      );
       const routineOption = REVIEWER_VALIDATIONS_SORT_OPTIONS.find((o) => o.value === 'idRoutine');
       const decisionOption = REVIEWER_VALIDATIONS_SORT_OPTIONS.find((o) => o.value === 'decision');
       expect(dateOption?.label).toBe(t.columns.validationDate);

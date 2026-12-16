@@ -31,14 +31,16 @@ const sampleRows: Rep03Result[] = [
   },
 ];
 
-function renderResults(props: Partial<{
-  rows: Rep03Result[];
-  reviewerName: string;
-  startDate: string | undefined;
-  endDate: string | undefined;
-  sortBy: keyof Rep03Result;
-  sortDirection: 'asc' | 'desc';
-}> = {}) {
+function renderResults(
+  props: Partial<{
+    rows: Rep03Result[];
+    reviewerName: string;
+    startDate: string | undefined;
+    endDate: string | undefined;
+    sortBy: keyof Rep03Result;
+    sortDirection: 'asc' | 'desc';
+  }> = {},
+) {
   return render(
     <MemoryRouter>
       <ReviewerValidationsResults

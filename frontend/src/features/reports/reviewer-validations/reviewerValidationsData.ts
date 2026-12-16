@@ -31,7 +31,12 @@ export function buildDecisionSegments(
   const rejected = rows.filter((r) => r.decision === 'REJECTED').length;
 
   return [
-    { key: 'approved', label: t.decisions.approved, value: approved, color: 'var(--color-success)' },
+    {
+      key: 'approved',
+      label: t.decisions.approved,
+      value: approved,
+      color: 'var(--color-success)',
+    },
     { key: 'rejected', label: t.decisions.rejected, value: rejected, color: 'var(--color-error)' },
   ];
 }

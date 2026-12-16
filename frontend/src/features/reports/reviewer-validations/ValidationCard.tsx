@@ -41,7 +41,9 @@ export function ValidationCard({ row }: ValidationCardProps) {
   const iconName = getDecisionIcon(row.decision);
 
   const showObservations = row.observations !== null && row.observations !== '';
-  const observationsText: string = showObservations ? (row.observations ?? t.noObservations) : t.noObservations;
+  const observationsText: string = showObservations
+    ? (row.observations ?? t.noObservations)
+    : t.noObservations;
   const isLong = observationsText.length > 120; // approximate threshold for 4 lines
 
   return (
@@ -60,7 +62,9 @@ export function ValidationCard({ row }: ValidationCardProps) {
           <div className={styles.observations}>
             <div className={styles.quoteWrapper}>
               <p className={`${styles.quote} ${expanded || !isLong ? '' : styles.clamped}`}>
-                {showObservations ? observationsText : (
+                {showObservations ? (
+                  observationsText
+                ) : (
                   <span className={styles.noObservations}>{t.noObservations}</span>
                 )}
               </p>
@@ -74,7 +78,11 @@ export function ValidationCard({ row }: ValidationCardProps) {
                 aria-controls="obs-text"
               >
                 {expanded ? t.toggleLess : t.toggleMore}
-                <ChevronDown size={14} aria-hidden="true" style={{ transform: expanded ? 'rotate(180deg)' : 'none' }} />
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  style={{ transform: expanded ? 'rotate(180deg)' : 'none' }}
+                />
               </button>
             )}
           </div>

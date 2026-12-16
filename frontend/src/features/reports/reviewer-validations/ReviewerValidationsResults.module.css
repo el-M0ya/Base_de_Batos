@@ -70,7 +70,7 @@
   transition: transform var(--transition-fast);
 }
 
-.directionButton[aria-pressed="true"] svg {
+.directionButton[aria-pressed='true'] svg {
   transform: rotate(180deg);
 }
 

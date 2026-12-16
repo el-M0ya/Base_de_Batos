@@ -53,13 +53,17 @@ describe('ValidationCard', () => {
     renderCard(mockRow);
     expect(screen.getByText(mockRow.routineName)).toBeInTheDocument();
     expect(screen.getByText(new RegExp(t.datePrefix))).toBeInTheDocument();
-    expect(screen.getByText('Buena progresión de cargas, mantener el volumen.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Buena progresión de cargas, mantener el volumen.'),
+    ).toBeInTheDocument();
   });
 
   it('renders rejected card with X icon and red badge', () => {
     renderCard(mockRowRejected);
     expect(screen.getByText(mockRowRejected.routineName)).toBeInTheDocument();
-    expect(screen.getByText('Demasiado volumen de cardio para el objetivo del programa.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Demasiado volumen de cardio para el objetivo del programa.'),
+    ).toBeInTheDocument();
   });
 
   it('shows "Sin observaciones" when observations is null', () => {
@@ -69,7 +73,9 @@ describe('ValidationCard', () => {
 
   it('does not show "Ver rutina" link', () => {
     renderCard(mockRow);
-    expect(screen.queryByRole('link', { name: t.viewRoutineAria(mockRow.idRoutine) })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: t.viewRoutineAria(mockRow.idRoutine) }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows "Ver más" toggle for long observations', () => {
