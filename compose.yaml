@@ -12,7 +12,8 @@
 # transacción junto con la rutina, tal como indica la issue #23. No se usa
 # almacén documental externo.
 #
-# `docker compose up -d --wait` levanta el núcleo (PostgreSQL + Redis).
+# `docker compose up -d --wait` levanta la pila completa de desarrollo:
+# backend (FastAPI + uvicorn), PostgreSQL y Redis.
 # `docker compose --profile full up --build` añade el frontend compilado.
 #
 # Los valores de todas las variables se leen del fichero `.env` de la raíz.
@@ -92,6 +93,52 @@ services:
       timeout: 5s
       retries: 5
 
+  # ---------------------------------------------------------------------------
+  # Backend
+  # ---------------------------------------------------------------------------
+  # API FastAPI que expone `/api/v1` y se conecta a PostgreSQL a través del
+  # nombre de servicio `postgres` (dentro de la red de Compose) y usa Redis
+  # solo como caché de la rutina activa cuando la aplicación lo requiera.
+  # En desarrollo se monta el código fuente como volumen para tener
+  # recarga automática con `--reload` sin reconstruir la imagen.
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: basedebatos-backend
+    restart: unless-stopped
+    environment:
+      # Conexión al núcleo relacional: `postgres` es el nombre del servicio
+      # de Compose, no `localhost`.
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-basedebatos}
+      POSTGRES_USER: ${POSTGRES_USER:-basedebatos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-basedebatos}
+      # Autenticación (valores de desarrollo; cambiar en despliegue).
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-this-secret-key-please}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+    ports:
+      - '${BACKEND_PORT:-8000}:8000'
+    volumes:
+      # Código fuente en vivo: cambios se reflejan sin rebuild gracias a
+      # uvicorn --reload. El volumen no persiste datos de la base de datos.
+      - ./backend:/repo/backend:cached
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # El endpoint /health no necesita autenticación y responde 200 cuando
+      # la aplicación está lista para recibir tráfico.
+      test: ['CMD', 'python', '-c', 'import urllib.request; urllib.request.urlopen("http://localhost:8000/health")']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
   # (El almacén documental se elimina según issue #23 y MERX actualizado:
   #  la estructura de bloques se guarda en PostgreSQL con JSONB en la tabla
   #  routine_structure, en una transacción con la rutina.)
@@ -106,7 +153,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: /api
+        VITE_API_BASE_URL: http://localhost:8000/api/v1
         VITE_API_MODE: real
         VITE_BASE_PATH: /
     container_name: basedebatos-frontend
