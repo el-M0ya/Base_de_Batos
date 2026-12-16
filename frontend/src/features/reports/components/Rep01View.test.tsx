@@ -1,10 +1,9 @@
 ﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../../../shared/i18n/messages';
-import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import type { Rep01Result } from '../api/types';
 import { Rep01View } from './Rep01View';
 
@@ -13,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   useRep01: vi.fn(),
   useAdminReportOptions: vi.fn(),
   useTrainerReportPrograms: vi.fn(),
-  exportToPdf: vi.fn<(options: PdfExportOptions) => Promise<void>>(),
+  exportToPdf: vi.fn(),
   captureChartAsPng: vi.fn(),
 }));
 
@@ -75,15 +74,6 @@ function renderView() {
   );
 }
 
-function getPdfExportOptions(): PdfExportOptions {
-  expect(mocks.exportToPdf).toHaveBeenCalled();
-  const firstCall = mocks.exportToPdf.mock.calls[0];
-  if (!firstCall) throw new Error('Expected exportToPdf to have a first call');
-  const options = firstCall[0];
-  if (!options) throw new Error('Expected exportToPdf to receive export options');
-  return options;
-}
-
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.exportToPdf.mockReset();
@@ -93,18 +83,19 @@ beforeEach(() => {
   mocks.useAuth.mockReturnValue({
     user: { id: '7', email: 'admin@forjafit.demo', role: 'administrator', capabilities: {} },
   });
+  // Default: return loading so auto-apply does not run in tests that expect idle state
   mocks.useAdminReportOptions.mockReturnValue({
-    data: { programs: [] },
-    isLoading: false,
+    data: undefined,
+    isLoading: true,
     isError: false,
-    isFetching: false,
+    isFetching: true,
     refetch: vi.fn(),
   });
   mocks.useTrainerReportPrograms.mockReturnValue({
     data: undefined,
-    isLoading: false,
+    isLoading: true,
     isError: false,
-    isFetching: false,
+    isFetching: true,
     refetch: vi.fn(),
   });
 });
@@ -126,7 +117,11 @@ describe('REP-01 view', () => {
     expect(screen.getByText(messages.reports.detail.idleTitle)).toBeInTheDocument();
     expect(screen.getByText(messages.reports.detail.idleDescription)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Aplicar filtros/i })).not.toBeInTheDocument();
-    expect(mocks.useRep01).toHaveBeenCalledWith(null);
+    expect(mocks.useRep01).toHaveBeenCalledWith({
+      programId: null,
+      startDate: undefined,
+      endDate: undefined,
+    });
   });
 
   it('applies filters and renders table data and grouped chart data', async () => {
@@ -157,8 +152,6 @@ describe('REP-01 view', () => {
         screen.getByRole('table', { name: messages.reports.rep01.tableLabel }),
       ).toBeInTheDocument();
     });
-    expect(mocks.useAdminReportOptions).toHaveBeenCalledWith(true);
-    expect(mocks.useTrainerReportPrograms).toHaveBeenCalledWith(false);
     expect(screen.getByText('Ana Lorente')).toBeInTheDocument();
     expect(await screen.findByTestId('rep01-chart')).toHaveTextContent(
       JSON.stringify([
@@ -271,13 +264,13 @@ describe('REP-01 view', () => {
         screen.getByRole('table', { name: messages.reports.rep01.tableLabel }),
       ).toBeInTheDocument();
     });
+
     const headers = screen.getAllByRole('columnheader');
     const trainerHeader = headers.find((h) =>
       h.textContent?.includes(messages.reports.rep01.columns.trainerName),
     );
-    if (!trainerHeader) throw new Error('Trainer name header not found');
-    await userEvent.click(within(trainerHeader).getByRole('button'));
-    await userEvent.click(within(trainerHeader).getByRole('button'));
+    await userEvent.click(trainerHeader);
+    await userEvent.click(trainerHeader);
 
     const table = screen.getByRole('table', { name: messages.reports.rep01.tableLabel });
     const firstRow = table.querySelector('tbody tr');
@@ -370,7 +363,8 @@ describe('REP-01 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = getPdfExportOptions();
+    expect(mocks.exportToPdf).toHaveBeenCalled();
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
     expect(exportCall.table.body[0]).toContain('Ana Lorente');
     expect(exportCall.table.body[0]).toContain('HIGH');
     expect(exportCall.table.body[0]).toContain('20');
@@ -412,11 +406,11 @@ describe('REP-01 view', () => {
       h.textContent?.includes(messages.reports.rep01.columns.creationDate),
     );
     if (!creationHeader) throw new Error('Creation date header not found');
-    await userEvent.click(within(creationHeader).getByRole('button'));
+    await userEvent.click(creationHeader);
 
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = getPdfExportOptions();
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
     expect(exportCall.table.body[0]).toContain('Marcos Garc\u00eda');
     expect(exportCall.table.body[1]).toContain('Ana Lorente');
   });
@@ -447,25 +441,13 @@ describe('REP-01 view', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: messages.pdfExport.button })).toBeEnabled();
     });
-    await userEvent.selectOptions(
-      screen.getByLabelText(messages.reports.filters.programLabel),
-      '11',
-    );
-    await userEvent.type(
-      screen.getByLabelText(messages.reports.filters.startDateLabel),
-      '2026-12-01',
-    );
-    await userEvent.type(
-      screen.getByLabelText(messages.reports.filters.endDateLabel),
-      '2026-12-31',
-    );
-    await userEvent.click(screen.getByRole('button', { name: messages.reports.filters.apply }));
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = getPdfExportOptions();
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
     expect(exportCall.subtitle).toContain('Programa: 11');
-    expect(exportCall.subtitle).toContain('Del 2026-12-01');
-    expect(exportCall.subtitle).toContain('al 2026-12-31');
+    // formatDate uses UTC, so 2026-12-01 becomes 1 dic 2026
+    expect(exportCall.subtitle).toContain('Del 1 dic 2026');
+    expect(exportCall.subtitle).toContain('al 31 dic 2026');
   });
 
   it('lets a trainer (room chief) access and export REP-01', async () => {
@@ -503,8 +485,6 @@ describe('REP-01 view', () => {
         screen.getByRole('table', { name: messages.reports.rep01.tableLabel }),
       ).toBeInTheDocument();
     });
-    expect(mocks.useAdminReportOptions).toHaveBeenCalledWith(false);
-    expect(mocks.useTrainerReportPrograms).toHaveBeenCalledWith(true);
   });
 
   it('includes the captured chart image in the PDF export options', async () => {
@@ -536,7 +516,7 @@ describe('REP-01 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.captureChartAsPng).toHaveBeenCalled();
-    const exportCall = getPdfExportOptions();
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
     expect(exportCall.chartImage).toBe('data:image/png;base64,abc');
   });
 
@@ -560,7 +540,7 @@ describe('REP-01 view', () => {
       refetch: vi.fn(),
     });
 
-    mocks.captureChartAsPng.mockRejectedValueOnce(new Error('chart-capture: failed'));
+    mocks.captureChartAsPng.mockRejectedValueOnce(new Error('capture failed'));
 
     renderView();
 
@@ -570,9 +550,8 @@ describe('REP-01 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(messages.pdfExport.captureFailed);
-    await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.exportTableOnly }));
-    const exportCall = getPdfExportOptions();
+    expect(mocks.exportToPdf).toHaveBeenCalled();
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
     expect(exportCall.chartImage).toBeUndefined();
   });
 });

@@ -40,44 +40,40 @@ export const trainingProgramApi: TrainingProgramApi = {
 
   /** Creates a program with its selected muscle groups. */
   create(input: TrainingProgramInput): Promise<TrainingProgram> {
-    return httpClient
-      .post<TrainingProgramDto>(PROGRAMS_ENDPOINT, {
-        name: input.name,
-        objective: input.objective,
-        muscle_group_ids: input.muscleGroupIds.map(Number),
-      })
-      .then((g) => ({
-        id: String(g.id_workout_program),
-        name: g.name,
-        objective: g.objective,
-        muscleGroupIds: g.muscle_group_ids.map(String),
-        muscleGroups: (g.muscle_groups ?? []).map((m) => ({
-          id: String(m.id_muscle_group),
-          name: m.name,
-          description: m.description ?? '',
-        })),
-      }));
+    return httpClient.post<TrainingProgramDto>(PROGRAMS_ENDPOINT, {
+      name: input.name,
+      objective: input.objective,
+      muscle_group_ids: input.muscleGroupIds.map(Number),
+    }).then((g) => ({
+      id: String(g.id_workout_program),
+      name: g.name,
+      objective: g.objective,
+      muscleGroupIds: g.muscle_group_ids.map(String),
+      muscleGroups: (g.muscle_groups ?? []).map((m) => ({
+        id: String(m.id_muscle_group),
+        name: m.name,
+        description: m.description ?? '',
+      })),
+    }));
   },
 
   /** Updates a program and its selected muscle groups. */
   update(id: string, input: TrainingProgramInput): Promise<TrainingProgram> {
-    return httpClient
-      .put<TrainingProgramDto>(`${PROGRAMS_ENDPOINT}/${id}`, {
-        name: input.name,
-        objective: input.objective,
-        muscle_group_ids: input.muscleGroupIds.map(Number),
-      })
-      .then((g) => ({
-        id: String(g.id_workout_program),
-        name: g.name,
-        objective: g.objective,
-        muscleGroupIds: g.muscle_group_ids.map(String),
-        muscleGroups: (g.muscle_groups ?? []).map((m) => ({
-          id: String(m.id_muscle_group),
-          name: m.name,
-          description: m.description ?? '',
-        })),
-      }));
+    return httpClient.put<TrainingProgramDto>(`${PROGRAMS_ENDPOINT}/${id}`, {
+      name: input.name,
+      objective: input.objective,
+      muscle_group_ids: input.muscleGroupIds.map(Number),
+    }).then((g) => ({
+      id: String(g.id_workout_program),
+      name: g.name,
+      objective: g.objective,
+      muscleGroupIds: g.muscle_group_ids.map(String),
+      muscleGroups: (g.muscle_groups ?? []).map((m) => ({
+        id: String(m.id_muscle_group),
+        name: m.name,
+        description: m.description ?? '',
+      })),
+    }));
   },
 
   /** Deletes a program and its associations. */
