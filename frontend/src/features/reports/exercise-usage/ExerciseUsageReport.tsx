@@ -110,11 +110,7 @@ export function ExerciseUsageReport() {
     };
 
     if (withChart && distributionPanelRef.current !== null) {
-      try {
-        options.chartImage = await captureChartAsPng(distributionPanelRef.current);
-      } catch {
-        // Chart capture failed; will fall back to table-only export
-      }
+      options.chartImage = await captureChartAsPng(distributionPanelRef.current);
     }
     return options;
   }

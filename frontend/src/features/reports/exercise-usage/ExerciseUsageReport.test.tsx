@@ -170,8 +170,9 @@ describe('ExerciseUsageReport (rebuilt REP-02)', () => {
       refetch: vi.fn(),
     });
     renderView();
+    const user = setupUser();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+    await user.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
     expect(mocks.useRep02).toHaveBeenLastCalledWith({
       programId: 11,
@@ -264,15 +265,15 @@ describe('ExerciseUsageReport (rebuilt REP-02)', () => {
     const chipGroup = screen.getByLabelText('Filtro de grupo muscular');
     await user.click(within(chipGroup).getByText('Pecho'));
 
-    // Verify Pecho is selected (check the input radio)
-    const pechoInput = within(chipGroup).getByLabelText('Pecho').querySelector('input');
+    // Verify Pecho is selected (check the input radio by value)
+    const pechoInput = chipGroup.querySelector('input[value="1"]') as HTMLInputElement;
     expect(pechoInput).toBeChecked();
 
     // Apply filters again (simulating new server filters)
     await user.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
     // Should reset to "Todos"
-    const todosInput = within(chipGroup).getByLabelText('Todos').querySelector('input');
+    const todosInput = chipGroup.querySelector('input[value="all"]') as HTMLInputElement;
     expect(todosInput).toBeChecked();
   });
 
@@ -450,8 +451,9 @@ describe('ExerciseUsageReport (rebuilt REP-02)', () => {
       refetch,
     });
     renderView();
-    await fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
-    await fireEvent.click(screen.getByRole('button', { name: messages.states.retry }));
+    const user = setupUser();
+    await user.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+    await user.click(screen.getByRole('button', { name: messages.states.retry }));
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
@@ -484,11 +486,15 @@ describe('ExerciseUsageReport (rebuilt REP-02)', () => {
       refetch: vi.fn(),
     });
     renderView();
-    await fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+    const user = setupUser();
+    await user.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
     expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeEnabled();
-    await fireEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
-    expect(mocks.exportToPdf).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Exportar PDF' }));
+
+    await waitFor(() => {
+      expect(mocks.exportToPdf).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('shows "Ver los N resultados" button when more than 10 items', async () => {
@@ -509,7 +515,8 @@ describe('ExerciseUsageReport (rebuilt REP-02)', () => {
       refetch: vi.fn(),
     });
     renderView();
-    await fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+    const user = setupUser();
+    await user.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
     expect(screen.getByRole('button', { name: 'Ver los 12 resultados' })).toBeInTheDocument();
   });
@@ -532,9 +539,10 @@ describe('ExerciseUsageReport (rebuilt REP-02)', () => {
       refetch: vi.fn(),
     });
     renderView();
-    await fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+    const user = setupUser();
+    await user.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Ver los 12 resultados' }));
+    await user.click(screen.getByRole('button', { name: 'Ver los 12 resultados' }));
 
     // Should show all 12 items (initially only 10)
     const items = screen.getAllByText(/Ejercicio \d+/);
