@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { renderWithProviders, screen } from '../../test/test-utils';
+import { renderWithProviders, screen, within } from '../../test/test-utils';
 import { LandingPage } from './LandingPage';
 
 function renderLandingPage() {
@@ -13,7 +12,7 @@ function renderLandingPage() {
 }
 
 describe('LandingPage', () => {
-  it('muestra el titular, la selección de espacios y el inicio de sesión', () => {
+  it('muestra el titular y el subtítulo del modelo', () => {
     renderLandingPage();
 
     expect(
@@ -21,29 +20,26 @@ describe('LandingPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Rutinas generadas automáticamente/)).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Tres espacios, un solo propósito.' }),
+      screen.getByRole('heading', { level: 2, name: '¿Listo para tu próxima sesión?' }),
     ).toBeInTheDocument();
   });
 
-  it('enlaza todos los accesos de inicio de sesión al login', () => {
+  it('enlaza "Iniciar sesión" al login y no ofrece crear cuenta', () => {
     renderLandingPage();
 
-    const signInLinks = screen.getAllByRole('link', { name: /Iniciar sesión/i });
+    const signInLinks = screen.getAllByRole('link', { name: 'Iniciar sesión' });
     expect(signInLinks).toHaveLength(2);
     signInLinks.forEach((link) => expect(link).toHaveAttribute('href', '/login'));
     expect(screen.queryByRole('link', { name: /crear cuenta/i })).not.toBeInTheDocument();
   });
 
-  it('cambia realmente el contenido al seleccionar una disciplina', async () => {
-    const user = userEvent.setup();
+  it('muestra la distribución del programa con cada porcentaje antes de su nombre', () => {
     renderLandingPage();
 
-    expect(screen.getByText('Potencia progresiva')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Metcon' }));
-
-    expect(screen.getByRole('button', { name: 'Metcon' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Trabajo sin pausa')).toBeInTheDocument();
-    expect(screen.getByText('400')).toBeInTheDocument();
+    expect(screen.getByText('Distribución del programa')).toBeInTheDocument();
+    const items = within(screen.getByRole('list'))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    expect(items).toEqual(['50% Fuerza', '30% Cardio', '20% Flex']);
   });
 });

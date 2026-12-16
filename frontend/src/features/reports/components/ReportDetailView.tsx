@@ -116,39 +116,26 @@ export function ReportDetailView<
   const query = useQuery(applied as TFilter);
 
   // Auto-apply logic
-  const {
-    data: adminOptionsData,
-    isLoading: adminOptionsLoading,
-    isError: adminOptionsError,
-  } = useAdminReportOptions(user?.role === 'administrator');
-  const {
-    data: trainerOptionsData,
-    isLoading: trainerOptionsLoading,
-    isError: trainerOptionsError,
-  } = useTrainerReportPrograms(user?.role === 'trainer');
+  const adminOptions = useAdminReportOptions();
+  const trainerOptions = useTrainerReportPrograms();
 
   useEffect(() => {
     if (hasAutoApplied) return;
     if (!autoApply) return;
-    if (user?.role === 'administrator') {
-      if (adminOptionsLoading || adminOptionsError) return;
-    } else if (user?.role === 'trainer') {
-      if (trainerOptionsLoading || trainerOptionsError) return;
-    } else {
-      return;
-    }
+    if (adminOptions.isLoading || trainerOptions.isLoading) return;
+    if (adminOptions.isError || trainerOptions.isError) return;
 
     const filters = autoApply(
       user,
       {
-        data: adminOptionsData,
-        isLoading: adminOptionsLoading,
-        isError: adminOptionsError,
+        data: adminOptions.data,
+        isLoading: adminOptions.isLoading,
+        isError: adminOptions.isError,
       },
       {
-        data: trainerOptionsData,
-        isLoading: trainerOptionsLoading,
-        isError: trainerOptionsError,
+        data: trainerOptions.data,
+        isLoading: trainerOptions.isLoading,
+        isError: trainerOptions.isError,
       },
     );
 
@@ -161,12 +148,12 @@ export function ReportDetailView<
     }
   }, [
     user,
-    adminOptionsData,
-    adminOptionsLoading,
-    adminOptionsError,
-    trainerOptionsData,
-    trainerOptionsLoading,
-    trainerOptionsError,
+    adminOptions.data,
+    adminOptions.isLoading,
+    adminOptions.isError,
+    trainerOptions.data,
+    trainerOptions.isLoading,
+    trainerOptions.isError,
     hasAutoApplied,
     autoApply,
   ]);
