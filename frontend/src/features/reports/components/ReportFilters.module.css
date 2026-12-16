@@ -1,10 +1,7 @@
 .form {
   position: relative;
   display: grid;
-  grid-template-columns:
-    minmax(14rem, 2fr)
-    repeat(2, minmax(10rem, 1fr))
-    auto;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
   align-items: end;
   gap: var(--space-4);
   overflow: hidden;
