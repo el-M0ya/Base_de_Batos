@@ -19,7 +19,6 @@ const catalogs = {
     { id: '3', name: 'Piernas', description: '' },
   ],
   exerciseTypes: ['fuerza', 'cardio'],
-  intensityLevels: ['bajo', 'medio', 'alto'],
 };
 
 function renderForm(overrides: Partial<ComponentProps<typeof ExerciseCreateForm>> = {}) {
@@ -51,7 +50,6 @@ describe('ExerciseCreateForm', () => {
     expect(screen.getByText('El nombre es obligatorio.')).toBeInTheDocument();
     expect(screen.getByText('El grupo muscular es obligatorio.')).toBeInTheDocument();
     expect(screen.getByText('El tipo de ejercicio es obligatorio.')).toBeInTheDocument();
-    expect(screen.getByText('La intensidad es obligatoria.')).toBeInTheDocument();
     expect(props.onSubmit).not.toHaveBeenCalled();
   });
 
@@ -62,7 +60,6 @@ describe('ExerciseCreateForm', () => {
     await user.type(screen.getByLabelText('Descripción'), 'Con barra.');
     await user.selectOptions(screen.getByLabelText('Grupo muscular'), '3');
     await user.selectOptions(screen.getByLabelText('Tipo de ejercicio'), 'fuerza');
-    await user.selectOptions(screen.getByLabelText('Intensidad'), 'alto');
     await user.click(screen.getByRole('button', { name: 'Registrar ejercicio' }));
 
     expect(props.onSubmit).toHaveBeenCalledWith({
@@ -70,7 +67,6 @@ describe('ExerciseCreateForm', () => {
       description: 'Con barra.',
       muscleGroupId: '3',
       exerciseType: 'fuerza',
-      intensity: 'alto',
     });
   });
 

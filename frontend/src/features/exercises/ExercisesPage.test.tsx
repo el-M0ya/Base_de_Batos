@@ -46,12 +46,11 @@ describe('ExercisesPage (registering exercises against the mock API)', () => {
     await within(dialog).findByRole('option', { name: 'Piernas' });
     await user.selectOptions(within(dialog).getByLabelText('Grupo muscular'), '3');
     await user.selectOptions(within(dialog).getByLabelText('Tipo de ejercicio'), 'fuerza');
-    await user.selectOptions(within(dialog).getByLabelText('Intensidad'), 'alto');
     await user.click(within(dialog).getByRole('button', { name: 'Registrar ejercicio' }));
 
     expect(await screen.findByText('Sentadilla')).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Nuevo ejercicio' })).not.toBeInTheDocument();
-    // The muscle group is the chip after the intensity.
+    // The muscle group is the chip shown on the card.
     const card = screen.getByText('Sentadilla').closest('li');
     expect(card).not.toBeNull();
     expect(within(card as HTMLElement).getByText('Piernas')).toBeInTheDocument();
@@ -69,7 +68,6 @@ describe('ExercisesPage (registering exercises against the mock API)', () => {
     await within(dialog).findByRole('option', { name: 'Pecho' });
     await user.selectOptions(within(dialog).getByLabelText('Grupo muscular'), '1');
     await user.selectOptions(within(dialog).getByLabelText('Tipo de ejercicio'), 'fuerza');
-    await user.selectOptions(within(dialog).getByLabelText('Intensidad'), 'medio');
     await user.click(within(dialog).getByRole('button', { name: 'Registrar ejercicio' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(

@@ -12,7 +12,6 @@ const valid: NewExerciseValues = {
   description: '',
   muscleGroupId: '3',
   exerciseType: 'fuerza',
-  intensity: 'alto',
 };
 
 describe('exerciseFormRules', () => {
@@ -20,20 +19,18 @@ describe('exerciseFormRules', () => {
     expect(hasErrors(validateNewExercise(valid))).toBe(false);
   });
 
-  it('requires a name and the three classification fields', () => {
+  it('requires a name and both classification fields', () => {
     expect(
       validateNewExercise({
         ...valid,
         name: '  ',
         muscleGroupId: '',
         exerciseType: '',
-        intensity: '',
       }),
     ).toEqual({
       name: 'El nombre es obligatorio.',
       muscleGroupId: 'El grupo muscular es obligatorio.',
       exerciseType: 'El tipo de ejercicio es obligatorio.',
-      intensity: 'La intensidad es obligatoria.',
     });
   });
 
@@ -53,8 +50,7 @@ describe('exerciseFormRules', () => {
       name: 'Sentadilla',
       muscleGroupId: '3',
       exerciseType: 'fuerza',
-      intensity: 'alto',
-    });
+        });
     expect(toCreateInput({ ...valid, description: ' Con barra. ' }).description).toBe('Con barra.');
   });
 });

@@ -64,7 +64,6 @@ const exercises: Exercise[] = [
     id: '1',
     name: 'Press de banca',
     exerciseType: 'strength',
-    intensity: 'HIGH',
     muscleGroupId: '3',
     muscleGroupName: 'Pecho',
     trainerId: '7',
