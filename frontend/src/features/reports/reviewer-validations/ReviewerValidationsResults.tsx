@@ -1,6 +1,5 @@
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, CircleCheck, CircleX } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Badge } from '../../../shared/components/badges/Badge';
 import { ReportCardList } from '../components/ReportCardList';
 import { SegmentedBar } from '../../../shared/components/dashboard/SegmentedBar';
 import { SummaryCards, SummaryCard } from '../../../shared/components/dashboard/SummaryCards';
@@ -76,8 +75,8 @@ export function ReviewerValidationsResults({
     <div className={styles.results}>
       <SummaryCards label={t.summaryRegionLabel}>
         <SummaryCard label={t.tiles.totalValidations} value={summary.total} icon={CircleCheck} />
-        <SummaryCard label={t.tiles.approved} value={<Badge tone="success" compact>{summary.approved}</Badge>} icon={CircleCheck} tone="success" />
-        <SummaryCard label={t.tiles.rejected} value={<Badge tone="error" compact>{summary.rejected}</Badge>} icon={CircleX} tone="error" />
+        <SummaryCard label={t.tiles.approved} value={summary.approved} icon={CircleCheck} tone="success" />
+        <SummaryCard label={t.tiles.rejected} value={summary.rejected} icon={CircleX} tone="error" />
         <SummaryCard label={t.tiles.approvalRate} value={`${summary.approvalRate} %`} icon={CircleCheck} />
       </SummaryCards>
 
