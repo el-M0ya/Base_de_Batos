@@ -18,7 +18,7 @@ describe('reportsApiMock', () => {
 
   it('filters REP-01 by program and inclusive creation dates', async () => {
     const rows = await mockApi.getRep01({
-      idWorkoutProgram: '11',
+      idWorkoutProgram: '1',
       startDate: '2026-11-25',
       endDate: '2026-11-29',
     });
@@ -28,7 +28,7 @@ describe('reportsApiMock', () => {
 
   it('filters REP-02 by program and inclusive date range', async () => {
     const rows = await mockApi.getRep02({
-      idWorkoutProgram: 11,
+      idWorkoutProgram: 1,
       startDate: '2026-11-25',
       endDate: '2026-12-31',
     });
@@ -63,8 +63,8 @@ describe('reportsApiMock', () => {
   });
 
   it('returns complete REP-01, REP-02 and REP-03 structures', async () => {
-    const rep01 = await mockApi.getRep01({ idWorkoutProgram: '11' });
-    const rep02 = await mockApi.getRep02({ idWorkoutProgram: '11' });
+    const rep01 = await mockApi.getRep01({ idWorkoutProgram: '1' });
+    const rep02 = await mockApi.getRep02({ idWorkoutProgram: '1' });
     const rep03 = await mockApi.getRep03({ idReviewer: '7' });
 
     expect(rep01[0]).toMatchObject({
