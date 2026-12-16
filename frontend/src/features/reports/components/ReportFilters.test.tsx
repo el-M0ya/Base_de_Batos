@@ -89,13 +89,13 @@ describe('ProgramReportFilters', () => {
     const programSelect = screen.getByLabelText(messages.reports.filters.programLabel);
     expect(
       Array.from((programSelect as HTMLSelectElement).options).map((option) => option.text),
-    ).toEqual([messages.reports.filters.programPlaceholder, 'Fuerza', 'Movilidad']);
+    ).toEqual([messages.reports.filters.programPlaceholder, 'Fuerza general', 'Movilidad y control articular']);
 
-    await userEvent.selectOptions(programSelect, '11');
+    await userEvent.selectOptions(programSelect, '1');
     await userEvent.click(screen.getByRole('button', { name: messages.reports.filters.apply }));
 
     expect(onApply).toHaveBeenCalledWith({
-      programId: 11,
+      programId: 1,
       startDate: undefined,
       endDate: undefined,
     });
@@ -176,13 +176,13 @@ describe('ReviewerReportFilters', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.reports.filters.apply }));
 
     expect(onApply).toHaveBeenCalledWith({
-      reviewerId: 8,
+      reviewerId: '8',
       startDate: undefined,
       endDate: undefined,
     });
   });
 
-  it('fixes a trainer to their own numeric id without a reviewer selector', async () => {
+  it('fixes a trainer to their own id without a reviewer selector', async () => {
     mocks.useAuth.mockReturnValue({
       user: { id: '7', email: 'chief@forjafit.demo', role: 'trainer', capabilities: {} },
     });
@@ -190,11 +190,12 @@ describe('ReviewerReportFilters', () => {
     render(<ReviewerReportFilters onApply={onApply} />, { wrapper });
 
     expect(screen.queryByLabelText(messages.reports.filters.reviewerLabel)).not.toBeInTheDocument();
-    expect(screen.getByDisplayValue('chief@forjafit.demo')).toBeInTheDocument();
+    // Now shows plain text label with name, not readonly input with email
+    expect(screen.getByText('Revisor asignado: tu cuenta (Marcos García)')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: messages.reports.filters.apply }));
 
     expect(onApply).toHaveBeenCalledWith({
-      reviewerId: 7,
+      reviewerId: '7',
       startDate: undefined,
       endDate: undefined,
     });

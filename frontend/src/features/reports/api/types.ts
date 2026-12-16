@@ -46,7 +46,7 @@ export interface Rep02Result {
 export interface Rep03Result {
   idValidation: number;
   idRoutine: number;
-  idReviewer: number;
+  idReviewer: string | number;
   reviewerName: string;
   validationDate: string;
   decision: string;

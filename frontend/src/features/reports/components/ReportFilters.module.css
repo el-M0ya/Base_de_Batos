@@ -12,6 +12,16 @@
   height: 100%;
 }
 
+.fixedReviewer {
+  display: flex;
+  align-items: end;
+}
+
+.fixedReviewer .label {
+  margin-bottom: var(--space-1);
+  color: var(--color-text);
+}
+
 @media (max-width: 40rem) {
   .form {
     grid-template-columns: 1fr;

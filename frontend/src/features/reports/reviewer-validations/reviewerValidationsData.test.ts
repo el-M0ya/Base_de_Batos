@@ -1,0 +1,198 @@
+import { describe, expect, it } from 'vitest';
+import type { Rep03Result } from '../api/types';
+import {
+  translateRep03Decision,
+  reviewerValidationsChartData,
+  buildDecisionSegments,
+  getSummaryCounts,
+  getRoutineName,
+  formatValidationDate,
+  getDecisionTone,
+  getDecisionIcon,
+  sortReviewerValidations,
+  resultsCount,
+} from './reviewerValidationsData';
+
+const sampleRows: Rep03Result[] = [
+  {
+    idValidation: 501,
+    idRoutine: 1001,
+    idReviewer: 'user-chief@forjafit.demo',
+    reviewerName: 'Ana Lorente',
+    validationDate: '2026-12-01',
+    decision: 'APPROVED',
+    observations: 'Buena progresión',
+  },
+  {
+    idValidation: 502,
+    idRoutine: 1007,
+    idReviewer: 'user-chief@forjafit.demo',
+    reviewerName: 'Ana Lorente',
+    validationDate: '2026-12-05',
+    decision: 'REJECTED',
+    observations: 'Revisar la intensidad',
+  },
+  {
+    idValidation: 503,
+    idRoutine: 1004,
+    idReviewer: 'user-chief@forjafit.demo',
+    reviewerName: 'Ana Lorente',
+    validationDate: '2026-12-08',
+    decision: 'APPROVED',
+    observations: null,
+  },
+];
+
+describe('reviewerValidationsData', () => {
+  describe('translateRep03Decision', () => {
+    it('translates APPROVED', () => {
+      expect(translateRep03Decision('APPROVED')).toBe('Aprobada');
+    });
+    it('translates REJECTED', () => {
+      expect(translateRep03Decision('REJECTED')).toBe('Rechazada');
+    });
+    it('handles unknown decision', () => {
+      expect(translateRep03Decision('UNKNOWN')).toBe('Desconocida: UNKNOWN');
+    });
+  });
+
+  describe('reviewerValidationsChartData', () => {
+    it('groups by decision', () => {
+      const data = reviewerValidationsChartData(sampleRows);
+      expect(data).toHaveLength(2);
+      const approved = data.find((d) => d.label === 'Aprobada');
+      const rejected = data.find((d) => d.label === 'Rechazada');
+      expect(approved?.value).toBe(2);
+      expect(rejected?.value).toBe(1);
+    });
+  });
+
+  describe('buildDecisionSegments', () => {
+    it('returns segments with correct colors', () => {
+      const segments = buildDecisionSegments(sampleRows);
+      expect(segments).toHaveLength(2);
+      expect(segments[0]).toEqual({
+        key: 'approved',
+        label: 'Aprobada',
+        value: 2,
+        color: 'var(--color-success)',
+      });
+      expect(segments[1]).toEqual({
+        key: 'rejected',
+        label: 'Rechazada',
+        value: 1,
+        color: 'var(--color-error)',
+      });
+    });
+  });
+
+  describe('getSummaryCounts', () => {
+    it('returns correct counts', () => {
+      const summary = getSummaryCounts(sampleRows);
+      expect(summary).toEqual({
+        total: 3,
+        approved: 2,
+        rejected: 1,
+        approvalRate: 67, // 2/3 * 100 = 66.66 -> 67
+      });
+    });
+
+    it('handles empty array', () => {
+      const summary = getSummaryCounts([]);
+      expect(summary).toEqual({
+        total: 0,
+        approved: 0,
+        rejected: 0,
+        approvalRate: 0,
+      });
+    });
+  });
+
+  describe('getRoutineName', () => {
+    it('returns fallback routine name', () => {
+      const row = sampleRows[0];
+      if (!row) throw new Error('Test setup error: sampleRows[0] is undefined');
+      expect(getRoutineName(row)).toBe('Rutina #1001');
+    });
+  });
+
+  describe('formatValidationDate', () => {
+    it('formats ISO date', () => {
+      // The exact format depends on locale, but should contain the date parts
+      const formatted = formatValidationDate('2026-12-01');
+      expect(formatted).toContain('Validada el');
+      expect(formatted).toContain('dic');
+    });
+  });
+
+  describe('getDecisionTone', () => {
+    it('returns success for APPROVED', () => {
+      expect(getDecisionTone('APPROVED')).toBe('success');
+    });
+    it('returns error for REJECTED', () => {
+      expect(getDecisionTone('REJECTED')).toBe('error');
+    });
+    it('returns neutral for unknown', () => {
+      expect(getDecisionTone('UNKNOWN')).toBe('neutral');
+    });
+  });
+
+  describe('getDecisionIcon', () => {
+    it('returns check for APPROVED', () => {
+      expect(getDecisionIcon('APPROVED')).toBe('check');
+    });
+    it('returns x for REJECTED', () => {
+      expect(getDecisionIcon('REJECTED')).toBe('x');
+    });
+  });
+
+  describe('sortReviewerValidations', () => {
+    it('sorts by validationDate desc by default', () => {
+      const rows = sortReviewerValidations(sampleRows, 'validationDate', 'desc');
+      const firstRow = rows[0];
+      const secondRow = rows[1];
+      const thirdRow = rows[2];
+      if (firstRow && secondRow && thirdRow) {
+        expect(getRoutineName(firstRow)).toBe('Rutina #1004'); // newest first (2026-12-08)
+        expect(getRoutineName(secondRow)).toBe('Rutina #1007'); // 2026-12-05
+        expect(getRoutineName(thirdRow)).toBe('Rutina #1001'); // 2026-12-01
+      }
+    });
+
+    it('sorts by idRoutine asc', () => {
+      const rows = sortReviewerValidations(sampleRows, 'idRoutine', 'asc');
+      const firstRow = rows[0];
+      const secondRow = rows[1];
+      const thirdRow = rows[2];
+      if (firstRow && secondRow && thirdRow) {
+        expect(getRoutineName(firstRow)).toBe('Rutina #1001');
+        expect(getRoutineName(secondRow)).toBe('Rutina #1004');
+        expect(getRoutineName(thirdRow)).toBe('Rutina #1007');
+      }
+    });
+
+    it('preserves observations in sorted rows', () => {
+      const rows = sortReviewerValidations(sampleRows, 'validationDate', 'desc');
+      const firstRow = rows[0];
+      const secondRow = rows[1];
+      const thirdRow = rows[2];
+      if (firstRow && secondRow && thirdRow) {
+        expect(firstRow.observations).toBeNull();
+        expect(secondRow.observations).toBe('Revisar la intensidad');
+        expect(thirdRow.observations).toBe('Buena progresión');
+      }
+    });
+  });
+
+  describe('resultsCount', () => {
+    it('returns singular for 1', () => {
+      expect(resultsCount(1)).toBe('1 validación');
+    });
+    it('returns plural for 2', () => {
+      expect(resultsCount(2)).toBe('2 validaciones');
+    });
+    it('returns plural for 0', () => {
+      expect(resultsCount(0)).toBe('0 validaciones');
+    });
+  });
+});

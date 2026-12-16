@@ -203,7 +203,7 @@ export function ProgramReportFilters(props: ProgramReportFiltersProps) {
 /** Props for the REP-03 reviewer and date filter controls. */
 export interface ReviewerReportFiltersProps {
   onApply: (filters: {
-    reviewerId: number;
+    reviewerId: string;
     startDate: string | undefined;
     endDate: string | undefined;
   }) => void;
@@ -243,11 +243,11 @@ function AdministratorReviewerFilters({
       startDate,
       endDate,
     );
-    if (positiveNumericId(reviewerId) === null) nextErrors.reviewerId = t.reviewerRequired;
+    if (!reviewerId) nextErrors.reviewerId = t.reviewerRequired;
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length !== 0) return;
     onApply({
-      reviewerId: positiveNumericId(reviewerId) as number,
+      reviewerId,
       startDate: optionalDate(startDate),
       endDate: optionalDate(endDate),
     });
@@ -292,18 +292,25 @@ function AdministratorReviewerFilters({
 
 function TrainerReviewerFilters(props: ReviewerReportFiltersProps) {
   const { user } = useAuth();
+  const adminOptions = useAdminReportOptions();
   const [startDate, setStartDate] = useState(props.initialStartDate ?? '');
   const [endDate, setEndDate] = useState(props.initialEndDate ?? '');
   const [errors, setErrors] = useState<ReportDateRangeErrors>({});
   if (user === null) return <LoadingState message={t.loadingOptions} />;
 
-  const reviewerId = positiveNumericId(user.id);
+  const reviewerId = user.id;
+
+  // Find trainer name from admin options
+  const trainer = adminOptions.data?.trainers?.find((t) => String(t.id) === String(reviewerId));
+  const reviewerLabel = trainer
+    ? `${t.reviewerFixedLabel}: tu cuenta (${trainer.name})`
+    : `${t.reviewerFixedLabel}: tu cuenta (${user.email})`;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors = validateReportDateRange(startDate, endDate);
     setErrors(nextErrors);
-    if (reviewerId === null || Object.keys(nextErrors).length !== 0) return;
+    if (!reviewerId || Object.keys(nextErrors).length !== 0) return;
     props.onApply({
       reviewerId,
       startDate: optionalDate(startDate),
@@ -313,12 +320,9 @@ function TrainerReviewerFilters(props: ReviewerReportFiltersProps) {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <TextField
-        className={styles.fixedReviewer}
-        label={t.reviewerFixedLabel}
-        value={user.email}
-        readOnly
-      />
+      <div className={styles.fixedReviewer}>
+        <label className={styles.label}>{reviewerLabel}</label>
+      </div>
       <DateRangeFields
         startDate={startDate}
         endDate={endDate}
@@ -327,7 +331,7 @@ function TrainerReviewerFilters(props: ReviewerReportFiltersProps) {
         onEndDateChange={setEndDate}
       />
       <div className={styles.actions}>
-        <Button type="submit" disabled={reviewerId === null}>
+        <Button type="submit" disabled={!reviewerId}>
           {t.apply}
         </Button>
       </div>

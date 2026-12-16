@@ -1,0 +1,24 @@
+.results {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.noPermission {
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
+  border-radius: var(--radius-xl);
+  color: var(--color-info);
+}
+
+.noPermission p:first-child {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-lg);
+}
+
+.noPermission p:last-child {
+  margin: 0;
+  font-size: var(--text-base);
+}

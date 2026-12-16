@@ -187,6 +187,23 @@ export const messages = {
       },
       pdfFileName: 'rutinas-validadas-por-revisor',
       pdfReviewerLabel: 'Revisor',
+      filterReviewerLabel: 'Revisor',
+      chartAriaLabel: 'Distribución de decisiones de validación',
+      summaryRegionLabel: 'Resumen de validaciones',
+      cardListAriaLabel: 'Lista de validaciones',
+      tiles: {
+        totalValidations: 'Validaciones',
+        approved: 'Aprobadas',
+        rejected: 'Rechazadas',
+        approvalRate: 'Tasa de aprobación',
+      },
+      resultsHeaderLabel: (count: number, reviewerName: string) =>
+        `${count} ${plural(count, { one: 'validación', other: 'validaciones' })} de ${reviewerName}`,
+      legendItem: (decision: string, count: number, percentage: number) =>
+        `● ${decision} ${count} (${percentage}%)`,
+      trainerNoValidatePermissionTitle: 'Solo los jefes de sala validan rutinas',
+      trainerNoValidatePermissionDescription:
+        'Este informe muestra las rutinas que has validado. Tu cuenta no tiene permiso de validación.',
     },
     viewReport: 'Ver informe',
     detail: {
