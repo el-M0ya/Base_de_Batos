@@ -18,8 +18,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
-vi.mock('../../api/useReports', () => ({ useRep01: mocks.useRep01 }));
-vi.mock('../../api/useReportOptions', () => ({
+vi.mock('../api/useReports', () => ({ useRep01: mocks.useRep01 }));
+vi.mock('../api/useReportOptions', () => ({
   useAdminReportOptions: mocks.useAdminReportOptions,
   useTrainerReportPrograms: mocks.useTrainerReportPrograms,
 }));
@@ -30,11 +30,15 @@ vi.mock('../../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.export
 vi.mock('../../../shared/export/captureChart', () => ({
   captureChartAsPng: mocks.captureChartAsPng,
 }));
-vi.mock('../../components/reportsRegistry', () => ({
+vi.mock('../components/reportsRegistry', () => ({
   findReport: mocks.findReport,
 }));
-vi.mock('../../../components/ReportFilters', () => ({
-  ProgramReportFilters: ({ onApply }: { onApply: (filters: any) => void }) => (
+vi.mock('../components/ReportFilters', () => ({
+  ProgramReportFilters: ({
+    onApply,
+  }: {
+    onApply: (filters: { programId: number; startDate?: string; endDate?: string }) => void;
+  }) => (
     <button
       type="button"
       onClick={() =>
@@ -338,10 +342,10 @@ describe('REP-01 sorting and PDF', () => {
     });
     mocks.useMuscleGroups.mockReturnValue({
       data: [
-        { id: 1, name: 'Piernas' },
-        { id: 2, name: 'Pecho' },
-        { id: 3, name: 'Espalda' },
-        { id: 4, name: 'Hombros' },
+        { id: '1', name: 'Piernas' },
+        { id: '2', name: 'Pecho' },
+        { id: '3', name: 'Espalda' },
+        { id: '4', name: 'Hombros' },
       ],
       isLoading: false,
       isError: false,
@@ -376,6 +380,7 @@ describe('REP-01 sorting and PDF', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeEnabled();
     });
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-01' }));
     await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
 
     const options = mocks.exportToPdf.mock.calls[0]?.[0];
@@ -394,8 +399,8 @@ describe('REP-01 sorting and PDF', () => {
 
     const options = mocks.exportToPdf.mock.calls[0]?.[0];
     const body = options.table.body;
-    // First row muscle groups should be names
-    expect(body[0][9]).toBe('Piernas, Pecho, Espalda');
+    // Newest routine first (default sort); its muscle groups appear as names
+    expect(body[0][9]).toBe('Pecho, Hombros');
   });
 
   it('captures chart wrapper for PDF', async () => {

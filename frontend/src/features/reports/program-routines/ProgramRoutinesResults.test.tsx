@@ -1,7 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ProgramRoutinesResults } from './ProgramRoutinesResults';
 import type { Rep01Result } from '../api/types';
+import type { ReportCardListProps } from '../components/ReportCardList';
+import type { ReportResultsHeaderProps } from '../components/ReportResultsHeader';
+import type { SegmentedBarProps } from '../components/SegmentedBar';
 import type { SummaryData, IntensitySegment } from './programRoutinesData';
 
 vi.mock('../../../shared/components/dashboard/DashboardStat', () => ({
@@ -12,7 +15,7 @@ vi.mock('../../../shared/components/dashboard/DashboardStat', () => ({
   ),
 }));
 
-vi.mock('../../components/ReportResultsHeader', () => ({
+vi.mock('../components/ReportResultsHeader', () => ({
   ReportResultsHeader: ({
     count,
     sortOptions,
@@ -20,7 +23,7 @@ vi.mock('../../components/ReportResultsHeader', () => ({
     direction,
     onSortChange,
     onDirectionChange,
-  }: any) => (
+  }: ReportResultsHeaderProps) => (
     <header data-testid="report-results-header">
       <span data-testid="results-count">{count} resultados</span>
       <select
@@ -28,7 +31,7 @@ vi.mock('../../components/ReportResultsHeader', () => ({
         value={activeSort}
         onChange={(e) => onSortChange(e.target.value)}
       >
-        {sortOptions.map((o: any) => (
+        {sortOptions.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
@@ -41,8 +44,8 @@ vi.mock('../../components/ReportResultsHeader', () => ({
   ),
 }));
 
-vi.mock('../../components/SegmentedBar', () => ({
-  SegmentedBar: ({ ariaLabel, segments }: { ariaLabel: string; segments: any[] }) => (
+vi.mock('../components/SegmentedBar', () => ({
+  SegmentedBar: ({ ariaLabel, segments }: SegmentedBarProps) => (
     <div data-testid="segmented-bar" aria-label={ariaLabel}>
       {segments.map((s) => (
         <span key={s.key} data-testid={`segment-${s.key}`}>
@@ -53,10 +56,10 @@ vi.mock('../../components/SegmentedBar', () => ({
   ),
 }));
 
-vi.mock('../../components/ReportCardList', () => ({
-  ReportCardList: ({ items, renderItem, ariaLabel }: any) => (
+vi.mock('../components/ReportCardList', () => ({
+  ReportCardList: ({ items, renderItem, ariaLabel }: ReportCardListProps<Rep01Result>) => (
     <ul data-testid="report-card-list" aria-label={ariaLabel}>
-      {items.map((item: any, index: number) => (
+      {items.map((item, index) => (
         <li key={index}>{renderItem({ item, key: `${index}` })}</li>
       ))}
     </ul>
@@ -180,8 +183,7 @@ describe('ProgramRoutinesResults', () => {
   it('calls onSortChange when sort option changes', () => {
     render(<ProgramRoutinesResults {...defaultProps} />);
     const select = screen.getByTestId('sort-select') as HTMLSelectElement;
-    select.value = 'trainerName';
-    select.dispatchEvent(new Event('change'));
+    fireEvent.change(select, { target: { value: 'trainerName' } });
     expect(defaultProps.onSortChange).toHaveBeenCalledWith('trainerName');
   });
 

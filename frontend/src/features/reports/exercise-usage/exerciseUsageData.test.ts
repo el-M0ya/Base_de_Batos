@@ -408,7 +408,9 @@ describe('exerciseUsageData', () => {
       const sort: ExerciseUsageSort = { accessor: 'exerciseName', direction: 'asc' };
       const result = computeExerciseUsage(sampleRows, 'all', sort);
 
-      expect((result.pdfRows[0] as PdfExportRow).exerciseName).toBe('Curl de bíceps con mancuernas');
+      expect((result.pdfRows[0] as PdfExportRow).exerciseName).toBe(
+        'Curl de bíceps con mancuernas',
+      );
     });
   });
 
@@ -498,7 +500,9 @@ describe('exerciseUsageData', () => {
 
       // SegmentedBar uses value for width proportion
       // The percentages are the values
-      expect((distribution[0] as { value: number }).value).toBe(result.percentages.byIntensity.HIGH);
+      expect((distribution[0] as { value: number }).value).toBe(
+        result.percentages.byIntensity.HIGH,
+      );
     });
   });
 });

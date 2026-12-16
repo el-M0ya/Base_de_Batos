@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef } from 'react';
 import { Alert } from '../../../shared/components/feedback/Alert';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
 import { captureChartAsPng } from '../../../shared/export/captureChart';
@@ -69,21 +69,21 @@ export function ExerciseUsageReport() {
   // Compute all derived data (ranking, totals, percentages, chips, pdfRows)
   const computed: ExerciseUsageComputed = computeExerciseUsage(rows, selectedMuscleGroup, sort);
 
-  const handleApplyFilters = useCallback((filters: AppliedRep02Filters) => {
+  function handleApplyFilters(filters: AppliedRep02Filters) {
     setApplied(filters);
     // Reset client-side filters when server filters change
     setSelectedMuscleGroup('all');
     setSort(DEFAULT_SORT);
     setExpanded(false);
-  }, []);
+  }
 
-  const handleSortChange = useCallback((newSort: ExerciseUsageSort) => {
+  function handleSortChange(newSort: ExerciseUsageSort) {
     setSort(newSort);
-  }, []);
+  }
 
-  const handleToggleExpand = useCallback(() => {
+  function handleToggleExpand() {
     setExpanded((prev) => !prev);
-  }, []);
+  }
 
   // Build PDF export options
   async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {

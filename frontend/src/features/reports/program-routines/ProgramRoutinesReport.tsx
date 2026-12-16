@@ -57,23 +57,11 @@ function ProgramRoutinesCore({
 
   // Normalize program options from both query shapes
   const availablePrograms = useMemo((): ProgramOption[] => {
-    if (user?.role === 'administrator') {
-      return (
-        (programOptionsQuery.data as { programs?: ProgramOption[] } | undefined)?.programs?.map(
-          (p) => ({
-            id: p.id,
-            name: p.name,
-          }),
-        ) ?? []
-      );
-    }
-    return (
-      (programOptionsQuery.data as { id: number; name: string }[] | undefined)?.map((p) => ({
-        id: String(p.id),
-        name: p.name,
-      })) ?? []
-    );
-  }, [user?.role, programOptionsQuery.data]);
+    const data = programOptionsQuery.data;
+    if (data === undefined) return [];
+    if (Array.isArray(data)) return data.map((p) => ({ id: String(p.id), name: p.name }));
+    return data.programs?.map((p) => ({ id: p.id, name: p.name })) ?? [];
+  }, [programOptionsQuery.data]);
 
   // Muscle group map (MuscleGroup.id is string, coveredMuscleGroupIds is number[])
   const muscleGroupMap = useMemo(() => {
@@ -204,12 +192,12 @@ function ProgramRoutinesCore({
       getExportWithoutChart={getExportWithoutChart}
       onRetry={() => void filteredRoutineQuery.refetch()}
     >
-      {state === 'ready' && (
+      {state === 'ready' && applied !== null && (
         <div ref={chartWrapperRef} className="program-routines-report-content">
           <ProgramRoutinesResults
             rows={sortedRows}
             programName={programName}
-            programId={applied!.programId}
+            programId={applied.programId}
             muscleGroupMap={muscleGroupMap}
             sort={{ accessor, direction }}
             onSortChange={(value: string) => setAccessor(value as keyof Rep01Result)}

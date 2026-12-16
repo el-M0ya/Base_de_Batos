@@ -99,6 +99,7 @@ export interface PdfRow {
   muscleGroups: string;
 }
 
+/** Converts the sorted REP-01 rows into the plain-text rows of the PDF table. */
 export function toPdfRows(
   rows: readonly Rep01Result[],
   muscleGroupMap: Map<string, string>,

@@ -50,6 +50,7 @@ export interface PdfExportRow {
 export type ExerciseUsageSortAccessor =
   'usageCount' | 'exerciseName' | 'muscleGroupName' | 'routineIntensity';
 
+/** Active sort of the ranking: field and direction. */
 export interface ExerciseUsageSort {
   accessor: ExerciseUsageSortAccessor;
   direction: 'asc' | 'desc';
