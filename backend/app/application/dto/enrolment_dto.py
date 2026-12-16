@@ -5,12 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, datetime
 
+from app.application.dto.actor import ActorDTO
 from app.domain.entities.enrolment import Enrolment
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 
 
 @dataclass(frozen=True)
 class CreateEnrolmentInputDTO:
+    actor: ActorDTO
     id_client: int
     id_workout_program: int
     enrollment_date: date | None = None

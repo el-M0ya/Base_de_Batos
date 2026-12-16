@@ -26,9 +26,7 @@ from app.adapters.dependencies import (
     get_assign_routine_use_case,
     get_client_active_routine_use_case,
     get_current_actor,
-    get_routine_repository,
-    get_transaction_manager,
-    require_admin,
+    get_list_client_assignments_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
@@ -40,18 +38,13 @@ from app.application.dto.routine_assignment_dto import (
     AssignRoutineInputDTO,
     AssignmentOutputDTO,
 )
-from app.application.exceptions import ApplicationError, PermissionDenied
+from app.application.exceptions import ApplicationError
 from app.application.use_cases.assign_routine import AssignRoutineUseCase
 from app.application.use_cases.get_client_active_routine import (
     GetClientActiveRoutineUseCase,
 )
-from app.domain.entities.routine_parameters import RoutineParameters
-from app.domain.entities.routine_structure import RoutineStructure
+from app.application.use_cases.list_client_assignments import ListClientAssignmentsUseCase
 from app.domain.exceptions.domain_exceptions import DomainException
-from app.infrastructure.persistence.repositories.assignment_repository_sql import (
-    AssignmentRepositorySql,
-)
-from app.infrastructure.persistence.transaction import PsqlTransactionManager
 
 router = APIRouter(prefix="/assignments", tags=["assignments"])
 
@@ -183,14 +176,14 @@ def _map_active_routine_to_response(
     "",
     response_model=AssignmentResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Assign a routine to a client (administrators only)",
+    summary="Assign a routine to a client",
 )
 async def create_assignment(
     request: CreateAssignmentRequest,
-    actor: ActorDTO = Depends(require_admin),
+    actor: ActorDTO = Depends(get_current_actor),
     use_case: AssignRoutineUseCase = Depends(get_assign_routine_use_case),
 ) -> AssignmentResponse:
-    """Create a routine assignment. Only administrators may create assignments."""
+    """Create a routine assignment. Admins or authorized trainers (approved routine)."""
     try:
         result = await use_case.execute(
             AssignRoutineInputDTO(
@@ -215,27 +208,12 @@ async def create_assignment(
 async def list_client_assignments(
     id_client: int = Path(ge=1),
     actor: ActorDTO = Depends(get_current_actor),
-    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+    use_case: ListClientAssignmentsUseCase = Depends(get_list_client_assignments_use_case),
 ) -> list[AssignmentResponse]:
-    """List active assignments for a client.
-
-    Clients can only list their own assignments; administrators can list any
-    client's assignments.
-    """
-    if not actor.is_admin() and actor.id_user != id_client:
-        raise to_http_exception(
-            PermissionDenied("clients can only consult their own assignments")
-        )
-
+    """List active assignments. Client: own only. Admin: all. Trainer: authorized programs only."""
     try:
-        repo = AssignmentRepositorySql(tm)
-        assignments = await repo.list_active_for_client(id_client)
-        return [
-            _map_assignment_to_response(
-                AssignmentOutputDTO.from_entity(assignment)
-            )
-            for assignment in assignments
-        ]
+        assignments = await use_case.execute(actor=actor, id_client=id_client)
+        return [_map_assignment_to_response(item) for item in assignments]
     except (ApplicationError, DomainException) as error:
         raise to_http_exception(error) from error
 

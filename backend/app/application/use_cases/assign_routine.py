@@ -2,8 +2,7 @@
 
 The checks and the insert use repositories bound to the same request
 transaction, so a caller opening a ``TransactionManager`` block gets one atomic
-unit of work. No approval status is required: the supplied requirements only
-require the routine to exist and the client to be enrolled in its program.
+unit of work.
 """
 
 from __future__ import annotations
@@ -18,12 +17,15 @@ from app.application.exceptions import (
     InvalidInput,
     ResourceNotFound,
 )
+from app.application.services.authorization import require_program_access
 from app.domain.entities.assignment import Assignment
+from app.domain.entities.routine import RoutineStatus
 from app.domain.exceptions.domain_exceptions import (
     AssignmentNotAllowed,
     DomainException,
 )
 from app.domain.repositories.assignment_repository import AssignmentRepository
+from app.domain.repositories.authorisation_repository import AuthorisationRepository
 from app.domain.repositories.enrolment_repository import EnrolmentRepository
 from app.domain.repositories.routine_repository import RoutineRepository
 
@@ -36,15 +38,19 @@ class AssignRoutineUseCase:
         routine_repository: RoutineRepository,
         enrolment_repository: EnrolmentRepository,
         assignment_repository: AssignmentRepository,
+        authorisations: AuthorisationRepository | None = None,
     ) -> None:
         self._routines = routine_repository
         self._enrolments = enrolment_repository
         self._assignments = assignment_repository
+        self._authorisations = authorisations
 
     async def execute(
         self, input_dto: AssignRoutineInputDTO
     ) -> AssignmentOutputDTO:
         """Validate the assignment and persist it once every rule passes."""
+        if self._authorisations is None:
+            raise InvalidInput("authorization repository is required")
         try:
             assignment = Assignment(
                 id_routine=input_dto.id_routine,
@@ -59,6 +65,18 @@ class AssignRoutineUseCase:
         if loaded is None:
             raise ResourceNotFound("routine", input_dto.id_routine)
         routine, _structure = loaded
+
+        await require_program_access(
+            input_dto.actor,
+            routine.id_workout_program,
+            self._authorisations,
+            on_date=input_dto.assignment_date,
+        )
+        if input_dto.actor.is_trainer() and routine.status != RoutineStatus.APPROVED:
+            raise BusinessRuleViolation(
+                "a trainer can only assign an APPROVED routine; "
+                f"routine {input_dto.id_routine} has status {routine.status.value}."
+            )
 
         if not await self._enrolments.client_exists(input_dto.id_client):
             raise ResourceNotFound("client", input_dto.id_client)
