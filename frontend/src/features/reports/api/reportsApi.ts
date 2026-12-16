@@ -86,10 +86,12 @@ interface RawRep01Result {
   creation_date: string;
   total_exercises: number;
   intensity_level: string;
-  cardio_ratio: number;
-  strength_ratio: number;
-  flexibility_ratio: number;
+  cardio_ratio: DecimalValue;
+  strength_ratio: DecimalValue;
+  flexibility_ratio: DecimalValue;
   covered_muscle_group_ids: number[];
+  /** Optional routine name from backend (issue #241). */
+  routine_name?: string | null;
 }
 
 interface RawRep02Result {
@@ -133,10 +135,11 @@ export const reportsApi: ReportsApi = {
       creationDate: row.creation_date,
       totalExercises: row.total_exercises,
       intensityLevel: row.intensity_level,
-      cardioRatio: row.cardio_ratio,
-      strengthRatio: row.strength_ratio,
-      flexibilityRatio: row.flexibility_ratio,
+      cardioRatio: toRate(row.cardio_ratio) ?? 0,
+      strengthRatio: toRate(row.strength_ratio) ?? 0,
+      flexibilityRatio: toRate(row.flexibility_ratio) ?? 0,
       coveredMuscleGroupIds: row.covered_muscle_group_ids,
+      routineName: row.routine_name ?? null,
     }));
   },
 

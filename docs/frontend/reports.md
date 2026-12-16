@@ -143,3 +143,27 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 - **REP-06b has no exportable chart.** Exercise abandonment is not defined by the session data, so it shows a localized pending-definition state without fabricating rows or a chart.
 - **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). `html2canvas` is also loaded lazily only when a chart needs to be captured. Recharts is lazy-loaded through `ChartPanel` and is used by REP-05; REP-06 draws its charts with plain HTML and CSS.
 - **Standard PDF font.** jsPDF's built-in Helvetica covers Spanish characters (accents, ñ, —, …), which was checked with a generated file; characters outside Latin-1 would need an embedded font.
+
+## 7. REP-02 "Ejercicios más utilizados" — rebuilt design (issue #250)
+
+### Structure
+- **Folder:** `features/reports/exercise-usage/`
+- **Components:**
+  - `ExerciseUsageReport.tsx` — container: server filters (program/date), client-side muscle group chips, sort, PDF export
+  - `ExerciseUsageResults.tsx` — presentational layout: desktop 2 columns (ranking + distribution), mobile 1 column (distribution first)
+  - `UsageRankingItem.tsx` — one ranking row: rank (display font, top 3 in primary), exercise name, badges (muscle group info + intensity), "n usos", proportional bar
+  - `UsageDistributionPanel.tsx` — RF-43 chart: `SegmentedBar` intensity (Alta/Media/Baja) + 3 tiles (% + "n usos") + "Por grupo muscular" bars (max 6 + "Otros")
+  - `exerciseUsageData.ts` — pure logic: filter, sort (Usos/Ejercicio/Grupo/Intensidad with custom LOW<MEDIUM<HIGH), ranks, totals, percentages, chips with counters, PDF rows
+
+### Behavior
+- Opens with first authorized program preselected (same as REP-01)
+- Default sort: Usos descending (most used first)
+- Muscle group `ChoiceChips` filter instantly without new request (chips built from returned rows)
+- Distribution panel recalculates percentages when chip changes
+- Desktop (≥64rem): two-column grid 2fr/1fr; Mobile (<40rem): single column, distribution first
+- "Ver los N resultados" expands ranking beyond first 10 items (no pagination)
+- PDF export: table (Nº, Ejercicio, Grupo muscular, Intensidad, Usos) + distribution panel image; respects active sort + chip filter; subtitle includes program, date range, and active muscle group
+
+### Removed
+- `features/reports/components/Rep02View.tsx` and `rep02Data.ts` (old Recharts-based single-bar-per-row chart)
+- `BarChartCanvas` + `ChartPanel` no longer used for REP-02

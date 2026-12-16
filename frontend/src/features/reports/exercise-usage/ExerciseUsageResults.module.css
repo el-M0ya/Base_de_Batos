@@ -1,0 +1,82 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.sortControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.sortSelectWrapper {
+  flex: 1;
+  min-width: 200px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+  }
+}
+
+.rankingSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.rankingHeader {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.rankingTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  margin: 0;
+}
+
+.resultsCount {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.rankingList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.expandAction {
+  margin-top: var(--space-2);
+}
+
+.viewAllButton {
+  width: 100%;
+}
+
+.mobileDistribution {
+  display: block;
+}
+
+@media (min-width: 64rem) {
+  .mobileDistribution {
+    display: none;
+  }
+}

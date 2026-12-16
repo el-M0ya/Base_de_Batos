@@ -19,8 +19,7 @@ const t = messages.reports.detail;
  * - loading / error: fetching the data, or it failed;
  * - empty: an executed query returned zero rows;
  * - insufficient: there are rows, but too few for a meaningful analysis;
- * - 
-eady: the results (children).
+ * - ready: the results (children).
  */
 export type ReportViewState =
   'coming-soon' | 'idle' | 'loading' | 'error' | 'empty' | 'insufficient' | 'ready';

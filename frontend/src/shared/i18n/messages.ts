@@ -159,6 +159,7 @@ export const messages = {
       tableLabel: 'Ejercicios utilizados por programa',
       chartTitle: 'Usos de ejercicios por combinación',
       chartValueLabel: 'Número de usos',
+      muscleGroupFilterLabel: 'Grupo muscular',
       columns: {
         exerciseName: 'Ejercicio',
         routineIntensity: 'Intensidad objetivo',
@@ -191,20 +192,20 @@ export const messages = {
     viewReport: 'Ver informe',
     detail: {
       back: 'Volver a informes',
+      idleTitle: 'Elige los filtros del informe',
+      idleDescription: 'Selecciona un programa y pulsa Aplicar para ver los resultados.',
       comingSoonDescription: 'Este informe estará disponible en una próxima entrega.',
       emptyTitle: 'No hay datos para los filtros seleccionados',
       emptyDescription: 'Prueba con otros filtros para ver resultados.',
       insufficientTitle: 'No hay datos suficientes para este análisis',
       insufficientDescription: 'Se necesitan más registros para obtener un resultado fiable.',
-      idleTitle: 'Elige los filtros del informe',
-      idleDescription: 'Selecciona un programa y pulsa Aplicar para ver los resultados.',
       notFoundTitle: 'Informe no encontrado',
       notFoundDescription: 'El informe solicitado no existe.',
       chartLoading: 'Cargando gráfica…',
       resultsCount: (count: number) =>
         `${count} ${plural(count, { one: 'resultado', other: 'resultados' })}`,
-      sortAscending: 'Orden ascendente',
-      sortDescending: 'Orden descendente',
+      sortAscending: 'Ordenar ascendente',
+      sortDescending: 'Ordenar descendente',
     },
     programDistribution: {
       chartTitle: 'Ejercicios por programa y grupo muscular',
