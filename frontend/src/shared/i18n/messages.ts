@@ -191,6 +191,8 @@ export const messages = {
     viewReport: 'Ver informe',
     detail: {
       back: 'Volver a informes',
+      idleTitle: 'Selecciona un programa',
+      idleDescription: 'No hay programas disponibles para generar el informe.',
       comingSoonDescription: 'Este informe estará disponible en una próxima entrega.',
       emptyTitle: 'No hay datos para los filtros seleccionados',
       emptyDescription: 'Prueba con otros filtros para ver resultados.',
