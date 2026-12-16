@@ -78,3 +78,9 @@
   --accent: var(--color-text-subtle);
   --accent-bg: var(--color-surface-raised);
 }
+
+/* White for total count card. */
+.white {
+  --accent: white;
+  --accent-bg: var(--color-surface-raised);
+}
