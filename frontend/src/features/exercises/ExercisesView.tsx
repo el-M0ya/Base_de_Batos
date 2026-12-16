@@ -53,9 +53,7 @@ export function ExercisesView() {
   const updateExerciseMutation = useUpdateExercise();
   const createMutation = useCreateExercise();
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
-  const [selectedExerciseForUpdate, setSelectedExerciseForUpdate] = useState<
-    Exercise | null
-  >(null);
+  const [selectedExerciseForUpdate, setSelectedExerciseForUpdate] = useState<Exercise | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const canCreate = user?.role === 'trainer';
 
