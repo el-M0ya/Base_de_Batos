@@ -176,9 +176,9 @@ describe('ReviewerValidationsReport', () => {
       });
       const firstRow = mockRows[0];
       const secondRow = mockRows[1];
-      if (firstRow && secondRow) {
-        expect(screen.getByText(firstRow.routineName!)).toBeInTheDocument();
-        expect(screen.getByText(secondRow.routineName!)).toBeInTheDocument();
+      if (firstRow && secondRow && firstRow.routineName && secondRow.routineName) {
+        expect(screen.getByText(firstRow.routineName)).toBeInTheDocument();
+        expect(screen.getByText(secondRow.routineName)).toBeInTheDocument();
       }
     });
 

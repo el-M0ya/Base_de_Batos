@@ -51,7 +51,9 @@ function renderCard(row: Rep03Result) {
 describe('ValidationCard', () => {
   it('renders approved card with check icon and green badge', () => {
     renderCard(mockRow);
-    expect(screen.getByText(mockRow.routineName!)).toBeInTheDocument();
+    if (mockRow.routineName) {
+      expect(screen.getByText(mockRow.routineName)).toBeInTheDocument();
+    }
     expect(screen.getByText(new RegExp(t.datePrefix))).toBeInTheDocument();
     expect(
       screen.getByText('Buena progresión de cargas, mantener el volumen.'),
@@ -60,7 +62,9 @@ describe('ValidationCard', () => {
 
   it('renders rejected card with X icon and red badge', () => {
     renderCard(mockRowRejected);
-    expect(screen.getByText(mockRowRejected.routineName!)).toBeInTheDocument();
+    if (mockRowRejected.routineName) {
+      expect(screen.getByText(mockRowRejected.routineName)).toBeInTheDocument();
+    }
     expect(
       screen.getByText('Demasiado volumen de cardio para el objetivo del programa.'),
     ).toBeInTheDocument();

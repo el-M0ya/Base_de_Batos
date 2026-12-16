@@ -381,11 +381,11 @@ describe('REP-02 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
-    expect(exportCall.table.body[0]).toContain('Sentadilla');
-    expect(exportCall.table.body[0]).toContain('HIGH');
-    expect(exportCall.table.body[0]).toContain('Piernas');
-    expect(exportCall.table.body[0]).toContain('4');
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall?.table.body[0]).toContain('Sentadilla');
+    expect(exportCall?.table.body[0]).toContain('HIGH');
+    expect(exportCall?.table.body[0]).toContain('Piernas');
+    expect(exportCall?.table.body[0]).toContain('4');
   });
 
   it('exports in the active sort order when the user changes the column', async () => {
