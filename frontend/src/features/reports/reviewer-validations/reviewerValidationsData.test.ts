@@ -132,6 +132,7 @@ describe('reviewerValidationsData', () => {
         validationDate: '2026-12-01',
         decision: 'APPROVED',
         observations: null,
+        routineName: undefined,
       };
       expect(getRoutineName(row)).toBe('');
     });

@@ -269,8 +269,8 @@ describe('REP-01 view', () => {
     const trainerHeader = headers.find((h) =>
       h.textContent?.includes(messages.reports.rep01.columns.trainerName),
     );
-    await userEvent.click(trainerHeader);
-    await userEvent.click(trainerHeader);
+    await userEvent.click(trainerHeader!);
+    await userEvent.click(trainerHeader!);
 
     const table = screen.getByRole('table', { name: messages.reports.rep01.tableLabel });
     const firstRow = table.querySelector('tbody tr');
@@ -364,7 +364,7 @@ describe('REP-01 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
     expect(exportCall.table.body[0]).toContain('Ana Lorente');
     expect(exportCall.table.body[0]).toContain('HIGH');
     expect(exportCall.table.body[0]).toContain('20');
@@ -410,7 +410,7 @@ describe('REP-01 view', () => {
 
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
     expect(exportCall.table.body[0]).toContain('Marcos Garc\u00eda');
     expect(exportCall.table.body[1]).toContain('Ana Lorente');
   });
@@ -443,7 +443,7 @@ describe('REP-01 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
     expect(exportCall.subtitle).toContain('Programa: 11');
     // formatDate uses UTC, so 2026-12-01 becomes 1 dic 2026
     expect(exportCall.subtitle).toContain('Del 1 dic 2026');
@@ -516,7 +516,7 @@ describe('REP-01 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.captureChartAsPng).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
     expect(exportCall.chartImage).toBe('data:image/png;base64,abc');
   });
 
@@ -551,7 +551,7 @@ describe('REP-01 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
     expect(exportCall.chartImage).toBeUndefined();
   });
 });

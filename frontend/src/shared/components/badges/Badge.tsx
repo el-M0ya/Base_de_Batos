@@ -11,7 +11,7 @@ import styles from './Badge.module.css';
  * - `error`: rejected or failed (red).
  * - `neutral`: closed or no longer relevant (gray).
  */
-export type BadgeTone = 'success' | 'warning' | 'info' | 'error' | 'neutral';
+export type BadgeTone = 'success' | 'warning' | 'info' | 'error' | 'neutral' | 'white';
 
 /** Props of the badge. */
 export interface BadgeProps {

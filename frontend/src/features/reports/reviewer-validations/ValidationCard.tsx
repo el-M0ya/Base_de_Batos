@@ -1,12 +1,10 @@
 import { ChevronDown, CircleCheck, CircleX } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import { Badge } from '../../../shared/components/badges/Badge';
 import { RoundIcon } from '../../../shared/components/identity/RoundIcon';
 import { messages } from '../../../shared/i18n/messages';
 import type { Rep03Result } from '../api/types';
 import {
-  translateRep03Decision,
   getDecisionTone,
   getDecisionIcon,
   formatValidationDate,
@@ -36,7 +34,6 @@ export interface ValidationCardProps {
  */
 export function ValidationCard({ row }: ValidationCardProps) {
   const [expanded, setExpanded] = useState(false);
-  const decisionLabel = translateRep03Decision(row.decision);
   const tone = getDecisionTone(row.decision);
   const iconName = getDecisionIcon(row.decision);
 

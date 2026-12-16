@@ -97,8 +97,8 @@ describe('ReviewerValidationsResults', () => {
     const firstRow = sampleRows[0];
     const secondRow = sampleRows[1];
     if (firstRow && secondRow) {
-      expect(screen.getByText(firstRow.routineName)).toBeInTheDocument();
-      expect(screen.getByText(secondRow.routineName)).toBeInTheDocument();
+      expect(screen.getByText(firstRow.routineName!)).toBeInTheDocument();
+      expect(screen.getByText(secondRow.routineName!)).toBeInTheDocument();
     }
   });
 
