@@ -28,7 +28,7 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
     VITE_API_MODE=$VITE_API_MODE \
     VITE_BASE_PATH=$VITE_BASE_PATH
 
-RUN npm run build
+RUN npx vite build
 
 # ---------------------------------------------------------------------------
 # Stage 2: serve them with Nginx (no Node in the final image)
