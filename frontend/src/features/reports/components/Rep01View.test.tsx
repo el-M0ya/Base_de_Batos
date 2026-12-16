@@ -412,7 +412,9 @@ describe('REP-01 view', () => {
 
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall).toBeDefined();
+    if (!exportCall) throw new Error('Export call not found');
     expect(exportCall.table.body[0]).toContain('Marcos Garc\u00eda');
     expect(exportCall.table.body[1]).toContain('Ana Lorente');
   });
@@ -445,7 +447,9 @@ describe('REP-01 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall).toBeDefined();
+    if (!exportCall) throw new Error('Export call not found');
     expect(exportCall.subtitle).toContain('Programa: 11');
     // formatDate uses UTC, so 2026-12-01 becomes 1 dic 2026
     expect(exportCall.subtitle).toContain('Del 1 dic 2026');
@@ -518,7 +522,9 @@ describe('REP-01 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.captureChartAsPng).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall).toBeDefined();
+    if (!exportCall) throw new Error('Export call not found');
     expect(exportCall.chartImage).toBe('data:image/png;base64,abc');
   });
 
@@ -553,7 +559,9 @@ describe('REP-01 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0]![0];
+    const exportCall = mocks.exportToPdf.mock.calls[0]?.[0];
+    expect(exportCall).toBeDefined();
+    if (!exportCall) throw new Error('Export call not found');
     expect(exportCall.chartImage).toBeUndefined();
   });
 });
