@@ -20,7 +20,6 @@ interface RawExercise {
   registration_date?: string;
   exerciseType?: string;
   exercise_type?: string;
-  intensity: string;
   muscleGroupId?: string | number;
   muscle_group_id?: string | number;
   muscleGroupName?: string;
@@ -42,8 +41,6 @@ interface RawCatalogs {
   }>;
   exerciseTypes?: string[];
   exercise_types?: string[];
-  intensityLevels?: string[];
-  intensity_levels?: string[];
 }
 
 function requireIdentifier(value: string | number | undefined, field: string): string {
@@ -64,7 +61,6 @@ function mapExercise(raw: RawExercise): Exercise {
       ? { registrationDate: raw.registrationDate ?? raw.registration_date }
       : {}),
     exerciseType: raw.exerciseType ?? raw.exercise_type ?? '',
-    intensity: raw.intensity,
     muscleGroupId: requireIdentifier(raw.muscleGroupId ?? raw.muscle_group_id, 'muscle_group_id'),
     muscleGroupName: raw.muscleGroupName ?? raw.muscle_group_name ?? '',
     trainerId: requireIdentifier(raw.trainerId ?? raw.trainer_id, 'trainer_id'),
@@ -80,7 +76,6 @@ function mapCatalogs(raw: RawCatalogs): ExerciseCatalogs {
       description: '',
     })),
     exerciseTypes: raw.exerciseTypes ?? raw.exercise_types ?? [],
-    intensityLevels: raw.intensityLevels ?? raw.intensity_levels ?? [],
   };
 }
 
@@ -92,7 +87,6 @@ function toClassificationBody(input: ExerciseClassificationInput) {
   return {
     muscle_group_id: Number(input.muscleGroupId),
     exercise_type: input.exerciseType,
-    intensity: input.intensity,
   };
 }
 

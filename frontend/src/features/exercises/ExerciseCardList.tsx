@@ -3,7 +3,6 @@ import { useAuth } from '../../shared/auth/useAuth';
 import { Badge } from '../../shared/components/badges/Badge';
 import { Button } from '../../shared/components/forms/Button';
 import { ExerciseTypeLabel } from '../../shared/components/badges/ExerciseTypeLabel';
-import { IntensityLabel } from '../../shared/components/badges/IntensityLabel';
 import { EmptyState } from '../../shared/components/feedback/EmptyState';
 import { LoadingState } from '../../shared/components/feedback/LoadingState';
 import { RoundIcon } from '../../shared/components/identity/RoundIcon';
@@ -31,7 +30,7 @@ export interface ExerciseCardListProps {
  * The exercise catalog as a column of cards, one below the other, on every screen.
  *
  * @remarks
- * Icon, name with the creator under it, the type and intensity labels
+ * Icon, name with the creator under it, and the type label
  * below followed by the muscle group as a soft lavender tag, and the
  * registration date in gray in the bottom-right corner. Only the trainer who
  * created an exercise may reclassify it, so only their cards get the "Reclasificar" button (its only
@@ -97,7 +96,6 @@ export function ExerciseCardList({
           details={
             <>
               <ExerciseTypeLabel type={exercise.exerciseType} />
-              <IntensityLabel intensity={exercise.intensity} />
               {/* Lavender without a dot: a plain tag, not a status like the green chips. */}
               <Badge tone="info" dot={false}>
                 {exercise.muscleGroupName}

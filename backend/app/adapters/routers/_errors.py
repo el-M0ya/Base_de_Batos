@@ -19,6 +19,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.application.exceptions import (
+    ApplicationError,
     AuthenticationFailed,
     AdjustmentWorkflowError,
     BusinessRuleViolation,
@@ -247,6 +248,22 @@ async def validation_exception_handler(
     )
 
 
+async def application_exception_handler(
+    request: Request,
+    error: ApplicationError,
+) -> JSONResponse:
+    """Map application-layer errors to the public API contract."""
+    return await http_exception_handler(request, to_http_exception(error))
+
+
+async def domain_exception_handler(
+    request: Request,
+    error: DomainException,
+) -> JSONResponse:
+    """Map domain errors to the public API contract."""
+    return await http_exception_handler(request, to_http_exception(error))
+
+
 async def unhandled_exception_handler(
     request: Request,
     error: Exception,
@@ -263,4 +280,6 @@ def install_error_handlers(app: FastAPI) -> None:
     """Register the handlers that enforce the public error contract."""
     app.add_exception_handler(HTTPException, http_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
+    app.add_exception_handler(ApplicationError, application_exception_handler)
+    app.add_exception_handler(DomainException, domain_exception_handler)
     app.add_exception_handler(Exception, unhandled_exception_handler)

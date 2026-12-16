@@ -25,7 +25,6 @@ const EMPTY_VALUES: NewExerciseValues = {
   description: '',
   muscleGroupId: '',
   exerciseType: '',
-  intensity: '',
 };
 
 /** Props of the "Nuevo ejercicio" form. */
@@ -42,7 +41,7 @@ export interface ExerciseCreateFormProps {
 
 /**
  * Form for registering an exercise (RF-11, RF-12): name, optional
- * description, muscle group, type and intensity.
+ * description, muscle group and type.
  *
  * @remarks
  * The registration date is set by the backend (today) and the creator is the

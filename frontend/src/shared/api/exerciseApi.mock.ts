@@ -20,7 +20,6 @@ const catalogs: ExerciseCatalogs = {
     description: '',
   })),
   exerciseTypes: ['fuerza', 'cardio', 'flexibilidad'],
-  intensityLevels: ['bajo', 'medio', 'alto'],
 };
 
 /** Demo trainers who registered the seed exercises, alternately. */
@@ -39,7 +38,6 @@ const SEED: readonly Exercise[] = DEMO_EXERCISES.map((exercise, index) => ({
   name: exercise.name,
   registrationDate: '2026-01-10',
   exerciseType: exercise.type,
-  intensity: exercise.intensity,
   muscleGroupId: String(exercise.muscleGroupId),
   muscleGroupName:
     DEMO_MUSCLE_GROUPS.find((group) => group.id === exercise.muscleGroupId)?.name ?? '',
@@ -62,21 +60,14 @@ function normalizeName(name: string): string {
 }
 
 function validateInput(input: ExerciseClassificationInput): void {
-  if (
-    input.muscleGroupId.trim() === '' ||
-    input.exerciseType.trim() === '' ||
-    input.intensity.trim() === ''
-  ) {
+  if (input.muscleGroupId.trim() === '' || input.exerciseType.trim() === '') {
     throw new ApiError(422, 'The exercise classification is required.', CODES.invalidInput);
   }
   if (!catalogs.muscleGroups.some((group) => group.id === input.muscleGroupId)) {
     throw new ApiError(404, 'The muscle group does not exist.', CODES.muscleGroupNotFound);
   }
-  if (
-    !catalogs.exerciseTypes.includes(input.exerciseType) ||
-    !catalogs.intensityLevels.includes(input.intensity)
-  ) {
-    throw new ApiError(422, 'The exercise type or intensity is not valid.', CODES.invalidInput);
+  if (!catalogs.exerciseTypes.includes(input.exerciseType)) {
+    throw new ApiError(422, 'The exercise type is not valid.', CODES.invalidInput);
   }
 }
 
@@ -146,7 +137,6 @@ export const exerciseApiMock: ExerciseApi = {
       ...(description === undefined || description === '' ? {} : { description }),
       registrationDate: today(),
       exerciseType: input.exerciseType,
-      intensity: input.intensity,
       muscleGroupId: input.muscleGroupId,
       muscleGroupName: group?.name ?? '',
       trainerId: String(user.id),
@@ -170,7 +160,6 @@ export const exerciseApiMock: ExerciseApi = {
       muscleGroupId: input.muscleGroupId,
       muscleGroupName: group?.name ?? '',
       exerciseType: input.exerciseType,
-      intensity: input.intensity,
     };
     records = records.map((record) => (record.id === id ? updated : record));
     return clone(updated);

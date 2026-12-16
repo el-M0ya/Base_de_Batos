@@ -2,7 +2,6 @@ import { Alert } from '../../shared/components/feedback/Alert';
 import { LoadingState } from '../../shared/components/feedback/LoadingState';
 import { SelectField, type SelectOption } from '../../shared/components/forms/SelectField';
 import { exerciseTypeName } from '../../shared/i18n/exerciseTypeName';
-import { intensityName } from '../../shared/i18n/intensityName';
 import { messages } from '../../shared/i18n/messages';
 import { useExerciseCatalogs } from '../../shared/hooks/useExercises';
 import type { ExerciseClassificationInput } from '../../shared/types/exercise';
@@ -10,7 +9,7 @@ import type { ExerciseFormErrors } from './exerciseFormRules';
 
 const t = messages.exercises.form;
 
-/** Props of the muscle group, type and intensity selects. */
+/** Props of the muscle group and type selects. */
 export interface ExerciseClassificationFieldsProps {
   /** Current selection. */
   value: ExerciseClassificationInput;
@@ -23,10 +22,12 @@ export interface ExerciseClassificationFieldsProps {
 }
 
 /**
- * The three classification selects shared by the "Nuevo ejercicio" and
- * "Reclasificar ejercicio" forms, with their catalog loading and error states.
+ * The classification selects shared by the "Nuevo ejercicio" and
+ * "Reclasificar ejercicio" forms.
  *
- * @param props - Field properties.
+ * @remarks
+ * The muscle-group catalog is paged in the admin page, so this loads the full
+ * list from the `/catalogs/exercises` endpoint to fill the selector.
  */
 export function ExerciseClassificationFields({
   value,
@@ -36,53 +37,45 @@ export function ExerciseClassificationFields({
 }: ExerciseClassificationFieldsProps) {
   const catalogsQuery = useExerciseCatalogs();
 
-  // SelectField expects { value, label } pairs; the catalogs come in other shapes.
-  const muscleGroupOptions: SelectOption[] = (catalogsQuery.data?.muscleGroups ?? []).map(
-    (group) => ({ value: group.id, label: group.name }),
-  );
-  const typeOptions: SelectOption[] = (catalogsQuery.data?.exerciseTypes ?? []).map((type) => ({
+  if (catalogsQuery.isLoading) return <LoadingState message={t.catalogsLoading} />;
+
+  if (catalogsQuery.error !== null && catalogsQuery.error !== undefined) {
+    return <Alert>{t.catalogsError}</Alert>;
+  }
+
+  const catalogs = catalogsQuery.data;
+  const muscleGroupOptions: SelectOption[] = (catalogs?.muscleGroups ?? []).map((group) => ({
+    value: group.id,
+    label: group.name,
+  }));
+  const exerciseTypeOptions: SelectOption[] = (catalogs?.exerciseTypes ?? []).map((type) => ({
     value: type,
     label: exerciseTypeName(type),
   }));
-  const intensityOptions: SelectOption[] = (catalogsQuery.data?.intensityLevels ?? []).map(
-    (level) => ({ value: level, label: intensityName(level) }),
-  );
 
   return (
     <>
-      {catalogsQuery.isLoading && <LoadingState message={t.catalogsLoading} />}
-      {catalogsQuery.error !== null && catalogsQuery.error !== undefined && (
-        <Alert>{t.catalogsError}</Alert>
-      )}
-
       <SelectField
         label={t.muscleGroupLabel}
-        placeholder={t.muscleGroupPlaceholder}
-        options={muscleGroupOptions}
+        name="muscleGroupId"
         value={value.muscleGroupId}
         onChange={(event) => onChange('muscleGroupId', event.target.value)}
+        options={muscleGroupOptions}
+        placeholder={t.muscleGroupPlaceholder}
         error={errors.muscleGroupId}
         disabled={disabled}
+        required
       />
-
       <SelectField
         label={t.typeLabel}
-        placeholder={t.typePlaceholder}
-        options={typeOptions}
+        name="exerciseType"
         value={value.exerciseType}
         onChange={(event) => onChange('exerciseType', event.target.value)}
+        options={exerciseTypeOptions}
+        placeholder={t.typePlaceholder}
         error={errors.exerciseType}
         disabled={disabled}
-      />
-
-      <SelectField
-        label={t.intensityLabel}
-        placeholder={t.intensityPlaceholder}
-        options={intensityOptions}
-        value={value.intensity}
-        onChange={(event) => onChange('intensity', event.target.value)}
-        error={errors.intensity}
-        disabled={disabled}
+        required
       />
     </>
   );

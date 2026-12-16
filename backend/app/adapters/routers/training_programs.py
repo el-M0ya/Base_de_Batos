@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Path, status
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
 
 from app.adapters.dependencies import (
     get_current_actor,
@@ -41,7 +42,11 @@ router = APIRouter(prefix="/training-programs", tags=["training programs"])
 class TrainingProgramRequest(BaseModel):
     """Fields accepted when creating or updating a training program."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        alias_generator=to_camel,
+        populate_by_name=True,
+    )
 
     name: str = Field(min_length=1, max_length=150)
     objective: str = Field(min_length=1)
@@ -51,7 +56,11 @@ class TrainingProgramRequest(BaseModel):
 class ProgramCoverageRequest(BaseModel):
     """Muscle groups that a training program must cover."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        alias_generator=to_camel,
+        populate_by_name=True,
+    )
 
     muscle_group_ids: list[int] = Field(default_factory=list)
 
