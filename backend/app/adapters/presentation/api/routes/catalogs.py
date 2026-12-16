@@ -4,10 +4,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
-from app.adapters.presentation.api.dependencies import (
-    get_current_actor,
-    get_exercise_dependencies,
-)
+from app.adapters.dependencies import get_current_actor
+from app.adapters.presentation.api.dependencies import get_exercise_dependencies
 from app.adapters.presentation.api.schemas.exercise_schema import CatalogResponse
 from app.application.dto.actor import ActorDTO
 from app.infrastructure.dependencies import ExerciseDependencies

@@ -51,9 +51,15 @@ def create_app() -> FastAPI:
         redoc_url="/redoc",
         lifespan=lifespan,
     )
+    # CORS: el frontend corre en otro origen (puerto 8080 por Docker,
+    # 5173 en desarrollo local). Cuando allow_credentials=True, el origen no
+    # puede ser "*", así que se listan explícitamente.
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=[
+            "http://localhost:8080",
+            "http://localhost:5173",
+        ],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
