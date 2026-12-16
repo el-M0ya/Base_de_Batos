@@ -5,7 +5,7 @@ import { Alert } from '../../../shared/components/feedback/Alert';
 import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
 import { findReport } from '../components/reportsRegistry';
-import { Rep01View } from '../components/Rep01View';
+import { ProgramRoutinesReportAdmin, ProgramRoutinesReportTrainer } from '../program-routines/ProgramRoutinesReport';
 import { Rep02View } from '../components/Rep02View';
 import { Rep03View } from '../components/Rep03View';
 import { ProgramDistributionReport } from '../program-distribution/ProgramDistributionReport';
@@ -47,7 +47,9 @@ export function ReportContainer() {
     );
   }
 
-  if (report.id === 'rep-01') return <Rep01View />;
+  if (report.id === 'rep-01') {
+    return user?.role === 'administrator' ? <ProgramRoutinesReportAdmin /> : <ProgramRoutinesReportTrainer />;
+  }
   if (report.id === 'rep-02') return <Rep02View />;
   if (report.id === 'rep-03') return <Rep03View />;
   if (report.id === 'rep-04') return <RoutinePerformanceReport report={report} />;

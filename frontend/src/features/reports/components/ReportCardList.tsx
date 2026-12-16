@@ -28,6 +28,7 @@ export interface ReportCardListProps<T> {
  * Renders items as a semantic list. The render function receives the item
  * and its key. Unlike DataTable, this is designed for card-based layouts.
  * Does not include sorting or pagination - those are handled by the parent.
+<<<<<<< Updated upstream
  *
  * @example
  * ```tsx
@@ -39,6 +40,8 @@ export interface ReportCardListProps<T> {
  *   )}
  * />
  * ```
+=======
+>>>>>>> Stashed changes
  */
 export function ReportCardList<T>({
   items,

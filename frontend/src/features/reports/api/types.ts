@@ -30,6 +30,8 @@ export interface Rep01Result {
   strengthRatio: number;
   flexibilityRatio: number;
   coveredMuscleGroupIds: number[];
+  /** Optional routine name from backend (snake_case `routine_name`). */
+  routineName?: string | null;
 }
 
 /** REP-02 result row. */

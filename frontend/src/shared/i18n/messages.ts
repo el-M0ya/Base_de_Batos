@@ -203,8 +203,8 @@ export const messages = {
       chartLoading: 'Cargando gráfica…',
       resultsCount: (count: number) =>
         `${count} ${plural(count, { one: 'resultado', other: 'resultados' })}`,
-      sortAscending: 'Orden ascendente',
-      sortDescending: 'Orden descendente',
+      sortAscending: 'Ordenar ascendente',
+      sortDescending: 'Ordenar descendente',
     },
     programDistribution: {
       chartTitle: 'Ejercicios por programa y grupo muscular',
