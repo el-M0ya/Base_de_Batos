@@ -34,7 +34,9 @@ export function UsageRankingItem({ item, maxUsageCount, isTop3 }: UsageRankingIt
         </div>
 
         <div className={styles.badges}>
-          <Badge tone="info" dot={false}>{item.muscleGroupName}</Badge>
+          <Badge tone="info" dot={false}>
+            {item.muscleGroupName}
+          </Badge>
           <IntensityLabel intensity={item.routineIntensity} />
         </div>
       </div>

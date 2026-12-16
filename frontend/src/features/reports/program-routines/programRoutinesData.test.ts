@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { computeSummary, intensitySegments, rep01SortOptions, getRep01SortValue, toPdfRows } from './programRoutinesData';
+import {
+  computeSummary,
+  intensitySegments,
+  rep01SortOptions,
+  getRep01SortValue,
+  toPdfRows,
+} from './programRoutinesData';
 import type { Rep01Result } from '../api/types';
 
 const createMockRow = (overrides: Partial<Rep01Result> = {}): Rep01Result => ({

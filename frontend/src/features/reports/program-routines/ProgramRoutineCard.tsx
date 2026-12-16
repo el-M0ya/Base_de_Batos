@@ -27,9 +27,16 @@ export interface ProgramRoutineCardProps {
  *   Line 4: Composition bar + legend
  *   Line 5: Muscle group badges (max 3 + "+n")
  */
-export function ProgramRoutineCard({ routine, programId, muscleGroupNames }: ProgramRoutineCardProps) {
+export function ProgramRoutineCard({
+  routine,
+  programId,
+  muscleGroupNames,
+}: ProgramRoutineCardProps) {
   const displayName = routineName(routine.routineName, routine.idRoutine);
-  const exerciseCountText = plural(routine.totalExercises, { one: 'ejercicio', other: 'ejercicios' });
+  const exerciseCountText = plural(routine.totalExercises, {
+    one: 'ejercicio',
+    other: 'ejercicios',
+  });
   const muscleGroupsToShow = muscleGroupNames.slice(0, 3);
   const remainingCount = muscleGroupNames.length - 3;
 

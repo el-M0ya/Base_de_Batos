@@ -14,7 +14,12 @@ import { ProgramReportFilters } from '../components/ReportFilters';
 import { ChoiceChips, type ChoiceChipOption } from '../../../shared/components/forms/ChoiceChips';
 import { ExerciseUsageResults } from './ExerciseUsageResults';
 import { ReportView } from '../components/ReportView';
-import { computeExerciseUsage, DEFAULT_SORT, type ExerciseUsageComputed, type ExerciseUsageSort } from './exerciseUsageData';
+import {
+  computeExerciseUsage,
+  DEFAULT_SORT,
+  type ExerciseUsageComputed,
+  type ExerciseUsageSort,
+} from './exerciseUsageData';
 import styles from './ExerciseUsageReport.module.css';
 
 const t = messages.reports.rep02;
@@ -83,9 +88,7 @@ export function ExerciseUsageReport() {
 
   // Build PDF export options
   async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
-    const subtitleParts = [
-      `${t.pdfProgramLabel}: ${applied?.programId ?? ''}`,
-    ];
+    const subtitleParts = [`${t.pdfProgramLabel}: ${applied?.programId ?? ''}`];
     if (applied?.startDate) subtitleParts.push(`Desde ${formatDate(applied.startDate)}`);
     if (applied?.endDate) subtitleParts.push(`Hasta ${formatDate(applied.endDate)}`);
     if (selectedMuscleGroup !== 'all') {

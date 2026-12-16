@@ -24,25 +24,95 @@ function makeRow(overrides: Partial<Rep02Result> = {}): Rep02Result {
 
 const sampleRows: Rep02Result[] = [
   // Press de banca - HIGH - Pecho
-  makeRow({ idExercise: 1, exerciseName: 'Press de banca plano', routineIntensity: 'HIGH', idMuscleGroup: 1, muscleGroupName: 'Pecho', usageCount: 142 }),
+  makeRow({
+    idExercise: 1,
+    exerciseName: 'Press de banca plano',
+    routineIntensity: 'HIGH',
+    idMuscleGroup: 1,
+    muscleGroupName: 'Pecho',
+    usageCount: 142,
+  }),
   // Sentadilla - HIGH - Piernas
-  makeRow({ idExercise: 2, exerciseName: 'Sentadilla trasera libre', routineIntensity: 'HIGH', idMuscleGroup: 2, muscleGroupName: 'Piernas', usageCount: 128 }),
+  makeRow({
+    idExercise: 2,
+    exerciseName: 'Sentadilla trasera libre',
+    routineIntensity: 'HIGH',
+    idMuscleGroup: 2,
+    muscleGroupName: 'Piernas',
+    usageCount: 128,
+  }),
   // Dominadas - HIGH - Espalda
-  makeRow({ idExercise: 3, exerciseName: 'Dominadas pronas', routineIntensity: 'HIGH', idMuscleGroup: 3, muscleGroupName: 'Espalda', usageCount: 115 }),
+  makeRow({
+    idExercise: 3,
+    exerciseName: 'Dominadas pronas',
+    routineIntensity: 'HIGH',
+    idMuscleGroup: 3,
+    muscleGroupName: 'Espalda',
+    usageCount: 115,
+  }),
   // Press de banca - MEDIUM - Pecho
-  makeRow({ idExercise: 1, exerciseName: 'Press de banca plano', routineIntensity: 'MEDIUM', idMuscleGroup: 1, muscleGroupName: 'Pecho', usageCount: 80 }),
+  makeRow({
+    idExercise: 1,
+    exerciseName: 'Press de banca plano',
+    routineIntensity: 'MEDIUM',
+    idMuscleGroup: 1,
+    muscleGroupName: 'Pecho',
+    usageCount: 80,
+  }),
   // Sentadilla - LOW - Piernas
-  makeRow({ idExercise: 2, exerciseName: 'Sentadilla trasera libre', routineIntensity: 'LOW', idMuscleGroup: 2, muscleGroupName: 'Piernas', usageCount: 45 }),
+  makeRow({
+    idExercise: 2,
+    exerciseName: 'Sentadilla trasera libre',
+    routineIntensity: 'LOW',
+    idMuscleGroup: 2,
+    muscleGroupName: 'Piernas',
+    usageCount: 45,
+  }),
   // Curl de bíceps - HIGH - Brazos
-  makeRow({ idExercise: 4, exerciseName: 'Curl de bíceps con mancuernas', routineIntensity: 'HIGH', idMuscleGroup: 4, muscleGroupName: 'Brazos', usageCount: 60 }),
+  makeRow({
+    idExercise: 4,
+    exerciseName: 'Curl de bíceps con mancuernas',
+    routineIntensity: 'HIGH',
+    idMuscleGroup: 4,
+    muscleGroupName: 'Brazos',
+    usageCount: 60,
+  }),
   // Press militar - HIGH - Hombros
-  makeRow({ idExercise: 5, exerciseName: 'Press militar', routineIntensity: 'HIGH', idMuscleGroup: 5, muscleGroupName: 'Hombros', usageCount: 55 }),
+  makeRow({
+    idExercise: 5,
+    exerciseName: 'Press militar',
+    routineIntensity: 'HIGH',
+    idMuscleGroup: 5,
+    muscleGroupName: 'Hombros',
+    usageCount: 55,
+  }),
   // Remo - MEDIUM - Espalda
-  makeRow({ idExercise: 6, exerciseName: 'Remo con barra', routineIntensity: 'MEDIUM', idMuscleGroup: 3, muscleGroupName: 'Espalda', usageCount: 70 }),
+  makeRow({
+    idExercise: 6,
+    exerciseName: 'Remo con barra',
+    routineIntensity: 'MEDIUM',
+    idMuscleGroup: 3,
+    muscleGroupName: 'Espalda',
+    usageCount: 70,
+  }),
   // Peso muerto - HIGH - Piernas
-  makeRow({ idExercise: 7, exerciseName: 'Peso muerto convencional', routineIntensity: 'HIGH', idMuscleGroup: 2, muscleGroupName: 'Piernas', usageCount: 90 }),
+  makeRow({
+    idExercise: 7,
+    exerciseName: 'Peso muerto convencional',
+    routineIntensity: 'HIGH',
+    idMuscleGroup: 2,
+    muscleGroupName: 'Piernas',
+    usageCount: 90,
+  }),
   // Plancha - LOW - Core
-  makeRow({ idExercise: 8, exerciseName: 'Plancha abdominal', routineIntensity: 'LOW', idMuscleGroup: 6, muscleGroupName: 'Core', usageCount: 30 }),
+  makeRow({
+    idExercise: 8,
+    exerciseName: 'Plancha abdominal',
+    routineIntensity: 'LOW',
+    idMuscleGroup: 6,
+    muscleGroupName: 'Core',
+    usageCount: 30,
+  }),
 ];
 
 describe('exerciseUsageData', () => {
@@ -156,9 +226,7 @@ describe('exerciseUsageData', () => {
     });
 
     it('handles unknown intensity values by treating them as MEDIUM', () => {
-      const rowsWithUnknown = [
-        makeRow({ routineIntensity: 'UNKNOWN', usageCount: 50 }),
-      ];
+      const rowsWithUnknown = [makeRow({ routineIntensity: 'UNKNOWN', usageCount: 50 })];
       const result = computeExerciseUsage(rowsWithUnknown, 'all', DEFAULT_SORT);
 
       expect(result.totals.byIntensity.MEDIUM).toBe(50);
@@ -242,7 +310,10 @@ describe('exerciseUsageData', () => {
       const result = computeExerciseUsage(sampleRows, 'all', DEFAULT_SORT);
 
       const intensitySum = Object.values(result.percentages.byIntensity).reduce((a, b) => a + b, 0);
-      const muscleGroupSum = Object.values(result.percentages.byMuscleGroup).reduce((a, b) => a + b, 0);
+      const muscleGroupSum = Object.values(result.percentages.byMuscleGroup).reduce(
+        (a, b) => a + b,
+        0,
+      );
 
       // Due to rounding, may not be exactly 100
       expect(intensitySum).toBeGreaterThanOrEqual(99);

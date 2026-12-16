@@ -23,9 +23,13 @@ vi.mock('../../api/useReportOptions', () => ({
   useAdminReportOptions: mocks.useAdminReportOptions,
   useTrainerReportPrograms: mocks.useTrainerReportPrograms,
 }));
-vi.mock('../../../shared/hooks/useMuscleGroups', () => ({ useMuscleGroups: mocks.useMuscleGroups }));
+vi.mock('../../../shared/hooks/useMuscleGroups', () => ({
+  useMuscleGroups: mocks.useMuscleGroups,
+}));
 vi.mock('../../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
-vi.mock('../../../shared/export/captureChart', () => ({ captureChartAsPng: mocks.captureChartAsPng }));
+vi.mock('../../../shared/export/captureChart', () => ({
+  captureChartAsPng: mocks.captureChartAsPng,
+}));
 vi.mock('../../components/reportsRegistry', () => ({
   findReport: mocks.findReport,
 }));
@@ -220,7 +224,10 @@ describe('ProgramRoutinesReportAdmin', () => {
       refetch: vi.fn(),
     });
     mocks.useMuscleGroups.mockReturnValue({
-      data: [{ id: 1, name: 'Piernas' }, { id: 2, name: 'Pecho' }],
+      data: [
+        { id: 1, name: 'Piernas' },
+        { id: 2, name: 'Pecho' },
+      ],
       isLoading: false,
       isError: false,
       refetch: vi.fn(),
@@ -330,7 +337,12 @@ describe('REP-01 sorting and PDF', () => {
       refetch: vi.fn(),
     });
     mocks.useMuscleGroups.mockReturnValue({
-      data: [{ id: 1, name: 'Piernas' }, { id: 2, name: 'Pecho' }, { id: 3, name: 'Espalda' }, { id: 4, name: 'Hombros' }],
+      data: [
+        { id: 1, name: 'Piernas' },
+        { id: 2, name: 'Pecho' },
+        { id: 3, name: 'Espalda' },
+        { id: 4, name: 'Hombros' },
+      ],
       isLoading: false,
       isError: false,
       refetch: vi.fn(),

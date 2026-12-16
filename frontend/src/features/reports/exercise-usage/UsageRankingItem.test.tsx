@@ -58,18 +58,42 @@ describe('UsageRankingItem', () => {
   });
 
   it('renders different intensity labels correctly (masculine forms from intensityName)', () => {
-    const { rerender } = render(<UsageRankingItem item={makeItem({ routineIntensity: 'HIGH' })} maxUsageCount={100} isTop3={false} />);
+    const { rerender } = render(
+      <UsageRankingItem
+        item={makeItem({ routineIntensity: 'HIGH' })}
+        maxUsageCount={100}
+        isTop3={false}
+      />,
+    );
     expect(screen.getByText('Alto')).toBeInTheDocument();
 
-    rerender(<UsageRankingItem item={makeItem({ routineIntensity: 'MEDIUM' })} maxUsageCount={100} isTop3={false} />);
+    rerender(
+      <UsageRankingItem
+        item={makeItem({ routineIntensity: 'MEDIUM' })}
+        maxUsageCount={100}
+        isTop3={false}
+      />,
+    );
     expect(screen.getByText('Medio')).toBeInTheDocument();
 
-    rerender(<UsageRankingItem item={makeItem({ routineIntensity: 'LOW' })} maxUsageCount={100} isTop3={false} />);
+    rerender(
+      <UsageRankingItem
+        item={makeItem({ routineIntensity: 'LOW' })}
+        maxUsageCount={100}
+        isTop3={false}
+      />,
+    );
     expect(screen.getByText('Bajo')).toBeInTheDocument();
   });
 
   it('renders muscle group badge with info tone and no dot', () => {
-    render(<UsageRankingItem item={makeItem({ muscleGroupName: 'Piernas' })} maxUsageCount={100} isTop3={false} />);
+    render(
+      <UsageRankingItem
+        item={makeItem({ muscleGroupName: 'Piernas' })}
+        maxUsageCount={100}
+        isTop3={false}
+      />,
+    );
 
     const badge = screen.getByText('Piernas').closest('span');
     expect(badge).toHaveClass('badge');

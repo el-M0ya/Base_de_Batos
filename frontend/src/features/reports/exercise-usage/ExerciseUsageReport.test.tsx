@@ -343,7 +343,13 @@ describe('ExerciseUsageReport (rebuilt REP-02)', () => {
     expect(options).toBeDefined();
     expect(options.title).toBe('Ejercicios más utilizados');
     expect(options.fileName).toBe('ejercicios-utilizados-por-programa');
-    expect(options.table.head).toEqual(['Nº', 'Ejercicio', 'Grupo muscular', 'Intensidad objetivo', 'Número de usos']);
+    expect(options.table.head).toEqual([
+      'Nº',
+      'Ejercicio',
+      'Grupo muscular',
+      'Intensidad objetivo',
+      'Número de usos',
+    ]);
     // PDF rows should match screen order (sorted by usageCount desc)
     const body = options.table.body;
     expect(body[0][0]).toBe('1'); // rank
@@ -417,7 +423,9 @@ describe('ExerciseUsageReport (rebuilt REP-02)', () => {
     await user.click(screen.getByRole('button', { name: 'Exportar PDF' }));
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('No se pudo capturar el gráfico para el PDF.');
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'No se pudo capturar el gráfico para el PDF.',
+      );
     });
     expect(screen.getByRole('button', { name: 'Reintentar captura' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Exportar solo la tabla' })).toBeInTheDocument();

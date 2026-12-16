@@ -78,7 +78,12 @@ export const UsageDistributionPanel = forwardRef<HTMLDivElement, UsageDistributi
       : [];
 
     return (
-      <div ref={mergedRef} className={styles.panel} role="region" aria-label="Distribución de ejercicios">
+      <div
+        ref={mergedRef}
+        className={styles.panel}
+        role="region"
+        aria-label="Distribución de ejercicios"
+      >
         {/* Intensity section */}
         <section className={styles.section} aria-labelledby="intensity-heading">
           <h2 id="intensity-heading" className={styles.sectionTitle}>
@@ -101,9 +106,7 @@ export const UsageDistributionPanel = forwardRef<HTMLDivElement, UsageDistributi
                 />
                 <span className={styles.tileLabel}>{INTENSITY_LABELS[level]}</span>
                 <span className={styles.tilePercent}>{percentages.byIntensity[level]}%</span>
-                <span className={styles.tileCount}>
-                  {totals.byIntensity[level]} usos
-                </span>
+                <span className={styles.tileCount}>{totals.byIntensity[level]} usos</span>
               </div>
             ))}
           </div>

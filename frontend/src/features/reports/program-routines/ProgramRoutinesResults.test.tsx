@@ -6,12 +6,21 @@ import type { SummaryData, IntensitySegment } from './programRoutinesData';
 
 vi.mock('../../../shared/components/dashboard/DashboardStat', () => ({
   DashboardStat: ({ label, value }: { label: string; value: string | number }) => (
-    <div data-testid="dashboard-stat" data-label={label}>{value}</div>
+    <div data-testid="dashboard-stat" data-label={label}>
+      {value}
+    </div>
   ),
 }));
 
 vi.mock('../../components/ReportResultsHeader', () => ({
-  ReportResultsHeader: ({ count, sortOptions, activeSort, direction, onSortChange, onDirectionChange }: any) => (
+  ReportResultsHeader: ({
+    count,
+    sortOptions,
+    activeSort,
+    direction,
+    onSortChange,
+    onDirectionChange,
+  }: any) => (
     <header data-testid="report-results-header">
       <span data-testid="results-count">{count} resultados</span>
       <select
@@ -57,7 +66,9 @@ vi.mock('../../components/ReportCardList', () => ({
 vi.mock('./ProgramRoutineCard', () => ({
   ProgramRoutineCard: ({ routine }: { routine: Rep01Result }) => (
     <article data-testid="routine-card" data-routine-id={routine.idRoutine}>
-      <span data-testid="routine-name">{routine.routineName ?? `Rutina #${routine.idRoutine}`}</span>
+      <span data-testid="routine-name">
+        {routine.routineName ?? `Rutina #${routine.idRoutine}`}
+      </span>
       <span data-testid="routine-trainer">{routine.trainerName}</span>
     </article>
   ),

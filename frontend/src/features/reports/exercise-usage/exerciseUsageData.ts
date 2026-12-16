@@ -48,10 +48,7 @@ export interface PdfExportRow {
 
 /** Sort options available for the report (RF-45). */
 export type ExerciseUsageSortAccessor =
-  | 'usageCount'
-  | 'exerciseName'
-  | 'muscleGroupName'
-  | 'routineIntensity';
+  'usageCount' | 'exerciseName' | 'muscleGroupName' | 'routineIntensity';
 
 export interface ExerciseUsageSort {
   accessor: ExerciseUsageSortAccessor;
@@ -307,9 +304,7 @@ export function computeExerciseUsage(
   // And "muscle group ChoiceChips with counters... filters instantly without a new request"
   // This means chips should be built from the returned rows (after server filters),
   // but the counts on chips should be from the full returned rows (not filtered by chip).
-  const muscleGroupChips = buildMuscleGroupChips(
-    rows.map((r) => ({ ...r, rank: 0 })),
-  );
+  const muscleGroupChips = buildMuscleGroupChips(rows.map((r) => ({ ...r, rank: 0 })));
 
   // 7. Prepare PDF rows (same order and filter as screen)
   const pdfRows: PdfExportRow[] = rankedRows.map((row) => ({

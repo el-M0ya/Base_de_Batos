@@ -58,15 +58,21 @@ function ProgramRoutinesCore({
   // Normalize program options from both query shapes
   const availablePrograms = useMemo((): ProgramOption[] => {
     if (user?.role === 'administrator') {
-      return (programOptionsQuery.data as { programs?: ProgramOption[] } | undefined)?.programs?.map((p) => ({
-        id: p.id,
-        name: p.name,
-      })) ?? [];
+      return (
+        (programOptionsQuery.data as { programs?: ProgramOption[] } | undefined)?.programs?.map(
+          (p) => ({
+            id: p.id,
+            name: p.name,
+          }),
+        ) ?? []
+      );
     }
-    return (programOptionsQuery.data as { id: number; name: string }[] | undefined)?.map((p) => ({
-      id: String(p.id),
-      name: p.name,
-    })) ?? [];
+    return (
+      (programOptionsQuery.data as { id: number; name: string }[] | undefined)?.map((p) => ({
+        id: String(p.id),
+        name: p.name,
+      })) ?? []
+    );
   }, [user?.role, programOptionsQuery.data]);
 
   // Muscle group map (MuscleGroup.id is string, coveredMuscleGroupIds is number[])
@@ -90,7 +96,7 @@ function ProgramRoutinesCore({
     if (availablePrograms.length === 0) return;
 
     const first = [...availablePrograms].sort((a, b) =>
-      a.name.localeCompare(b.name, 'es-ES', { sensitivity: 'base' })
+      a.name.localeCompare(b.name, 'es-ES', { sensitivity: 'base' }),
     )[0];
     if (!first) return;
 
@@ -98,7 +104,12 @@ function ProgramRoutinesCore({
       setApplied({ programId: Number(first.id), startDate: undefined, endDate: undefined });
       setHasAutoApplied(true);
     }, 0);
-  }, [hasAutoApplied, programOptionsQuery.isLoading, programOptionsQuery.isError, availablePrograms]);
+  }, [
+    hasAutoApplied,
+    programOptionsQuery.isLoading,
+    programOptionsQuery.isError,
+    availablePrograms,
+  ]);
 
   // useReportSort with semantic intensity ordering
   const { sortedRows, accessor, direction, setAccessor, toggleDirection } = useReportSort(
@@ -107,7 +118,7 @@ function ProgramRoutinesCore({
       initialAccessor: 'creationDate',
       initialDirection: 'desc',
       getSortValue: getRep01SortValue,
-    }
+    },
   );
 
   // Derived summary and segments from sorted rows
@@ -126,7 +137,8 @@ function ProgramRoutinesCore({
   else state = 'ready';
 
   // Program name for display
-  const programName = availablePrograms.find((p) => Number(p.id) === applied?.programId)?.name ?? '';
+  const programName =
+    availablePrograms.find((p) => Number(p.id) === applied?.programId)?.name ?? '';
 
   // PDF columns
   const pdfColumns = [
@@ -156,7 +168,10 @@ function ProgramRoutinesCore({
       title: reportTitle,
       fileName: t.pdfFileName,
       subtitle: subtitleParts.join(' · '),
-      table: buildPdfTable(pdfColumns, toPdfRows(sortedRows, muscleGroupMap, programName, dateRange)),
+      table: buildPdfTable(
+        pdfColumns,
+        toPdfRows(sortedRows, muscleGroupMap, programName, dateRange),
+      ),
     };
     if (withChart && chartRef.current) {
       options.chartImage = await captureChartAsPng(chartRef.current);

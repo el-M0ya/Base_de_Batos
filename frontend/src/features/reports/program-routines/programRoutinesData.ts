@@ -29,11 +29,18 @@ export interface Rep01SortOption {
 export function computeSummary(rows: readonly Rep01Result[]): SummaryData {
   const total = rows.length;
   const distinctTrainers = new Set(rows.map((r) => r.idTrainerCreator)).size;
-  const avgExercises = total > 0
-    ? Math.round((rows.reduce((sum, r) => sum + r.totalExercises, 0) / total) * 10) / 10
-    : 0;
+  const avgExercises =
+    total > 0
+      ? Math.round((rows.reduce((sum, r) => sum + r.totalExercises, 0) / total) * 10) / 10
+      : 0;
   const approved = rows.filter((r) => r.status === 'APPROVED').length;
-  return { total, distinctTrainers, avgExercises, approved, approvedLabel: `${approved} / ${total} aprobadas` };
+  return {
+    total,
+    distinctTrainers,
+    avgExercises,
+    approved,
+    approvedLabel: `${approved} / ${total} aprobadas`,
+  };
 }
 
 /** Intensity segments for SegmentedBar (order: HIGH, MEDIUM, LOW). */
@@ -96,7 +103,7 @@ export function toPdfRows(
   rows: readonly Rep01Result[],
   muscleGroupMap: Map<string, string>,
   _programName: string,
-  _dateRange: { start?: string; end?: string }
+  _dateRange: { start?: string; end?: string },
 ): PdfRow[] {
   return rows.map((row) => ({
     routine: row.routineName ?? `Rutina #${row.idRoutine}`,
@@ -110,7 +117,9 @@ export function toPdfRows(
     flexibility: formatPercent(row.flexibilityRatio),
     muscleGroups:
       row.coveredMuscleGroupIds.length > 0
-        ? row.coveredMuscleGroupIds.map((id: number) => muscleGroupMap.get(String(id)) ?? `#${id}`).join(', ')
+        ? row.coveredMuscleGroupIds
+            .map((id: number) => muscleGroupMap.get(String(id)) ?? `#${id}`)
+            .join(', ')
         : '—',
   }));
 }

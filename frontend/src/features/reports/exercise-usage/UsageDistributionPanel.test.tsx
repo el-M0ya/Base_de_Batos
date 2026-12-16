@@ -18,10 +18,38 @@ function makeRow(overrides: Partial<Rep02Result> = {}): Rep02Result {
 }
 
 const sampleRows: Rep02Result[] = [
-  makeRow({ idExercise: 1, exerciseName: 'Press de banca', routineIntensity: 'HIGH', idMuscleGroup: 1, muscleGroupName: 'Pecho', usageCount: 142 }),
-  makeRow({ idExercise: 2, exerciseName: 'Sentadilla', routineIntensity: 'HIGH', idMuscleGroup: 2, muscleGroupName: 'Piernas', usageCount: 128 }),
-  makeRow({ idExercise: 3, exerciseName: 'Dominadas', routineIntensity: 'MEDIUM', idMuscleGroup: 3, muscleGroupName: 'Espalda', usageCount: 115 }),
-  makeRow({ idExercise: 4, exerciseName: 'Curl', routineIntensity: 'LOW', idMuscleGroup: 4, muscleGroupName: 'Brazos', usageCount: 60 }),
+  makeRow({
+    idExercise: 1,
+    exerciseName: 'Press de banca',
+    routineIntensity: 'HIGH',
+    idMuscleGroup: 1,
+    muscleGroupName: 'Pecho',
+    usageCount: 142,
+  }),
+  makeRow({
+    idExercise: 2,
+    exerciseName: 'Sentadilla',
+    routineIntensity: 'HIGH',
+    idMuscleGroup: 2,
+    muscleGroupName: 'Piernas',
+    usageCount: 128,
+  }),
+  makeRow({
+    idExercise: 3,
+    exerciseName: 'Dominadas',
+    routineIntensity: 'MEDIUM',
+    idMuscleGroup: 3,
+    muscleGroupName: 'Espalda',
+    usageCount: 115,
+  }),
+  makeRow({
+    idExercise: 4,
+    exerciseName: 'Curl',
+    routineIntensity: 'LOW',
+    idMuscleGroup: 4,
+    muscleGroupName: 'Brazos',
+    usageCount: 60,
+  }),
 ];
 
 function makeComputed(): ExerciseUsageComputed {

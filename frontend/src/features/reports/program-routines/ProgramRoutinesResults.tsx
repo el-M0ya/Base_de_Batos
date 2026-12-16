@@ -66,7 +66,10 @@ export function ProgramRoutinesResults({
           <DashboardStat label="Total rutinas" value={summary.total} />
           <DashboardStat label="Entrenadores" value={summary.distinctTrainers} />
           <DashboardStat label="Promedio ejercicios" value={summary.avgExercises} />
-          <DashboardStat label={`${summary.approved} / ${summary.total} aprobadas`} value={summary.approved} />
+          <DashboardStat
+            label={`${summary.approved} / ${summary.total} aprobadas`}
+            value={summary.approved}
+          />
         </div>
       </section>
 

@@ -4,7 +4,11 @@ import { Button } from '../../../shared/components/forms/Button';
 import { SelectField } from '../../../shared/components/forms/SelectField';
 import { UsageRankingItem } from './UsageRankingItem';
 import { UsageDistributionPanel } from './UsageDistributionPanel';
-import type { ExerciseUsageComputed, ExerciseUsageSort, ExerciseUsageSortAccessor } from './exerciseUsageData';
+import type {
+  ExerciseUsageComputed,
+  ExerciseUsageSort,
+  ExerciseUsageSortAccessor,
+} from './exerciseUsageData';
 import styles from './ExerciseUsageResults.module.css';
 
 interface ExerciseUsageResultsProps {
@@ -63,7 +67,12 @@ export function ExerciseUsageResults({
             label="Ordenar por"
             options={SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
             value={sort.accessor}
-            onChange={(event) => onSortChange({ accessor: event.target.value as ExerciseUsageSortAccessor, direction: sort.direction })}
+            onChange={(event) =>
+              onSortChange({
+                accessor: event.target.value as ExerciseUsageSortAccessor,
+                direction: sort.direction,
+              })
+            }
           />
         </div>
         <Button
@@ -72,7 +81,12 @@ export function ExerciseUsageResults({
           size="sm"
           aria-label={sort.direction === 'desc' ? 'Ordenar ascendente' : 'Ordenar descendente'}
           aria-pressed={true}
-          onClick={() => onSortChange({ accessor: sort.accessor, direction: sort.direction === 'asc' ? 'desc' : 'asc' })}
+          onClick={() =>
+            onSortChange({
+              accessor: sort.accessor,
+              direction: sort.direction === 'asc' ? 'desc' : 'asc',
+            })
+          }
         >
           {sort.direction === 'desc' ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
         </Button>
@@ -91,7 +105,11 @@ export function ExerciseUsageResults({
             </span>
           </header>
 
-          <div className={styles.rankingList} role="list" aria-label="Ranking de ejercicios más utilizados">
+          <div
+            className={styles.rankingList}
+            role="list"
+            aria-label="Ranking de ejercicios más utilizados"
+          >
             {displayRows.map((row) => (
               <UsageRankingItem
                 key={`${row.idExercise}-${row.routineIntensity}-${row.idMuscleGroup}`}
