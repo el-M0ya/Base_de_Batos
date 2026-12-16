@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../../../shared/i18n/messages';
+import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import type { Rep01Result } from '../api/types';
 import { Rep01View } from './Rep01View';
 
@@ -12,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   useRep01: vi.fn(),
   useAdminReportOptions: vi.fn(),
   useTrainerReportPrograms: vi.fn(),
-  exportToPdf: vi.fn(),
+  exportToPdf: vi.fn<(options: PdfExportOptions) => Promise<void>>(),
   captureChartAsPng: vi.fn(),
 }));
 
@@ -72,6 +73,15 @@ function renderView() {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+}
+
+function getPdfExportOptions(): PdfExportOptions {
+  expect(mocks.exportToPdf).toHaveBeenCalled();
+  const firstCall = mocks.exportToPdf.mock.calls[0];
+  if (!firstCall) throw new Error('Expected exportToPdf to have a first call');
+  const options = firstCall[0];
+  if (!options) throw new Error('Expected exportToPdf to receive export options');
+  return options;
 }
 
 beforeEach(() => {
@@ -269,6 +279,7 @@ describe('REP-01 view', () => {
     const trainerHeader = headers.find((h) =>
       h.textContent?.includes(messages.reports.rep01.columns.trainerName),
     );
+    if (!trainerHeader) throw new Error('Trainer name header not found');
     await userEvent.click(trainerHeader);
     await userEvent.click(trainerHeader);
 
@@ -363,8 +374,7 @@ describe('REP-01 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.table.body[0]).toContain('Ana Lorente');
     expect(exportCall.table.body[0]).toContain('HIGH');
     expect(exportCall.table.body[0]).toContain('20');
@@ -410,7 +420,7 @@ describe('REP-01 view', () => {
 
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.table.body[0]).toContain('Marcos Garc\u00eda');
     expect(exportCall.table.body[1]).toContain('Ana Lorente');
   });
@@ -443,7 +453,7 @@ describe('REP-01 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.subtitle).toContain('Programa: 11');
     // formatDate uses UTC, so 2026-12-01 becomes 1 dic 2026
     expect(exportCall.subtitle).toContain('Del 1 dic 2026');
@@ -516,7 +526,7 @@ describe('REP-01 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.captureChartAsPng).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.chartImage).toBe('data:image/png;base64,abc');
   });
 
@@ -550,8 +560,7 @@ describe('REP-01 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.chartImage).toBeUndefined();
   });
 });

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../../../shared/i18n/messages';
+import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
 import type { Rep02Result } from '../api/types';
 import { Rep02View } from './Rep02View';
 
@@ -12,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   useRep02: vi.fn(),
   useAdminReportOptions: vi.fn(),
   useTrainerReportPrograms: vi.fn(),
-  exportToPdf: vi.fn(),
+  exportToPdf: vi.fn<(options: PdfExportOptions) => Promise<void>>(),
   captureChartAsPng: vi.fn(),
 }));
 
@@ -86,6 +87,15 @@ function renderView() {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+}
+
+function getPdfExportOptions(): PdfExportOptions {
+  expect(mocks.exportToPdf).toHaveBeenCalled();
+  const firstCall = mocks.exportToPdf.mock.calls[0];
+  if (!firstCall) throw new Error('Expected exportToPdf to have a first call');
+  const options = firstCall[0];
+  if (!options) throw new Error('Expected exportToPdf to receive export options');
+  return options;
 }
 
 beforeEach(() => {
@@ -380,8 +390,7 @@ describe('REP-02 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.table.body[0]).toContain('Sentadilla');
     expect(exportCall.table.body[0]).toContain('HIGH');
     expect(exportCall.table.body[0]).toContain('Piernas');
@@ -426,7 +435,7 @@ describe('REP-02 view', () => {
 
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.table.body[0]).toContain('3');
     expect(exportCall.table.body[1]).toContain('4');
   });
@@ -459,7 +468,7 @@ describe('REP-02 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.subtitle).toContain('Programa: 11');
     // formatDate uses UTC, so 2026-12-01 becomes 1 dic 2026
     expect(exportCall.subtitle).toContain('Del 1 dic 2026');
@@ -532,7 +541,7 @@ describe('REP-02 view', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
     expect(mocks.captureChartAsPng).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.chartImage).toBe('data:image/png;base64,abc');
   });
 
@@ -566,8 +575,7 @@ describe('REP-02 view', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    expect(mocks.exportToPdf).toHaveBeenCalled();
-    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    const exportCall = getPdfExportOptions();
     expect(exportCall.chartImage).toBeUndefined();
   });
 });
