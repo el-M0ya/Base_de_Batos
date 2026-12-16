@@ -142,7 +142,7 @@ function ProgramRoutinesCore({
     { header: 'Grupos musculares', accessor: 'muscleGroups' as keyof PdfRow },
   ];
 
-  const chartWrapperRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
   const reportTitle = report?.title ?? 'Rutinas generadas por programa';
 
   async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
@@ -158,8 +158,8 @@ function ProgramRoutinesCore({
       subtitle: subtitleParts.join(' · '),
       table: buildPdfTable(pdfColumns, toPdfRows(sortedRows, muscleGroupMap, programName, dateRange)),
     };
-    if (withChart && chartWrapperRef.current) {
-      options.chartImage = await captureChartAsPng(chartWrapperRef.current);
+    if (withChart && chartRef.current) {
+      options.chartImage = await captureChartAsPng(chartRef.current);
     }
     return options;
   }
@@ -190,7 +190,7 @@ function ProgramRoutinesCore({
       onRetry={() => void filteredRoutineQuery.refetch()}
     >
       {state === 'ready' && (
-        <div ref={chartWrapperRef} className="program-routines-report-content">
+        <div className="program-routines-report-content">
           <ProgramRoutinesResults
             rows={sortedRows}
             programName={programName}
@@ -201,6 +201,7 @@ function ProgramRoutinesCore({
             onDirectionChange={toggleDirection}
             summary={summary}
             intensitySegments={segments}
+            chartRef={chartRef}
           />
         </div>
       )}

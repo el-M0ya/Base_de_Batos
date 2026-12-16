@@ -18,6 +18,8 @@ export interface ProgramRoutinesResultsProps {
   onDirectionChange: () => void;
   summary: SummaryData;
   intensitySegments: IntensitySegment[];
+  /** Ref for the chart section, used for PDF export. */
+  chartRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 /**
@@ -39,6 +41,7 @@ export function ProgramRoutinesResults({
   onDirectionChange,
   summary,
   intensitySegments,
+  chartRef,
 }: ProgramRoutinesResultsProps) {
   const sortOptions = [
     { value: 'creationDate', label: 'Fecha (más reciente)' },
@@ -67,7 +70,7 @@ export function ProgramRoutinesResults({
         </div>
       </section>
 
-      <section className={styles.intensityChart} aria-labelledby="intensity-heading">
+      <section ref={chartRef} className={styles.intensityChart} aria-labelledby="intensity-heading">
         <h2 id="intensity-heading" className={styles.chartTitle}>
           Distribución por intensidad
         </h2>
