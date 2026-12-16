@@ -28,7 +28,7 @@ export interface ExerciseFormProps {
 }
 
 /**
- * Form for changing an exercise's muscle group, type and intensity.
+ * Form for changing an exercise's muscle group and type.
  *
  * @remarks
  * The exercise identity fields are read-only. Selected values are validated
@@ -44,7 +44,6 @@ export function ExerciseForm({
   const [classification, setClassification] = useState<ExerciseClassificationInput>({
     muscleGroupId: exercise.muscleGroupId,
     exerciseType: exercise.exerciseType,
-    intensity: exercise.intensity,
   });
   const [errors, setErrors] = useState<ExerciseFormErrors>({});
 

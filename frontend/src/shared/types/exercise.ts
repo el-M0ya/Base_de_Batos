@@ -12,8 +12,6 @@ export interface Exercise {
   registrationDate?: string;
   /** Catalog value describing the exercise type. */
   exerciseType: string;
-  /** Catalog value describing the exercise intensity. */
-  intensity: string;
   /** Muscle-group identifier. */
   muscleGroupId: string;
   /** Display name of the associated muscle group. */
@@ -28,8 +26,6 @@ export interface ExerciseClassificationInput {
   muscleGroupId: string;
   /** Selected exercise-type catalog value. */
   exerciseType: string;
-  /** Selected intensity catalog value. */
-  intensity: string;
 }
 
 /** Values sent to register a new exercise (RF-11, RF-12). */
@@ -56,8 +52,6 @@ export interface ExerciseCatalogs {
   muscleGroups: MuscleGroup[];
   /** Available exercise-type values. */
   exerciseTypes: string[];
-  /** Available intensity values. */
-  intensityLevels: string[];
 }
 
 /** Data contract implemented by the real and mock exercise APIs. */

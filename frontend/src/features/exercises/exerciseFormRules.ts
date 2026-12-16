@@ -11,7 +11,6 @@ export interface ExerciseFormErrors {
   name?: string;
   muscleGroupId?: string;
   exerciseType?: string;
-  intensity?: string;
 }
 
 /** Values typed in the "Nuevo ejercicio" form. */
@@ -21,7 +20,7 @@ export interface NewExerciseValues extends ExerciseClassificationInput {
 }
 
 /**
- * Checks that the muscle group, type and intensity are chosen.
+ * Checks that the muscle group and type are chosen.
  *
  * @param input - Selected classification.
  * @returns The errors found; empty when valid.
@@ -30,7 +29,6 @@ export function validateClassification(input: ExerciseClassificationInput): Exer
   const errors: ExerciseFormErrors = {};
   if (input.muscleGroupId.trim() === '') errors.muscleGroupId = t.form.muscleGroupRequired;
   if (input.exerciseType.trim() === '') errors.exerciseType = t.form.typeRequired;
-  if (input.intensity.trim() === '') errors.intensity = t.form.intensityRequired;
   return errors;
 }
 
@@ -64,7 +62,6 @@ export function toCreateInput(values: NewExerciseValues): ExerciseCreateInput {
     ...(description === '' ? {} : { description }),
     muscleGroupId: values.muscleGroupId,
     exerciseType: values.exerciseType,
-    intensity: values.intensity,
   };
 }
 

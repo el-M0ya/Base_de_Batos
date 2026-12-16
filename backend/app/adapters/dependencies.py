@@ -402,7 +402,7 @@ def get_user_router() -> APIRouter:
     return build_user_router(
         get_actor=get_current_actor,
         get_repository=get_user_repository,
-        hash_password=get_password_hasher(),
+        hash_password=get_password_hasher().hash,
     )
 
 
