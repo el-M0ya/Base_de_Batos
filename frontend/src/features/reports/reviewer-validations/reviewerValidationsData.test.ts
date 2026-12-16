@@ -22,6 +22,7 @@ const sampleRows: Rep03Result[] = [
   {
     idValidation: 501,
     idRoutine: 1001,
+    routineName: 'Fuerza tren superior',
     idReviewer: 'user-chief@forjafit.demo',
     reviewerName: 'Ana Lorente',
     validationDate: '2026-12-01',
@@ -31,6 +32,7 @@ const sampleRows: Rep03Result[] = [
   {
     idValidation: 502,
     idRoutine: 1007,
+    routineName: 'Resistencia y cardio',
     idReviewer: 'user-chief@forjafit.demo',
     reviewerName: 'Ana Lorente',
     validationDate: '2026-12-05',
@@ -40,7 +42,8 @@ const sampleRows: Rep03Result[] = [
   {
     idValidation: 503,
     idRoutine: 1004,
-    idReviewer: 'user-chief@forjafit.demo',
+    routineName: 'Movilidad y control articular',
+    idReviewer: 'user-trainer@forjafit.demo',
     reviewerName: 'Ana Lorente',
     validationDate: '2026-12-08',
     decision: 'APPROVED',
@@ -114,16 +117,28 @@ describe('reviewerValidationsData', () => {
   });
 
   describe('getRoutineName', () => {
-    it('returns fallback routine name', () => {
+    it('returns routine name from row', () => {
       const row = sampleRows[0];
       if (!row) throw new Error('Test setup error: sampleRows[0] is undefined');
-      expect(getRoutineName(row)).toBe(`Rutina #${row.idRoutine}`);
+      expect(getRoutineName(row)).toBe('Fuerza tren superior');
+    });
+
+    it('returns empty string when no routine name', () => {
+      const row: Rep03Result = {
+        idValidation: 999,
+        idRoutine: 1,
+        idReviewer: 'user-x@forjafit.demo',
+        reviewerName: 'Test',
+        validationDate: '2026-12-01',
+        decision: 'APPROVED',
+        observations: null,
+      };
+      expect(getRoutineName(row)).toBe('');
     });
   });
 
   describe('formatValidationDate', () => {
     it('formats ISO date', () => {
-      // The exact format depends on locale, but should contain the date parts
       const formatted = formatValidationDate('2026-12-01');
       expect(formatted).toContain(t.datePrefix);
       expect(formatted).toContain('dic');
@@ -158,9 +173,9 @@ describe('reviewerValidationsData', () => {
       const secondRow = rows[1];
       const thirdRow = rows[2];
       if (firstRow && secondRow && thirdRow) {
-        expect(getRoutineName(firstRow)).toBe(`Rutina #1004`); // newest first (2026-12-08)
-        expect(getRoutineName(secondRow)).toBe(`Rutina #1007`); // 2026-12-05
-        expect(getRoutineName(thirdRow)).toBe(`Rutina #1001`); // 2026-12-01
+        expect(getRoutineName(firstRow)).toBe('Movilidad y control articular'); // newest first (2026-12-08)
+        expect(getRoutineName(secondRow)).toBe('Resistencia y cardio'); // 2026-12-05
+        expect(getRoutineName(thirdRow)).toBe('Fuerza tren superior'); // 2026-12-01
       }
     });
 
@@ -170,9 +185,9 @@ describe('reviewerValidationsData', () => {
       const secondRow = rows[1];
       const thirdRow = rows[2];
       if (firstRow && secondRow && thirdRow) {
-        expect(getRoutineName(firstRow)).toBe(`Rutina #1001`);
-        expect(getRoutineName(secondRow)).toBe(`Rutina #1004`);
-        expect(getRoutineName(thirdRow)).toBe(`Rutina #1007`);
+        expect(getRoutineName(firstRow)).toBe('Fuerza tren superior');
+        expect(getRoutineName(secondRow)).toBe('Movilidad y control articular');
+        expect(getRoutineName(thirdRow)).toBe('Resistencia y cardio');
       }
     });
 

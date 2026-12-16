@@ -75,8 +75,8 @@ export function ReviewerValidationsResults({
     <div className={styles.results}>
       <SummaryCards label={t.summaryRegionLabel}>
         <SummaryCard label={t.tiles.totalValidations} value={summary.total} icon={CircleCheck} />
-        <SummaryCard label={t.tiles.approved} value={summary.approved} icon={CircleCheck} tone="success" />
-        <SummaryCard label={t.tiles.rejected} value={summary.rejected} icon={CircleX} tone="error" />
+        <SummaryCard label="" value={summary.approved} icon={CircleCheck} tone="success" />
+        <SummaryCard label="" value={summary.rejected} icon={CircleX} tone="error" />
         <SummaryCard label={t.tiles.approvalRate} value={`${summary.approvalRate} %`} icon={CircleCheck} />
       </SummaryCards>
 

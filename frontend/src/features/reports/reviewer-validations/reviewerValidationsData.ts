@@ -3,7 +3,6 @@ import { messages } from '../../../shared/i18n/messages';
 import { formatDate } from '../../../shared/i18n/formatDate';
 import { plural } from '../../../shared/i18n/plural';
 import type { ChartDatum } from '../components/ChartPanel';
-import { routineName } from '../../../shared/i18n/routineName';
 
 const t = messages.reports.rep03;
 
@@ -52,9 +51,9 @@ export function getSummaryCounts(rows: readonly Rep03Result[]) {
   };
 }
 
-/** Returns the routine name with fallback using shared utility. */
+/** Returns the routine name from the row (no "Rutina #id" fallback). */
 export function getRoutineName(row: Rep03Result): string {
-  return routineName(undefined, row.idRoutine);
+  return row.routineName ?? '';
 }
 
 /** Format validation date for display. */

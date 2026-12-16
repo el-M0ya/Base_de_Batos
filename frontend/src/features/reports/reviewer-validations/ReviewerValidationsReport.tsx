@@ -138,10 +138,6 @@ export function ReviewerValidationsReport() {
     reviewerName = trainer?.name ?? String(applied.reviewerId);
   }
 
-  // Can view routine detail: trainers with can_validate or can_generate on the program
-  // For now, allow for trainers with can_validate; admins when backend #204 is done
-  const canViewRoutine = isTrainer && hasValidateCapability;
-
   // PDF column definitions - format functions accept the union type T[keyof T]
   type RowValue = Rep03Result[keyof Rep03Result];
   const pdfColumns: ColumnDef<Rep03Result>[] = [
@@ -191,7 +187,7 @@ export function ReviewerValidationsReport() {
 
   // Render card function
   const renderCard = (row: Rep03Result) => (
-    <ValidationCard key={row.idValidation} row={row} canViewRoutine={canViewRoutine} />
+    <ValidationCard key={row.idValidation} row={row} />
   );
 
   const reportViewProps: ReportViewProps = {

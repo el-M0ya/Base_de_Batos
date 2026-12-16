@@ -12,6 +12,7 @@ const mockRows: Rep03Result[] = [
   {
     idValidation: 501,
     idRoutine: 1001,
+    routineName: 'Fuerza tren superior',
     idReviewer: 'user-chief@forjafit.demo',
     reviewerName: 'Ana Lorente',
     validationDate: '2026-12-01',
@@ -21,6 +22,7 @@ const mockRows: Rep03Result[] = [
   {
     idValidation: 502,
     idRoutine: 1007,
+    routineName: 'Resistencia y cardio',
     idReviewer: 'user-chief@forjafit.demo',
     reviewerName: 'Ana Lorente',
     validationDate: '2026-12-05',
@@ -157,8 +159,8 @@ describe('ReviewerValidationsReport', () => {
       const firstRow = mockRows[0];
       const secondRow = mockRows[1];
       if (firstRow && secondRow) {
-        expect(screen.getByText(`Rutina #${firstRow.idRoutine}`)).toBeInTheDocument();
-        expect(screen.getByText(`Rutina #${secondRow.idRoutine}`)).toBeInTheDocument();
+        expect(screen.getByText(firstRow.routineName)).toBeInTheDocument();
+        expect(screen.getByText(secondRow.routineName)).toBeInTheDocument();
       }
     });
 
@@ -166,8 +168,8 @@ describe('ReviewerValidationsReport', () => {
       renderReportReady({ role: 'administrator', id: 'user-admin@forjafit.demo', capabilities: { can_validate: false } });
       await waitFor(() => {
         expect(screen.getByText(t.tiles.totalValidations)).toBeInTheDocument();
-        expect(screen.getByText(t.tiles.approved)).toBeInTheDocument();
-        expect(screen.getByText(t.tiles.rejected)).toBeInTheDocument();
+        // Approved count and rejected count both appear (also in legend)
+        expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(2);
         expect(screen.getByText(t.tiles.approvalRate)).toBeInTheDocument();
       });
     });
@@ -193,12 +195,12 @@ describe('ReviewerValidationsReport', () => {
       });
     });
 
-    it('shows "Ver rutina" link', async () => {
+    it('does not show "Ver rutina" link', async () => {
       renderReportReady({ role: 'trainer', id: 'user-chief@forjafit.demo', capabilities: { can_validate: true } });
       await waitFor(() => {
         const firstRow = mockRows[0];
         if (firstRow) {
-          expect(screen.getByRole('link', { name: t.viewRoutineAria(firstRow.idRoutine) })).toBeInTheDocument();
+          expect(screen.queryByRole('link', { name: t.viewRoutineAria(firstRow.idRoutine) })).not.toBeInTheDocument();
         }
       });
     });

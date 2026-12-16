@@ -104,6 +104,8 @@ interface RawRep02Result {
 interface RawRep03Result {
   id_validation: number;
   id_routine: number;
+  /** Requested in backend issue #241; until then the routine shows its name. */
+  routine_name?: string | null;
   id_reviewer: number;
   reviewer_name: string;
   validation_date: string;
@@ -182,6 +184,7 @@ export const reportsApi: ReportsApi = {
     return rows.map((row): Rep03Result => ({
       idValidation: row.id_validation,
       idRoutine: row.id_routine,
+      routineName: row.routine_name ?? undefined,
       // Convert backend numeric ID to string for frontend consistency
       idReviewer: String(row.id_reviewer),
       reviewerName: row.reviewer_name,

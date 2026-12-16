@@ -10,6 +10,7 @@ const t = messages.reports.rep03;
 const mockRow: Rep03Result = {
   idValidation: 501,
   idRoutine: 1001,
+  routineName: 'Fuerza tren superior',
   idReviewer: 'user-chief@forjafit.demo',
   reviewerName: 'Ana Lorente',
   validationDate: '2026-12-01',
@@ -20,6 +21,7 @@ const mockRow: Rep03Result = {
 const mockRowRejected: Rep03Result = {
   idValidation: 502,
   idRoutine: 1007,
+  routineName: 'Resistencia y cardio',
   idReviewer: 'user-chief@forjafit.demo',
   reviewerName: 'Ana Lorente',
   validationDate: '2026-12-05',
@@ -30,7 +32,8 @@ const mockRowRejected: Rep03Result = {
 const mockRowNoObs: Rep03Result = {
   idValidation: 503,
   idRoutine: 1004,
-  idReviewer: 'user-chief@forjafit.demo',
+  routineName: 'Movilidad y control articular',
+  idReviewer: 'user-trainer@forjafit.demo',
   reviewerName: 'Ana Lorente',
   validationDate: '2026-12-08',
   decision: 'APPROVED',
@@ -48,16 +51,15 @@ function renderCard(row: Rep03Result, canViewRoutine = true) {
 describe('ValidationCard', () => {
   it('renders approved card with check icon and green badge', () => {
     renderCard(mockRow);
-    expect(screen.getByText(`Rutina #${mockRow.idRoutine}`)).toBeInTheDocument();
+    expect(screen.getByText(mockRow.routineName)).toBeInTheDocument();
     expect(screen.getByText('Aprobada')).toBeInTheDocument();
     expect(screen.getByText(new RegExp(t.datePrefix))).toBeInTheDocument();
     expect(screen.getByText('Buena progresión de cargas, mantener el volumen.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: t.viewRoutineAria(mockRow.idRoutine) })).toBeInTheDocument();
   });
 
   it('renders rejected card with X icon and red badge', () => {
     renderCard(mockRowRejected);
-    expect(screen.getByText(`Rutina #${mockRowRejected.idRoutine}`)).toBeInTheDocument();
+    expect(screen.getByText(mockRowRejected.routineName)).toBeInTheDocument();
     expect(screen.getByText('Rechazada')).toBeInTheDocument();
     expect(screen.getByText('Demasiado volumen de cardio para el objetivo del programa.')).toBeInTheDocument();
   });
@@ -67,8 +69,8 @@ describe('ValidationCard', () => {
     expect(screen.getByText(t.noObservations)).toBeInTheDocument();
   });
 
-  it('does not show "Ver rutina" link when canViewRoutine is false', () => {
-    renderCard(mockRow, false);
+  it('does not show "Ver rutina" link', () => {
+    renderCard(mockRow);
     expect(screen.queryByRole('link', { name: t.viewRoutineAria(mockRow.idRoutine) })).not.toBeInTheDocument();
   });
 

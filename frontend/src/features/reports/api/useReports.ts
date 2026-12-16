@@ -18,7 +18,7 @@ export interface Rep02QueryFilters {
 
 /** Filters for REP-03. */
 export interface Rep03QueryFilters {
-  reviewerId: number | null;
+  reviewerId: string | null;
   startDate?: string | undefined;
   endDate?: string | undefined;
 }
@@ -90,8 +90,8 @@ export function useRep02(filters: Rep02QueryFilters): UseQueryResult<Rep02Result
 
 /** Loads REP-03 for a selected reviewer and optional inclusive dates. */
 export function useRep03(filters: Rep03QueryFilters): UseQueryResult<Rep03Result[], Error> {
-  const reviewerId = filters.reviewerId ?? 0;
-  const enabled = reviewerId > 0;
+  const reviewerId = filters.reviewerId ?? '';
+  const enabled = reviewerId.length > 0;
   return useQuery({
     queryKey: reportsKeys.rep03(filters),
     enabled,

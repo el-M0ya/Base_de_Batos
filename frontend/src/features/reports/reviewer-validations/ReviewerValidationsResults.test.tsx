@@ -12,6 +12,7 @@ const sampleRows: Rep03Result[] = [
   {
     idValidation: 501,
     idRoutine: 1001,
+    routineName: 'Fuerza tren superior',
     idReviewer: 'user-chief@forjafit.demo',
     reviewerName: 'Ana Lorente',
     validationDate: '2026-12-01',
@@ -21,6 +22,7 @@ const sampleRows: Rep03Result[] = [
   {
     idValidation: 502,
     idRoutine: 1007,
+    routineName: 'Resistencia y cardio',
     idReviewer: 'user-chief@forjafit.demo',
     reviewerName: 'Ana Lorente',
     validationDate: '2026-12-05',
@@ -48,7 +50,7 @@ function renderResults(props: Partial<{
         sortDirection={props.sortDirection ?? 'desc'}
         onSortChange={vi.fn()}
         onDirectionChange={vi.fn()}
-        renderCard={(row) => <ValidationCard key={row.idValidation} row={row} canViewRoutine={true} />}
+        renderCard={(row) => <ValidationCard key={row.idValidation} row={row} />}
       />
     </MemoryRouter>,
   );
@@ -59,33 +61,27 @@ describe('ReviewerValidationsResults', () => {
     renderResults();
     expect(screen.getByText(t.tiles.totalValidations)).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument(); // total
-    expect(screen.getByText(t.tiles.approved)).toBeInTheDocument();
-    expect(screen.getByText(t.tiles.rejected)).toBeInTheDocument();
+    // Approved count and rejected count both appear (also in legend)
+    expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(t.tiles.approvalRate)).toBeInTheDocument();
     expect(screen.getByText('50 %')).toBeInTheDocument();
   });
 
   it('renders segmented bar with legend', () => {
     renderResults();
-    // SegmentedBar renders legend items with translated labels
     const aprobadaItems = screen.getAllByText(t.decisions.approved);
     const rechazadaItems = screen.getAllByText(t.decisions.rejected);
-    // One from the legend, one from the badge
     expect(aprobadaItems.length).toBeGreaterThanOrEqual(1);
     expect(rechazadaItems.length).toBeGreaterThanOrEqual(1);
-    // The legend shows "1" for each - use getAllByText
     const oneItems = screen.getAllByText('1');
     expect(oneItems.length).toBeGreaterThanOrEqual(2);
   });
 
   it('renders filter summary in filter bar (not results header)', () => {
     renderResults({ reviewerName: 'Ana Lorente', startDate: '2026-12-01', endDate: '2026-12-31' });
-    // The filter summary "Revisor: Ana Lorente" is in the filter bar, not the results header
-    // The results header shows "2 validaciones de Ana Lorente"
     expect(screen.getByText(/2 validaciones de Ana Lorente/)).toBeInTheDocument();
-    // The filter dates are in the filter bar - check for "dic" which is the month
     const dicElements = screen.getAllByText(/dic/);
-    expect(dicElements.length).toBeGreaterThanOrEqual(2); // one for start, one for end
+    expect(dicElements.length).toBeGreaterThanOrEqual(2);
   });
 
   it('renders sort select and direction button', () => {
@@ -94,19 +90,18 @@ describe('ReviewerValidationsResults', () => {
     expect(screen.getByRole('button', { name: t.sortAsc })).toBeInTheDocument();
   });
 
-  it('renders validation cards', () => {
+  it('renders validation cards with routine names', () => {
     renderResults();
     const firstRow = sampleRows[0];
     const secondRow = sampleRows[1];
     if (firstRow && secondRow) {
-      expect(screen.getByText(`Rutina #${firstRow.idRoutine}`)).toBeInTheDocument();
-      expect(screen.getByText(`Rutina #${secondRow.idRoutine}`)).toBeInTheDocument();
+      expect(screen.getByText(firstRow.routineName)).toBeInTheDocument();
+      expect(screen.getByText(secondRow.routineName)).toBeInTheDocument();
     }
   });
 
   it('shows results count in header', () => {
     renderResults();
-    // Header shows "2 validaciones de Ana Lorente"
     expect(screen.getByText(/2 validaciones de Ana Lorente/)).toBeInTheDocument();
   });
 });

@@ -60,7 +60,7 @@ export function SummaryCard({ label, value, icon: Icon, tone }: SummaryCardProps
     .join(' ');
   return (
     <div className={className}>
-      <dt className={styles.label}>{label}</dt>
+      {label && <dt className={styles.label}>{label}</dt>}
       <dd className={styles.value}>
         {value}
         <span className={styles.icon} aria-hidden="true">

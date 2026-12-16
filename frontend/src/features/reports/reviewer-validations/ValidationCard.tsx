@@ -1,8 +1,7 @@
-import { ChevronDown, ExternalLink, CircleCheck, CircleX } from 'lucide-react';
+import { ChevronDown, CircleCheck, CircleX } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '../../../shared/components/badges/Badge';
 import { RoundIcon } from '../../../shared/components/identity/RoundIcon';
-import { ButtonLink } from '../../../shared/components/forms/ButtonLink';
 import { messages } from '../../../shared/i18n/messages';
 import type { Rep03Result } from '../api/types';
 import {
@@ -20,21 +19,21 @@ const t = messages.reports.rep03;
 export interface ValidationCardProps {
   /** The validation row data. */
   row: Rep03Result;
-  /** Whether the viewer can navigate to the routine detail. */
-  canViewRoutine: boolean;
 }
 
 /**
  * One validation decision card.
  *
  * @remarks
- * Shows: leading icon (check/X), routine name, validation date, decision badge,
- * observations (or "Sin observaciones"), and "Ver rutina" link when allowed.
+ * Hover-style surface (like the routine cards): cursor pointer, subtle
+ * background lift on hover. Shows: leading icon (check/X), routine name,
+ * validation date, decision badge, observations (or "Sin observaciones").
  * Long observations are clamped to 4 lines with a "Ver más" toggle.
+ * The "Ver rutina" link was removed per issue #251 feedback.
  *
  * @param props - Card properties.
  */
-export function ValidationCard({ row, canViewRoutine }: ValidationCardProps) {
+export function ValidationCard({ row }: ValidationCardProps) {
   const [expanded, setExpanded] = useState(false);
   const decisionLabel = translateRep03Decision(row.decision);
   const tone = getDecisionTone(row.decision);
@@ -79,18 +78,6 @@ export function ValidationCard({ row, canViewRoutine }: ValidationCardProps) {
               </button>
             )}
           </div>
-          {canViewRoutine && (
-            <div className={styles.viewRoutine}>
-              <ButtonLink
-                to={`/routines/${row.idRoutine}`}
-                variant="ghost"
-                aria-label={t.viewRoutineAria(row.idRoutine)}
-              >
-                <ExternalLink size={14} aria-hidden="true" />
-                {t.viewRoutine}
-              </ButtonLink>
-            </div>
-          )}
         </div>
       </div>
     </div>
