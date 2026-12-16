@@ -9,6 +9,8 @@ Exposes:
   composition (issue E6-03).
 * ``GET /routines/{id_routine}`` — returns a complete routine by identifier,
   including its nested JSONB structure.
+* ``GET /routines/{id_routine}/validations`` — returns the routine's review
+  history, newest first.
 
 All endpoints are protected with authentication (``get_current_actor``) and
 program-level authorization enforced by the application use cases. Domain and
@@ -31,6 +33,7 @@ from app.adapters.dependencies import (
     get_get_routine_use_case,
     get_list_all_routines_use_case,
     get_list_my_routines_use_case,
+    get_list_routine_validations_use_case,
     get_resubmit_routine_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
@@ -45,12 +48,19 @@ from app.application.dto.routine_generation_dto import (
     GeneratedRoutineOutputDTO,
 )
 from app.application.dto.routine_retrieval_dto import GetRoutineInputDTO
+from app.application.dto.routine_review_dto import (
+    ListRoutineValidationsInputDTO,
+    RoutineValidationOutputDTO,
+)
 from app.application.exceptions import ApplicationError
 from app.application.exceptions import PermissionDenied
 from app.application.use_cases.generate_routine import GenerateRoutineUseCase
 from app.application.use_cases.get_routine import GetRoutineUseCase
 from app.application.use_cases.list_all_routines import ListAllRoutinesUseCase
 from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
+from app.application.use_cases.list_routine_validations import (
+    ListRoutineValidationsUseCase,
+)
 from app.application.use_cases.resubmit_routine import ResubmitRoutineUseCase
 from app.domain.entities.routine import RoutineStatus
 from app.domain.exceptions.domain_exceptions import DomainException
@@ -66,6 +76,19 @@ class ResubmitRoutineRequest(BaseModel):
 class ResubmitRoutineResponse(BaseModel):
     id_routine: int
     status: str
+
+
+class RoutineValidationResponse(BaseModel):
+    """Validation history item exposed by the API."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id_validation: int
+    id_routine: int
+    id_room_chief: int
+    decision: str
+    validation_date: date
+    observations: str | None = None
 
 
 @router.get(
@@ -272,9 +295,9 @@ async def get_routine(
 ) -> RoutineResponse:
     """Return the complete routine including its nested JSONB structure.
 
-    The authenticated trainer must hold an effective ``can_generate``
-    authorisation for the routine's program. The JSONB structure is returned
-    deserialized, without information loss.
+    The authenticated trainer must hold an effective ``can_generate`` or
+    ``can_validate`` authorisation for the routine's program. The JSONB structure
+    is returned deserialized, without information loss.
     """
     try:
         result = await use_case.execute(
@@ -284,6 +307,43 @@ async def get_routine(
         raise to_http_exception(error) from error
 
     return _map_output_to_response(result)
+
+
+@router.get(
+    "/{id_routine}/validations",
+    response_model=list[RoutineValidationResponse],
+    summary="List the validation history of a routine",
+)
+async def list_routine_validations(
+    id_routine: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: ListRoutineValidationsUseCase = Depends(
+        get_list_routine_validations_use_case
+    ),
+) -> list[RoutineValidationResponse]:
+    """Return the routine's validation history, newest first.
+
+    The authenticated trainer must hold an effective ``can_generate`` or
+    ``can_validate`` authorisation for the routine's program.
+    """
+    try:
+        result = await use_case.execute(
+            ListRoutineValidationsInputDTO(actor=actor, id_routine=id_routine)
+        )
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
+
+    return [
+        RoutineValidationResponse(
+            id_validation=item.id_validation,
+            id_routine=item.id_routine,
+            id_room_chief=item.id_room_chief,
+            decision=item.decision.value,
+            validation_date=item.validation_date,
+            observations=item.observations,
+        )
+        for item in result
+    ]
 
 
 @router.post(
