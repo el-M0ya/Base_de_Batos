@@ -60,8 +60,8 @@ describe('loadAdminReportOptions', () => {
 
     await expect(loadAdminReportOptions()).resolves.toEqual({
       trainers: [
-        { id: '7', name: 'Marcos García', email: 'trainer@forjafit.demo' },
-        { id: '8', name: 'Ana Lorente', email: 'chief@forjafit.demo' },
+        { id: 'user-trainer@forjafit.demo', name: 'Marcos García', email: 'trainer@forjafit.demo' },
+        { id: 'user-chief@forjafit.demo', name: 'Ana Lorente', email: 'chief@forjafit.demo' },
       ],
       programs: [
         { id: '1', name: 'Fuerza general' },
