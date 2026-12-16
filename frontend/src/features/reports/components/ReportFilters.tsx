@@ -1,8 +1,10 @@
+import { User } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../../../shared/auth/useAuth';
 import { Button } from '../../../shared/components/forms/Button';
 import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
+import { RoundIcon } from '../../../shared/components/identity/RoundIcon';
 import { SelectField, type SelectOption } from '../../../shared/components/forms/SelectField';
 import { TextField } from '../../../shared/components/forms/TextField';
 import { messages } from '../../../shared/i18n/messages';
@@ -300,11 +302,7 @@ function TrainerReviewerFilters(props: ReviewerReportFiltersProps) {
 
   const reviewerId = user.id;
 
-  // Find trainer name from admin options
   const trainer = adminOptions.data?.trainers?.find((t) => String(t.id) === String(reviewerId));
-  const reviewerLabel = trainer
-    ? `${t.reviewerFixedLabel}: tu cuenta (${trainer.name})`
-    : `${t.reviewerFixedLabel}: tu cuenta (${user.email})`;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -321,7 +319,13 @@ function TrainerReviewerFilters(props: ReviewerReportFiltersProps) {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <div className={styles.fixedReviewer}>
-        <label className={styles.label}>{reviewerLabel}</label>
+        <div className={styles.fixedReviewerIcon}>
+          <RoundIcon icon={User} size="small" />
+        </div>
+        <div className={styles.fixedReviewerBody}>
+          <span className={styles.fixedReviewerLabel}>{t.reviewerFixedLabel}</span>
+          <span className={styles.fixedReviewerName}>{trainer?.name ?? user.email}</span>
+        </div>
       </div>
       <DateRangeFields
         startDate={startDate}

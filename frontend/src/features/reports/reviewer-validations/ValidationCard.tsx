@@ -55,7 +55,6 @@ export function ValidationCard({ row }: ValidationCardProps) {
         <div className={styles.content}>
           <div className={styles.header}>
             <span className={styles.title}>{getRoutineName(row)}</span>
-            <Badge tone={tone} compact>{decisionLabel}</Badge>
           </div>
           <p className={styles.date}>{formatValidationDate(row.validationDate)}</p>
           <div className={styles.observations}>

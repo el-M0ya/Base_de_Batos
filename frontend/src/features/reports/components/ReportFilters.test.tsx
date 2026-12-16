@@ -190,8 +190,9 @@ describe('ReviewerReportFilters', () => {
     render(<ReviewerReportFilters onApply={onApply} />, { wrapper });
 
     expect(screen.queryByLabelText(messages.reports.filters.reviewerLabel)).not.toBeInTheDocument();
-    // Now shows plain text label with name, not readonly input with email
-    expect(screen.getByText('Revisor asignado: tu cuenta (Marcos García)')).toBeInTheDocument();
+    // Now shows a card with label and name, not readonly input with email
+    expect(screen.getByText(messages.reports.filters.reviewerFixedLabel)).toBeInTheDocument();
+    expect(screen.getByText('Marcos García')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: messages.reports.filters.apply }));
 
     expect(onApply).toHaveBeenCalledWith({
