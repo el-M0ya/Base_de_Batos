@@ -11,6 +11,7 @@ import type {
   ExerciseCatalogs,
   ExerciseClassificationInput,
   ExerciseCreateInput,
+  ExerciseUpdateInput,
 } from '../types/exercise';
 
 /** Cache key for the exercise list. */
@@ -71,6 +72,24 @@ export function useUpdateExerciseClassification(): UseMutationResult<
 
   return useMutation({
     mutationFn: ({ id, input }) => getExerciseApi().updateClassification(id, input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: exercisesQueryKey }),
+  });
+}
+
+/**
+ * Updates an exercise name and description and refreshes the exercise list.
+ *
+ * @returns Mutation state for the update.
+ */
+export function useUpdateExercise(): UseMutationResult<
+  Exercise,
+  Error,
+  { id: string; input: ExerciseUpdateInput }
+> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, input }) => getExerciseApi().update(id, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: exercisesQueryKey }),
   });
 }

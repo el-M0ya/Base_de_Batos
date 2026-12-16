@@ -2,7 +2,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
 from app.adapters.presentation.api.routes.catalogs import router as catalogs_router
 from app.adapters.presentation.api.routes.exercises import router as exercises_router
 from app.adapters.routers._errors import install_error_handlers

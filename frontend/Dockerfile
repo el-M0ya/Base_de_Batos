@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 #
 # Production image of the frontend, used by the CI (.github/workflows/frontend.yml)
 # and by `docker compose --profile full up --build`.

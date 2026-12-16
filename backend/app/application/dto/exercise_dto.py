@@ -147,3 +147,25 @@ class CatalogOutputDTO:
 
     muscle_groups: tuple[MuscleGroupDTO, ...]
     exercise_types: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class UpdateExerciseInputDTO:
+    """Data required to update an exercise name and description (RF-14 variant)."""
+
+    actor: ActorDTO
+    id_exercise: int
+    name: str
+    description: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.actor, ActorDTO):
+            raise InvalidDomainValue("actor", self.actor, "an ActorDTO instance")
+        if (
+            not isinstance(self.id_exercise, int)
+            or isinstance(self.id_exercise, bool)
+            or self.id_exercise <= 0
+        ):
+            raise InvalidDomainValue(
+                "id_exercise", self.id_exercise, "an integer greater than 0"
+            )

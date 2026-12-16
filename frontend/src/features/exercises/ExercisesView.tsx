@@ -10,17 +10,20 @@ import type { PdfExportOptions } from '../../shared/export/exportToPdf';
 import { Modal } from '../../shared/components/feedback/Modal';
 import { ExerciseCreateForm } from './ExerciseCreateForm';
 import { ExerciseForm } from './ExerciseForm';
+import { ExerciseUpdateForm } from './ExerciseUpdateForm';
 import { ExerciseCardList } from './ExerciseCardList';
 import { exerciseColumns } from './exerciseColumns';
 import {
   useCreateExercise,
   useExercises,
+  useUpdateExercise,
   useUpdateExerciseClassification,
 } from '../../shared/hooks/useExercises';
 import type {
   Exercise,
   ExerciseClassificationInput,
   ExerciseCreateInput,
+  ExerciseUpdateInput,
 } from '../../shared/types/exercise';
 import { messages } from '../../shared/i18n/messages';
 import { sortAlphabetically } from '../../shared/utils/sortAlphabetically';
@@ -47,8 +50,10 @@ export function ExercisesView() {
   const { user } = useAuth();
   const exercisesQuery = useExercises();
   const updateMutation = useUpdateExerciseClassification();
+  const updateExerciseMutation = useUpdateExercise();
   const createMutation = useCreateExercise();
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
+  const [selectedExerciseForUpdate, setSelectedExerciseForUpdate] = useState<Exercise | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const canCreate = user?.role === 'trainer';
 
@@ -89,6 +94,32 @@ export function ExercisesView() {
   function closeForm() {
     if (updateMutation.isPending) return;
     setSelectedExercise(null);
+  }
+
+  function handleUpdate(exercise: Exercise) {
+    if (isExerciseOwner(exercise, user)) {
+      updateExerciseMutation.reset();
+      setSelectedExerciseForUpdate(exercise);
+    }
+  }
+
+  async function handleUpdateSubmit(input: ExerciseUpdateInput) {
+    if (selectedExerciseForUpdate === null) return;
+
+    try {
+      await updateExerciseMutation.mutateAsync({
+        id: selectedExerciseForUpdate.id,
+        input,
+      });
+      setSelectedExerciseForUpdate(null);
+    } catch {
+      // The form shows the mutation error and stays open for another try.
+    }
+  }
+
+  function closeUpdateForm() {
+    if (updateExerciseMutation.isPending) return;
+    setSelectedExerciseForUpdate(null);
   }
 
   function openCreateForm() {
@@ -143,6 +174,7 @@ export function ExercisesView() {
         isLoading={exercisesQuery.isLoading}
         creatorNames={creatorNames}
         onReclassify={handleReclassify}
+        onUpdate={handleUpdate}
       />
 
       <Modal isOpen={selectedExercise !== null} onClose={closeForm} title={t.form.title}>
@@ -153,6 +185,22 @@ export function ExercisesView() {
             onSubmit={handleSubmit}
             isSubmitting={updateMutation.isPending}
             backendError={updateMutation.error}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={selectedExerciseForUpdate !== null}
+        onClose={closeUpdateForm}
+        title={t.updateForm.title}
+      >
+        {selectedExerciseForUpdate !== null && (
+          <ExerciseUpdateForm
+            exercise={selectedExerciseForUpdate}
+            onCancel={closeUpdateForm}
+            onSubmit={handleUpdateSubmit}
+            isSubmitting={updateExerciseMutation.isPending}
+            backendError={updateExerciseMutation.error}
           />
         )}
       </Modal>

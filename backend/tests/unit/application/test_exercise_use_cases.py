@@ -24,6 +24,7 @@ from app.application.dto.exercise_dto import (
     CreateExerciseInputDTO,
     ListExercisesInputDTO,
     ReclassifyExerciseInputDTO,
+    UpdateExerciseInputDTO,
 )
 from app.application.exceptions import (
     DuplicateResource,
@@ -35,6 +36,7 @@ from app.application.use_cases.create_exercise import CreateExerciseUseCase
 from app.application.use_cases.list_exercise_catalogs import ListExerciseCatalogsUseCase
 from app.application.use_cases.list_exercises import ListExercisesUseCase
 from app.application.use_cases.reclassify_exercise import ReclassifyExerciseUseCase
+from app.application.use_cases.update_exercise import UpdateExerciseUseCase
 from app.domain.entities.muscle_group import MuscleGroup
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 
@@ -55,6 +57,7 @@ class ExerciseUseCaseTestCase(unittest.IsolatedAsyncioTestCase):
         self.reclassify_use_case = ReclassifyExerciseUseCase(
             self.exercises, self.catalogs
         )
+        self.update_use_case = UpdateExerciseUseCase(self.exercises)
 
         self.trainer = ActorDTO(id_user=7, role="TRAINER")
         self.admin = ActorDTO(id_user=1, role="ADMIN")
@@ -85,6 +88,18 @@ class ExerciseUseCaseTestCase(unittest.IsolatedAsyncioTestCase):
         data.update(overrides)
         return await self.reclassify_use_case.execute(
             ReclassifyExerciseInputDTO(**data)  # type: ignore[arg-type]
+        )
+
+    async def update(self, id_exercise: int, **overrides: object):
+        data: dict[str, object] = {
+            "actor": self.trainer,
+            "id_exercise": id_exercise,
+            "name": "Press de banca actualizado",
+            "description": "Nueva descripción.",
+        }
+        data.update(overrides)
+        return await self.update_use_case.execute(
+            UpdateExerciseInputDTO(**data)  # type: ignore[arg-type]
         )
 
 
@@ -277,6 +292,112 @@ class ReclassifyExerciseTests(ExerciseUseCaseTestCase):
                 id_exercise=0,
                 exercise_type="cardio",
                 muscle_group_id=CHEST.id_muscle_group,
+            )
+
+
+class UpdateExerciseTests(ExerciseUseCaseTestCase):
+    async def asyncSetUp(self) -> None:
+        self.exercise = await self.create_exercise(
+            name="Press de banca",
+            description="Barra y banco",
+            exercise_type="strength",
+        )
+
+    async def stored_exercise(self):
+        return await self.exercises.get_by_id(self.exercise.id_exercise)
+
+    async def test_creator_updates_name_and_description(self) -> None:
+        output = await self.update(self.exercise.id_exercise)
+
+        self.assertEqual(output.id_exercise, self.exercise.id_exercise)
+        self.assertEqual(output.name, "Press de banca actualizado")
+        self.assertEqual(output.description, "Nueva descripción.")
+        self.assertEqual(output.exercise_type, self.exercise.exercise_type)
+        self.assertEqual(output.muscle_group_id, self.exercise.muscle_group_id)
+        self.assertEqual(output.muscle_group_name, self.exercise.muscle_group_name)
+        self.assertEqual(output.trainer_id, self.trainer.id_user)
+        self.assertEqual(output.registration_date, self.exercise.registration_date)
+        self.assertEqual(self.exercises.count(), 1)
+
+        stored = await self.stored_exercise()
+        self.assertEqual(stored.name, "Press de banca actualizado")
+        self.assertEqual(stored.description, "Nueva descripción.")
+
+    async def test_update_only_the_name_keeps_the_description(self) -> None:
+        output = await self.update(
+            self.exercise.id_exercise, description=self.exercise.description
+        )
+
+        self.assertEqual(output.name, "Press de banca actualizado")
+        self.assertEqual(output.description, "Barra y banco")
+
+    async def test_another_trainer_cannot_update(self) -> None:
+        another_trainer = ActorDTO(id_user=8, role="TRAINER")
+
+        with self.assertRaises(PermissionDenied):
+            await self.update(self.exercise.id_exercise, actor=another_trainer)
+
+        stored = await self.stored_exercise()
+        self.assertEqual(stored.name, "Press de banca")
+
+    async def test_administrator_cannot_update(self) -> None:
+        with self.assertRaises(PermissionDenied):
+            await self.update(self.exercise.id_exercise, actor=self.admin)
+
+        stored = await self.stored_exercise()
+        self.assertEqual(stored.name, "Press de banca")
+
+    async def test_client_cannot_update(self) -> None:
+        with self.assertRaises(PermissionDenied):
+            await self.update(self.exercise.id_exercise, actor=self.client)
+
+        stored = await self.stored_exercise()
+        self.assertEqual(stored.name, "Press de banca")
+
+    async def test_duplicate_name_in_same_muscle_group_is_rejected(self) -> None:
+        duplicate = await self.create_exercise(
+            name="Sentadilla", muscle_group_id=CHEST.id_muscle_group
+        )
+
+        with self.assertRaises(DuplicateResource) as context:
+            await self.update(
+                self.exercise.id_exercise, name="  sentadilla  "
+            )
+
+        error = context.exception
+        self.assertEqual(error.resource, "exercise")
+        self.assertEqual(error.existing.id_exercise, duplicate.id_exercise)
+
+        stored = await self.stored_exercise()
+        self.assertEqual(stored.name, "Press de banca")
+
+    async def test_keeping_the_own_name_is_allowed(self) -> None:
+        output = await self.update(
+            self.exercise.id_exercise, name="Press de banca"
+        )
+
+        self.assertEqual(output.name, "Press de banca")
+        self.assertEqual(self.exercises.count(), 1)
+
+    async def test_blank_name_is_rejected(self) -> None:
+        with self.assertRaises(InvalidInput):
+            await self.update(self.exercise.id_exercise, name="   ")
+
+        stored = await self.stored_exercise()
+        self.assertEqual(stored.name, "Press de banca")
+
+    async def test_missing_exercise_is_rejected(self) -> None:
+        with self.assertRaises(ResourceNotFound) as context:
+            await self.update(999)
+
+        self.assertEqual(context.exception.resource, "exercise")
+
+    def test_invalid_identifier_is_rejected_by_the_dto(self) -> None:
+        with self.assertRaises(InvalidDomainValue):
+            UpdateExerciseInputDTO(
+                actor=self.trainer,
+                id_exercise=0,
+                name="Press",
             )
 
 

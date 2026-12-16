@@ -1078,6 +1078,9 @@ export const messages = {
       reclassify: 'Reclasificar',
       // Accessible name: tells the buttons of different cards apart.
       reclassifyLabel: (name: string) => `Reclasificar ${name}`,
+      // Edits the name and description of an exercise created by the trainer.
+      edit: 'Editar',
+      editLabel: (name: string) => `Editar ${name}`,
       createdByYou: 'Creado por ti',
       createdBy: (name: string) => `Creado por ${name}`,
       trainerFallback: (trainerId: string) => `Entrenador #${trainerId}`,
@@ -1117,9 +1120,16 @@ export const messages = {
       descriptionHint: 'Opcional. Explica cómo se realiza.',
       submit: 'Registrar ejercicio',
     },
+    updateForm: {
+      title: 'Editar ejercicio',
+      nameRequired: 'El nombre es obligatorio.',
+      nameTooLong: (max: number) => `El nombre admite como máximo ${max} caracteres.`,
+      submit: 'Guardar cambios',
+    },
     // Chosen by error code, then by HTTP status (exerciseErrorMessage).
     errors: {
       forbidden: 'No tienes permiso para reclasificar este ejercicio.',
+      updateForbidden: 'No tienes permiso para editar este ejercicio.',
       createForbidden: 'Solo los entrenadores pueden registrar ejercicios.',
       duplicate: 'Ya existe un ejercicio con ese nombre en ese grupo muscular.',
       duplicateNamed: (name: string) =>

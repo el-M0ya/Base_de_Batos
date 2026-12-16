@@ -5,7 +5,7 @@ import { EXERCISE_ERROR_CODES as CODES } from '../../../shared/types/exercise';
 const t = messages.exercises.errors;
 
 /** Operation that failed; it decides the texts when the code is generic. */
-export type ExerciseAction = 'create' | 'reclassify';
+export type ExerciseAction = 'create' | 'reclassify' | 'update';
 
 /**
  * Name of the conflicting exercise sent with a duplicate error
@@ -48,7 +48,9 @@ export function exerciseErrorMessage(error: unknown, action: ExerciseAction): st
 
   switch (error.status) {
     case 403:
-      return action === 'create' ? t.createForbidden : t.forbidden;
+      if (action === 'create') return t.createForbidden;
+      if (action === 'update') return t.updateForbidden;
+      return t.forbidden;
     case 404:
       return action === 'create' ? t.muscleGroupNotFound : t.exerciseNotFound;
     case 422:

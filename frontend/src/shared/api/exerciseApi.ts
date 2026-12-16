@@ -5,6 +5,7 @@ import type {
   ExerciseCatalogs,
   ExerciseClassificationInput,
   ExerciseCreateInput,
+  ExerciseUpdateInput,
 } from '../types/exercise';
 
 const EXERCISES_ENDPOINT = '/exercises';
@@ -90,6 +91,18 @@ function toClassificationBody(input: ExerciseClassificationInput) {
   };
 }
 
+/** Update body in the backend's shape. The endpoint forbids unknown fields,
+ * so camelCase keys would be rejected with a 422. Only the description is
+ * sent when something was written. */
+function toUpdateBody(input: ExerciseUpdateInput) {
+  return {
+    name: input.name.trim(),
+    ...(input.description !== undefined && input.description.trim() !== ''
+      ? { description: input.description.trim() }
+      : {}),
+  };
+}
+
 /** Real HTTP implementation for the exercise data contract. */
 export const exerciseApi: ExerciseApi = {
   /** Retrieves and normalizes exercises from the backend. */
@@ -119,6 +132,15 @@ export const exerciseApi: ExerciseApi = {
     const record = await httpClient.put<RawExercise>(
       `${EXERCISES_ENDPOINT}/${encodeURIComponent(id)}/classification`,
       toClassificationBody(input),
+    );
+    return mapExercise(record);
+  },
+
+  /** Updates the name and optional description of an exercise. */
+  async update(id: string, input: ExerciseUpdateInput): Promise<Exercise> {
+    const record = await httpClient.put<RawExercise>(
+      `${EXERCISES_ENDPOINT}/${encodeURIComponent(id)}`,
+      toUpdateBody(input),
     );
     return mapExercise(record);
   },

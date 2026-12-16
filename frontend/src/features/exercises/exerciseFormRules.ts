@@ -1,5 +1,9 @@
 import { messages } from '../../shared/i18n/messages';
-import type { ExerciseClassificationInput, ExerciseCreateInput } from '../../shared/types/exercise';
+import type {
+  ExerciseClassificationInput,
+  ExerciseCreateInput,
+  ExerciseUpdateInput,
+} from '../../shared/types/exercise';
 
 const t = messages.exercises;
 
@@ -63,6 +67,26 @@ export function toCreateInput(values: NewExerciseValues): ExerciseCreateInput {
     muscleGroupId: values.muscleGroupId,
     exerciseType: values.exerciseType,
   };
+}
+
+/** Values typed in the "Editar ejercicio" form. */
+export type ExerciseUpdateValues = ExerciseUpdateInput;
+
+/**
+ * Checks an update: a name of at most 150 characters (the description is
+ * optional and needs no validation).
+ *
+ * @param values - Values typed in the form.
+ * @returns The errors found; empty when valid.
+ */
+export function validateUpdateExercise(values: ExerciseUpdateInput): ExerciseFormErrors {
+  const errors: ExerciseFormErrors = {};
+  const name = values.name.trim();
+  if (name === '') errors.name = t.updateForm.nameRequired;
+  else if (name.length > EXERCISE_NAME_MAX_LENGTH) {
+    errors.name = t.updateForm.nameTooLong(EXERCISE_NAME_MAX_LENGTH);
+  }
+  return errors;
 }
 
 /**
