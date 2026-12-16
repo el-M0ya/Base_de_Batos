@@ -8,7 +8,13 @@ import { ReportContainer } from './ReportContainer';
 const mocks = vi.hoisted(() => ({ useAuth: vi.fn() }));
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('./Rep01View', () => ({ Rep01View: () => <h1>Rutinas generadas por programa</h1> }));
+<<<<<<< Updated upstream
 vi.mock('./Rep02View', () => ({ Rep02View: () => <h1>Ejercicios más utilizados</h1> }));
+=======
+vi.mock('../exercise-usage/ExerciseUsageReport', () => ({
+  ExerciseUsageReport: () => <h1>Ejercicios más utilizados</h1>,
+}));
+>>>>>>> Stashed changes
 vi.mock('./Rep03View', () => ({ Rep03View: () => <h1>Rutinas validadas por revisor</h1> }));
 
 function renderAt(path: string, role: UserRole) {
