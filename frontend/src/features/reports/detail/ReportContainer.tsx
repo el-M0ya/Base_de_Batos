@@ -5,16 +5,11 @@ import { Alert } from '../../../shared/components/feedback/Alert';
 import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { messages } from '../../../shared/i18n/messages';
 import { findReport } from '../components/reportsRegistry';
-<<<<<<< Updated upstream
-import { ProgramRoutinesReportAdmin, ProgramRoutinesReportTrainer } from '../program-routines/ProgramRoutinesReport';
-import { Rep02View } from '../components/Rep02View';
-=======
 import {
   ProgramRoutinesReportAdmin,
   ProgramRoutinesReportTrainer,
 } from '../program-routines/ProgramRoutinesReport';
-import { ExerciseUsageReport } from '../exercise-usage/ExerciseUsageReport';
->>>>>>> Stashed changes
+import { Rep02View } from '../components/Rep02View';
 import { Rep03View } from '../components/Rep03View';
 import { ProgramDistributionReport } from '../program-distribution/ProgramDistributionReport';
 import { ProgramPerformanceReport } from '../program-performance/ProgramPerformanceReport';
