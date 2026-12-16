@@ -167,6 +167,21 @@ export const messages = {
       },
       pdfFileName: 'ejercicios-utilizados-por-programa',
       pdfProgramLabel: 'Programa',
+      // New keys for rebuilt REP-02
+      rankingTitle: 'Ranking de uso',
+      sortLabel: 'Ordenar por',
+      sortOptions: {
+        usageCount: 'Usos',
+        exerciseName: 'Ejercicio',
+        muscleGroupName: 'Grupo muscular',
+        routineIntensity: 'Intensidad (Baja → Alta)',
+      },
+      viewAll: 'Ver los {n} resultados',
+      distributionTitle: 'Distribución por intensidad',
+      byIntensity: 'Por intensidad',
+      byMuscleGroup: 'Por grupo muscular',
+      others: 'Otros',
+      muscleGroupFilterLabel: 'Grupo muscular',
     },
     rep03: {
       tableLabel: 'Validaciones por revisor',
