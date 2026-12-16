@@ -11,6 +11,9 @@
   background:
     radial-gradient(circle at 100% 0%, rgb(138 75 255 / 28%), transparent 50%),
     radial-gradient(circle at 0% 120%, rgb(96 165 250 / 10%), transparent 45%), var(--color-surface);
+  /* Fill the .filters flex wrapper (ReportView) horizontally. */
+  flex: 1;
+  min-width: 0;
 }
 
 /* Dots fading to the left: texture only, behind the fields. */
