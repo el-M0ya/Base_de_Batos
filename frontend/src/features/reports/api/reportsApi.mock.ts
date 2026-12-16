@@ -39,6 +39,7 @@ const rep01Rows: readonly MockRep01Row[] = [
     strengthRatio: 0.5,
     flexibilityRatio: 0.2,
     coveredMuscleGroupIds: [1, 2, 3],
+    routineName: 'Fuerza tren superior',
   },
   {
     programId: 1,
@@ -53,6 +54,7 @@ const rep01Rows: readonly MockRep01Row[] = [
     strengthRatio: 0.65,
     flexibilityRatio: 0.15,
     coveredMuscleGroupIds: [2, 4],
+    routineName: 'Acondicionamiento completo',
   },
 ];
 
