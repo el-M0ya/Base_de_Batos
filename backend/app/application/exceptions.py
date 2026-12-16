@@ -9,6 +9,7 @@ callers, independently of the delivery mechanism (HTTP, CLI, tests...):
 * ``PermissionDenied``        - the actor cannot perform the operation;
 * ``InvalidInput``            - the supplied data is not valid;
 * ``InvalidCurrentPassword``  - the current password for a password change is wrong;
+* ``AdjustmentWorkflowError`` - a stable error in the routine-adjustment HTTP workflow;
 * ``AuthenticationFailed``    - the credentials do not identify an active account;
 * ``InvalidToken``            - the access token is invalid or unusable;
 * ``ExpiredToken``            - the access token has expired.
@@ -87,6 +88,16 @@ class InvalidCurrentPassword(ApplicationError):
     """The current password supplied to change it is wrong."""
 
     def __init__(self, detail: str = "The current password is incorrect.") -> None:
+        self.detail = detail
+        super().__init__(detail)
+
+
+class AdjustmentWorkflowError(ApplicationError):
+    """A stable error in the routine-adjustment HTTP workflow."""
+
+    def __init__(self, code: str, status_code: int, detail: str) -> None:
+        self.code = code
+        self.status_code = status_code
         self.detail = detail
         super().__init__(detail)
 
