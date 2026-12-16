@@ -42,8 +42,8 @@ beforeEach(() => {
       ],
       clients: [],
       programs: [
-        { id: '11', name: 'Fuerza' },
-        { id: '10', name: 'Movilidad' },
+        { id: '1', name: 'Fuerza general' },
+        { id: '2', name: 'Movilidad y control articular' },
       ],
     },
     isLoading: false,

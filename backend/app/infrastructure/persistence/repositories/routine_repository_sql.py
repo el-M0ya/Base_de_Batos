@@ -392,10 +392,24 @@ class RoutineRepositorySql(RoutineRepository):
             for row in rows
         ]
 
-    async def list_all(self) -> list[Routine]:
+    async def list_all(
+        self,
+        *,
+        id_workout_program: int | None = None,
+        status: RoutineStatus | None = None,
+    ) -> list[Routine]:
         """Return all routines for administrator management screens."""
+        conditions: list[str] = []
+        params: list[object] = []
+        if status is not None:
+            conditions.append("status = %s")
+            params.append(status.value)
+        if id_workout_program is not None:
+            conditions.append("id_workout_program = %s")
+            params.append(id_workout_program)
+        where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
         cursor = await self._conn.execute(
-            """
+            f"""
             SELECT id_routine, name, status, creation_date,
                    id_workout_program, id_trainer_creator, id_client,
                    id_routine_origin, total_exercises, intensity_level,
@@ -403,8 +417,10 @@ class RoutineRepositorySql(RoutineRepository):
                    covered_muscle_group_ids
             FROM routine
             JOIN parameters_routine USING (id_routine)
+            {where_clause}
             ORDER BY creation_date DESC, id_routine DESC
-            """
+            """,
+            tuple(params),
         )
         rows = await cursor.fetchall()
         routines: list[Routine] = []

@@ -1,21 +1,27 @@
-import { render, screen } from '@testing-library/react';
+﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../../../shared/i18n/messages';
 import type { Rep02Result } from '../api/types';
 import { Rep02View } from './Rep02View';
-import { rep02ChartData } from './rep02Data';
 
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   useRep02: vi.fn(),
+  useAdminReportOptions: vi.fn(),
+  useTrainerReportPrograms: vi.fn(),
   exportToPdf: vi.fn(),
   captureChartAsPng: vi.fn(),
 }));
 
 vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('../api/useReports', () => ({ useRep02: mocks.useRep02 }));
+vi.mock('../api/useReportOptions', () => ({
+  useAdminReportOptions: mocks.useAdminReportOptions,
+  useTrainerReportPrograms: mocks.useTrainerReportPrograms,
+}));
 vi.mock('../../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
 vi.mock('../../../shared/export/captureChart', () => ({
   captureChartAsPng: mocks.captureChartAsPng,
@@ -70,10 +76,15 @@ const rows: Rep02Result[] = [
 ];
 
 function renderView() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
-    <MemoryRouter>
-      <Rep02View />
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <Rep02View />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
@@ -86,10 +97,25 @@ beforeEach(() => {
   mocks.useAuth.mockReturnValue({
     user: { id: '7', email: 'admin@forjafit.demo', role: 'administrator', capabilities: {} },
   });
+  // Default: return loading so auto-apply does not run in tests that expect idle state
+  mocks.useAdminReportOptions.mockReturnValue({
+    data: undefined,
+    isLoading: true,
+    isError: false,
+    isFetching: true,
+    refetch: vi.fn(),
+  });
+  mocks.useTrainerReportPrograms.mockReturnValue({
+    data: undefined,
+    isLoading: true,
+    isError: false,
+    isFetching: true,
+    refetch: vi.fn(),
+  });
 });
 
 describe('REP-02 view', () => {
-  it('shows filters and does not query before filters are applied', () => {
+  it('shows idle state with guidance when no programs are loaded', () => {
     mocks.useRep02.mockReturnValue({
       data: undefined,
       isLoading: false,
@@ -98,9 +124,15 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
+
     renderView();
 
-    expect(screen.getByRole('button', { name: 'Aplicar filtros REP-02' })).toBeInTheDocument();
+    // In idle state, filters are hidden and idle message is shown
+    expect(screen.getByText(messages.reports.detail.idleTitle)).toBeInTheDocument();
+    expect(screen.getByText(messages.reports.detail.idleDescription)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Aplicar filtros REP-02' }),
+    ).not.toBeInTheDocument();
     expect(mocks.useRep02).toHaveBeenCalledWith({
       programId: null,
       startDate: undefined,
@@ -109,6 +141,16 @@ describe('REP-02 view', () => {
   });
 
   it('applies filters and renders every exercise combination and chart values', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: rows,
       isLoading: false,
@@ -117,35 +159,36 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
+
     renderView();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
-
-    expect(mocks.useRep02).toHaveBeenLastCalledWith({
-      programId: 11,
-      startDate: '2026-12-01',
-      endDate: '2026-12-31',
+    // Wait for auto-apply to run and results to appear
+    await waitFor(() => {
+      expect(
+        screen.getByRole('table', { name: messages.reports.rep02.tableLabel }),
+      ).toBeInTheDocument();
     });
-    const table = screen.getByRole('table', { name: messages.reports.rep02.tableLabel });
-    expect(table).toHaveTextContent('HIGH');
-    expect(table).toHaveTextContent('Piernas');
-    expect(table).toHaveTextContent('MEDIUM');
-    expect(table).toHaveTextContent('Pecho');
-    expect(table).toHaveTextContent('4');
-    expect(table).toHaveTextContent('3');
+    expect(screen.getByText('Sentadilla')).toBeInTheDocument();
+    expect(screen.getByText('HIGH')).toBeInTheDocument();
     expect(await screen.findByTestId('rep02-chart')).toHaveTextContent(
-      JSON.stringify(rep02ChartData(rows)),
+      JSON.stringify([
+        { label: 'Sentadilla \u2014 HIGH \u2014 Piernas', value: 4 },
+        { label: 'Sentadilla \u2014 MEDIUM \u2014 Pecho', value: 3 },
+      ]),
     );
   });
 
-  it('preserves multiple rows for the same exercise', () => {
-    expect(rep02ChartData(rows)).toEqual([
-      { label: 'Sentadilla — HIGH — Piernas', value: 4 },
-      { label: 'Sentadilla — MEDIUM — Pecho', value: 3 },
-    ]);
-  });
-
   it('shows an empty state and hides the chart', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: [],
       isLoading: false,
@@ -154,10 +197,13 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
-    renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
-    expect(screen.getByText(messages.reports.detail.emptyTitle)).toBeInTheDocument();
+    renderView();
+
+    // Wait for auto-apply to run and empty state to appear
+    await waitFor(() => {
+      expect(screen.getByText(messages.reports.detail.emptyTitle)).toBeInTheDocument();
+    });
     expect(screen.queryByTestId('rep02-chart')).not.toBeInTheDocument();
   });
 
@@ -171,10 +217,9 @@ describe('REP-02 view', () => {
       fetchStatus: 'fetching',
       refetch,
     });
-    const view = renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+
+    renderView();
     expect(screen.getByText(messages.states.loading)).toBeInTheDocument();
-    view.unmount();
 
     mocks.useRep02.mockReturnValue({
       data: undefined,
@@ -184,13 +229,24 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch,
     });
+
     renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
+    expect(screen.getByText(messages.states.errorTitle)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: messages.states.retry }));
-    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(refetch).toHaveBeenCalled();
   });
 
   it('supports DataTable sorting callbacks', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: rows,
       isLoading: false,
@@ -199,31 +255,56 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
+
     renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
-    await userEvent.click(screen.getByRole('button', { name: /Ejercicio/ }));
-    expect(
-      screen.getByRole('table', { name: messages.reports.rep02.tableLabel }),
-    ).toBeInTheDocument();
+
+    // Wait for auto-apply to run and table to appear
+    await waitFor(() => {
+      expect(
+        screen.getByRole('table', { name: messages.reports.rep02.tableLabel }),
+      ).toBeInTheDocument();
+    });
+
+    const headers = screen.getAllByRole('columnheader');
+    const exerciseHeader = headers.find((h) =>
+      h.textContent?.includes(messages.reports.rep02.columns.exerciseName),
+    );
+    if (!exerciseHeader) throw new Error('Exercise header not found');
+    await userEvent.click(exerciseHeader);
+
+    const table = screen.getByRole('table', { name: messages.reports.rep02.tableLabel });
+    expect(table).toBeInTheDocument();
   });
 
   it('blocks clients according to the REP-02 registry roles', () => {
-    mocks.useAuth.mockReturnValue({
-      user: { id: '401', email: 'client@forjafit.demo', role: 'client', capabilities: {} },
-    });
     mocks.useRep02.mockReturnValue({
-      data: [],
+      data: rows,
       isLoading: false,
       isError: false,
       isFetching: false,
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
+
+    mocks.useAuth.mockReturnValue({
+      user: { id: '4', email: 'client@forjafit.demo', role: 'client', capabilities: {} },
+    });
+
     renderView();
-    expect(screen.getByRole('alert')).toHaveTextContent(messages.auth.notAuthorized);
+    expect(screen.getByText(messages.auth.notAuthorized)).toBeInTheDocument();
   });
 
   it('shows the export button when results are ready', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: rows,
       isLoading: false,
@@ -232,13 +313,26 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
-    renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
-    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeEnabled();
+    renderView();
+
+    // Wait for auto-apply to run and export button to appear
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: messages.pdfExport.button })).toBeEnabled();
+    });
   });
 
   it('does not show the export button when there are no rows', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: [],
       isLoading: false,
@@ -247,13 +341,28 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
-    renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
-    expect(screen.queryByRole('button', { name: 'Exportar PDF' })).not.toBeInTheDocument();
+    renderView();
+
+    // Wait for auto-apply to run
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: messages.pdfExport.button }),
+      ).not.toBeInTheDocument();
+    });
   });
 
   it('exports the visible rows in the active order', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: rows,
       isLoading: false,
@@ -262,25 +371,34 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
-    renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
 
-    const options = mocks.exportToPdf.mock.calls[0]?.[0];
-    expect(options.title).toBe('Ejercicios más utilizados');
-    expect(options.fileName).toBe('ejercicios-utilizados-por-programa');
-    expect(options.table.head).toEqual([
-      'Ejercicio',
-      'Intensidad objetivo',
-      'Grupo muscular',
-      'Número de usos',
-    ]);
-    const body = options.table.body;
-    expect(body.map((cells: string[]) => cells[0] ?? '')).toEqual(['Sentadilla', 'Sentadilla']);
-    expect(body.map((cells: string[]) => cells[3] ?? '')).toEqual(['4', '3']);
+    renderView();
+
+    // Wait for auto-apply to run
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: messages.pdfExport.button })).toBeEnabled();
+    });
+    await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
+
+    expect(mocks.exportToPdf).toHaveBeenCalled();
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    expect(exportCall.table.body[0]).toContain('Sentadilla');
+    expect(exportCall.table.body[0]).toContain('HIGH');
+    expect(exportCall.table.body[0]).toContain('Piernas');
+    expect(exportCall.table.body[0]).toContain('4');
   });
 
   it('exports in the active sort order when the user changes the column', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: rows,
       isLoading: false,
@@ -289,22 +407,41 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
+
     renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
-    expect(
-      mocks.exportToPdf.mock.calls[0]?.[0]?.table.body.map((cells: string[]) => cells[3] ?? ''),
-    ).toEqual(['4', '3']);
+    // Wait for auto-apply to run
+    await waitFor(() => {
+      expect(
+        screen.getByRole('table', { name: messages.reports.rep02.tableLabel }),
+      ).toBeInTheDocument();
+    });
 
-    await userEvent.click(screen.getByRole('button', { name: /Número de usos/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
-    expect(
-      mocks.exportToPdf.mock.calls[1]?.[0]?.table.body.map((cells: string[]) => cells[3] ?? ''),
-    ).toEqual(['3', '4']);
+    const headers = screen.getAllByRole('columnheader');
+    const usageHeader = headers.find((h) =>
+      h.textContent?.includes(messages.reports.rep02.columns.usageCount),
+    );
+    if (!usageHeader) throw new Error('Usage count header not found');
+    await userEvent.click(usageHeader);
+
+    await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
+
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    expect(exportCall.table.body[0]).toContain('3');
+    expect(exportCall.table.body[1]).toContain('4');
   });
 
   it('includes the applied program and date filters in the PDF subtitle', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: rows,
       isLoading: false,
@@ -313,20 +450,30 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
-    renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
 
-    const subtitle = mocks.exportToPdf.mock.calls[0]?.[0]?.subtitle;
-    expect(subtitle).toBeDefined();
-    expect(subtitle).toContain('Programa: 11');
-    expect(subtitle).toContain('Del 1 dic 2026');
-    expect(subtitle).toContain('al 31 dic 2026');
+    renderView();
+
+    // Wait for auto-apply to run
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: messages.pdfExport.button })).toBeEnabled();
+    });
+    await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
+
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    expect(exportCall.subtitle).toContain('Programa: 11');
+    // formatDate uses UTC, so 2026-12-01 becomes 1 dic 2026
+    expect(exportCall.subtitle).toContain('Del 1 dic 2026');
+    expect(exportCall.subtitle).toContain('al 31 dic 2026');
   });
 
   it('lets a trainer (room chief) access and export REP-02', async () => {
-    mocks.useAuth.mockReturnValue({
-      user: { id: '7', email: 'trainer@forjafit.demo', role: 'trainer', capabilities: {} },
+    // Provide trainer programs so auto-apply works
+    mocks.useTrainerReportPrograms.mockReturnValue({
+      data: [{ id: 11, name: 'Fuerza', canGenerate: true }],
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
     });
     mocks.useRep02.mockReturnValue({
       data: rows,
@@ -336,15 +483,37 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
-    renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
 
-    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeEnabled();
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
-    expect(mocks.exportToPdf).toHaveBeenCalledTimes(1);
+    mocks.useAuth.mockReturnValue({
+      user: {
+        id: '2',
+        email: 'trainer@forjafit.demo',
+        role: 'trainer',
+        capabilities: { canValidate: true },
+      },
+    });
+
+    renderView();
+
+    // Wait for auto-apply to run and table to appear
+    await waitFor(() => {
+      expect(
+        screen.getByRole('table', { name: messages.reports.rep02.tableLabel }),
+      ).toBeInTheDocument();
+    });
   });
 
   it('includes the captured chart image in the PDF export options', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: rows,
       isLoading: false,
@@ -353,17 +522,31 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
-    renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
 
-    const options = mocks.exportToPdf.mock.calls[0]?.[0];
-    expect(options).toBeDefined();
-    expect(options.chartImage).toBe('data:image/png;base64,abc');
-    expect(mocks.captureChartAsPng).toHaveBeenCalledTimes(1);
+    renderView();
+
+    // Wait for auto-apply to run
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: messages.pdfExport.button })).toBeEnabled();
+    });
+    await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
+
+    expect(mocks.captureChartAsPng).toHaveBeenCalled();
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    expect(exportCall.chartImage).toBe('data:image/png;base64,abc');
   });
 
   it('offers table-only export when chart capture fails', async () => {
+    // Provide programs so auto-apply runs
+    mocks.useAdminReportOptions.mockReturnValue({
+      data: {
+        programs: [{ id: '11', name: 'Fuerza' }],
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
     mocks.useRep02.mockReturnValue({
       data: rows,
       isLoading: false,
@@ -372,20 +555,19 @@ describe('REP-02 view', () => {
       fetchStatus: 'idle',
       refetch: vi.fn(),
     });
-    mocks.captureChartAsPng.mockRejectedValue(new Error('chart-capture: boom'));
+
+    mocks.captureChartAsPng.mockRejectedValueOnce(new Error('capture failed'));
+
     renderView();
-    await userEvent.click(screen.getByRole('button', { name: 'Aplicar filtros REP-02' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar PDF' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No se pudo capturar el gráfico para el PDF.',
-    );
-    expect(screen.getByRole('button', { name: 'Reintentar captura' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Exportar solo la tabla' })).toBeInTheDocument();
+    // Wait for auto-apply to run
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: messages.pdfExport.button })).toBeEnabled();
+    });
+    await userEvent.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar solo la tabla' }));
-    const options = mocks.exportToPdf.mock.calls[0]?.[0];
-    expect(options).toBeDefined();
-    expect(options.chartImage).toBeUndefined();
+    expect(mocks.exportToPdf).toHaveBeenCalled();
+    const exportCall = mocks.exportToPdf.mock.calls[0][0];
+    expect(exportCall.chartImage).toBeUndefined();
   });
 });

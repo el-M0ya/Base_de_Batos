@@ -1,4 +1,4 @@
-import { plural } from './plural';
+﻿import { plural } from './plural';
 
 /**
  * Todos los textos visibles de la interfaz, en español.
@@ -196,9 +196,15 @@ export const messages = {
       emptyDescription: 'Prueba con otros filtros para ver resultados.',
       insufficientTitle: 'No hay datos suficientes para este análisis',
       insufficientDescription: 'Se necesitan más registros para obtener un resultado fiable.',
+      idleTitle: 'Elige los filtros del informe',
+      idleDescription: 'Selecciona un programa y pulsa Aplicar para ver los resultados.',
       notFoundTitle: 'Informe no encontrado',
       notFoundDescription: 'El informe solicitado no existe.',
       chartLoading: 'Cargando gráfica…',
+      resultsCount: (count: number) =>
+        `${count} ${plural(count, { one: 'resultado', other: 'resultados' })}`,
+      sortAscending: 'Orden ascendente',
+      sortDescending: 'Orden descendente',
     },
     programDistribution: {
       chartTitle: 'Ejercicios por programa y grupo muscular',

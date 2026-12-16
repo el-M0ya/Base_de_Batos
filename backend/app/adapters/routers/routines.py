@@ -32,6 +32,7 @@ from app.adapters.dependencies import (
     get_list_all_routines_use_case,
     get_list_my_routines_use_case,
     get_resubmit_routine_use_case,
+    get_list_routine_validations_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
@@ -77,20 +78,24 @@ async def list_routines(
     creator: Literal["me"] | None = Query(default=None),
     status_filter: RoutineStatus | None = Query(default=None, alias="status"),
     program_id: int | None = Query(default=None, ge=1),
+    id_workout_program: int | None = Query(default=None, ge=1),
     actor: ActorDTO = Depends(get_current_actor),
     all_routines: ListAllRoutinesUseCase = Depends(get_list_all_routines_use_case),
     my_routines: ListMyRoutinesUseCase = Depends(get_list_my_routines_use_case),
 ) -> tuple[AdminRoutineSummaryDTO | RoutineSummaryDTO, ...]:
     try:
+        selected_program = program_id if program_id is not None else id_workout_program
         if actor.is_admin():
-            return await all_routines.execute(actor)
+            return await all_routines.execute(
+                actor, id_workout_program=selected_program, status=status_filter
+            )
         if creator != "me":
             raise PermissionDenied("trainers must use creator=me to list their routines.")
         return await my_routines.execute(
             ListMyRoutinesInputDTO(
                 actor=actor,
                 status=status_filter,
-                id_workout_program=program_id,
+                id_workout_program=selected_program,
             )
         )
     except (ApplicationError, DomainException) as error:
@@ -284,6 +289,32 @@ async def get_routine(
         raise to_http_exception(error) from error
 
     return _map_output_to_response(result)
+
+
+@router.get(
+    "/{id_routine}/validations",
+    response_model=list[RoutineValidationOutputDTO],
+    summary="List validations for a routine",
+)
+async def list_routine_validations(
+    id_routine: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: ListRoutineValidationsUseCase = Depends(get_list_routine_validations_use_case),
+) -> list[RoutineValidationOutputDTO]:
+    """Return the validation history of a routine.
+
+    The authenticated trainer must hold an effective ``can_generate`` or
+    ``can_validate`` authorisation for the routine's workout program.
+    Validations are ordered newest-first (most recent decision first).
+    """
+    try:
+        result = await use_case.execute(
+            ListRoutineValidationsInputDTO(actor=actor, id_routine=id_routine)
+        )
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
+
+    return result
 
 
 @router.post(

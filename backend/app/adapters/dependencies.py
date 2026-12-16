@@ -54,6 +54,8 @@ from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
 from app.application.use_cases.list_pending_reviews import ListPendingReviewsUseCase
 from app.application.use_cases.list_routine_validations import ListRoutineValidationsUseCase
 from app.application.use_cases.list_all_routines import ListAllRoutinesUseCase
+from app.application.use_cases.list_client_assignments import ListClientAssignmentsUseCase
+from app.application.use_cases.list_clients import ListClientsUseCase
 from app.application.use_cases.list_routines_for_trainer import (
     ListRoutinesForTrainerUseCase,
 )
@@ -558,6 +560,23 @@ def get_list_all_routines_use_case(
     return ListAllRoutinesUseCase(routines)
 
 
+def get_list_client_assignments_use_case(
+    assignments: AssignmentRepositorySql = Depends(get_assignment_repository),
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
+) -> ListClientAssignmentsUseCase:
+    return ListClientAssignmentsUseCase(assignments, routines, authorisations)
+
+
+def get_list_clients_use_case(
+    tm: PsqlTransactionManager = Depends(get_transaction_manager),
+) -> ListClientsUseCase:
+    connection = tm.connection()
+    if connection is None:
+        raise RuntimeError("No transaction active. Use the repository inside a TransactionManager block.")
+    return ListClientsUseCase(UserRepositorySql(tm), EnrolmentRepositorySql(connection))
+
+
 def get_resubmit_routine_use_case(
     routines: RoutineRepositorySql = Depends(get_routine_repository),
 ) -> ResubmitRoutineUseCase:
@@ -577,9 +596,10 @@ def get_assign_routine_use_case(
     routines: RoutineRepositorySql = Depends(get_routine_repository),
     enrolments: EnrolmentRepositorySql = Depends(get_enrolment_repository),
     assignments: AssignmentRepositorySql = Depends(get_assignment_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
 ) -> AssignRoutineUseCase:
     """Build the routine-assignment flow over request-scoped repositories."""
-    return AssignRoutineUseCase(routines, enrolments, assignments)
+    return AssignRoutineUseCase(routines, enrolments, assignments, authorisations)
 
 
 def get_generate_routine_use_case(

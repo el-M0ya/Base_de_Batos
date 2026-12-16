@@ -49,7 +49,7 @@ class GetRoutineUseCase:
         routine, structure = loaded
 
         if not input_dto.actor.is_admin():
-            await self._require_generation_authorisation(
+            await self._require_access_authorisation(
                 input_dto.actor, routine.id_workout_program
             )
 
@@ -64,30 +64,37 @@ class GetRoutineUseCase:
     # Authorization
     # ------------------------------------------------------------------
 
-    async def _require_generation_authorisation(
+    async def _require_access_authorisation(
         self, actor: ActorDTO, id_workout_program: int
     ) -> None:
-        """Require an effective ``can_generate`` grant for the routine's program.
+        """Require an effective ``can_generate`` or ``can_validate`` grant
+        for the routine's program.
 
-        Only trainers can hold generation grants. The check reads the persisted
+        Only trainers can hold these grants. The check reads the persisted
         ``authorises`` row instead of trusting a capability cached in the actor,
         so a grant created, revoked, or expired after login is honoured.
         """
         if not actor.is_trainer():
             raise PermissionDenied(
-                "only trainers with an effective can_generate authorisation for the "
-                "routine's program can perform this operation; "
+                "only trainers with an effective can_generate or can_validate "
+                "authorisation for the routine's program can perform this operation; "
                 f"the actor has the role {actor.role.value}."
             )
 
-        allowed = await self._authorisations.allows(
+        # Check can_generate first; if not granted, fall back to can_validate.
+        generate_allowed = await self._authorisations.allows(
             actor.id_user, id_workout_program, "generate", date.today()
         )
-        if not allowed:
-            raise PermissionDenied(
-                "the actor has no effective can_generate authorisation for the "
-                f"workout program {id_workout_program} on {date.today().isoformat()}."
+        if not generate_allowed:
+            validate_allowed = await self._authorisations.allows(
+                actor.id_user, id_workout_program, "validate", date.today()
             )
+            if not validate_allowed:
+                raise PermissionDenied(
+                    "the actor has no effective can_generate or can_validate "
+                    f"authorisation for the workout program {id_workout_program} "
+                    f"on {date.today().isoformat()}."
+                )
 
     # ------------------------------------------------------------------
     # Composition mapping
