@@ -13,17 +13,21 @@ export const reportOptionKeys = {
 };
 
 /** Lists every program authorized for the authenticated trainer. */
-export function useTrainerReportPrograms(): UseQueryResult<AuthorizedRoutineProgram[], Error> {
+export function useTrainerReportPrograms(
+  enabled = true,
+): UseQueryResult<AuthorizedRoutineProgram[], Error> {
   return useQuery({
     queryKey: reportOptionKeys.trainerPrograms,
     queryFn: () => getRoutineApi().listAuthorizedPrograms(),
+    enabled,
   });
 }
 
 /** Lists programs and active trainers for administrator report filters. */
-export function useAdminReportOptions(): UseQueryResult<AdminReportOptions, Error> {
+export function useAdminReportOptions(enabled = true): UseQueryResult<AdminReportOptions, Error> {
   return useQuery({
     queryKey: reportOptionKeys.adminOptions,
     queryFn: () => loadAdminReportOptions(),
+    enabled,
   });
 }
