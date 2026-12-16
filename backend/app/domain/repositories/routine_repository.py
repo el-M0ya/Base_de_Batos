@@ -41,7 +41,12 @@ class RoutineRepository(ABC):
         Every status is included unless a filter is supplied.
         """
     @abstractmethod
-    async def list_all(self) -> list[Routine]:
+    async def list_all(
+        self,
+        *,
+        id_workout_program: int | None = None,
+        status: RoutineStatus | None = None,
+    ) -> list[Routine]:
         """Return all routine summaries, newest first."""
 
     @abstractmethod

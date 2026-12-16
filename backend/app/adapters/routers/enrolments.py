@@ -6,8 +6,9 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Path, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.adapters.dependencies import require_admin
+from app.adapters.dependencies import get_authorisation_repository, get_current_actor
 from app.adapters.routers._errors import to_http_exception
+from app.application.dto.actor import ActorDTO
 from app.application.dto.enrolment_dto import (
     CreateEnrolmentInputDTO,
     EnrolmentOutputDTO,
@@ -19,20 +20,18 @@ from app.application.exceptions import (
     ResourceNotFound,
 )
 from app.application.use_cases.create_enrolment import CreateEnrolmentUseCase
+from app.application.use_cases.delete_enrolment import DeleteEnrolmentUseCase
 from app.application.use_cases.list_client_enrolments import ListClientEnrolmentsUseCase
 from app.application.use_cases.list_enrolments import ListEnrolmentsUseCase
 from app.application.use_cases.update_enrolment import UpdateEnrolmentUseCase
 from app.domain.exceptions.domain_exceptions import DomainException
+from app.domain.repositories.authorisation_repository import AuthorisationRepository
 from app.infrastructure.persistence.connection import get_db_connection
 from app.infrastructure.persistence.repositories.enrolment_repository_sql import (
     EnrolmentRepositorySql,
 )
 
-router = APIRouter(
-    prefix="/enrolments",
-    tags=["enrolments"],
-    dependencies=[Depends(require_admin)],
-)
+router = APIRouter(prefix="/enrolments", tags=["enrolments"])
 
 
 class CreateEnrolmentRequest(BaseModel):
@@ -54,13 +53,16 @@ async def _repository(connection=Depends(get_db_connection)) -> EnrolmentReposit
 @router.post("", response_model=EnrolmentOutputDTO, status_code=status.HTTP_201_CREATED)
 async def create_enrolment(
     request: CreateEnrolmentRequest,
+    actor: ActorDTO = Depends(get_current_actor),
     repository: EnrolmentRepositorySql = Depends(_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
 ) -> EnrolmentOutputDTO:
-    """Enroll a client in a workout program. Administrators only."""
-    use_case = CreateEnrolmentUseCase(repository)
+    """Enroll a client in a workout program. Admins or authorized trainers."""
+    use_case = CreateEnrolmentUseCase(repository, authorisations)
     try:
         return await use_case.execute(
             CreateEnrolmentInputDTO(
+                actor=actor,
                 id_client=request.id_client,
                 id_workout_program=request.id_workout_program,
                 enrollment_date=request.enrollment_date,
@@ -74,12 +76,15 @@ async def create_enrolment(
 async def list_enrolments(
     id_client: Optional[int] = Query(default=None, ge=1),
     id_workout_program: Optional[int] = Query(default=None, ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
     repository: EnrolmentRepositorySql = Depends(_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
 ) -> list[EnrolmentOutputDTO]:
-    """List enrollments with optional client/program filters. Administrators only."""
-    use_case = ListEnrolmentsUseCase(repository)
+    """List enrollments. Admins see all; trainers see only their authorized programs."""
+    use_case = ListEnrolmentsUseCase(repository, authorisations)
     try:
         return await use_case.execute(
+            actor=actor,
             id_client=id_client,
             id_workout_program=id_workout_program,
         )
@@ -90,12 +95,14 @@ async def list_enrolments(
 @router.get("/client/{id_client}", response_model=list[EnrolmentOutputDTO])
 async def list_client_enrolments(
     id_client: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
     repository: EnrolmentRepositorySql = Depends(_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
 ) -> list[EnrolmentOutputDTO]:
-    """List the programs a client is enrolled in. Administrators only."""
-    use_case = ListClientEnrolmentsUseCase(repository)
+    """List a client's enrollments. Admins see all; trainers see authorized programs only."""
+    use_case = ListClientEnrolmentsUseCase(repository, authorisations)
     try:
-        return list(await use_case.execute(id_client))
+        return list(await use_case.execute(actor=actor, id_client=id_client))
     except (ApplicationError, DomainException) as error:
         raise to_http_exception(error) from error
 
@@ -108,12 +115,15 @@ async def update_enrolment(
     id_client: int = Path(ge=1),
     id_workout_program: int = Path(ge=1),
     request: UpdateEnrolmentRequest = UpdateEnrolmentRequest(),
+    actor: ActorDTO = Depends(get_current_actor),
     repository: EnrolmentRepositorySql = Depends(_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
 ) -> EnrolmentOutputDTO:
-    """Update an enrollment's date. Administrators only."""
-    use_case = UpdateEnrolmentUseCase(repository)
+    """Update an enrollment's date. Admins or authorized trainers."""
+    use_case = UpdateEnrolmentUseCase(repository, authorisations)
     try:
         return await use_case.execute(
+            actor=actor,
             id_client=id_client,
             id_workout_program=id_workout_program,
             enrollment_date=request.enrollment_date,
@@ -129,14 +139,17 @@ async def update_enrolment(
 async def delete_enrolment(
     id_client: int = Path(ge=1),
     id_workout_program: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
     repository: EnrolmentRepositorySql = Depends(_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
 ) -> None:
-    """Remove an enrollment. Administrators only."""
-    deleted = await repository.delete(id_client, id_workout_program)
-    if not deleted:
-        raise to_http_exception(
-            ResourceNotFound(
-                "enrollment",
-                f"client {id_client}, program {id_workout_program}",
-            )
+    """Remove an enrollment. Admins or authorized trainers."""
+    use_case = DeleteEnrolmentUseCase(repository, authorisations)
+    try:
+        await use_case.execute(
+            actor=actor,
+            id_client=id_client,
+            id_workout_program=id_workout_program,
         )
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error

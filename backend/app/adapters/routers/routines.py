@@ -78,20 +78,24 @@ async def list_routines(
     creator: Literal["me"] | None = Query(default=None),
     status_filter: RoutineStatus | None = Query(default=None, alias="status"),
     program_id: int | None = Query(default=None, ge=1),
+    id_workout_program: int | None = Query(default=None, ge=1),
     actor: ActorDTO = Depends(get_current_actor),
     all_routines: ListAllRoutinesUseCase = Depends(get_list_all_routines_use_case),
     my_routines: ListMyRoutinesUseCase = Depends(get_list_my_routines_use_case),
 ) -> tuple[AdminRoutineSummaryDTO | RoutineSummaryDTO, ...]:
     try:
+        selected_program = program_id if program_id is not None else id_workout_program
         if actor.is_admin():
-            return await all_routines.execute(actor)
+            return await all_routines.execute(
+                actor, id_workout_program=selected_program, status=status_filter
+            )
         if creator != "me":
             raise PermissionDenied("trainers must use creator=me to list their routines.")
         return await my_routines.execute(
             ListMyRoutinesInputDTO(
                 actor=actor,
                 status=status_filter,
-                id_workout_program=program_id,
+                id_workout_program=selected_program,
             )
         )
     except (ApplicationError, DomainException) as error:
