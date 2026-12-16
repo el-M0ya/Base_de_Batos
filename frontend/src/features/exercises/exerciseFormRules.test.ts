@@ -50,7 +50,7 @@ describe('exerciseFormRules', () => {
       name: 'Sentadilla',
       muscleGroupId: '3',
       exerciseType: 'fuerza',
-        });
+    });
     expect(toCreateInput({ ...valid, description: ' Con barra. ' }).description).toBe('Con barra.');
   });
 });

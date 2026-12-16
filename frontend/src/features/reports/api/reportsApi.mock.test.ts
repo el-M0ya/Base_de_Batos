@@ -40,7 +40,7 @@ describe('reportsApiMock', () => {
 
   it('filters REP-03 by reviewer and inclusive validation dates', async () => {
     const rows = await mockApi.getRep03({
-      idReviewer: '7',
+      idReviewer: 'user-chief@forjafit.demo',
       startDate: '2026-12-01',
       endDate: '2026-12-05',
     });
@@ -55,7 +55,7 @@ describe('reportsApiMock', () => {
     await expect(mockApi.getRep03({ idReviewer: '9999' })).resolves.toEqual([]);
     await expect(
       mockApi.getRep03({
-        idReviewer: '7',
+        idReviewer: 'user-chief@forjafit.demo',
         startDate: '2099-01-01',
         endDate: '2099-01-31',
       }),
@@ -65,7 +65,7 @@ describe('reportsApiMock', () => {
   it('returns complete REP-01, REP-02 and REP-03 structures', async () => {
     const rep01 = await mockApi.getRep01({ idWorkoutProgram: '11' });
     const rep02 = await mockApi.getRep02({ idWorkoutProgram: '11' });
-    const rep03 = await mockApi.getRep03({ idReviewer: '7' });
+    const rep03 = await mockApi.getRep03({ idReviewer: 'user-chief@forjafit.demo' });
 
     expect(rep01[0]).toMatchObject({
       idRoutine: expect.any(Number),
@@ -91,7 +91,7 @@ describe('reportsApiMock', () => {
     expect(rep03[0]).toMatchObject({
       idValidation: expect.any(Number),
       idRoutine: expect.any(Number),
-      idReviewer: expect.any(Number),
+      idReviewer: expect.any(String),
       reviewerName: expect.any(String),
       validationDate: expect.any(String),
       decision: expect.any(String),
