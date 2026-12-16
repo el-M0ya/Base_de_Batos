@@ -18,7 +18,6 @@ const exercise = {
   name: 'Press de banca',
   description: 'Trabajo de fuerza.',
   exerciseType: 'fuerza',
-  intensity: 'medio',
   muscleGroupId: '1',
   muscleGroupName: 'Pecho',
   trainerId: 'trainer-1',
@@ -30,7 +29,6 @@ const catalogs = {
     { id: '2', name: 'Espalda', description: '' },
   ],
   exerciseTypes: ['fuerza', 'cardio'],
-  intensityLevels: ['bajo', 'medio', 'alto'],
 };
 
 function renderForm(
@@ -60,7 +58,6 @@ describe('ExerciseForm', () => {
 
     expect(screen.getByRole('option', { name: 'Espalda' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Cardio' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Alto' })).toBeInTheDocument();
   });
 
   it('shows the catalog loading state', () => {
@@ -69,28 +66,25 @@ describe('ExerciseForm', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Cargando catálogos');
   });
 
-  it('changes all three classification fields', async () => {
+  it('changes both classification fields', async () => {
     const { user } = renderForm();
 
     await user.selectOptions(screen.getByLabelText('Grupo muscular'), '2');
     await user.selectOptions(screen.getByLabelText('Tipo de ejercicio'), 'cardio');
-    await user.selectOptions(screen.getByLabelText('Intensidad'), 'alto');
 
     expect(screen.getByLabelText('Grupo muscular')).toHaveValue('2');
     expect(screen.getByLabelText('Tipo de ejercicio')).toHaveValue('cardio');
-    expect(screen.getByLabelText('Intensidad')).toHaveValue('alto');
   });
 
-  it('validates the three required fields', async () => {
+  it('validates both required fields', async () => {
     const { user, props } = renderForm({
-      exercise: { ...exercise, muscleGroupId: '', exerciseType: '', intensity: '' },
+      exercise: { ...exercise, muscleGroupId: '', exerciseType: '' },
     });
 
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     expect(screen.getByText('El grupo muscular es obligatorio.')).toBeInTheDocument();
     expect(screen.getByText('El tipo de ejercicio es obligatorio.')).toBeInTheDocument();
-    expect(screen.getByText('La intensidad es obligatoria.')).toBeInTheDocument();
     expect(props.onSubmit).not.toHaveBeenCalled();
   });
 
@@ -99,13 +93,11 @@ describe('ExerciseForm', () => {
 
     await user.selectOptions(screen.getByLabelText('Grupo muscular'), '2');
     await user.selectOptions(screen.getByLabelText('Tipo de ejercicio'), 'cardio');
-    await user.selectOptions(screen.getByLabelText('Intensidad'), 'alto');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     expect(props.onSubmit).toHaveBeenCalledWith({
       muscleGroupId: '2',
       exerciseType: 'cardio',
-      intensity: 'alto',
     });
   });
 

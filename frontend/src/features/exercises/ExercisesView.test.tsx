@@ -62,7 +62,6 @@ vi.mock('./ExerciseForm', () => ({
           void onSubmit({
             muscleGroupId: '2',
             exerciseType: 'cardio',
-            intensity: 'alto',
           })
         }
       >
@@ -80,7 +79,6 @@ const exercise: Exercise = {
   name: 'Press de banca',
   description: 'Trabajo de fuerza.',
   exerciseType: 'fuerza',
-  intensity: 'medio',
   muscleGroupId: '1',
   muscleGroupName: 'Pecho',
   trainerId: 'trainer-1',
@@ -171,7 +169,6 @@ describe('ExercisesView', () => {
         input: {
           muscleGroupId: '2',
           exerciseType: 'cardio',
-          intensity: 'alto',
         },
       }),
     );

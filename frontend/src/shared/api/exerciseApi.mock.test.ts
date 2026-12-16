@@ -18,7 +18,6 @@ const input: ExerciseCreateInput = {
   name: 'Sentadilla',
   muscleGroupId: '3',
   exerciseType: 'fuerza',
-  intensity: 'alto',
 };
 
 /** Runs `action` and returns the `ApiError` it threw. */
