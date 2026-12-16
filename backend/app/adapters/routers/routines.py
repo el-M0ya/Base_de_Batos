@@ -45,6 +45,7 @@ from app.application.dto.routine_generation_dto import (
     GenerateRoutineInputDTO,
     GeneratedRoutineOutputDTO,
 )
+from app.application.dto.routine_review_dto import RoutineValidationOutputDTO
 from app.application.dto.routine_retrieval_dto import GetRoutineInputDTO
 from app.application.exceptions import ApplicationError
 from app.application.exceptions import PermissionDenied
