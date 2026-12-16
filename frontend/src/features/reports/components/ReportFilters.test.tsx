@@ -180,13 +180,13 @@ describe('ReviewerReportFilters', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.reports.filters.apply }));
 
     expect(onApply).toHaveBeenCalledWith({
-      reviewerId: 8,
+      reviewerId: '8',
       startDate: undefined,
       endDate: undefined,
     });
   });
 
-  it('fixes a trainer to their own numeric id without a reviewer selector', async () => {
+  it('fixes a trainer to their own id without a reviewer selector', async () => {
     mocks.useAuth.mockReturnValue({
       user: { id: '7', email: 'chief@forjafit.demo', role: 'trainer', capabilities: {} },
     });
@@ -194,11 +194,13 @@ describe('ReviewerReportFilters', () => {
     render(<ReviewerReportFilters onApply={onApply} />, { wrapper });
 
     expect(screen.queryByLabelText(messages.reports.filters.reviewerLabel)).not.toBeInTheDocument();
-    expect(screen.getByDisplayValue('chief@forjafit.demo')).toBeInTheDocument();
+    // Now shows a card with label and name, not readonly input with email
+    expect(screen.getByText(messages.reports.filters.reviewerFixedLabel)).toBeInTheDocument();
+    expect(screen.getByText('Marcos García')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: messages.reports.filters.apply }));
 
     expect(onApply).toHaveBeenCalledWith({
-      reviewerId: 7,
+      reviewerId: '7',
       startDate: undefined,
       endDate: undefined,
     });

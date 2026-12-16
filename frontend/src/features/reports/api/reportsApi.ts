@@ -106,6 +106,8 @@ interface RawRep02Result {
 interface RawRep03Result {
   id_validation: number;
   id_routine: number;
+  /** Requested in backend issue #241; until then the routine shows its name. */
+  routine_name?: string | null;
   id_reviewer: number;
   reviewer_name: string;
   validation_date: string;
@@ -167,11 +169,16 @@ export const reportsApi: ReportsApi = {
 
   /** Loads REP-03 validations for a reviewer. */
   async getRep03(filters) {
+    // Convert reviewer ID to number for backend, validating the conversion
+    const reviewerId = Number(filters.idReviewer);
+    if (!Number.isInteger(reviewerId) || reviewerId <= 0) {
+      throw new Error(`Invalid reviewer ID for REP-03: ${String(filters.idReviewer)}`);
+    }
     const rows = await httpClient.get<RawRep03Result[]>(
       `${REPORTS_ENDPOINT}/rep-03/validations-by-reviewer`,
       {
         params: {
-          id_reviewer: Number(filters.idReviewer),
+          id_reviewer: reviewerId,
           start_date: filters.startDate,
           end_date: filters.endDate,
         },
@@ -180,7 +187,9 @@ export const reportsApi: ReportsApi = {
     return rows.map((row): Rep03Result => ({
       idValidation: row.id_validation,
       idRoutine: row.id_routine,
-      idReviewer: row.id_reviewer,
+      routineName: row.routine_name ?? undefined,
+      // Convert backend numeric ID to string for frontend consistency
+      idReviewer: String(row.id_reviewer),
       reviewerName: row.reviewer_name,
       validationDate: row.validation_date,
       decision: row.decision,

@@ -14,8 +14,8 @@ vi.mock('../program-routines/ProgramRoutinesReport', () => ({
 vi.mock('../exercise-usage/ExerciseUsageReport', () => ({
   ExerciseUsageReport: () => <h1>Ejercicios más utilizados</h1>,
 }));
-vi.mock('../components/Rep03View', () => ({
-  Rep03View: () => <h1>Rutinas validadas por revisor</h1>,
+vi.mock('../reviewer-validations/ReviewerValidationsReport', () => ({
+  ReviewerValidationsReport: () => <h1>Rutinas validadas por revisor</h1>,
 }));
 
 function renderAt(path: string, role: UserRole) {

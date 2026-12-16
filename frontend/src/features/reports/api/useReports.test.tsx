@@ -193,7 +193,7 @@ describe('useRep02', () => {
 });
 
 describe('useRep03', () => {
-  it('loads REP-03 and sends numeric reviewer and date filters', async () => {
+  it('loads REP-03 and sends the reviewer id as text with the date filters', async () => {
     mocks.getRep03.mockResolvedValue([
       {
         idValidation: 501,
@@ -212,7 +212,7 @@ describe('useRep03', () => {
 
     await waitFor(() => expect(query.result.current.isSuccess).toBe(true));
     expect(mocks.getRep03).toHaveBeenCalledWith({
-      idReviewer: 7,
+      idReviewer: '7',
       startDate: undefined,
       endDate: '2026-12-31',
     });

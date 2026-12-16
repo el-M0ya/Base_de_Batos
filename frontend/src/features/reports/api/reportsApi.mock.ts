@@ -85,8 +85,9 @@ const rep03Rows: readonly MockRep03Row[] = [
   {
     idValidation: 501,
     idRoutine: 1001,
-    idReviewer: 7,
-    reviewerName: 'Marcos García',
+    routineName: 'Fuerza tren superior',
+    idReviewer: 'user-chief@forjafit.demo',
+    reviewerName: 'Ana Lorente',
     validationDate: '2026-12-01',
     decision: 'APPROVED',
     observations: null,
@@ -94,11 +95,22 @@ const rep03Rows: readonly MockRep03Row[] = [
   {
     idValidation: 502,
     idRoutine: 1007,
-    idReviewer: 7,
-    reviewerName: 'Marcos García',
+    routineName: 'Resistencia y cardio',
+    idReviewer: 'user-chief@forjafit.demo',
+    reviewerName: 'Ana Lorente',
     validationDate: '2026-12-05',
     decision: 'REJECTED',
     observations: 'Revisar la intensidad',
+  },
+  {
+    idValidation: 503,
+    idRoutine: 1004,
+    routineName: 'Movilidad y control articular',
+    idReviewer: 'user-trainer@forjafit.demo',
+    reviewerName: 'Marcos García',
+    validationDate: '2026-12-08',
+    decision: 'APPROVED',
+    observations: 'Buena progresión de cargas, mantener el volumen.',
   },
 ];
 
@@ -300,7 +312,7 @@ export const reportsApiMock: ReportsApi = {
 
   /** Loads deterministic REP-03 mock rows. */
   async getRep03(filters: Rep03Filters): Promise<Rep03Result[]> {
-    const reviewerId = Number(filters.idReviewer);
+    const reviewerId = String(filters.idReviewer);
     return copy(
       rep03Rows.filter(
         (row) =>

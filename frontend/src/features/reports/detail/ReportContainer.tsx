@@ -10,7 +10,7 @@ import {
   ProgramRoutinesReportTrainer,
 } from '../program-routines/ProgramRoutinesReport';
 import { ExerciseUsageReport } from '../exercise-usage/ExerciseUsageReport';
-import { Rep03View } from '../components/Rep03View';
+import { ReviewerValidationsReport } from '../reviewer-validations/ReviewerValidationsReport';
 import { ProgramDistributionReport } from '../program-distribution/ProgramDistributionReport';
 import { ProgramPerformanceReport } from '../program-performance/ProgramPerformanceReport';
 import { RoutinePerformanceReport } from '../routine-performance/RoutinePerformanceReport';
@@ -58,7 +58,7 @@ export function ReportContainer() {
     );
   }
   if (report.id === 'rep-02') return <ExerciseUsageReport />;
-  if (report.id === 'rep-03') return <Rep03View />;
+  if (report.id === 'rep-03') return <ReviewerValidationsReport />;
   if (report.id === 'rep-04') return <RoutinePerformanceReport report={report} />;
   if (report.id === 'rep-05') return <ProgramDistributionReport report={report} />;
   if (report.id === 'rep-06') return <ProgramPerformanceReport report={report} />;
