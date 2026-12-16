@@ -14,22 +14,12 @@ const t = messages.reports.detail;
 
 /**
  * What the report body shows:
-<<<<<<< Updated upstream
  * - coming-soon: the backend query does not exist yet;
  * - idle: waiting for initial filter selection because no option can be preselected;
  * - loading / error: fetching the data, or it failed;
  * - empty: an executed query returned zero rows;
  * - insufficient: there are rows, but too few for a meaningful analysis;
- * - 
-eady: the results (children).
-=======
- * - `coming-soon`: the backend query does not exist yet;
- * - `idle`: waiting for initial filter selection because no option can be preselected;
- * - `loading` / `error`: fetching the data, or it failed;
- * - `empty`: the filters returned no rows;
- * - `insufficient`: there are rows, but too few for a meaningful analysis;
- * - `ready`: the results (`children`).
->>>>>>> Stashed changes
+ * - ready: the results (children).
  */
 export type ReportViewState =
   'coming-soon' | 'idle' | 'loading' | 'error' | 'empty' | 'insufficient' | 'ready';
