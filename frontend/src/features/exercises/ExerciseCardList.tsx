@@ -1,4 +1,4 @@
-import { Activity, Pencil } from 'lucide-react';
+import { Activity, Edit, Pencil } from 'lucide-react';
 import { useAuth } from '../../shared/auth/useAuth';
 import { Badge } from '../../shared/components/badges/Badge';
 import { Button } from '../../shared/components/forms/Button';
@@ -11,6 +11,7 @@ import { RecordList } from '../../shared/components/lists/RecordList';
 import { formatDate } from '../../shared/i18n/formatDate';
 import { messages } from '../../shared/i18n/messages';
 import type { Exercise } from '../../shared/types/exercise';
+import styles from './ExerciseCardList.module.css';
 
 const t = messages.exercises.cards;
 
@@ -24,6 +25,8 @@ export interface ExerciseCardListProps {
   creatorNames: ReadonlyMap<number, string>;
   /** Opens the reclassification form of an exercise. */
   onReclassify: (exercise: Exercise) => void;
+  /** Opens the name/description update form of an exercise. */
+  onUpdate: (exercise: Exercise) => void;
 }
 
 /**
@@ -45,6 +48,7 @@ export function ExerciseCardList({
   isLoading,
   creatorNames,
   onReclassify,
+  onUpdate,
 }: ExerciseCardListProps) {
   const { user } = useAuth();
 
@@ -78,14 +82,24 @@ export function ExerciseCardList({
           subtitle={creatorText(exercise)}
           trailing={
             isOwn(exercise) ? (
-              <Button
-                variant="secondary"
-                icon={<Pencil size={16} aria-hidden="true" />}
-                aria-label={t.reclassifyLabel(exercise.name)}
-                onClick={() => onReclassify(exercise)}
-              >
-                {t.reclassify}
-              </Button>
+              <div className={styles.cardActions}>
+                <Button
+                  variant="secondary"
+                  icon={<Edit size={16} aria-hidden="true" />}
+                  aria-label={t.editLabel(exercise.name)}
+                  onClick={() => onUpdate(exercise)}
+                >
+                  {t.edit}
+                </Button>
+                <Button
+                  variant="secondary"
+                  icon={<Pencil size={16} aria-hidden="true" />}
+                  aria-label={t.reclassifyLabel(exercise.name)}
+                  onClick={() => onReclassify(exercise)}
+                >
+                  {t.reclassify}
+                </Button>
+              </div>
             ) : undefined
           }
           note={

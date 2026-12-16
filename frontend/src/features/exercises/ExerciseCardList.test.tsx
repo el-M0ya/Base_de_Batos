@@ -41,23 +41,25 @@ const trainer = (id: string): AuthenticatedUser => ({
   capabilities: { can_generate: true, can_validate: false },
 });
 
-/** Renders the cards as `user`, with spies for the action. */
+/** Renders the cards as `user`, with spies for the actions. */
 function renderList(
   user: AuthenticatedUser | null = trainer('1'),
-  props: Partial<ExerciseCardListProps> = {},
+  props: Partial<Omit<ExerciseCardListProps, 'onUpdate'>> = {},
 ) {
   mocks.useAuth.mockReturnValue({ user });
   const onReclassify = vi.fn();
+  const onUpdate = vi.fn();
   const result = renderWithProviders(
     <ExerciseCardList
       exercises={exercises}
       isLoading={false}
       creatorNames={new Map()}
       onReclassify={onReclassify}
+      onUpdate={onUpdate}
       {...props}
     />,
   );
-  return { onReclassify, ...result };
+  return { onReclassify, onUpdate, ...result };
 }
 
 /** The card (list item) that shows the exercise with this name. */

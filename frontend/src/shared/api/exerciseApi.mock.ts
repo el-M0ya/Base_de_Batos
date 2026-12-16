@@ -8,6 +8,7 @@ import {
   type ExerciseCatalogs,
   type ExerciseClassificationInput,
   type ExerciseCreateInput,
+  type ExerciseUpdateInput,
 } from '../types/exercise';
 
 /** Longest name the backend accepts. */
@@ -160,6 +161,39 @@ export const exerciseApiMock: ExerciseApi = {
       muscleGroupId: input.muscleGroupId,
       muscleGroupName: group?.name ?? '',
       exerciseType: input.exerciseType,
+    };
+    records = records.map((record) => (record.id === id ? updated : record));
+    return clone(updated);
+  },
+
+  /** Updates a demo exercise name/description with the same validation errors as the API. */
+  async update(id: string, input: ExerciseUpdateInput): Promise<Exercise> {
+    const user = sessionStore.readUser();
+    if (user?.role !== 'trainer') {
+      throw new ApiError(403, 'Only trainers can update exercises.', CODES.permissionDenied);
+    }
+    const name = input.name.trim();
+    if (name === '' || name.length > MAX_NAME_LENGTH) {
+      throw new ApiError(422, 'The exercise name is not valid.', CODES.invalidInput);
+    }
+    const current = records.find((record) => record.id === id);
+    if (current === undefined) {
+      throw new ApiError(404, 'The exercise does not exist.', CODES.exerciseNotFound);
+    }
+    if (String(current.trainerId) !== String(user.id)) {
+      throw new ApiError(
+        403,
+        'Only the trainer who created the exercise can update it.',
+        CODES.permissionDenied,
+      );
+    }
+    ensureNoDuplicate(name, current.muscleGroupId, current.id);
+
+    const description = input.description?.trim();
+    const updated: Exercise = {
+      ...current,
+      name,
+      ...(description === undefined || description === '' ? {} : { description }),
     };
     records = records.map((record) => (record.id === id ? updated : record));
     return clone(updated);

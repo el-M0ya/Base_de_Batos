@@ -36,6 +36,14 @@ export interface ExerciseCreateInput extends ExerciseClassificationInput {
   description?: string;
 }
 
+/** Values sent to update an exercise name and description. */
+export interface ExerciseUpdateInput {
+  /** Exercise name; unique inside its muscle group. */
+  name: string;
+  /** Optional free-text description. */
+  description?: string;
+}
+
 /** Stable error codes the exercise endpoints can report. */
 export const EXERCISE_ERROR_CODES = {
   duplicate: 'EXERCISE_DUPLICATE',
@@ -64,4 +72,6 @@ export interface ExerciseApi {
   create(input: ExerciseCreateInput): Promise<Exercise>;
   /** Updates an exercise classification. */
   updateClassification(id: string, input: ExerciseClassificationInput): Promise<Exercise>;
+  /** Updates an exercise name and description. */
+  update(id: string, input: ExerciseUpdateInput): Promise<Exercise>;
 }

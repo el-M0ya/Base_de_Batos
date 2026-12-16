@@ -72,6 +72,7 @@ from app.application.use_cases.register_training_session import (
 )
 from app.application.use_cases.resolve_session import ResolveSessionUseCase
 from app.application.use_cases.reclassify_exercise import ReclassifyExerciseUseCase
+from app.application.use_cases.update_exercise import UpdateExerciseUseCase
 from app.application.use_cases.generate_routine import GenerateRoutineUseCase
 from app.application.use_cases.assign_routine import AssignRoutineUseCase
 from app.application.use_cases.get_client_active_routine import (
@@ -750,3 +751,10 @@ async def get_reclassify_exercise_use_case(
 ) -> AsyncGenerator[ReclassifyExerciseUseCase, None]:
     """Yield a ``ReclassifyExerciseUseCase`` with both repositories wired."""
     yield ReclassifyExerciseUseCase(exercises, catalogs)
+
+
+async def get_update_exercise_use_case(
+    exercises: ExerciseRepositorySql = Depends(get_exercise_repository),
+) -> AsyncGenerator[UpdateExerciseUseCase, None]:
+    """Yield an ``UpdateExerciseUseCase`` wired with the exercise repository."""
+    yield UpdateExerciseUseCase(exercises)

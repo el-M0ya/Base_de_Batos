@@ -8,6 +8,7 @@ import { ExercisesView } from './ExercisesView';
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
   useExercises: vi.fn(),
+  useUpdateExercise: vi.fn(),
   useUpdateExerciseClassification: vi.fn(),
   useCreateExercise: vi.fn(),
   exportToPdf: vi.fn(),
@@ -16,6 +17,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
 vi.mock('../../shared/hooks/useExercises', () => ({
   useExercises: mocks.useExercises,
+  useUpdateExercise: mocks.useUpdateExercise,
   useUpdateExerciseClassification: mocks.useUpdateExerciseClassification,
   useCreateExercise: mocks.useCreateExercise,
 }));
@@ -117,6 +119,7 @@ beforeEach(() => {
 function renderView(user: AuthenticatedUser | null = trainer('trainer-1')) {
   mocks.useAuth.mockReturnValue({ user });
   mocks.useExercises.mockReturnValue(queryState);
+  mocks.useUpdateExercise.mockReturnValue(mutationState);
   mocks.useUpdateExerciseClassification.mockReturnValue(mutationState);
   mocks.useCreateExercise.mockReturnValue(mutationState);
   return render(<ExercisesView />);
