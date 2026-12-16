@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Alert } from '../../../shared/components/feedback/Alert';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
 import { captureChartAsPng } from '../../../shared/export/captureChart';
@@ -89,6 +89,14 @@ export function ReviewerValidationsReport() {
     }
   }, [user, adminOptions.data, adminOptions.isLoading, adminOptions.isError, hasAutoApplied]);
 
+  // Sort visible rows by active sort; same sorted array is used for cards and PDF.
+  // Hooks must run in the same order every render, so these are placed before any early return.
+  const rows = useMemo(() => query.data ?? [], [query.data]);
+  const sortedRows = useMemo(
+    () => sortReviewerValidations(rows, sortBy as keyof Rep03Result, sortDirection),
+    [rows, sortBy, sortDirection],
+  );
+
   if (report === undefined) {
     return <Alert>{messages.reports.detail.notFoundTitle}</Alert>;
   }
@@ -124,8 +132,6 @@ export function ReviewerValidationsReport() {
   else if (applied === null) state = 'idle';
   else if (query.data === undefined || query.data.length === 0) state = 'empty';
   else state = 'ready';
-
-  const rows: Rep03Result[] = query.data ?? [];
 
   // Build reviewer name for header (admin: selected reviewer, trainer: own name)
   let reviewerName = '';
@@ -204,7 +210,7 @@ export function ReviewerValidationsReport() {
       {state === 'ready' && (
         <div className={styles.results} ref={chartRef}>
           <ReviewerValidationsResults
-            rows={rows}
+            rows={sortedRows}
             reviewerName={reviewerName}
             startDate={applied?.startDate}
             endDate={applied?.endDate}

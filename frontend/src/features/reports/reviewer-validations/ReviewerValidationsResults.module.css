@@ -37,7 +37,8 @@
 }
 
 .sortSelect {
-  min-width: 14rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .directionButton {
@@ -51,17 +52,26 @@
   background: var(--color-surface);
   color: var(--color-text);
   cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 
 .directionButton:hover {
   background: var(--color-bg);
   border-color: var(--color-border-strong);
+  color: var(--color-primary-hover);
 }
 
 .directionButton:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+.directionButton svg {
+  transition: transform var(--transition-fast);
+}
+
+.directionButton[aria-pressed="true"] svg {
+  transform: rotate(180deg);
 }
 
 @media (max-width: 40rem) {
@@ -77,6 +87,5 @@
 
   .sortSelect {
     flex: 1;
-    min-width: 0;
   }
 }
