@@ -141,7 +141,7 @@ Allow a room chief to approve a routine or request creation of another routine u
 ### RF-27
 Associate each routine generated as the result of a review with the review that originated it.
 
-**Feature:** Routine review lineage. **Implementation tracking:** #23, #24, #43. **Test identifier:** TC-RF-27.
+**Feature:** Routine review lineage. **Implementation tracking:** #23, #24, #43. **Test identifier:** TC-RF-27. **Design:** [ADR-004](../architecture/decisions/ADR-004-routine-review-lineage.md).
 
 ### RF-28
 Allow routines to be assigned to clients and prevent duplicate assignment of the same routine to the same client.

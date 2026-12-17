@@ -201,6 +201,7 @@
 | **ADR-001** | Clean Architecture (Domain/App/Adapters/Infra) | ✅ Implementado |
 | **ADR-002** | PostgreSQL + JSONB + SQL directo (sin ORM, sin Redis) | ✅ Implementado |
 | **ADR-003** | Frontend: React + TS + Vite + TanStack Query + HashRouter (Pages) | ✅ Implementado |
+| **ADR-004** | Linaje de rutinas (RF-27): `id_routine_origin` + historial de revisiones, sin tablas nuevas | ✅ Implementado |
 
 > "Decisiones documentadas en `docs/architecture/decisions/`. Validadas por implementación y tests."
 
