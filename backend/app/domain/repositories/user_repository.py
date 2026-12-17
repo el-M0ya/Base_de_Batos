@@ -48,3 +48,7 @@ class UserRepository(ABC):
     @abstractmethod
     async def deactivate(self, id_user: int) -> User:
         """Deactivate a user without deleting its historical records."""
+
+    @abstractmethod
+    async def activate(self, id_user: int) -> User:
+        """Reactivate an account without deleting its historical records."""

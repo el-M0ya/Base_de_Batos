@@ -250,3 +250,14 @@ class UserRepositorySql(UserRepository):
         if row is None:
             raise ResourceNotFound("user", id_user)
         return self._entity(row)
+
+    async def activate(self, id_user: int) -> User:
+        """Reactivate an account without deleting its historical records."""
+        cursor = await self._conn.execute(
+            f"UPDATE app_user SET is_active = TRUE WHERE id_user = %s RETURNING {_COLUMNS}",
+            (id_user,),
+        )
+        row = await cursor.fetchone()
+        if row is None:
+            raise ResourceNotFound("user", id_user)
+        return self._entity(row)

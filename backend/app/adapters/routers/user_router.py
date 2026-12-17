@@ -32,6 +32,7 @@ from app.application.exceptions import (
     PermissionDenied,
     ResourceNotFound,
 )
+from app.application.use_cases.user.activate_user import ActivateUserUseCase
 from app.application.use_cases.user.create_user import CreateUserUseCase
 from app.application.use_cases.user.deactivate_user import DeactivateUserUseCase
 from app.application.use_cases.user.list_users import ListUsersUseCase
@@ -218,6 +219,20 @@ def build_user_router(
     ) -> UserResponse:
         try:
             output = await DeactivateUserUseCase(repository).execute(
+                UpdateUserInputDTO(actor=actor, id_user=id_user)
+            )
+            return _response_from_output(output)
+        except ApplicationError as error:
+            raise to_http_exception(error) from error
+
+    @router.patch("/{id_user}/activate", response_model=UserResponse)
+    async def activate_user(
+        id_user: int,
+        actor: ActorDTO = Depends(get_actor),
+        repository: UserRepository = Depends(get_repository),
+    ) -> UserResponse:
+        try:
+            output = await ActivateUserUseCase(repository).execute(
                 UpdateUserInputDTO(actor=actor, id_user=id_user)
             )
             return _response_from_output(output)

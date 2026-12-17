@@ -88,3 +88,13 @@ class InMemoryUserRepository(UserRepository):
         deactivated = replace(user, active=False)
         self._rows[id_user] = deactivated
         return deactivated
+
+    async def activate(self, id_user: int) -> User:
+        user = self._rows.get(id_user)
+        if user is None:
+            from app.application.exceptions import ResourceNotFound
+
+            raise ResourceNotFound("user", id_user)
+        reactivated = replace(user, active=True)
+        self._rows[id_user] = reactivated
+        return reactivated
