@@ -25,6 +25,7 @@ Scripts must be executed in the following numeric order:
 | `014_training_session_integrity.sql` | #129 | Rejects session dates before the assignment start date |
 | `015_remove_exercise_intensity.sql` | Backend | Removes the obsolete exercise-level intensity column |
 | `016_exercise_identity_uniqueness.sql` | Backend | Enforces exercise-name uniqueness within a muscle group |
+| `018_routine_lineage_adjustments.sql` | RF-27 | Keeps one successor per routine only for replacements, so a routine can be adjusted for several clients |
 
 ## Initialize from Scratch
 

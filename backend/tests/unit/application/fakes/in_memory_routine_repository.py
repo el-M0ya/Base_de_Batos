@@ -44,9 +44,12 @@ class InMemoryRoutineRepository(RoutineRepository):
             raise ValueError("routine is missing generation parameters")
         if not routine.contains:
             raise ValueError("routine is missing its exercise composition")
-        if routine.id_routine_origin is not None and any(
-            item.id_routine_origin == routine.id_routine_origin
-            for item in self.routines.values()
+        # Mirrors uq_routine_replacement_successor: one replacement per routine,
+        # any number of client adjustments.
+        if (
+            routine.id_routine_origin is not None
+            and routine.id_client is None
+            and self._replacement_of(routine.id_routine_origin) is not None
         ):
             raise DuplicateResource("routine successor", "source already has a successor")
 
@@ -197,9 +200,22 @@ class InMemoryRoutineRepository(RoutineRepository):
             source is None
             or source.status is not expected_status
             or not self.validations.get(id_routine)
-            or not any(item.id_routine_origin == id_routine for item in self.routines.values())
+            or self._replacement_of(id_routine) is None
         ):
             raise BusinessRuleViolation("routine replacement preconditions failed")
         replaced = replace(source, status=RoutineStatus.REPLACED)
         self.routines[id_routine] = replaced
         return replaced
+
+    async def get_replacement_successor_id(self, id_routine: int) -> int | None:
+        return self._replacement_of(id_routine)
+
+    def _replacement_of(self, id_routine: int) -> int | None:
+        return next(
+            (
+                item.id_routine
+                for item in self.routines.values()
+                if item.id_routine_origin == id_routine and item.id_client is None
+            ),
+            None,
+        )

@@ -106,10 +106,12 @@ class GeneratedRoutineOutputDTO:
     The routine is the persisted header, the parameters are the values attached
     to it, the composition is the ordered strategy selection, and the structure
     is the JSONB block document. Delivery adapters are responsible for mapping
-    these domain objects to their own response representation.
+    these domain objects to their own response representation. Retrieval also
+    fills the routine that replaced this one, when there is one (RF-27).
     """
 
     routine: Routine
     parameters: RoutineParameters
     composition: tuple[GeneratedExercise, ...]
     structure: RoutineStructure
+    id_successor_routine: int | None = None
