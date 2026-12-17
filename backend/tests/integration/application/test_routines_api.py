@@ -158,12 +158,12 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
         for trainer_id, program_id, can_generate in (
             (TRAINER_ID, PROGRAM_ID, True),
             (TRAINER_ID, OTHER_PROGRAM_ID, False),
-            (OTHER_TRAINER_ID, PROGRAM_ID, True),
+            (OTHER_TRAINER_ID, OTHER_PROGRAM_ID, True),
         ):
             _execute(
                 """
                 INSERT INTO app_user (id_user, name, email, password_hash, role)
-                VALUES (%s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s) ON CONFLICT (id_user) DO NOTHING
                 """,
                 (
                     trainer_id,
@@ -174,9 +174,11 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
                 ),
             )
             _execute(
-                "INSERT INTO trainer (id_trainer, specialty) VALUES (%s, %s)",
+                "INSERT INTO trainer (id_trainer, specialty) VALUES (%s, %s) ON CONFLICT (id_trainer) DO NOTHING",
                 (trainer_id, "GENERAL"),
             )
+            if not can_generate:
+                continue
             _execute(
                 """
                 INSERT INTO authorises (
@@ -191,8 +193,7 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
             INSERT INTO covers (id_workout_program, id_muscle_group)
             VALUES (%s, %s), (%s, %s)
             """,
-            (PROGRAM_ID, 1),
-            (PROGRAM_ID, 2),
+            (PROGRAM_ID, 1, PROGRAM_ID, 2),
         )
         _execute(
             """
@@ -292,7 +293,7 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
 
         parameters = body["parameters"]
         self.assertEqual(parameters["total_exercises"], 2)
-        self.assertEqual(parameters["intensity_level"], "ALTO")
+        self.assertEqual(parameters["intensity_level"], "HIGH")
         self.assertEqual(parameters["cardio_ratio"], "50.00")
         self.assertEqual(parameters["strength_ratio"], "50.00")
         self.assertEqual(parameters["flexibility_ratio"], "0.00")
@@ -328,7 +329,7 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
             (id_routine,),
         )
         self.assertEqual(parameters_row[0], 2)
-        self.assertEqual(parameters_row[1], "ALTO")
+        self.assertEqual(parameters_row[1], "HIGH")
         self.assertEqual(parameters_row[2], Decimal("50.00"))
         self.assertEqual(parameters_row[3], Decimal("50.00"))
         self.assertEqual(parameters_row[4], Decimal("0.00"))
@@ -418,6 +419,16 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
         body = response.json()
         self.assertEqual(body["code"], "RESOURCE_NOT_FOUND")
 
+    def test_expired_authorisation_cannot_generate_with_historical_date(self):
+        _execute("UPDATE authorises SET end_date=%s WHERE id_trainer=%s", (GENERATION_DATE, TRAINER_ID))
+        response = self._post_generate(self._valid_generation_payload())
+        self.assertEqual(response.status_code, 403, response.text)
+
+    def test_regular_generation_cannot_claim_a_replacement(self):
+        payload = self._valid_generation_payload()
+        payload["id_routine_origin"] = 1
+        self.assertEqual(self._post_generate(payload).status_code, 422)
+
     def test_generate_without_authorisation_receives_403(self) -> None:
         """Trainer without can_generate for the program gets 403."""
         self._install_overrides(
@@ -426,7 +437,7 @@ class RoutinesApiIntegrationTests(IntegrationTestCase):
         # Re-seed authorisation without can_generate for this trainer/program.
         _execute(
             """
-            UPDATE authorises SET can_generate = FALSE
+            UPDATE authorises SET can_generate = FALSE, can_validate = TRUE
             WHERE id_trainer = %s AND id_workout_program = %s
             """,
             (TRAINER_ID, PROGRAM_ID),

@@ -110,6 +110,24 @@ describe('routineAssignmentApi: queries', () => {
     });
   });
 
+  it('sends creator=me when the role is trainer', async () => {
+    const get = vi
+      .spyOn(httpClient, 'get')
+      .mockResolvedValue([rawRoutine(1001, '2026-11-25')]);
+    await routineAssignmentApi.listRoutines('trainer');
+    expect(get).toHaveBeenCalledWith('/routines', {
+      params: { creator: 'me' },
+    });
+  });
+
+  it('sends no params when the role is administrator', async () => {
+    const get = vi
+      .spyOn(httpClient, 'get')
+      .mockResolvedValue([rawRoutine(1001, '2026-11-25')]);
+    await routineAssignmentApi.listRoutines('administrator');
+    expect(get).toHaveBeenCalledWith('/routines', { params: {} });
+  });
+
   it("names the client's enrolled programs and sorts them", async () => {
     const get = stubGet({
       '/enrolments/client/5': [

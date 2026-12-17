@@ -139,12 +139,13 @@ class ClientActiveRoutineRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
         call_args = tm._connection.execute.call_args
         self.assertIsNotNone(call_args)
         sql, params = call_args[0]
-        self.assertIn("assignment a", sql)
+        self.assertIn("FROM assignment", sql)
+        self.assertLess(sql.index("LIMIT 1"), sql.index("JOIN routine r"))
         self.assertIn("routine r ON r.id_routine = a.id_routine", sql)
         self.assertIn("parameters_routine pr ON pr.id_routine = r.id_routine", sql)
         self.assertIn("contains", sql)
         self.assertIn("routine_structure", sql)
-        self.assertEqual(params, (401, date(2026, 7, 2), date(2026, 7, 2)))
+        self.assertEqual(params, (401, date(2026, 7, 2), date(2026, 7, 2), date(2026, 7, 2)))
 
     async def test_get_active_routine_for_client_without_exercises(self) -> None:
         row = _make_row(

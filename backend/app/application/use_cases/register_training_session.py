@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from app.application.dto.training_session_dto import (
     RegisterTrainingSessionInputDTO,
     TrainingSessionOutputDTO,
@@ -41,6 +43,8 @@ class RegisterTrainingSessionUseCase:
                 "clients can register sessions only for their own assignments."
             )
 
+        if request.session_date > date.today():
+            raise InvalidInput("A session cannot be registered in the future.")
         try:
             session = TrainingSession(
                 id_assignment=assignment.id_assignment or request.id_assignment,

@@ -25,7 +25,6 @@ from app.adapters.dependencies import get_user_router
 from app.adapters.routers.clients import router as clients_router
 from app.adapters.routers.routine_consultation import router as routine_consultation_router
 from app.adapters.routers.routine_replacements import router as routine_replacements_router
-from app.adapters.routers.routine_consultation import router as routine_consultation_router
 from app.adapters.routers.routine_reviews import router as routine_reviews_router
 from app.adapters.routers.routines import router as routines_router
 from app.infrastructure.persistence.connection import close_db_pool, init_db_pool
@@ -84,7 +83,6 @@ def create_app() -> FastAPI:
     application.include_router(get_user_router(), prefix="/api/v1")
     application.include_router(clients_router, prefix="/api/v1")
     application.include_router(routine_replacements_router, prefix="/api/v1")
-    application.include_router(routine_consultation_router, prefix="/api/v1")
     application.include_router(routine_reviews_router, prefix="/api/v1")
     application.include_router(routines_router, prefix="/api/v1")
     application.include_router(training_sessions_router, prefix="/api/v1")

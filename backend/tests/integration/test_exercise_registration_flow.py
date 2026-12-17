@@ -39,28 +39,24 @@ def _connection():
 
 @pytest.fixture(scope="module", autouse=True)
 def prepare_test_database() -> Iterator[None]:
-    try:
-        asyncio.run(database.create_test_database())
-        asyncio.run(database.apply_schema_scripts())
-    except (psycopg.Error, OSError) as error:
-        pytest.skip(f"PostgreSQL test database is unavailable: {error}")
-    yield
-    try:
-        asyncio.run(database.close_test_pool())
-    except Exception:
-        pass
-    try:
-        asyncio.run(database.drop_test_database())
-    except Exception:
-        pass
-
-
-@pytest.fixture(autouse=True)
-def prepare_test_pool() -> None:
-    try:
-        asyncio.run(database.get_test_pool())
-    except (psycopg.Error, OSError) as error:
-        pytest.skip(f"PostgreSQL test database is unavailable: {error}")
+    from app.core.config import get_settings
+    with pytest.MonkeyPatch.context() as env:
+        for key, value in {
+            "POSTGRES_HOST": database.TEST_DB_HOST,
+            "POSTGRES_PORT": str(database.TEST_DB_PORT),
+            "POSTGRES_DB": database.TEST_DB_NAME,
+            "POSTGRES_USER": database.TEST_DB_USER,
+            "POSTGRES_PASSWORD": database.TEST_DB_PASSWORD,
+        }.items():
+            env.setenv(key, value)
+        get_settings.cache_clear()
+        try:
+            asyncio.run(database.create_test_database())
+            asyncio.run(database.apply_schema_scripts())
+            yield
+        finally:
+            get_settings.cache_clear()
+            asyncio.run(database.drop_test_database())
 
 
 def _create_user(role: str) -> int:
@@ -126,11 +122,6 @@ def test_trainer_creation_and_duplicate_conflict() -> None:
     app.dependency_overrides[get_current_actor] = _override_actor(trainer_id, UserRole.TRAINER)
 
     async def _run() -> None:
-        # Reiniciar el pool de la app para que TestClient lo abra en su
-        # propio event loop y evitar "The future belongs to a different loop".
-        import app.infrastructure.persistence.connection as _db_conn
-
-        _db_conn._pool = None
 
         try:
             with TestClient(app) as client:
@@ -158,11 +149,6 @@ def test_administrator_cannot_create_exercise() -> None:
     app.dependency_overrides[get_current_actor] = _override_actor(admin_id, UserRole.ADMIN)
 
     async def _run() -> None:
-        # Reiniciar el pool de la app para que TestClient lo abra en su
-        # propio event loop y evitar "The future belongs to a different loop".
-        import app.infrastructure.persistence.connection as _db_conn
-
-        _db_conn._pool = None
 
         try:
             with TestClient(app) as client:
@@ -183,9 +169,6 @@ def test_register_without_token_returns_401() -> None:
     app.dependency_overrides.pop(get_current_actor, None)
 
     async def _run() -> None:
-        import app.infrastructure.persistence.connection as _db_conn
-
-        _db_conn._pool = None
         with TestClient(app) as client:
             response = client.post(
                 "/api/v1/exercises",

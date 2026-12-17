@@ -20,15 +20,15 @@ from app.application.ports.transaction_manager import TransactionManager
 class InformationalPerformanceReportsSql(InformationalPerformanceReportsQuery):
     REP04_SQL = """SELECT r.id_routine, p.intensity_level,
         a.id_client, u.name AS client_name,
-        COALESCE(array_agg(DISTINCT e.id_exercise) FILTER (WHERE e.id_exercise IS NOT NULL), '{}') AS exercise_ids,
-        COALESCE(array_agg(DISTINCT e.name) FILTER (WHERE e.name IS NOT NULL), '{}') AS exercise_names,
+        ARRAY(SELECT c.id_exercise FROM contains c WHERE c.id_routine = r.id_routine
+              ORDER BY c.execution_order, c.id_exercise) AS exercise_ids,
+        ARRAY(SELECT e.name FROM contains c JOIN exercise e USING (id_exercise)
+              WHERE c.id_routine = r.id_routine ORDER BY c.execution_order, c.id_exercise) AS exercise_names,
         COUNT(DISTINCT s.id_session)::INTEGER AS session_count,
         COUNT(DISTINCT s.id_session) FILTER (WHERE s.completada)::INTEGER AS completed_session_count,
         AVG(CASE WHEN s.id_session IS NOT NULL THEN s.completada::INTEGER::NUMERIC END) AS completion_rate
       FROM routine r
       LEFT JOIN parameters_routine p ON p.id_routine = r.id_routine
-      LEFT JOIN contains c ON c.id_routine = r.id_routine
-      LEFT JOIN exercise e ON e.id_exercise = c.id_exercise
       LEFT JOIN assignment a ON a.id_routine = r.id_routine
       LEFT JOIN client cl ON cl.id_client = a.id_client
       LEFT JOIN app_user u ON u.id_user = cl.id_client

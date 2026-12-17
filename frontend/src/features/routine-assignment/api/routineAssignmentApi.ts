@@ -165,9 +165,10 @@ export const routineAssignmentApi: RoutineAssignmentApi = {
   },
 
   /** Lists the routines the server lets the user see, with names, newest first. */
-  async listRoutines(): Promise<AssignableRoutine[]> {
+  async listRoutines(role: StaffRole): Promise<AssignableRoutine[]> {
+    const params = role === 'trainer' ? { creator: 'me' } : {};
     const [records, programs] = await Promise.all([
-      httpClient.get<RawRoutineSummary[]>(ROUTINES_ENDPOINT),
+      httpClient.get<RawRoutineSummary[]>(ROUTINES_ENDPOINT, { params }),
       loadProgramNames(),
     ]);
     const creatorIds = [...new Set(records.map((record) => Number(record.id_trainer_creator)))];

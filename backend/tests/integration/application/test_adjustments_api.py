@@ -211,6 +211,8 @@ class AdjustmentsApiIntegrationTests(IntegrationTestCase):
             (RESULTING_ROUTINE_ID, date(2026, 1, 1), "Rutina resultante", PROGRAM_ID, TRAINER_ID),
         )
 
+        _execute("INSERT INTO parameters_routine (id_routine,total_exercises,intensity_level,cardio_ratio,strength_ratio) VALUES (%s,1,'HIGH',0,100)", (ROUTINE_ID,))
+        _execute("""INSERT INTO routine_structure (id_routine,structure_json) VALUES (%s,'{"blocks":[]}')""", (ROUTINE_ID,))
         # Assignment: routine assigned to client.
         _execute(
             """
@@ -266,6 +268,18 @@ class AdjustmentsApiIntegrationTests(IntegrationTestCase):
     # Create request: happy path
     # ------------------------------------------------------------------
 
+    def test_resolved_request_without_successor_remains_readable(self):
+        created = self._post_request(self._valid_request_payload())
+        self.assertEqual(created.status_code, 201, created.text)
+        self._install_overrides(ActorDTO(id_user=TRAINER_ID, role=UserRole.TRAINER))
+        payload = self._valid_resolve_payload()
+        del payload["id_routine_resulting"]
+        result = self._post_resolve(created.json()["id_request"], payload)
+        self.assertEqual(result.status_code, 201, result.text)
+        listing = self.client.get(f"/api/v1/adjustment-requests/trainer/{TRAINER_ID}")
+        self.assertEqual(listing.status_code, 200, listing.text)
+        self.assertEqual(len(listing.json()), 1)
+
     def test_create_adjustment_request_happy_path(self) -> None:
         response = self._post_request(self._valid_request_payload())
         self.assertEqual(response.status_code, 201, response.text)
@@ -309,14 +323,14 @@ class AdjustmentsApiIntegrationTests(IntegrationTestCase):
         finally:
             self._install_overrides(ActorDTO(id_user=CLIENT_ID, role=UserRole.CLIENT))
 
-    def test_create_request_unassigned_routine_receives_409(self) -> None:
+    def test_create_request_unassigned_routine_receives_422(self) -> None:
         # Routine 999999 is not assigned to this client.
         payload = self._valid_request_payload()
         payload["id_routine"] = 999999
         response = self._post_request(payload)
-        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(response.status_code, 422, response.text)
         body = response.json()
-        self.assertEqual(body["code"], "BUSINESS_RULE_VIOLATION")
+        self.assertEqual(body["code"], "ROUTINE_NOT_ASSIGNED")
 
     def test_create_request_duplicate_pending_receives_409(self) -> None:
         # First request succeeds.
@@ -327,7 +341,7 @@ class AdjustmentsApiIntegrationTests(IntegrationTestCase):
         response = self._post_request(self._valid_request_payload())
         self.assertEqual(response.status_code, 409, response.text)
         body = response.json()
-        self.assertEqual(body["code"], "BUSINESS_RULE_VIOLATION")
+        self.assertEqual(body["code"], "PENDING_REQUEST_EXISTS")
 
     def test_database_rejects_a_second_pending_request(self) -> None:
         response = self._post_request(self._valid_request_payload())

@@ -19,6 +19,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from decimal import ROUND_DOWN, Decimal, InvalidOperation
 
+from datetime import date
+
 from app.application.dto.routine_generation_dto import (
     GenerateRoutineInputDTO,
     GeneratedRoutineOutputDTO,
@@ -104,7 +106,7 @@ class GenerateRoutineUseCase:
         authorisation = await self._programs.get_authorisation(
             request.actor.id_user, program_id
         )
-        if authorisation is None or not authorisation.allows_generation_on(
+        if authorisation is None or not authorisation.allows_generation_on(date.today()) or not authorisation.allows_generation_on(
             request.generation_date
         ):
             raise PermissionDenied(
@@ -152,10 +154,14 @@ class GenerateRoutineUseCase:
             )
 
         try:
+            selected_groups = {item.exercise.muscle_group.id_muscle_group for item in result.exercises}
             parameters = self._build_parameters(
                 total_exercises=request.total_exercises,
                 proportions=proportions,
-                covered_groups=covered_groups,
+                covered_groups=tuple(
+                    group for group in covered_groups
+                    if group.id_muscle_group in selected_groups
+                ),
                 target_intensity=request.target_intensity,
             )
             structure = RoutineStructure(
@@ -326,7 +332,7 @@ class GenerateRoutineUseCase:
             flexibility_ratio=self._percentage(
                 proportions.get(ExerciseType.FLEXIBILITY, Decimal("0"))
             ),
-            covered_muscle_group_ids=covered_ids,
+            covered_muscle_group_ids=sorted(covered_ids),
         )
 
     @staticmethod

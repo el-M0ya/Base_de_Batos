@@ -11,6 +11,7 @@ import pathlib
 import sys
 import unittest
 from datetime import date
+from decimal import Decimal
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -21,6 +22,7 @@ from app.application.dto.routine_dto import ListMyRoutinesInputDTO
 from app.application.exceptions import PermissionDenied
 from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
 from app.domain.entities.routine import Routine, RoutineStatus
+from app.domain.entities.routine_parameters import IntensityLevel, RoutineParameters
 from app.domain.entities.routine_structure import RoutineStructure
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 from app.domain.value_objects.user_role import UserRole
@@ -44,13 +46,22 @@ def _routine(
     id_trainer: int = TRAINER_ID,
     id_program: int = PROGRAM_ID,
 ) -> Routine:
-    """Build a persisted routine header with an explicit status."""
+    """Build a persisted routine header with an explicit status and parameters."""
     return Routine(
         id_workout_program=id_program,
         id_trainer_creator=id_trainer,
         id_routine=id_routine,
         status=status,
         creation_date=creation_date,
+        parameters=RoutineParameters(
+            id_routine=id_routine,
+            total_exercises=8,
+            intensity_level=IntensityLevel.MEDIUM,
+            cardio_ratio=Decimal("30.00"),
+            strength_ratio=Decimal("50.00"),
+            flexibility_ratio=Decimal("20.00"),
+            covered_muscle_group_ids=[1, 2],
+        ),
     )
 
 

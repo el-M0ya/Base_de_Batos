@@ -248,7 +248,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
                JOIN routine AS r ON r.id_routine = a.id_routine
                WHERE a.id_client = %s
                  AND a.fecha_asignacion <= %s
-                 AND (a.fecha_fin IS NULL OR a.fecha_fin >= %s)
+                 AND (a.fecha_fin IS NULL OR a.fecha_fin - a.closed_by_adjustment::int >= %s)
                ORDER BY r.id_routine DESC""",
             (id_client, today, today),
         )
@@ -266,7 +266,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
                JOIN app_user AS u ON u.id_user = tr.id_trainer AND u.is_active = TRUE
                WHERE a.id_client = %s
                  AND a.fecha_asignacion <= %s
-                 AND (a.fecha_fin IS NULL OR a.fecha_fin >= %s)
+                 AND (a.fecha_fin IS NULL OR a.fecha_fin - a.closed_by_adjustment::int >= %s)
                ORDER BY u.name""",
             (today, today, id_client, today, today),
         )

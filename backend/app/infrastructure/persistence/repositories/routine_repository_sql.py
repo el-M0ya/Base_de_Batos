@@ -267,10 +267,12 @@ class RoutineRepositorySql(RoutineRepository):
             # Contains
             cursor = await self._conn.execute(
                 """
-                SELECT id_exercise, execution_order, sets, repetitions,
-                       rest_time_seconds
-                FROM contains
-                WHERE id_routine = %s
+                SELECT c.id_exercise, c.execution_order, c.sets, c.repetitions,
+                       c.rest_time_seconds, e.id_muscle_group, et.name AS exercise_type
+                FROM contains c
+                JOIN exercise e ON e.id_exercise = c.id_exercise
+                JOIN exercise_type et ON et.id_exercise_type = e.id_exercise_type
+                WHERE c.id_routine = %s
                 ORDER BY execution_order
                 """,
                 (id_routine,),
@@ -451,22 +453,45 @@ class RoutineRepositorySql(RoutineRepository):
         self, id_routine: int, id_trainer_creator: int
     ) -> Routine:
         """Conditionally resubmit a rejected routine owned by the caller."""
+        return await self._move_to_pending_review(
+            id_routine, id_trainer_creator, RoutineStatus.REJECTED, "rejected routine"
+        )
+
+    async def submit_draft(
+        self, id_routine: int, id_trainer_creator: int
+    ) -> Routine:
+        """Conditionally send a draft routine owned by the caller to review.
+
+        Updates the existing row; ``save`` would insert a copy of the routine.
+        """
+        return await self._move_to_pending_review(
+            id_routine, id_trainer_creator, RoutineStatus.DRAFT, "draft routine"
+        )
+
+    async def _move_to_pending_review(
+        self,
+        id_routine: int,
+        id_trainer_creator: int,
+        expected_status: RoutineStatus,
+        resource: str,
+    ) -> Routine:
+        """Set a creator-owned routine in ``expected_status`` to PENDING_REVIEW."""
         cursor = await self._conn.execute(
             """
             UPDATE routine
             SET status = 'PENDING_REVIEW'
             WHERE id_routine = %s
               AND id_trainer_creator = %s
-              AND status = 'REJECTED'
+              AND status = %s
             RETURNING id_routine, name, status, creation_date,
                       id_workout_program, id_trainer_creator, id_client,
                       id_routine_origin
             """,
-            (id_routine, id_trainer_creator),
+            (id_routine, id_trainer_creator, expected_status.value),
         )
         row = await cursor.fetchone()
         if row is None:
-            raise ResourceNotFound("rejected routine", id_routine)
+            raise ResourceNotFound(resource, id_routine)
         return Routine(
             name=row["name"],
             id_workout_program=row["id_workout_program"],
@@ -542,7 +567,7 @@ class RoutineRepositorySql(RoutineRepository):
                     id_room_chief=row["id_room_chief"],
                     decision=ValidationDecision(row["decision"]),
                     id_validation=row["id_validation"],
-                    validation_date=row["validation_date"],
+                    validation_date=row["fecha_validacion"],
                     observations=row["observaciones"],
                 )
                 for row in rows
@@ -566,7 +591,7 @@ class RoutineRepositorySql(RoutineRepository):
                      AND source.status = %s
                      AND EXISTS (
                          SELECT 1 FROM routine AS successor
-                         WHERE successor.id_routine_origin = source.id_routine
+                         WHERE successor.id_routine_origin = source.id_routine AND successor.id_client IS NULL
                      )
                      AND EXISTS (
                          SELECT 1 FROM validate AS review

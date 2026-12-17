@@ -7,6 +7,8 @@ unit of work.
 
 from __future__ import annotations
 
+from datetime import date
+
 from app.application.dto.routine_assignment_dto import (
     AssignRoutineInputDTO,
     AssignmentOutputDTO,
@@ -72,6 +74,8 @@ class AssignRoutineUseCase:
             raise ResourceNotFound("routine", input_dto.id_routine)
         routine, _structure = loaded
 
+        if input_dto.assignment_date != date.today():
+            await require_program_access(input_dto.actor, routine.id_workout_program, self._authorisations)
         await require_program_access(
             input_dto.actor,
             routine.id_workout_program,

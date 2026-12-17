@@ -120,14 +120,14 @@ class ReviewRoutineUseCaseIntegrationTests(IntegrationTestCase):
             status=RoutineStatus.PENDING_REVIEW,
             creation_date=CREATION_DATE,
         )
-        routine._parameters = RoutineParameters(
+        routine.parameters = RoutineParameters(
             id_routine=1,
             total_exercises=1,
             intensity_level="HIGH",
             cardio_ratio=Decimal("0"),
             strength_ratio=Decimal("100"),
         )
-        routine._contains = [
+        routine.contains = [
             {
                 "id_exercise": self.exercise_id,
                 "execution_order": 1,

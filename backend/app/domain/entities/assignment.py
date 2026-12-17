@@ -32,6 +32,7 @@ class Assignment:
     id_assignment: Optional[int] = None
     assignment_date: date = field(default_factory=date.today)
     end_date: Optional[date] = None
+    closed_by_adjustment: bool = False
 
     def __post_init__(self) -> None:
         self._validate_fields()
@@ -68,6 +69,8 @@ class Assignment:
             return False
         if self.end_date is None:
             return True
+        if self.closed_by_adjustment:
+            return reference < self.end_date
         return reference <= self.end_date
 
     def close(self, end_date: Optional[date] = None) -> None:
@@ -80,6 +83,7 @@ class Assignment:
         self.end_date = closing
 
     def reopen(self) -> None:
+        self.closed_by_adjustment = False
         self.end_date = None
 
     def duration_days(self) -> Optional[int]:

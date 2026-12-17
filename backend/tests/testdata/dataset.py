@@ -365,7 +365,7 @@ def create_routines(
         # PENDING_REVIEW routines (10)
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
-            id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            id_trainer_creator=trainer_ids[i % 2],
             name=f"Hipertrofia tren superior · semana {i + 1}",
             status=RoutineStatus.PENDING_REVIEW,
             creation_date=date(2026, 1, 15) + timedelta(days=i),
@@ -383,7 +383,7 @@ def create_routines(
         # APPROVED routines (10)
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
-            id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            id_trainer_creator=trainer_ids[i % 2],
             name=f"Fuerza básica · semana {i + 1}",
             status=RoutineStatus.APPROVED,
             creation_date=date(2026, 2, 1) + timedelta(days=i),
@@ -401,7 +401,7 @@ def create_routines(
         # REJECTED routines (10)
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
-            id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            id_trainer_creator=trainer_ids[i % 2],
             name=f"Cardio progresivo · semana {i + 1}",
             status=RoutineStatus.REJECTED,
             creation_date=date(2026, 2, 15) + timedelta(days=i),
@@ -419,7 +419,7 @@ def create_routines(
         # REPLACED routines (5) - these will have origin references
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
-            id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            id_trainer_creator=trainer_ids[i % 2],
             name=f"Fuerza revisada · semana {i + 1}",
             status=RoutineStatus.REPLACED,
             creation_date=date(2026, 3, 1) + timedelta(days=i),
@@ -438,7 +438,7 @@ def create_routines(
         # DRAFT routines (5)
         *(CompleteRoutineSpec(
             id_workout_program=program_ids[i % len(program_ids)],
-            id_trainer_creator=trainer_ids[i % len(trainer_ids)],
+            id_trainer_creator=trainer_ids[i % 2],
             name=f"Movilidad y fuerza · semana {i + 1}",
             status=RoutineStatus.DRAFT,
             creation_date=date(2026, 3, 15) + timedelta(days=i),
@@ -489,7 +489,13 @@ def create_routines(
         spec.blocks = _build_routine_blocks(selected_exercises[:total])
         
         # Create the complete routine
+        decision = spec.status
+        if decision in (RoutineStatus.APPROVED, RoutineStatus.REJECTED):
+            spec.status = RoutineStatus.PENDING_REVIEW
         routine = build_complete_routine(spec)
+        if decision in (RoutineStatus.APPROVED, RoutineStatus.REJECTED):
+            build_validation(routine.id_routine, 6, decision.value,
+                             "Revisión del programa", spec.creation_date + timedelta(days=1))
         routine_ids.append(routine.id_routine)
     
     return routine_ids
@@ -589,15 +595,11 @@ def create_assignments(
     aid = 1
     
     # Filter to routines that can be assigned (APPROVED)
-    assignable_routines = routine_ids  # In real app, filter by status
-    
-    # Assign more routines to more clients to generate enough sessions
-    for i, rid in enumerate(assignable_routines[:30]):  # Assign first 30 routines
-        num_clients = 1 + (i % 3)  # 1-3 clients per routine
-        for j in range(num_clients):
-            cid = client_ids[(i * 3 + j) % len(client_ids)]
-            # Check client is enrolled in routine's program
-            # For dataset, assume they are
+    # IDs 11-20 are the ten approved routines in create_routines.
+    for i, rid in enumerate(routine_ids[10:20]):
+        eligible = client_ids[i % len(program_ids)::len(program_ids)]
+        for j in range(6):
+            cid = eligible[(i + j) % len(eligible)]
             assignment_date = date(2026, 4, 1) + timedelta(days=i * 2)
             assignment = build_assignment(
                 id_routine=rid,
@@ -671,12 +673,16 @@ def create_adjustment_requests(
     """
     request_ids = []
     
+    from backend.tests.testdata.builders import _connect
+    with _connect() as conn:
+        assigned = {row[0]: row[1:] for row in conn.execute(
+            "SELECT id_assignment, id_routine, a.id_client, id_trainer_creator "
+            "FROM assignment a JOIN routine USING(id_routine)"
+        ).fetchall()}
     # Create requests for first 15 assigned routines
     for i in range(min(MIN_ADJUSTMENT_REQUESTS, len(assignment_ids))):
         aid = assignment_ids[i]
-        rid = routine_ids[i]
-        cid = client_ids[i % len(client_ids)]
-        tid = trainer_ids[i % len(trainer_ids)]
+        rid, cid, tid = assigned[aid]
         
         statuses = [RequestStatus.PENDING, RequestStatus.IN_PROGRESS, RequestStatus.RESOLVED, RequestStatus.CANCELLED]
         status = statuses[i % len(statuses)]
@@ -695,7 +701,7 @@ def create_adjustment_requests(
         # If resolved, create a result
         if status == RequestStatus.RESOLVED:
             # Use an existing routine ID or None
-            resulting_routine = rid + 10 if i % 2 == 0 else None
+            resulting_routine = None
             build_adjustment_result(
                 id_request=request.id_request,
                 id_trainer_resolver=tid,

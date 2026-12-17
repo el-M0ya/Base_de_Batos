@@ -44,8 +44,8 @@ class InMemoryRoutineRepository(RoutineRepository):
             raise ValueError("routine is missing generation parameters")
         if not routine.contains:
             raise ValueError("routine is missing its exercise composition")
-        if routine.id_routine_origin is not None and any(
-            item.id_routine_origin == routine.id_routine_origin
+        if routine.id_client is None and routine.id_routine_origin is not None and any(
+            item.id_client is None and item.id_routine_origin == routine.id_routine_origin
             for item in self.routines.values()
         ):
             raise DuplicateResource("routine successor", "source already has a successor")
@@ -137,6 +137,22 @@ class InMemoryRoutineRepository(RoutineRepository):
             from app.application.exceptions import ResourceNotFound
 
             raise ResourceNotFound("rejected routine", id_routine)
+        submitted = replace(routine, status=RoutineStatus.PENDING_REVIEW)
+        self.routines[id_routine] = submitted
+        return submitted
+
+    async def submit_draft(
+        self, id_routine: int, id_trainer_creator: int
+    ) -> Routine:
+        routine = self.routines.get(id_routine)
+        if (
+            routine is None
+            or routine.id_trainer_creator != id_trainer_creator
+            or routine.status is not RoutineStatus.DRAFT
+        ):
+            from app.application.exceptions import ResourceNotFound
+
+            raise ResourceNotFound("draft routine", id_routine)
         submitted = replace(routine, status=RoutineStatus.PENDING_REVIEW)
         self.routines[id_routine] = submitted
         return submitted

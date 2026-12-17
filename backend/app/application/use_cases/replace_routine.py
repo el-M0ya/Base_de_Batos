@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from app.application.dto.actor import ActorDTO, CapabilitiesDTO
 from app.application.dto.routine_generation_dto import GenerateRoutineInputDTO
 from app.application.dto.routine_replacement_dto import (
@@ -50,6 +52,11 @@ class ReplaceRoutineUseCase:
                 "a routine must have a completed review before it can be replaced."
             )
 
+        if input_dto.request_date != date.today():
+            await require_validation_authorisation(
+                input_dto.actor, source.id_workout_program,
+                date.today(), self._authorisations,
+            )
         await require_validation_authorisation(
             input_dto.actor,
             source.id_workout_program,

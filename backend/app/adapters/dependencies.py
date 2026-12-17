@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import AsyncGenerator
 
-from fastapi import Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.adapters.routers._errors import to_http_exception
@@ -113,6 +113,12 @@ from app.domain.repositories.user_repository import UserRepository
 from app.domain.strategies.balanced_strategy import BalancedRoutineGenerationStrategy
 from app.domain.strategies.strategy_registry import StrategyRegistry
 from app.domain.value_objects.user_role import UserRole
+from app.infrastructure.persistence.queries.informational_performance_reports_sql import (
+    InformationalPerformanceReportsSql,
+)
+from app.infrastructure.persistence.queries.informational_reports_sql import (
+    InformationalReportsSql,
+)
 from app.infrastructure.persistence.repositories.assignment_repository_sql import (
     AssignmentRepositorySql,
 )
@@ -296,7 +302,7 @@ def get_change_password_use_case(
 def _unauthorized(detail: str) -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail=detail,
+        detail={"message": detail, "code": "AUTHENTICATION_FAILED"},
         headers={"WWW-Authenticate": "Bearer"},
     )
 
@@ -594,14 +600,6 @@ def get_submit_routine_for_review_use_case(
 ) -> SubmitRoutineForReviewUseCase:
     """Build the routine-submission-for-review use case."""
     return SubmitRoutineForReviewUseCase(routines)
-
-
-def get_list_routine_validations_use_case(
-    routines: RoutineRepositorySql = Depends(get_routine_repository),
-    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
-) -> ListRoutineValidationsUseCase:
-    """Build the routine validation-history use case."""
-    return ListRoutineValidationsUseCase(routines, authorisations)
 
 
 def get_assign_routine_use_case(

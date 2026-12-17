@@ -25,7 +25,7 @@ from app.domain.repositories.assignment_repository import AssignmentRepository
 
 _ASSIGNMENT_COLUMNS = """
     id_assignment, id_routine, id_client,
-    fecha_asignacion AS assignment_date, fecha_fin AS end_date
+    fecha_asignacion AS assignment_date, fecha_fin AS end_date, closed_by_adjustment
 """
 
 
@@ -108,7 +108,7 @@ class AssignmentRepositorySql(AssignmentRepository):
                     FROM assignment
                     WHERE id_client = %s
                       AND fecha_asignacion <= %s
-                      AND (fecha_fin IS NULL OR fecha_fin >= %s)
+                      AND (fecha_fin IS NULL OR fecha_fin - closed_by_adjustment::int >= %s)
                     ORDER BY fecha_asignacion DESC, id_assignment DESC""",
                 (id_client, reference, reference),
             )
@@ -126,7 +126,7 @@ class AssignmentRepositorySql(AssignmentRepository):
                 ) VALUES (%s, %s, %s, %s)
                 RETURNING id_assignment, id_routine, id_client,
                           fecha_asignacion AS assignment_date,
-                          fecha_fin AS end_date
+                          fecha_fin AS end_date, closed_by_adjustment
                 """,
                 (
                     assignment.id_routine,
@@ -147,13 +147,13 @@ class AssignmentRepositorySql(AssignmentRepository):
         try:
             cursor = await self._conn.execute(
                 """UPDATE assignment
-                   SET fecha_fin = %s
+                   SET fecha_fin = %s, closed_by_adjustment = TRUE
                      WHERE id_assignment = %s
                        AND fecha_asignacion <= %s
-                       AND (fecha_fin IS NULL OR fecha_fin >= %s)
+                       AND (fecha_fin IS NULL OR fecha_fin - closed_by_adjustment::int >= %s)
                    RETURNING id_assignment, id_routine, id_client,
                              fecha_asignacion AS assignment_date,
-                             fecha_fin AS end_date""",
+                             fecha_fin AS end_date, closed_by_adjustment""",
                   (end_date, id_assignment, end_date, end_date),
             )
             row = await cursor.fetchone()
