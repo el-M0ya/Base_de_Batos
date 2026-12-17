@@ -46,6 +46,7 @@ class FakeTransactionManager:
 
 _ROUTINE_ROW = {
     "id_routine": 1,
+    "name": "Fuerza base",
     "status": "DRAFT",
     "creation_date": date(2026, 4, 1),
     "id_workout_program": 10,

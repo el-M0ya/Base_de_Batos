@@ -85,8 +85,8 @@ def _make_routine() -> Routine:
         status=RoutineStatus.PENDING_REVIEW,
         creation_date=date(2026, 7, 1),
     )
-    routine._parameters = parameters
-    routine._contains = [
+    routine.parameters = parameters
+    routine.contains = [
         {
             "id_exercise": 1,
             "execution_order": 1,
@@ -231,8 +231,8 @@ class GetClientActiveRoutineUseCaseTests(unittest.IsolatedAsyncioTestCase):
             flexibility_ratio=Decimal("0.00"),
             covered_muscle_group_ids=[],
         )
-        routine._parameters = parameters
-        routine._contains = []
+        routine.parameters = parameters
+        routine.contains = []
         structure = RoutineStructure(id_routine=102)
 
         repo = _FakeActiveRoutineRepository(

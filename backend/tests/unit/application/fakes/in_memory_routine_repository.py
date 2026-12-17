@@ -108,9 +108,19 @@ class InMemoryRoutineRepository(RoutineRepository):
             reverse=True,
         )
 
-    async def list_all(self) -> list[Routine]:
+    async def list_all(
+        self,
+        *,
+        id_workout_program: int | None = None,
+        status: RoutineStatus | None = None,
+    ) -> list[Routine]:
         return sorted(
-            self.routines.values(),
+            (
+                routine
+                for routine in self.routines.values()
+                if id_workout_program in (None, routine.id_workout_program)
+                and status in (None, routine.status)
+            ),
             key=lambda routine: (routine.creation_date, routine.id_routine or 0),
             reverse=True,
         )

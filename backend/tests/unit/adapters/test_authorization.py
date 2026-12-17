@@ -9,15 +9,23 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from app.adapters.dependencies import (
+    get_authorisation_repository,
     get_create_site_use_case,
     get_current_actor,
     require_admin,
 )
+from app.adapters.routers.enrolments import _repository as get_enrolment_repository
 from app.application.dto.actor import ActorDTO
 from app.application.dto.site_dto import SiteOutputDTO
 from app.application.exceptions import InvalidToken
 from app.domain.value_objects.user_role import UserRole
 from app.main import app
+from tests.unit.application.fakes.in_memory_authorisation_repository import (
+    InMemoryAuthorisationRepository,
+)
+from tests.unit.application.fakes.in_memory_enrolment_repository import (
+    InMemoryEnrolmentRepository,
+)
 
 
 class RequireAdminTests(unittest.TestCase):
@@ -133,6 +141,17 @@ class ProtectedSiteEndpointTests(unittest.TestCase):
 
 
 class ProtectedEnrolmentEndpointTests(unittest.TestCase):
+    """Clients are rejected; trainers only reach programs they are authorized in."""
+
+    def setUp(self) -> None:
+        # The permission checks live in the use cases, which need repositories.
+        app.dependency_overrides[get_enrolment_repository] = (
+            lambda: InMemoryEnrolmentRepository(clients={1}, programs={2})
+        )
+        app.dependency_overrides[get_authorisation_repository] = (
+            lambda: InMemoryAuthorisationRepository()
+        )
+
     def tearDown(self) -> None:
         app.dependency_overrides.clear()
 
@@ -153,7 +172,7 @@ class ProtectedEnrolmentEndpointTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 401)
 
-    def test_post_enrolment_rejects_non_admin(self) -> None:
+    def test_post_enrolment_rejects_trainer_without_program_authorization(self) -> None:
         app.dependency_overrides[get_current_actor] = lambda: ActorDTO(
             id_user=2, role=UserRole.TRAINER
         )
@@ -166,7 +185,7 @@ class ProtectedEnrolmentEndpointTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 403)
 
-    def test_get_client_enrolments_rejects_non_admin(self) -> None:
+    def test_get_client_enrolments_rejects_client(self) -> None:
         app.dependency_overrides[get_current_actor] = lambda: ActorDTO(
             id_user=3, role=UserRole.CLIENT
         )
@@ -183,7 +202,17 @@ class ProtectedEnrolmentEndpointTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 401)
 
-    def test_list_enrolments_rejects_non_admin(self) -> None:
+    def test_list_enrolments_rejects_client(self) -> None:
+        app.dependency_overrides[get_current_actor] = lambda: ActorDTO(
+            id_user=3, role=UserRole.CLIENT
+        )
+        client = TestClient(app)
+
+        response = client.get("/api/v1/enrolments")
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_list_enrolments_gives_trainer_only_authorized_programs(self) -> None:
         app.dependency_overrides[get_current_actor] = lambda: ActorDTO(
             id_user=2, role=UserRole.TRAINER
         )
@@ -191,4 +220,5 @@ class ProtectedEnrolmentEndpointTests(unittest.TestCase):
 
         response = client.get("/api/v1/enrolments")
 
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), [])
