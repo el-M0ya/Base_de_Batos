@@ -1,5 +1,8 @@
 import { formatPercent } from '../../../shared/i18n/formatPercent';
+import { messages } from '../../../shared/i18n/messages';
 import styles from './CompositionBar.module.css';
+
+const types = messages.exerciseTypes;
 
 /** Props for the composition bar. */
 export interface CompositionBarProps {
@@ -26,9 +29,13 @@ export interface CompositionBarProps {
  */
 export function CompositionBar({ strength, cardio, flexibility }: CompositionBarProps) {
   const segments = [
-    { label: 'Fuerza', value: strength, color: 'var(--color-exercise-fuerza)' },
-    { label: 'Cardio', value: cardio, color: 'var(--color-exercise-cardio)' },
-    { label: 'Flexibilidad', value: flexibility, color: 'var(--color-exercise-flexibilidad)' },
+    { label: types.fuerza, value: strength, color: 'var(--color-exercise-fuerza)' },
+    { label: types.cardio, value: cardio, color: 'var(--color-exercise-cardio)' },
+    {
+      label: types.flexibilidad,
+      value: flexibility,
+      color: 'var(--color-exercise-flexibilidad)',
+    },
   ] as const;
 
   const total = strength + cardio + flexibility;

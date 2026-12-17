@@ -1,11 +1,14 @@
 import { DashboardStat } from '../../../shared/components/dashboard/DashboardStat';
+import { messages } from '../../../shared/i18n/messages';
 import { ReportCardList } from '../components/ReportCardList';
 import { ReportResultsHeader } from '../components/ReportResultsHeader';
 import { SegmentedBar } from '../components/SegmentedBar';
 import type { Rep01Result } from '../api/types';
 import { ProgramRoutineCard } from './ProgramRoutineCard';
-import type { IntensitySegment, SummaryData } from './programRoutinesData';
+import { rep01SortOptions, type IntensitySegment, type SummaryData } from './programRoutinesData';
 import styles from './ProgramRoutinesResults.module.css';
+
+const t = messages.reports.rep01;
 
 /** Props for the results section. */
 export interface ProgramRoutinesResultsProps {
@@ -40,49 +43,30 @@ export function ProgramRoutinesResults({
   summary,
   intensitySegments,
 }: ProgramRoutinesResultsProps) {
-  const sortOptions = [
-    { value: 'creationDate', label: 'Fecha (más reciente)' },
-    { value: 'trainerName', label: 'Entrenador (A–Z)' },
-    { value: 'status', label: 'Estado' },
-    { value: 'intensityLevel', label: 'Intensidad (Baja → Alta)' },
-    { value: 'totalExercises', label: 'Nº ejercicios' },
-    { value: 'strengthRatio', label: '% Fuerza' },
-    { value: 'cardioRatio', label: '% Cardio' },
-    { value: 'flexibilityRatio', label: '% Flexibilidad' },
-  ];
-
-  const muscleGroupNames = Array.from(muscleGroupMap.values());
-
   return (
     <div className={styles.container}>
       <section className={styles.summary} aria-labelledby="summary-heading">
         <h2 id="summary-heading" className={styles.visuallyHidden}>
-          Resumen
+          {t.summaryHeading}
         </h2>
         <div className={styles.summaryGrid}>
-          <DashboardStat label="Total rutinas" value={summary.total} />
-          <DashboardStat label="Entrenadores" value={summary.distinctTrainers} />
-          <DashboardStat label="Promedio ejercicios" value={summary.avgExercises} />
-          <DashboardStat
-            label={`${summary.approved} / ${summary.total} aprobadas`}
-            value={summary.approved}
-          />
+          <DashboardStat label={t.tiles.total} value={summary.total} />
+          <DashboardStat label={t.tiles.trainers} value={summary.distinctTrainers} />
+          <DashboardStat label={t.tiles.avgExercises} value={summary.avgExercises} />
+          <DashboardStat label={summary.approvedLabel} value={summary.approved} />
         </div>
       </section>
 
       <section className={styles.intensityChart} aria-labelledby="intensity-heading">
         <h2 id="intensity-heading" className={styles.chartTitle}>
-          Distribución por intensidad
+          {t.intensityHeading}
         </h2>
-        <SegmentedBar
-          ariaLabel="Cantidad de rutinas por nivel de intensidad"
-          segments={intensitySegments}
-        />
+        <SegmentedBar ariaLabel={t.intensityAriaLabel} segments={intensitySegments} />
       </section>
 
       <ReportResultsHeader
         count={rows.length}
-        sortOptions={sortOptions}
+        sortOptions={rep01SortOptions}
         activeSort={sort.accessor}
         direction={sort.direction}
         onSortChange={onSortChange}
@@ -91,13 +75,13 @@ export function ProgramRoutinesResults({
 
       <ReportCardList<Rep01Result>
         items={rows}
-        ariaLabel="Rutinas generadas"
-        renderItem={({ item, key }) => (
+        ariaLabel={t.cardListAriaLabel}
+        getKey={(item) => item.idRoutine}
+        renderItem={({ item }) => (
           <ProgramRoutineCard
-            key={key}
             routine={item}
             programId={programId}
-            muscleGroupNames={muscleGroupNames}
+            muscleGroupMap={muscleGroupMap}
           />
         )}
       />

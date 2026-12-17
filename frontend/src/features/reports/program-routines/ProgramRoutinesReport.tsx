@@ -129,26 +129,18 @@ function ProgramRoutinesCore({
     availablePrograms.find((p) => Number(p.id) === applied?.programId)?.name ?? '';
 
   // PDF columns
-  const pdfColumns = [
-    { header: 'Rutina', accessor: 'routine' as keyof PdfRow },
-    { header: 'Entrenador', accessor: 'trainer' as keyof PdfRow },
-    { header: 'Fecha', accessor: 'date' as keyof PdfRow },
-    { header: 'Estado', accessor: 'status' as keyof PdfRow },
-    { header: 'Intensidad', accessor: 'intensity' as keyof PdfRow },
-    { header: 'Ejercicios', accessor: 'exercises' as keyof PdfRow },
-    { header: 'Fuerza', accessor: 'strength' as keyof PdfRow },
-    { header: 'Cardio', accessor: 'cardio' as keyof PdfRow },
-    { header: 'Flexibilidad', accessor: 'flexibility' as keyof PdfRow },
-    { header: 'Grupos musculares', accessor: 'muscleGroups' as keyof PdfRow },
-  ];
+  const pdfColumns = (Object.keys(t.pdfColumns) as (keyof PdfRow)[]).map((accessor) => ({
+    header: t.pdfColumns[accessor],
+    accessor,
+  }));
 
   const chartWrapperRef = useRef<HTMLDivElement>(null);
-  const reportTitle = report?.title ?? 'Rutinas generadas por programa';
+  const reportTitle = report?.title ?? t.tableLabel;
 
   async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
     const subtitleParts = [`${t.pdfProgramLabel}: ${programName}`];
-    if (applied?.startDate) subtitleParts.push(`Del ${formatDate(applied.startDate)}`);
-    if (applied?.endDate) subtitleParts.push(`al ${formatDate(applied.endDate)}`);
+    if (applied?.startDate) subtitleParts.push(t.pdfDateFrom(formatDate(applied.startDate)));
+    if (applied?.endDate) subtitleParts.push(t.pdfDateTo(formatDate(applied.endDate)));
     const dateRange: { start?: string; end?: string } = {};
     if (applied?.startDate) dateRange.start = applied.startDate;
     if (applied?.endDate) dateRange.end = applied.endDate;

@@ -55,7 +55,7 @@ const mockRows: Rep01Result[] = [
   }),
   createMockRow({
     idRoutine: 1010,
-    status: 'PENDING',
+    status: 'PENDING_REVIEW',
     idTrainerCreator: 2,
     trainerName: 'Marcos García',
     creationDate: '2026-12-01',
@@ -166,7 +166,7 @@ describe('programRoutinesData', () => {
 
     it('maps status APPROVED=0, others=1', () => {
       const approvedRow = fixture(mockRows.find((r) => r.status === 'APPROVED'));
-      const pendingRow = fixture(mockRows.find((r) => r.status === 'PENDING'));
+      const pendingRow = fixture(mockRows.find((r) => r.status === 'PENDING_REVIEW'));
 
       expect(getRep01SortValue(approvedRow, 'status')).toBe(0);
       expect(getRep01SortValue(pendingRow, 'status')).toBe(1);
@@ -214,6 +214,12 @@ describe('programRoutinesData', () => {
       const row = createMockRow({ routineName: null, idRoutine: 999 });
       const pdfRows = toPdfRows([row], new Map(), 'Test Program', {});
       expect(pdfRows[0]?.routine).toBe('Rutina #999');
+    });
+
+    it('shows the status in Spanish', () => {
+      const pdfRows = toPdfRows(mockRows, new Map(), 'Test Program', {});
+      expect(pdfRows[0]?.status).toBe('Aprobada');
+      expect(pdfRows[2]?.status).toBe('Pendiente de revisión');
     });
 
     it('formats percentages correctly', () => {
