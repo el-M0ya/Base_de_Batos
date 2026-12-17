@@ -17,8 +17,10 @@ import styles from './RoutineDetailView.module.css';
 
 const t = messages.routineDetail;
 
-/** "Enviar a revisión" for a draft routine. */
+/** "Enviar a revisión" for a draft, or "Reenviar a revisión" for a rejected routine. */
 export interface RoutineSubmitAction {
+  /** `submit` for a draft, `resubmit` for a rejected routine; it picks the texts. */
+  kind: 'submit' | 'resubmit';
   /** Sends the routine to review. */
   onSubmit: () => void;
   /** Whether that request is running. */
@@ -47,7 +49,7 @@ export interface RoutineDetailViewProps {
   historyState?: 'loading' | 'error' | 'ready';
   onRetryHistory?: () => void;
   isRetryingHistory?: boolean;
-  /** "Enviar a revisión", only for drafts the user may send; omitted otherwise. */
+  /** "Enviar a revisión" / "Reenviar a revisión", only when the user may send it; omitted otherwise. */
   submit?: RoutineSubmitAction | undefined;
 }
 
@@ -118,16 +120,25 @@ export function RoutineDetailView({
         )}
         {submit !== undefined &&
           (submit.isSubmitted ? (
-            <Alert variant="success">{messages.routineSubmit.done}</Alert>
+            <Alert variant="success">
+              {submit.kind === 'resubmit'
+                ? messages.routineSubmit.resubmitDone
+                : messages.routineSubmit.done}
+            </Alert>
           ) : (
             <div className={styles.submit}>
               {submit.error !== undefined && <Alert>{submit.error}</Alert>}
+              {submit.kind === 'resubmit' && (
+                <p className={styles.submitHint}>{messages.routineSubmit.resubmitHint}</p>
+              )}
               <Button
                 onClick={submit.onSubmit}
                 isLoading={submit.isSubmitting}
                 icon={<Send size={18} />}
               >
-                {messages.routineSubmit.button}
+                {submit.kind === 'resubmit'
+                  ? messages.routineSubmit.resubmitButton
+                  : messages.routineSubmit.button}
               </Button>
             </div>
           ))}

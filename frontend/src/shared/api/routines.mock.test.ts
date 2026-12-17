@@ -210,3 +210,29 @@ describe('routineApiMock.submitForReview', () => {
     await expect(routineApiMock.submitForReview(9999)).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe('routineApiMock.resubmitRoutine', () => {
+  beforeEach(() => {
+    resetRoutineApiMock();
+  });
+
+  it('sends a rejected demo routine back to the pending list', async () => {
+    const rejected = (await routineApiMock.listByCreator()).find((r) => r.status === 'REJECTED');
+    if (rejected === undefined) throw new Error('The demo needs a rejected routine.');
+
+    const output = await routineApiMock.resubmitRoutine(rejected.id, { id: rejected.id });
+
+    expect(output).toEqual({ idRoutine: rejected.id, status: 'PENDING_REVIEW' });
+    const pending = await routineApiMock.listPending();
+    expect(pending.map((routine) => routine.id)).toContain(rejected.id);
+  });
+
+  it('refuses routines that are not rejected and unknown ones', async () => {
+    await expect(routineApiMock.resubmitRoutine(1001, { id: 1001 })).rejects.toMatchObject({
+      status: 422,
+    });
+    await expect(routineApiMock.resubmitRoutine(9999, { id: 9999 })).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+});

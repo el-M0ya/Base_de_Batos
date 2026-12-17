@@ -204,7 +204,13 @@ describe('RoutineDetailView', () => {
   it('offers "Enviar a revisión" for a draft and confirms it once sent', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    const submit = { onSubmit, isSubmitting: false, isSubmitted: false, error: undefined };
+    const submit = {
+      kind: 'submit' as const,
+      onSubmit,
+      isSubmitting: false,
+      isSubmitted: false,
+      error: undefined,
+    };
     const { rerender } = renderDetail({ routine: { ...routine, status: 'DRAFT' }, submit });
 
     await user.click(screen.getByRole('button', { name: 'Enviar a revisión' }));
@@ -232,5 +238,39 @@ describe('RoutineDetailView', () => {
     renderDetail();
 
     expect(screen.queryByRole('button', { name: 'Enviar a revisión' })).not.toBeInTheDocument();
+  });
+
+  it('offers "Reenviar a revisión" for a rejected routine and confirms it once sent', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderDetail({
+      routine: { ...routine, status: 'REJECTED' },
+      submit: {
+        kind: 'resubmit',
+        onSubmit,
+        isSubmitting: false,
+        isSubmitted: false,
+        error: undefined,
+      },
+    });
+
+    expect(screen.getByText(/^Revisa las observaciones/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reenviar a revisión' }));
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('confirms a resubmission', () => {
+    renderDetail({
+      submit: {
+        kind: 'resubmit',
+        onSubmit: vi.fn(),
+        isSubmitting: false,
+        isSubmitted: true,
+        error: undefined,
+      },
+    });
+
+    expect(screen.getByText(/^Rutina reenviada a revisión/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reenviar a revisión' })).not.toBeInTheDocument();
   });
 });

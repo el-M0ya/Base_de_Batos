@@ -301,4 +301,15 @@ describe('shared routine API', () => {
     expect(post).toHaveBeenCalledWith('/routines/3001/submit-for-review');
     expect(output).toEqual({ idRoutine: 3001, status: 'PENDING_REVIEW' });
   });
+
+  it('resubmits a rejected routine and maps the snake_case answer', async () => {
+    const post = vi
+      .spyOn(httpClient, 'post')
+      .mockResolvedValue({ id_routine: 1004, status: 'PENDING_REVIEW' });
+
+    const output = await routineApi.resubmitRoutine(1004, { id: 1004 });
+
+    expect(post).toHaveBeenCalledWith('/routines/1004/resubmit', {});
+    expect(output).toEqual({ idRoutine: 1004, status: 'PENDING_REVIEW' });
+  });
 });

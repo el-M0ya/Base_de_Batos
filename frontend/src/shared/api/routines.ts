@@ -395,13 +395,16 @@ export const routineApi: RoutineApi = {
 
   /** Resubmits a rejected routine for a new review cycle. */
   async resubmitRoutine(id: number, input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput> {
-    const raw = await httpClient.post<ResubmitRoutineOutput>(
+    const raw = await httpClient.post<{ id_routine: number | string; status: string }>(
       `${ROUTINES_ENDPOINT}/${id}/resubmit`,
       {
         ...(input.observations !== undefined ? { observations: input.observations } : {}),
       },
     );
-    return raw;
+    return {
+      idRoutine: mapIdentifier(raw.id_routine, 'id_routine'),
+      status: mapStatus(raw.status),
+    };
   },
 
   /** Sends a draft routine to review with `POST /routines/{id}/submit-for-review`. */

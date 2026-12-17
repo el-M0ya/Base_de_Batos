@@ -278,7 +278,7 @@ function findRoutine(id: number): Routine | undefined {
   return generated === undefined ? undefined : withSubmission(generated);
 }
 
-/** Ids of the draft routines sent to review during the demo. */
+/** Ids of the draft or rejected routines sent to review during the demo. */
 const submittedIds = new Set<number>();
 
 /** The routine with the status it has after the demo's submissions. */
@@ -591,15 +591,17 @@ export const routineApiMock: {
     throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
   },
 
-  /** Resubmits a rejected routine for a new review cycle. */
+  /** Resubmits a rejected routine for a new review cycle, with the backend's checks. */
   async resubmitRoutine(id: number, _input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput> {
-    if (id !== 1004) {
-      throw new ApiError(404, 'La rutina no existe.', 'RESOURCE_NOT_FOUND');
+    const routine = findRoutine(id);
+    if (routine === undefined) {
+      throw new ApiError(404, 'routine not found.', 'RESOURCE_NOT_FOUND');
     }
-    return {
-      idRoutine: id,
-      status: 'PENDING_REVIEW',
-    };
+    if (routine.status !== 'REJECTED') {
+      throw new ApiError(422, 'only rejected routines can be resubmitted.', 'INVALID_INPUT');
+    }
+    submittedIds.add(id);
+    return resolve({ idRoutine: id, status: 'PENDING_REVIEW' });
   },
 
   /** Sends a demo draft to review, with the backend's checks and codes. */
