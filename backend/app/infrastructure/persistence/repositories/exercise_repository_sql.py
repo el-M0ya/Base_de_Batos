@@ -22,6 +22,7 @@ from psycopg.errors import (
 from psycopg.rows import dict_row
 
 from app.application.exceptions import (
+    BusinessRuleViolation,
     DuplicateResource,
     InvalidInput,
     ResourceNotFound,
@@ -71,6 +72,24 @@ _INSERT_SQL = """
         %s
     )
     RETURNING id_exercise
+"""
+
+_DELETE_SQL = """
+    DELETE FROM exercise e
+    USING exercise_type et, muscle_group mg
+    WHERE e.id_exercise = %s
+      AND et.id_exercise_type = e.id_exercise_type
+      AND mg.id_muscle_group = e.id_muscle_group
+    RETURNING
+        e.id_exercise,
+        e.name,
+        e.description,
+        e.registration_date,
+        e.id_exercise_type,
+        et.name AS exercise_type_name,
+        e.id_muscle_group,
+        mg.name AS muscle_group_name,
+        e.id_trainer_creator
 """
 
 
@@ -272,6 +291,21 @@ class ExerciseRepositorySql(ExerciseRepository):
             rows = await cursor.fetchall()
             return [_row_to_exercise(row) for row in rows]
         except (ForeignKeyViolation, CheckViolation) as error:
+            raise _translate_error(error) from error
+
+    async def delete(self, id_exercise: int) -> Exercise:
+        """Delete an exercise, failing when a routine references it."""
+        try:
+            cursor = await self._conn.execute(_DELETE_SQL, (id_exercise,))
+            row = await cursor.fetchone()
+            if row is None:
+                raise ResourceNotFound("exercise", id_exercise)
+            return _row_to_exercise(row)
+        except ForeignKeyViolation as error:
+            raise BusinessRuleViolation(
+                "no se puede borrar porque está usado en rutinas"
+            ) from error
+        except CheckViolation as error:
             raise _translate_error(error) from error
 
 

@@ -13,17 +13,20 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.dependencies import (
     get_current_actor,
+    get_delete_exercise_use_case,
     get_reclassify_exercise_use_case,
     get_update_exercise_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
 from app.application.dto.exercise_dto import (
+    DeleteExerciseInputDTO,
     ExerciseOutputDTO,
     ReclassifyExerciseInputDTO,
     UpdateExerciseInputDTO,
 )
 from app.application.exceptions import ApplicationError
+from app.application.use_cases.delete_exercise import DeleteExerciseUseCase
 from app.application.use_cases.reclassify_exercise import ReclassifyExerciseUseCase
 from app.application.use_cases.update_exercise import UpdateExerciseUseCase
 from app.domain.exceptions.domain_exceptions import DomainException
@@ -105,6 +108,30 @@ async def update_exercise(
                 name=body.name,
                 description=body.description,
             )
+        )
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
+
+
+@router.delete(
+    "/{id_exercise}",
+    response_model=ExerciseOutputDTO,
+    status_code=status.HTTP_200_OK,
+    summary="Delete an exercise",
+    description=(
+        "Removes an exercise from the bank. Only an administrator can perform "
+        "this operation, and only when no routine references the exercise."
+    ),
+)
+async def delete_exercise(
+    id_exercise: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: DeleteExerciseUseCase = Depends(get_delete_exercise_use_case),
+) -> ExerciseOutputDTO:
+    """Delete an exercise, translating application errors to HTTP errors."""
+    try:
+        return await use_case.execute(
+            DeleteExerciseInputDTO(actor=actor, id_exercise=id_exercise)
         )
     except (ApplicationError, DomainException) as error:
         raise to_http_exception(error) from error

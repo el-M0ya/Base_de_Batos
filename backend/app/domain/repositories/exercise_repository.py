@@ -50,6 +50,10 @@ class ExerciseRepository(ABC):
         """
 
     @abstractmethod
+    async def delete(self, id_exercise: int) -> Exercise:
+        """Delete an exercise by identifier."""
+
+    @abstractmethod
     async def list(
         self,
         *,

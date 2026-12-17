@@ -169,3 +169,23 @@ class UpdateExerciseInputDTO:
             raise InvalidDomainValue(
                 "id_exercise", self.id_exercise, "an integer greater than 0"
             )
+
+
+@dataclass(frozen=True)
+class DeleteExerciseInputDTO:
+    """Data required to delete an exercise (administrator only)."""
+
+    actor: ActorDTO
+    id_exercise: int
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.actor, ActorDTO):
+            raise InvalidDomainValue("actor", self.actor, "an ActorDTO instance")
+        if (
+            not isinstance(self.id_exercise, int)
+            or isinstance(self.id_exercise, bool)
+            or self.id_exercise <= 0
+        ):
+            raise InvalidDomainValue(
+                "id_exercise", self.id_exercise, "an integer greater than 0"
+            )

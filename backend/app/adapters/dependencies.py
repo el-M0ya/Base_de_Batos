@@ -40,6 +40,7 @@ from app.application.use_cases.create_training_program import (
     CreateTrainingProgramUseCase,
 )
 from app.application.use_cases.deactivate_site import DeactivateSiteUseCase
+from app.application.use_cases.delete_exercise import DeleteExerciseUseCase
 from app.application.use_cases.delete_muscle_group import DeleteMuscleGroupUseCase
 from app.application.use_cases.delete_training_program import (
     DeleteTrainingProgramUseCase,
@@ -758,3 +759,10 @@ async def get_update_exercise_use_case(
 ) -> AsyncGenerator[UpdateExerciseUseCase, None]:
     """Yield an ``UpdateExerciseUseCase`` wired with the exercise repository."""
     yield UpdateExerciseUseCase(exercises)
+
+
+async def get_delete_exercise_use_case(
+    exercises: ExerciseRepositorySql = Depends(get_exercise_repository),
+) -> AsyncGenerator[DeleteExerciseUseCase, None]:
+    """Yield a ``DeleteExerciseUseCase`` wired with the exercise repository."""
+    yield DeleteExerciseUseCase(exercises)
