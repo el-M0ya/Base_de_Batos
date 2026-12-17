@@ -20,7 +20,12 @@ function renderList(items: Item[]) {
 
 describe('ReportCardList', () => {
   it('renders one list item per item', () => {
-    render(renderList([{ id: 1, name: 'Uno' }, { id: 2, name: 'Dos' }]));
+    render(
+      renderList([
+        { id: 1, name: 'Uno' },
+        { id: 2, name: 'Dos' },
+      ]),
+    );
     expect(screen.getByRole('list', { name: 'Lista' })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
