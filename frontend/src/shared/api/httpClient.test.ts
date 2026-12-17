@@ -35,6 +35,27 @@ afterEach(() => {
 });
 
 describe('HttpClient', () => {
+  it('ignora el 401 de la sesión anterior', async () => {
+    mockFetch(jsonResponse(401, {}));
+    const client = new HttpClient();
+    let token = 'old';
+    const onUnauthorized = vi.fn();
+    client.setAuthHandlers({ getToken: () => token, onUnauthorized });
+    const pending = client.get('/exercises');
+    token = 'new';
+    await expect(pending).rejects.toBeInstanceOf(ApiError);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+  it('resuelve una base relativa al servidor actual', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', '/api');
+    try {
+      const fetchMock = mockFetch(jsonResponse(200, {}));
+      await new HttpClient().get('/exercises');
+      expect(String(fetchMock.mock.calls[0]?.[0])).toBe(window.location.origin + '/api/exercises');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it('envía el token como cabecera Authorization cuando hay sesión', async () => {
     const fetchMock = mockFetch(jsonResponse(200, { ok: true }));
     const client = new HttpClient();

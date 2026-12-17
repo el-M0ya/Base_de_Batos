@@ -17,11 +17,15 @@ export interface RawAccountName {
  * "Entrenador #id".
  */
 export const accountNamesApi: AccountNamesApi = {
-  /** Resolves the names of the given account ids in one request. */
+  /** Resolves the names of the given account ids in bounded batches. */
   async listNames(ids: readonly number[]): Promise<AccountName[]> {
-    const rows = await httpClient.get<RawAccountName[]>('/users/names', {
-      params: { ids: ids.join(',') },
-    });
-    return rows.map((row) => ({ id: row.id_user, name: row.name }));
+    const result: AccountName[] = [];
+    for (let start = 0; start < ids.length; start += 50) {
+      const rows = await httpClient.get<RawAccountName[]>('/users/names', {
+        params: { ids: ids.slice(start, start + 50).join(',') },
+      });
+      result.push(...rows.map((row) => ({ id: row.id_user, name: row.name })));
+    }
+    return result;
   },
 };

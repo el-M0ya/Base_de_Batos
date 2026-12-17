@@ -32,6 +32,8 @@ export interface UsersViewProps {
   onReload: () => void;
   /** Opens the deactivation confirmation for an account. */
   onDeactivate: (user: UserAccount) => void;
+  /** Reactivates a deactivated account. */
+  onReactivate: (user: UserAccount) => void;
   /** Opens the edit dialog. */
   onEdit: (user: UserAccount) => void;
   /** Opens the "Restablecer contraseña" dialog. */
@@ -51,6 +53,7 @@ export function UsersView({
   onDismissNotice,
   onReload,
   onDeactivate,
+  onReactivate,
   onEdit,
   onResetPassword,
   onCreate,
@@ -76,13 +79,16 @@ export function UsersView({
       )}
 
       <section className={styles.content}>
-        <UserCardList
-          users={users}
-          loading={loading}
-          onEdit={onEdit}
-          onResetPassword={onResetPassword}
-          onDeactivate={onDeactivate}
-        />
+        {(!error || users.length > 0) && (
+          <UserCardList
+            users={users}
+            loading={loading}
+            onEdit={onEdit}
+            onResetPassword={onResetPassword}
+            onDeactivate={onDeactivate}
+            onReactivate={onReactivate}
+          />
+        )}{' '}
       </section>
     </main>
   );

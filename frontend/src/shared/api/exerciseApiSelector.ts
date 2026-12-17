@@ -9,7 +9,7 @@ import type { ExerciseApi } from '../types/exercise';
  * exercise endpoints. Set `VITE_EXERCISE_API=real` once that contract exists.
  */
 export function getExerciseApi(): ExerciseApi {
-  const mode = import.meta.env.VITE_EXERCISE_API;
+  const mode = import.meta.env.VITE_EXERCISE_API || import.meta.env.VITE_API_MODE;
   const baseUrl = import.meta.env.VITE_API_BASE_URL;
 
   if (mode === 'mock' || (mode !== 'real' && baseUrl === undefined)) {

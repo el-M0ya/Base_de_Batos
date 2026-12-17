@@ -254,7 +254,8 @@ class AdjustmentRepositorySql(AdjustmentRepository):
         )
         routine_rows = [dict(row) for row in await routines_cursor.fetchall()]
         trainer_cursor = await self._conn.execute(
-            """SELECT DISTINCT u.id_user AS id, u.name
+            """SELECT u.id_user AS id, u.name,
+                      array_agg(DISTINCT r.id_routine ORDER BY r.id_routine) AS routine_ids
                FROM assignment AS a
                JOIN routine AS r ON r.id_routine = a.id_routine
                JOIN authorises AS auth
@@ -267,6 +268,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
                WHERE a.id_client = %s
                  AND a.fecha_asignacion <= %s
                  AND (a.fecha_fin IS NULL OR a.fecha_fin - a.closed_by_adjustment::int >= %s)
+               GROUP BY u.id_user, u.name
                ORDER BY u.name""",
             (today, today, id_client, today, today),
         )

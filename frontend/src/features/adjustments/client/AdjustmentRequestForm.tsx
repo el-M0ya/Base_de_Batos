@@ -94,7 +94,10 @@ export function AdjustmentRequestForm({
         placeholder={t.routinePlaceholder}
         options={toSelectOptions(options.routines)}
         value={routineId}
-        onChange={(event) => setRoutineId(event.target.value)}
+        onChange={(event) => {
+          setRoutineId(event.target.value);
+          setTrainerId('');
+        }}
         error={routineHasOpenRequest ? t.routineHasOpenRequest : errors.routineId}
         required
         autoFocus
@@ -103,7 +106,9 @@ export function AdjustmentRequestForm({
       <SelectField
         label={t.trainerLabel}
         placeholder={t.trainerPlaceholder}
-        options={toSelectOptions(options.trainers)}
+        options={toSelectOptions(
+          options.trainers.filter((t) => !t.routineIds || t.routineIds.includes(routineId)),
+        )}
         value={trainerId}
         onChange={(event) => setTrainerId(event.target.value)}
         error={errors.trainerId}
@@ -115,6 +120,7 @@ export function AdjustmentRequestForm({
         label={t.reasonLabel}
         placeholder={t.reasonPlaceholder}
         value={reason}
+        maxLength={1000}
         onChange={(event) => setReason(event.target.value)}
         error={errors.reason}
         required

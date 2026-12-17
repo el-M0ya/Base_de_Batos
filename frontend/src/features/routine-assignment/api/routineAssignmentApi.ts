@@ -65,7 +65,7 @@ interface RawRoutineSummary {
   creation_date: string;
   /** Uppercase `RoutineStatus`, e.g. `APPROVED`. */
   status: string;
-  parameters: {
+  parameters?: {
     total_exercises: number;
     /** Uppercase `IntensityLevel`: `LOW`, `MEDIUM` or `HIGH`. */
     intensity_level: string;
@@ -130,14 +130,35 @@ function mapRoutine(raw: RawRoutineSummary, directory: Directory): AssignableRou
     creationDate: raw.creation_date,
     // Backend enums: the values match the frontend unions.
     status: raw.status.toUpperCase() as RoutineStatus,
-    totalExercises: raw.parameters.total_exercises,
-    intensity: raw.parameters.intensity_level.toUpperCase() as RoutineIntensity,
-    distribution: {
-      strength: Number(raw.parameters.strength_ratio),
-      cardio: Number(raw.parameters.cardio_ratio),
-      flexibility: Number(raw.parameters.flexibility_ratio),
-    },
+    ...(raw.parameters
+      ? {
+          totalExercises: raw.parameters.total_exercises,
+          intensity: raw.parameters.intensity_level.toUpperCase() as RoutineIntensity,
+          distribution: {
+            strength: Number(raw.parameters.strength_ratio),
+            cardio: Number(raw.parameters.cardio_ratio),
+            flexibility: Number(raw.parameters.flexibility_ratio),
+          },
+        }
+      : {}),
   };
+}
+
+async function loadTrainerRoutines(): Promise<RawRoutineSummary[]> {
+  const [own, programs] = await Promise.all([
+    httpClient.get<RawRoutineSummary[]>(ROUTINES_ENDPOINT, { params: { creator: 'me' } }),
+    loadProgramOptions('trainer'),
+  ]);
+  const visible = new Set(programs.map((p) => p.id));
+  const peers = await Promise.all(
+    programs.map((p) => httpClient.get<RawRoutineSummary[]>(`/training-programs/${p.id}/routines`)),
+  );
+  const unique = new Map<string, RawRoutineSummary>();
+  for (const row of [...own, ...peers.flat()]) {
+    if (row.id_routine != null && visible.has(String(row.id_workout_program)))
+      unique.set(String(row.id_routine), row);
+  }
+  return [...unique.values()];
 }
 
 /** Newest routine first; the higher id breaks ties on the same day. */
@@ -166,9 +187,10 @@ export const routineAssignmentApi: RoutineAssignmentApi = {
 
   /** Lists the routines the server lets the user see, with names, newest first. */
   async listRoutines(role: StaffRole): Promise<AssignableRoutine[]> {
-    const params = role === 'trainer' ? { creator: 'me' } : {};
     const [records, programs] = await Promise.all([
-      httpClient.get<RawRoutineSummary[]>(ROUTINES_ENDPOINT, { params }),
+      role === 'trainer'
+        ? loadTrainerRoutines()
+        : httpClient.get<RawRoutineSummary[]>(ROUTINES_ENDPOINT),
       loadProgramNames(),
     ]);
     const creatorIds = [...new Set(records.map((record) => Number(record.id_trainer_creator)))];

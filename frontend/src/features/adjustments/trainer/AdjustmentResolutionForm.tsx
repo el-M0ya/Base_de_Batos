@@ -78,6 +78,7 @@ export function AdjustmentResolutionForm({
         label={t.descriptionLabel}
         placeholder={t.descriptionPlaceholder}
         value={description}
+        maxLength={2000}
         onChange={(event) => setDescription(event.target.value)}
         error={descriptionError}
         required

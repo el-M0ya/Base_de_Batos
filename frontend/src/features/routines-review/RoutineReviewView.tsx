@@ -13,6 +13,8 @@ const t = messages.routineReview;
 /** Props for the routine review screen. */
 export interface RoutineReviewViewProps {
   /** Routines waiting for a decision. */
+  children?: React.ReactNode;
+  counts?: Record<'APPROVED' | 'REJECTED' | 'REPLACED', number>;
   routines: RoutineSummary[];
   /** Names of the trainers who created the routines. */
   creatorNames: ReadonlyMap<number, string>;
@@ -44,6 +46,8 @@ export function RoutineReviewView({
   creatorNames,
   programNames,
   isLoading,
+  children,
+  counts = { APPROVED: 0, REJECTED: 0, REPLACED: 0 },
   hasLoadError,
   canValidate,
   selectedRoutine,
@@ -70,6 +74,7 @@ export function RoutineReviewView({
       {!canValidate && <Alert>{t.errors.forbidden}</Alert>}
 
       {/* Same cards as Ajustes, colored and iconed like the status badges of this screen. */}
+      <p>Pendientes actuales y acciones realizadas desde que abriste esta pantalla.</p>
       <SummaryCards label={t.kpi.label}>
         <SummaryCard
           label={t.kpi.pending}
@@ -78,21 +83,22 @@ export function RoutineReviewView({
         />
         <SummaryCard
           label={t.kpi.approved}
-          value={messages.common.emptyValue}
+          value={counts.APPROVED}
           {...ROUTINE_STATUS_LOOK.APPROVED}
         />
         <SummaryCard
           label={t.kpi.rejected}
-          value={messages.common.emptyValue}
+          value={counts.REJECTED}
           {...ROUTINE_STATUS_LOOK.REJECTED}
         />
         <SummaryCard
           label={t.kpi.replacement}
-          value={messages.common.emptyValue}
+          value={counts.REPLACED}
           {...ROUTINE_STATUS_LOOK.REPLACED}
         />
       </SummaryCards>
 
+      {children}
       <h2 className={styles.sectionTitle}>{t.list.title}</h2>
       <p className={styles.sectionSubtitle}>{t.list.subtitle}</p>
 
@@ -106,6 +112,7 @@ export function RoutineReviewView({
       />
 
       <DecisionModal
+        key={selectedRoutine?.id ?? 'closed'}
         isOpen={selectedRoutine !== null}
         onClose={onCloseDecision}
         routine={selectedRoutine}

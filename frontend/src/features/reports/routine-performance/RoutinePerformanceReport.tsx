@@ -172,7 +172,7 @@ function StaffRoutineSelection({
   const routinesPending = routineQueries.some((query) => query.isPending);
   const routinesError = routineQueries.some((query) => query.isError);
   const retryRoutineQueries = () => {
-    void Promise.all(routineQueries.map((query) => query.refetch()));
+    void Promise.all(routineQueries.filter((q) => q.isError).map((query) => query.refetch()));
   };
 
   if (routinesPending) {
@@ -182,7 +182,7 @@ function StaffRoutineSelection({
       </ReportView>
     );
   }
-  if (routinesError) {
+  if (routinesError && options.length === 0) {
     return (
       <ReportView report={report} state="ready">
         <ErrorState
@@ -202,6 +202,14 @@ function StaffRoutineSelection({
 
   const selector = (
     <div className={styles.routineSelector}>
+      {routinesError && (
+        <p role="alert">
+          Faltan rutinas de algunos programas.{' '}
+          <button type="button" onClick={retryRoutineQueries}>
+            Reintentar
+          </button>
+        </p>
+      )}
       <div className={styles.selectorCopy}>
         <div className={styles.routineTitle}>
           <ProgramIcon size="small" />

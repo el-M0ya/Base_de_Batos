@@ -9,16 +9,16 @@ import { getRoutineApi } from '../../../shared/api/routinesApiSelector';
 import type {
   ReplaceRoutineInput,
   ReplaceRoutineOutput,
-  ResubmitRoutineInput,
-  ResubmitRoutineOutput,
   ReviewRoutineInput,
   ReviewRoutineOutput,
   RoutineSummary,
   RoutineValidation,
 } from '../../../shared/types/routine';
 
-/** Cache key for the pending-review list. */
-export const pendingReviewsQueryKey = ['pending-reviews'] as const;
+import { pendingReviewsQueryKey } from '../../../shared/queryKeys/routines';
+
+/** Cache key for the pending-review list; shared so other features can refresh it. */
+export { pendingReviewsQueryKey };
 
 /** Cache key for the validation history of a routine. */
 export const routineValidationsQueryKey = (id: number) => ['routine-validations', id] as const;
@@ -64,7 +64,15 @@ export function useReviewRoutine(): UseMutationResult<
   return useMutation({
     mutationFn: ({ id, input }) => getRoutineApi().reviewRoutine(id, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: pendingReviewsQueryKey });
+      for (const queryKey of [
+        pendingReviewsQueryKey,
+        ['routines'],
+        ['routine-validations'],
+        ['routine-assignment', 'routines'],
+        ['reports'],
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
     },
   });
 }
@@ -84,27 +92,15 @@ export function useReplaceRoutine(): UseMutationResult<
   return useMutation({
     mutationFn: ({ id, input }) => getRoutineApi().replaceRoutine(id, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: pendingReviewsQueryKey });
-    },
-  });
-}
-
-/**
- * Resubmits a rejected routine for a new review cycle.
- *
- * @returns Mutation state for the resubmission.
- */
-export function useResubmitRoutine(): UseMutationResult<
-  ResubmitRoutineOutput,
-  Error,
-  { id: number; input: ResubmitRoutineInput }
-> {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, input }) => getRoutineApi().resubmitRoutine(id, input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: pendingReviewsQueryKey });
+      for (const queryKey of [
+        pendingReviewsQueryKey,
+        ['routines'],
+        ['routine-validations'],
+        ['routine-assignment', 'routines'],
+        ['reports'],
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
     },
   });
 }

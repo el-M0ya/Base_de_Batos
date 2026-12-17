@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 /**
  * Guarda de ruta que admite varios roles y capacidades.
  *
@@ -47,5 +48,15 @@ export function RouteGuard({ element, roles, capabilities }: RouteGuardProps) {
     !capabilities || capabilities.some((capability) => hasCapability(capability));
   const allowed = isAuthenticated && hasAnyRole && hasAnyCapability;
 
-  return <ProtectedRoute>{allowed ? element : null}</ProtectedRoute>;
+  return (
+    <ProtectedRoute>
+      {allowed ? (
+        element
+      ) : (
+        <main role="alert">
+          No tienes permiso para acceder a esta página. <Link to="/">Volver al inicio</Link>
+        </main>
+      )}
+    </ProtectedRoute>
+  );
 }
