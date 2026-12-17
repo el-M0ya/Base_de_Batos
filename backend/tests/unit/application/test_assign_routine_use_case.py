@@ -37,6 +37,7 @@ START_DATE = date(2026, 2, 1)
 END_DATE = date(2026, 4, 30)
 ADMIN = ActorDTO(id_user=1, role=UserRole.ADMIN)
 TRAINER = ActorDTO(id_user=2, role=UserRole.TRAINER)
+CLIENT = ActorDTO(id_user=3, role=UserRole.CLIENT)
 
 
 class FakeAuthorisationRepository(AuthorisationRepository):
@@ -166,6 +167,24 @@ class AssignRoutineUseCaseTests(unittest.IsolatedAsyncioTestCase):
     async def test_trainer_unauthorized_program_denied(self) -> None:
         with self.assertRaises(PermissionDenied):
             await self.use_case.execute(self._input(actor=ActorDTO(id_user=99, role=UserRole.TRAINER)))
+
+    async def test_client_cannot_assign_routine(self) -> None:
+        with self.assertRaises(PermissionDenied):
+            await self.use_case.execute(self._input(actor=CLIENT))
+        self.assertEqual(0, self.assignments.save_calls)
+
+    async def test_admin_can_assign_non_approved_routine(self) -> None:
+        routine = Routine(
+            id_routine=202,
+            id_workout_program=PROGRAM_ID,
+            id_trainer_creator=501,
+            status=RoutineStatus.PENDING_REVIEW,
+        )
+        routines = InMemoryRoutineRepository([(routine, RoutineStructure(id_routine=202))])
+        use_case = AssignRoutineUseCase(routines, self.enrolments, self.assignments, self.auth)
+        result = await use_case.execute(self._input(actor=ADMIN, id_routine=202))
+        self.assertEqual(result.id_routine, 202)
+        self.assertEqual(1, self.assignments.save_calls)
 
 
 if __name__ == "__main__":

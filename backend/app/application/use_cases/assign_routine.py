@@ -15,6 +15,7 @@ from app.application.exceptions import (
     BusinessRuleViolation,
     DuplicateResource,
     InvalidInput,
+    PermissionDenied,
     ResourceNotFound,
 )
 from app.application.services.authorization import require_program_access
@@ -49,6 +50,11 @@ class AssignRoutineUseCase:
         self, input_dto: AssignRoutineInputDTO
     ) -> AssignmentOutputDTO:
         """Validate the assignment and persist it once every rule passes."""
+        if not (input_dto.actor.is_admin() or input_dto.actor.is_trainer()):
+            raise PermissionDenied(
+                "only administrators or trainers can assign routines; "
+                f"the actor has the role {input_dto.actor.role.value}."
+            )
         if self._authorisations is None:
             raise InvalidInput("authorization repository is required")
         try:
