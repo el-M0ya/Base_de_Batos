@@ -38,6 +38,7 @@ export function UserCardList({
   onEdit,
   onResetPassword,
   onDeactivate,
+  onReactivate,
 }: UserCardListProps) {
   if (users.length === 0) {
     return loading ? (
@@ -61,6 +62,7 @@ export function UserCardList({
               onEdit={onEdit}
               onResetPassword={onResetPassword}
               onDeactivate={onDeactivate}
+              onReactivate={onReactivate}
             />
           }
           details={

@@ -52,6 +52,8 @@ export const EXERCISE_ERROR_CODES = {
   permissionDenied: 'PERMISSION_DENIED',
   invalidInput: 'INVALID_INPUT',
   validationError: 'VALIDATION_ERROR',
+  /** The exercise cannot be deleted because a routine uses it. */
+  businessRule: 'BUSINESS_RULE_VIOLATION',
 } as const;
 
 /** Catalog options required by the exercise classification form. */
@@ -74,4 +76,6 @@ export interface ExerciseApi {
   updateClassification(id: string, input: ExerciseClassificationInput): Promise<Exercise>;
   /** Updates an exercise name and description. */
   update(id: string, input: ExerciseUpdateInput): Promise<Exercise>;
+  /** Deletes an exercise no routine uses (administrators only). */
+  remove(id: string): Promise<void>;
 }

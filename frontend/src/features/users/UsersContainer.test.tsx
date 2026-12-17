@@ -198,3 +198,20 @@ describe('UsersContainer: resetting a password', () => {
     );
   });
 });
+
+describe('UsersContainer: reactivating an account', () => {
+  it('reactivates an inactive account from its "⋯" menu and confirms it', async () => {
+    const { user } = renderWithQueryClient(<UsersContainer />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Acciones de Sofía Herrera' }, SLOW),
+    );
+    await user.click(screen.getByRole('menuitem', { name: 'Reactivar' }));
+
+    expect(
+      await screen.findByText('Se reactivó la cuenta de Sofía Herrera.', {}, SLOW),
+    ).toBeInTheDocument();
+    const list = await usersApiMock.listUsers();
+    expect(list.ok && list.data.find((u) => u.id === 5)?.status).toBe('active');
+  });
+});

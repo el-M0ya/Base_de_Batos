@@ -93,3 +93,17 @@ export function useUpdateExercise(): UseMutationResult<
     onSuccess: () => queryClient.invalidateQueries({ queryKey: exercisesQueryKey }),
   });
 }
+
+/**
+ * Deletes an exercise and refreshes the exercise list.
+ *
+ * @returns Mutation state for the deletion; the variable is the exercise id.
+ */
+export function useDeleteExercise(): UseMutationResult<void, Error, string> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id) => getExerciseApi().remove(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: exercisesQueryKey }),
+  });
+}

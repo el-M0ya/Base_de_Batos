@@ -10,7 +10,7 @@ const routine: Routine = {
   idWorkoutProgram: 1,
   idTrainerCreator: 10,
   creationDate: '2026-12-05',
-  status: 'PENDING_REVIEW',
+  status: 'DRAFT',
   parameters: {
     totalExercises: 2,
     intensityLevel: 'MEDIUM',
@@ -35,6 +35,7 @@ const names = new Map([
 function renderCard(overrides: Partial<Parameters<typeof GeneratedRoutineCard>[0]> = {}) {
   const onGenerateAnother = vi.fn();
   const onViewRoutine = vi.fn();
+  const onSubmitForReview = vi.fn();
   const rendered = renderWithProviders(
     <GeneratedRoutineCard
       routine={routine}
@@ -43,10 +44,14 @@ function renderCard(overrides: Partial<Parameters<typeof GeneratedRoutineCard>[0
       exerciseNames={names}
       onGenerateAnother={onGenerateAnother}
       onViewRoutine={onViewRoutine}
+      onSubmitForReview={onSubmitForReview}
+      isSubmitting={false}
+      isSubmitted={false}
+      submitError={undefined}
       {...overrides}
     />,
   );
-  return { ...rendered, onGenerateAnother, onViewRoutine };
+  return { ...rendered, onGenerateAnother, onViewRoutine, onSubmitForReview };
 }
 
 describe('GeneratedRoutineCard', () => {
@@ -55,7 +60,7 @@ describe('GeneratedRoutineCard', () => {
 
     const heading = screen.getByRole('heading', { name: 'Rutina «Fuerza A» generada' });
     expect(heading).toHaveFocus();
-    expect(screen.getByText('La rutina quedó pendiente de validación.')).toBeInTheDocument();
+    expect(screen.getByText(/^Está en borrador/)).toBeInTheDocument();
     expect(screen.getByText('Fuerza')).toBeInTheDocument();
     expect(screen.getByText('Media')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
@@ -101,5 +106,24 @@ describe('GeneratedRoutineCard', () => {
 
     expect(onGenerateAnother).toHaveBeenCalledOnce();
     expect(onViewRoutine).toHaveBeenCalledOnce();
+  });
+
+  it('sends the draft to review and shows why it failed', async () => {
+    const { user, onSubmitForReview } = renderCard({ submitError: 'No se pudo enviar.' });
+
+    await user.click(screen.getByRole('button', { name: 'Enviar a revisión' }));
+
+    expect(onSubmitForReview).toHaveBeenCalledOnce();
+    expect(screen.getByRole('alert')).toHaveTextContent('No se pudo enviar.');
+  });
+
+  it('says the routine is pending once sent and drops the button', () => {
+    renderCard({ isSubmitted: true });
+
+    expect(
+      screen.getByText('Enviada a revisión: un jefe de sala la validará.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enviar a revisión' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver rutina' })).toBeInTheDocument();
   });
 });

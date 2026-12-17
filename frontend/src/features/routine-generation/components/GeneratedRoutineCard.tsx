@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
-import { ArrowRight, CircleCheck } from 'lucide-react';
+import { ArrowRight, CircleCheck, Send } from 'lucide-react';
+import { Alert } from '../../../shared/components/feedback/Alert';
 import { Button } from '../../../shared/components/forms/Button';
 import { messages } from '../../../shared/i18n/messages';
 import type {
@@ -25,6 +26,14 @@ export interface GeneratedRoutineCardProps {
   onGenerateAnother: () => void;
   /** Opens the routine detail. */
   onViewRoutine: () => void;
+  /** Sends the draft to review ("Enviar a revisión"). */
+  onSubmitForReview: () => void;
+  /** Whether that request is running. */
+  isSubmitting: boolean;
+  /** Whether the routine was already sent to review from this card. */
+  isSubmitted: boolean;
+  /** Message of a failed submission, or `undefined`. */
+  submitError: string | undefined;
 }
 
 /** Text of an entry's sets, repetitions and rest. */
@@ -49,8 +58,10 @@ function sharedPrescription(composition: readonly RoutineCompositionEntry[]): st
  * Result of a successful generation; it replaces the form (CA-05).
  *
  * @remarks
- * Shows the summary, the exercises by name in execution order and the two
- * next steps. Focus moves to its heading when it appears, so keyboard and
+ * Shows the summary, the exercises by name in execution order and the next
+ * steps. The routine starts as a draft, so the main action is "Enviar a
+ * revisión"; once sent, the status line says so and "Ver rutina" becomes the
+ * main action. Focus moves to its heading when it appears, so keyboard and
  * screen-reader users land on the result instead of on a button that is gone.
  *
  * @param props - Card properties.
@@ -62,6 +73,10 @@ export function GeneratedRoutineCard({
   exerciseNames,
   onGenerateAnother,
   onViewRoutine,
+  onSubmitForReview,
+  isSubmitting,
+  isSubmitted,
+  submitError,
 }: GeneratedRoutineCardProps) {
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -82,7 +97,9 @@ export function GeneratedRoutineCard({
           <h2 id={titleId} ref={headingRef} tabIndex={-1} className={styles.title}>
             {t.result.title(routine.name)}
           </h2>
-          <p className={styles.status}>{t.result.status}</p>
+          <p className={styles.status}>
+            {isSubmitted ? t.result.pendingStatus : t.result.draftStatus}
+          </p>
         </div>
       </div>
 
@@ -123,13 +140,26 @@ export function GeneratedRoutineCard({
         </ol>
       </div>
 
+      {submitError !== undefined && <Alert>{submitError}</Alert>}
+
       <div className={styles.actions}>
         <Button variant="secondary" onClick={onGenerateAnother}>
           {t.result.generateAnother}
         </Button>
-        <Button onClick={onViewRoutine} icon={<ArrowRight size={18} />}>
-          {t.result.viewRoutine}
-        </Button>
+        {isSubmitted ? (
+          <Button onClick={onViewRoutine} icon={<ArrowRight size={18} />}>
+            {t.result.viewRoutine}
+          </Button>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={onViewRoutine}>
+              {t.result.viewRoutine}
+            </Button>
+            <Button onClick={onSubmitForReview} isLoading={isSubmitting} icon={<Send size={18} />}>
+              {messages.routineSubmit.button}
+            </Button>
+          </>
+        )}
       </div>
     </section>
   );

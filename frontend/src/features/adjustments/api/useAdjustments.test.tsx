@@ -97,6 +97,7 @@ function createRoutineApi(): RoutineApi {
     replaceRoutine: vi.fn(),
     listValidations: vi.fn(),
     resubmitRoutine: vi.fn(),
+    submitForReview: vi.fn(),
   };
 }
 

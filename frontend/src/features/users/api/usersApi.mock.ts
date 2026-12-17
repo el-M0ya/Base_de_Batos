@@ -235,4 +235,14 @@ export const usersApiMock: UsersApi = {
     user.status = 'inactive';
     return withDelay({ ok: true, data: undefined });
   },
+
+  /** Marks the account as active again. */
+  reactivateUser(id: number): Promise<UserApiResult<UserAccount>> {
+    const user = records.find((record) => record.id === id);
+    if (user === undefined) {
+      return withDelay(failure(notFoundError()));
+    }
+    user.status = 'active';
+    return withDelay({ ok: true, data: user });
+  },
 };

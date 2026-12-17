@@ -1,4 +1,4 @@
-import { Activity, Edit, Pencil } from 'lucide-react';
+import { Activity, Edit, Pencil, Trash2 } from 'lucide-react';
 import { useAuth } from '../../shared/auth/useAuth';
 import { Badge } from '../../shared/components/badges/Badge';
 import { Button } from '../../shared/components/forms/Button';
@@ -27,6 +27,8 @@ export interface ExerciseCardListProps {
   onReclassify: (exercise: Exercise) => void;
   /** Opens the name/description update form of an exercise. */
   onUpdate: (exercise: Exercise) => void;
+  /** Opens the delete confirmation of an exercise; only administrators get the button. */
+  onDelete: (exercise: Exercise) => void;
 }
 
 /**
@@ -37,7 +39,9 @@ export interface ExerciseCardListProps {
  * below followed by the muscle group as a soft lavender tag, and the
  * registration date in gray in the bottom-right corner. Only the trainer who
  * created an exercise may reclassify it, so only their cards get the "Reclasificar" button (its only
- * action, so a button instead of a "⋯" menu). The creator reads
+ * action, so a button instead of a "⋯" menu). Administrators get an
+ * "Eliminar" button instead; the backend refuses it when a routine uses
+ * the exercise. The creator reads
  * "Creado por ti" on one's own exercises; otherwise the account name, or
  * "Entrenador #id" until names are available.
  *
@@ -49,8 +53,10 @@ export function ExerciseCardList({
   creatorNames,
   onReclassify,
   onUpdate,
+  onDelete,
 }: ExerciseCardListProps) {
   const { user } = useAuth();
+  const canDelete = user?.role === 'administrator';
 
   if (exercises.length === 0) {
     return isLoading ? (
@@ -72,6 +78,43 @@ export function ExerciseCardList({
     return t.createdBy(name ?? t.trainerFallback(exercise.trainerId));
   }
 
+  /** Card buttons: Editar and Reclasificar for the creator, Eliminar for administrators. */
+  function actionsOf(exercise: Exercise) {
+    if (canDelete) {
+      return (
+        <Button
+          variant="secondary"
+          icon={<Trash2 size={16} aria-hidden="true" />}
+          aria-label={t.deleteLabel(exercise.name)}
+          onClick={() => onDelete(exercise)}
+        >
+          {t.delete}
+        </Button>
+      );
+    }
+    if (!isOwn(exercise)) return undefined;
+    return (
+      <div className={styles.cardActions}>
+        <Button
+          variant="secondary"
+          icon={<Edit size={16} aria-hidden="true" />}
+          aria-label={t.editLabel(exercise.name)}
+          onClick={() => onUpdate(exercise)}
+        >
+          {t.edit}
+        </Button>
+        <Button
+          variant="secondary"
+          icon={<Pencil size={16} aria-hidden="true" />}
+          aria-label={t.reclassifyLabel(exercise.name)}
+          onClick={() => onReclassify(exercise)}
+        >
+          {t.reclassify}
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <RecordList label={t.listLabel} count={t.count(exercises.length)}>
       {exercises.map((exercise) => (
@@ -80,28 +123,7 @@ export function ExerciseCardList({
           leading={<RoundIcon icon={Activity} />}
           title={exercise.name}
           subtitle={creatorText(exercise)}
-          trailing={
-            isOwn(exercise) ? (
-              <div className={styles.cardActions}>
-                <Button
-                  variant="secondary"
-                  icon={<Edit size={16} aria-hidden="true" />}
-                  aria-label={t.editLabel(exercise.name)}
-                  onClick={() => onUpdate(exercise)}
-                >
-                  {t.edit}
-                </Button>
-                <Button
-                  variant="secondary"
-                  icon={<Pencil size={16} aria-hidden="true" />}
-                  aria-label={t.reclassifyLabel(exercise.name)}
-                  onClick={() => onReclassify(exercise)}
-                >
-                  {t.reclassify}
-                </Button>
-              </div>
-            ) : undefined
-          }
+          trailing={actionsOf(exercise)}
           note={
             exercise.registrationDate === undefined
               ? undefined

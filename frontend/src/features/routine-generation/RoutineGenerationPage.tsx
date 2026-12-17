@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSubmitRoutineForReview } from '../../shared/hooks/useSubmitRoutineForReview';
 import { messages } from '../../shared/i18n/messages';
+import { routineSubmitErrorMessage } from '../../shared/i18n/routineSubmitErrorMessage';
 import { routineGenerationErrorMessage } from './api/routineGenerationErrorMessage';
 import {
   useExerciseNames,
@@ -25,7 +27,8 @@ import { RoutineGenerationView } from './RoutineGenerationView';
  * success, the exercise names; owns the form values and sends the request.
  * The values stay here while the result card is shown, so "Generar otra"
  * (which only resets the mutation) brings the form back with the same
- * settings. Field errors appear after the first submit attempt and then
+ * settings. The new routine is a draft; "Enviar a revisión" on the result
+ * sends it to the review queue. Field errors appear after the first submit attempt and then
  * follow every change. The route only lets in trainers with the
  * `can_generate` capability; the backend still checks each program.
  */
@@ -41,6 +44,13 @@ export function RoutineGenerationPage() {
   const generation = useGenerateRoutine();
   const routine = generation.data;
   const exerciseNamesQuery = useExerciseNames(routine !== undefined);
+  const submission = useSubmitRoutineForReview();
+
+  /** Back to the form with the same settings, forgetting the last result and submission. */
+  function handleGenerateAnother() {
+    generation.reset();
+    submission.reset();
+  }
 
   /** Stores the new values and, once the user has tried to submit, re-checks them. */
   function handleChange(next: GenerationFormValues) {
@@ -92,8 +102,14 @@ export function RoutineGenerationPage() {
               programName: programName(routine.idWorkoutProgram),
               intensity: generation.variables.targetIntensity,
               exerciseNames: exerciseNamesQuery.data,
-              onGenerateAnother: () => generation.reset(),
+              onGenerateAnother: handleGenerateAnother,
               onViewRoutine: () => navigate(`/routines/${encodeURIComponent(routine.id)}`),
+              onSubmitForReview: () => submission.mutate(routine.id),
+              isSubmitting: submission.isPending,
+              isSubmitted: submission.isSuccess,
+              submitError: submission.isError
+                ? routineSubmitErrorMessage(submission.error)
+                : undefined,
             }
       }
     />

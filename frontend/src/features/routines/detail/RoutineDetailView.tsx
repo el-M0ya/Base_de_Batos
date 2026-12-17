@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRightLeft, CalendarDays, Hash, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, CalendarDays, Hash, Send, UserRound } from 'lucide-react';
+import { Alert } from '../../../shared/components/feedback/Alert';
+import { Button } from '../../../shared/components/forms/Button';
 import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { ErrorState } from '../../../shared/components/feedback/ErrorState';
 import { LoadingState } from '../../../shared/components/feedback/LoadingState';
@@ -14,6 +16,18 @@ import { RoutineValidationHistory } from './RoutineValidationHistory';
 import styles from './RoutineDetailView.module.css';
 
 const t = messages.routineDetail;
+
+/** "Enviar a revisión" for a draft routine. */
+export interface RoutineSubmitAction {
+  /** Sends the routine to review. */
+  onSubmit: () => void;
+  /** Whether that request is running. */
+  isSubmitting: boolean;
+  /** Whether it was sent from this page; the button then gives way to a confirmation. */
+  isSubmitted: boolean;
+  /** Message of a failed submission, or `undefined`. */
+  error: string | undefined;
+}
 
 /** Props for the routine detail presentational view. */
 export interface RoutineDetailViewProps {
@@ -33,6 +47,8 @@ export interface RoutineDetailViewProps {
   historyState?: 'loading' | 'error' | 'ready';
   onRetryHistory?: () => void;
   isRetryingHistory?: boolean;
+  /** "Enviar a revisión", only for drafts the user may send; omitted otherwise. */
+  submit?: RoutineSubmitAction | undefined;
 }
 
 /** Presents a routine to a trainer: header, key numbers, mix, muscle groups, plan and reviews. */
@@ -49,6 +65,7 @@ export function RoutineDetailView({
   historyState = 'ready',
   onRetryHistory,
   isRetryingHistory = false,
+  submit,
 }: RoutineDetailViewProps) {
   if (state === 'loading') {
     return <LoadingState message={t.loading} />;
@@ -99,6 +116,21 @@ export function RoutineDetailView({
             )}
           </p>
         )}
+        {submit !== undefined &&
+          (submit.isSubmitted ? (
+            <Alert variant="success">{messages.routineSubmit.done}</Alert>
+          ) : (
+            <div className={styles.submit}>
+              {submit.error !== undefined && <Alert>{submit.error}</Alert>}
+              <Button
+                onClick={submit.onSubmit}
+                isLoading={submit.isSubmitting}
+                icon={<Send size={18} />}
+              >
+                {messages.routineSubmit.button}
+              </Button>
+            </div>
+          ))}
       </RoutineHero>
 
       <RoutineOverview

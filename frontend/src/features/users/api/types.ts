@@ -22,4 +22,6 @@ export interface UsersApi {
   updateUser(id: number, input: UpdateUserInput): Promise<UserApiResult<UserAccount>>;
   /** Deactivates an account (soft delete). */
   deactivateUser(id: number): Promise<UserApiResult<void>>;
+  /** Lets a deactivated account sign in again. */
+  reactivateUser(id: number): Promise<UserApiResult<UserAccount>>;
 }

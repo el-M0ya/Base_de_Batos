@@ -82,14 +82,14 @@ describe('routine API mock: generation', () => {
     ]);
   });
 
-  it('splits the exercises by type like the balanced strategy and starts pending review', async () => {
+  it('splits the exercises by type like the balanced strategy and starts as a draft', async () => {
     const routine = await routineApiMock.generateRoutine(validInput);
 
     // 8 × 50/30/20 % = 4 / 2.4 / 1.6 → the leftover slot goes to flexibility (0.6 > 0.4).
     expect(routine.composition.map((entry) => entry.idExercise)).toEqual([
       102, 103, 106, 101, 107, 108, 110, 111,
     ]);
-    expect(routine.status).toBe('PENDING_REVIEW');
+    expect(routine.status).toBe('DRAFT');
     expect(routine.parameters).toMatchObject({
       totalExercises: 8,
       intensityLevel: 'MEDIUM',
@@ -178,5 +178,35 @@ describe('routine API mock: demo routines', () => {
     await expect(
       routineApiMock.reviewRoutine(1005, { decision: 'APPROVED' }),
     ).rejects.toMatchObject({ status: 422, code: 'INVALID_INPUT' });
+  });
+});
+
+describe('routineApiMock.submitForReview', () => {
+  beforeEach(() => {
+    resetRoutineApiMock();
+  });
+
+  it('sends a generated draft to review, so it shows as pending', async () => {
+    const generated = await routineApiMock.generateRoutine(validInput);
+
+    const output = await routineApiMock.submitForReview(generated.id);
+
+    expect(output).toEqual({ idRoutine: generated.id, status: 'PENDING_REVIEW' });
+    expect((await routineApiMock.getRoutine(generated.id)).status).toBe('PENDING_REVIEW');
+  });
+
+  it('moves a demo draft into the pending list', async () => {
+    const draft = (await routineApiMock.listByCreator()).find((r) => r.status === 'DRAFT');
+    if (draft === undefined) throw new Error('The demo needs a draft routine.');
+
+    await routineApiMock.submitForReview(draft.id);
+
+    const pending = await routineApiMock.listPending();
+    expect(pending.map((routine) => routine.id)).toContain(draft.id);
+  });
+
+  it('refuses routines that are not drafts and unknown ones', async () => {
+    await expect(routineApiMock.submitForReview(1001)).rejects.toMatchObject({ status: 422 });
+    await expect(routineApiMock.submitForReview(9999)).rejects.toMatchObject({ status: 404 });
   });
 });

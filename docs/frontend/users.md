@@ -13,7 +13,8 @@ Administrators create accounts, edit them, reset passwords and deactivate them. 
 - The first load shows "Cargando cuentas…"; with no accounts, "Todavía no hay cuentas". Later reloads keep the cards on screen.
 - The "⋯" menu is labelled with the account's name ("Acciones de Ana Lorente"):
   - **Editar**: always available;
-  - **Restablecer contraseña** and **Desactivar** (danger tone, asks for confirmation): only while the account is active. There is no endpoint to reactivate an account, and an inactive account cannot sign in, so a new password would not help.
+  - **Restablecer contraseña** and **Desactivar** (danger tone, asks for confirmation): only while the account is active;
+  - **Reactivar**: only while the account is inactive. It undoes nothing, so it runs at once without a confirmation and a green notice confirms it ("Se reactivó la cuenta de …"). An inactive account cannot sign in, so it offers no password reset until it is reactivated.
 
 ## 2. Crear cuenta and Editar
 
@@ -66,6 +67,7 @@ Every text is in `messages.users` (`shared/i18n/messages.ts`).
 | Edit       | `PATCH /users/{id}`                            | Only the changed fields: `name`, `trainer`, `client`.                                     |
 | Reset      | `PATCH /users/{id}` with `{ "password": "…" }` | Same endpoint as edit.                                                                    |
 | Deactivate | `DELETE /users/{id}`                           | Soft delete: the account stays, inactive.                                                 |
+| Reactivate | `PATCH /users/{id}/activate`                   | No body; answers the account, active again.                                               |
 | Sites      | `GET /sites`                                   | For the Sede select; administrators only, like the whole screen.                          |
 
 Errors become `{ ok: false, error }` with a Spanish message: 409 on create is a duplicate email ("Ya existe una cuenta con el correo …"), 400/409/422 are invalid data, 403 and 404 have their own messages, and a network failure says the server cannot be reached.

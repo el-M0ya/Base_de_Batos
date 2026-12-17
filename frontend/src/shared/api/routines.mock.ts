@@ -15,6 +15,7 @@ import type {
   GenerateRoutineInput,
   Routine,
   RoutineExerciseType,
+  RoutineStatus,
   RoutineSummary,
   RoutineTargetIntensity,
   RoutineValidation,
@@ -270,10 +271,24 @@ const detailedRoutines: Routine[] = [routine1001, routine1004];
 /** Detail of a demo or generated routine, or `undefined` when the id is unknown. */
 function findRoutine(id: number): Routine | undefined {
   const detailed = detailedRoutines.find((routine) => routine.id === id);
-  if (detailed !== undefined) return detailed;
+  if (detailed !== undefined) return withSubmission(detailed);
   const summary = demoSummaries.find((routine) => routine.id === id);
-  if (summary !== undefined) return minimalRoutine(summary);
-  return generatedRoutines.get(id);
+  if (summary !== undefined) return withSubmission(minimalRoutine(summary));
+  const generated = generatedRoutines.get(id);
+  return generated === undefined ? undefined : withSubmission(generated);
+}
+
+/** Ids of the draft routines sent to review during the demo. */
+const submittedIds = new Set<number>();
+
+/** The routine with the status it has after the demo's submissions. */
+function withSubmission<T extends { id: number; status: RoutineStatus }>(routine: T): T {
+  return submittedIds.has(routine.id) ? { ...routine, status: 'PENDING_REVIEW' } : routine;
+}
+
+/** Every demo summary with its current status. */
+function currentSummaries(): RoutineSummary[] {
+  return demoSummaries.map(withSubmission);
 }
 
 const validations1004: RoutineValidation[] = [
@@ -419,7 +434,7 @@ function buildGeneratedRoutine(input: GenerateRoutineInput, id: number): Routine
     idWorkoutProgram: input.programId,
     idTrainerCreator: 10,
     creationDate: today(),
-    status: 'PENDING_REVIEW',
+    status: 'DRAFT',
     parameters: {
       totalExercises: input.totalExercises,
       intensityLevel: STORED_INTENSITY[input.targetIntensity],
@@ -475,6 +490,7 @@ export const routineApiMock: {
   replaceRoutine(id: number, input: ReplaceRoutineInput): Promise<ReplaceRoutineOutput>;
   listValidations(id: number): Promise<RoutineValidation[]>;
   resubmitRoutine(id: number, input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput>;
+  submitForReview(id: number): Promise<ResubmitRoutineOutput>;
 } = {
   /** Returns the programs authorized for the demo trainer. */
   async listAuthorizedPrograms(): Promise<AuthorizedRoutineProgram[]> {
@@ -483,17 +499,19 @@ export const routineApiMock: {
 
   /** Returns demo routines associated with the selected program. */
   async listByProgram(programId: number): Promise<RoutineSummary[]> {
-    return resolve(demoSummaries.filter((routine) => routine.idWorkoutProgram === programId));
+    return resolve(currentSummaries().filter((routine) => routine.idWorkoutProgram === programId));
   },
 
   /** Returns the demo routines waiting for a review. */
   async listPending(): Promise<RoutineSummary[]> {
-    return resolve(demoSummaries.filter((routine) => routine.status === 'PENDING_REVIEW'));
+    return resolve(currentSummaries().filter((routine) => routine.status === 'PENDING_REVIEW'));
   },
 
   /** Returns the routines created by the demo trainer. */
   async listByCreator(): Promise<RoutineSummary[]> {
-    return resolve(demoSummaries.filter((routine) => routine.idTrainerCreator === DEMO_CREATOR_ID));
+    return resolve(
+      currentSummaries().filter((routine) => routine.idTrainerCreator === DEMO_CREATOR_ID),
+    );
   },
 
   /** Returns the detail of a demo or generated routine, 404 otherwise. */
@@ -583,10 +601,24 @@ export const routineApiMock: {
       status: 'PENDING_REVIEW',
     };
   },
+
+  /** Sends a demo draft to review, with the backend's checks and codes. */
+  async submitForReview(id: number): Promise<ResubmitRoutineOutput> {
+    const routine = findRoutine(id);
+    if (routine === undefined) {
+      throw new ApiError(404, 'routine not found.', 'RESOURCE_NOT_FOUND');
+    }
+    if (routine.status !== 'DRAFT') {
+      throw new ApiError(422, 'only draft routines can be submitted for review.', 'INVALID_INPUT');
+    }
+    submittedIds.add(id);
+    return resolve({ idRoutine: id, status: 'PENDING_REVIEW' });
+  },
 };
 
 /** Forgets the routines generated so far; tests call it to start from a clean demo. */
 export function resetRoutineApiMock(): void {
   generatedRoutines.clear();
+  submittedIds.clear();
   replacementCounter = 0;
 }

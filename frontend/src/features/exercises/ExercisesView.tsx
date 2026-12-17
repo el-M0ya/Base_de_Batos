@@ -8,13 +8,16 @@ import { useAccountNames } from '../../shared/hooks/useAccountNames';
 import { buildPdfTable } from '../../shared/export/buildPdfTable';
 import type { PdfExportOptions } from '../../shared/export/exportToPdf';
 import { Modal } from '../../shared/components/feedback/Modal';
+import { ConfirmModal } from '../../shared/components/feedback/ConfirmModal';
 import { ExerciseCreateForm } from './ExerciseCreateForm';
 import { ExerciseForm } from './ExerciseForm';
 import { ExerciseUpdateForm } from './ExerciseUpdateForm';
 import { ExerciseCardList } from './ExerciseCardList';
 import { exerciseColumns } from './exerciseColumns';
+import { exerciseErrorMessage } from './api/exerciseErrorMessage';
 import {
   useCreateExercise,
+  useDeleteExercise,
   useExercises,
   useUpdateExercise,
   useUpdateExerciseClassification,
@@ -41,7 +44,8 @@ function isExerciseOwner(exercise: Exercise, user: ReturnType<typeof useAuth>['u
  *
  * @remarks
  * Only trainers register exercises (RF-11), so only they see "Nuevo
- * ejercicio"; administrators and the rest only consult the bank (RF-13).
+ * ejercicio"; administrators may delete exercises that no routine uses,
+ * after a confirmation, and a refusal shows above the cards.
  * The cards and the PDF export share one order (A–Z by name), so the PDF
  * always matches the screen. Creator names come from the shared account name
  * lookup; ids that are not numbers (mock data) simply keep the fallback.
@@ -52,6 +56,9 @@ export function ExercisesView() {
   const updateMutation = useUpdateExerciseClassification();
   const updateExerciseMutation = useUpdateExercise();
   const createMutation = useCreateExercise();
+  const deleteMutation = useDeleteExercise();
+  const [deletingExercise, setDeletingExercise] = useState<Exercise | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [selectedExerciseForUpdate, setSelectedExerciseForUpdate] = useState<Exercise | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -142,6 +149,28 @@ export function ExercisesView() {
     setIsCreating(false);
   }
 
+  function openDeleteConfirm(exercise: Exercise) {
+    setDeleteError(null);
+    setDeletingExercise(exercise);
+  }
+
+  // The dialog closes either way; a refusal shows above the cards.
+  async function handleDelete() {
+    if (deletingExercise === null) return;
+    try {
+      await deleteMutation.mutateAsync(deletingExercise.id);
+    } catch (error) {
+      setDeleteError(exerciseErrorMessage(error, 'delete'));
+    }
+    setDeletingExercise(null);
+  }
+
+  // Same rule as closeForm: never dismissed halfway through a deletion.
+  function closeDeleteConfirm() {
+    if (deleteMutation.isPending) return;
+    setDeletingExercise(null);
+  }
+
   return (
     <section className={styles.view} aria-labelledby="exercises-title">
       <div className={styles.header}>
@@ -168,6 +197,7 @@ export function ExercisesView() {
       {exercisesQuery.error !== null && exercisesQuery.error !== undefined && (
         <Alert>{exercisesQuery.error.message || t.loadError}</Alert>
       )}
+      {deleteError !== null && <Alert onDismiss={() => setDeleteError(null)}>{deleteError}</Alert>}
 
       <ExerciseCardList
         exercises={exercises}
@@ -175,6 +205,7 @@ export function ExercisesView() {
         creatorNames={creatorNames}
         onReclassify={handleReclassify}
         onUpdate={handleUpdate}
+        onDelete={openDeleteConfirm}
       />
 
       <Modal isOpen={selectedExercise !== null} onClose={closeForm} title={t.form.title}>
@@ -215,6 +246,17 @@ export function ExercisesView() {
           />
         )}
       </Modal>
+
+      <ConfirmModal
+        isOpen={deletingExercise !== null}
+        onClose={closeDeleteConfirm}
+        title={t.deleteDialog.title}
+        messageBefore={messages.common.deleteConfirm.before}
+        itemName={deletingExercise?.name ?? ''}
+        messageAfter={messages.common.deleteConfirm.after}
+        onConfirm={() => void handleDelete()}
+        isLoading={deleteMutation.isPending}
+      />
     </section>
   );
 }
