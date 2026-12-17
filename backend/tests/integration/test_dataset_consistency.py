@@ -9,6 +9,9 @@ to REP-06) and business rules (R1-R13, U-1-U-12, RI-01-RI-35).
 from __future__ import annotations
 
 import unittest
+import asyncio
+from app.domain.value_objects.user_role import UserRole
+from backend.tests.integration.support.database import create_test_database, drop_test_database
 from decimal import Decimal
 
 import psycopg
@@ -29,13 +32,12 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         """Apply schema and create dataset once for all tests."""
-        apply_schema_scripts()
+        cls.addClassCleanup(lambda: asyncio.run(drop_test_database()))
+        asyncio.run(create_test_database())
+        asyncio.run(apply_schema_scripts())
         cls.result = create_official_dataset()
 
-    @classmethod
-    def tearDownClass(cls):
-        """Clean up after all tests."""
-        clean_all_tables()
+
 
     def _count(self, table: str, where: str = "") -> int:
         """Count rows in a table."""
@@ -62,7 +64,7 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
     def test_minimum_muscle_groups(self):
         """Verify at least 8 muscle groups exist."""
         self.assertGreaterEqual(self.result["muscle_groups"], 8)
-        self.assertEqual(self._count("muscle_group"), 8)
+        self.assertEqual(self._count("muscle_group"), self.result["muscle_groups"])
 
     def test_minimum_programs(self):
         """Verify at least 4 workout programs exist."""
@@ -169,9 +171,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT id_client, id_workout_program, COUNT(*) 
-                    FROM enrolled 
-                    GROUP BY id_client, id_workout_program 
+                    SELECT id_client, id_workout_program, COUNT(*)
+                    FROM inscribed
+                    GROUP BY id_client, id_workout_program
                     HAVING COUNT(*) > 1
                 """)
                 duplicates = cur.fetchall()
@@ -185,9 +187,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT id_trainer, id_workout_program, COUNT(*) 
-                    FROM authorises 
-                    GROUP BY id_trainer, id_workout_program 
+                    SELECT id_trainer, id_workout_program, COUNT(*)
+                    FROM authorises
+                    GROUP BY id_trainer, id_workout_program
                     HAVING COUNT(*) > 1
                 """)
                 duplicates = cur.fetchall()
@@ -201,9 +203,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT id_routine, id_exercise, COUNT(*) 
-                    FROM contains 
-                    GROUP BY id_routine, id_exercise 
+                    SELECT id_routine, id_exercise, COUNT(*)
+                    FROM contains
+                    GROUP BY id_routine, id_exercise
                     HAVING COUNT(*) > 1
                 """)
                 duplicates = cur.fetchall()
@@ -217,9 +219,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT id_routine, "order", COUNT(*) 
-                    FROM contains 
-                    GROUP BY id_routine, "order" 
+                    SELECT id_routine, execution_order, COUNT(*)
+                    FROM contains
+                    GROUP BY id_routine, execution_order
                     HAVING COUNT(*) > 1
                 """)
                 duplicates = cur.fetchall()
@@ -233,9 +235,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT id_routine, COUNT(*) 
-                    FROM parameters_routine 
-                    GROUP BY id_routine 
+                    SELECT id_routine, COUNT(*)
+                    FROM parameters_routine
+                    GROUP BY id_routine
                     HAVING COUNT(*) > 1
                 """)
                 duplicates = cur.fetchall()
@@ -249,9 +251,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT id_routine, id_client, COUNT(*) 
-                    FROM assignment 
-                    GROUP BY id_routine, id_client 
+                    SELECT id_routine, id_client, COUNT(*)
+                    FROM assignment
+                    GROUP BY id_routine, id_client
                     HAVING COUNT(*) > 1
                 """)
                 duplicates = cur.fetchall()
@@ -265,9 +267,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT id_assignment, session_date, COUNT(*) 
-                    FROM session 
-                    GROUP BY id_assignment, session_date 
+                    SELECT id_assignment, fecha_sesion, COUNT(*)
+                    FROM session
+                    GROUP BY id_assignment, fecha_sesion
                     HAVING COUNT(*) > 1
                 """)
                 duplicates = cur.fetchall()
@@ -281,9 +283,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT id_request, COUNT(*) 
-                    FROM adjustment_result 
-                    GROUP BY id_request 
+                    SELECT id_request, COUNT(*)
+                    FROM adjustment_result
+                    GROUP BY id_request
                     HAVING COUNT(*) > 1
                 """)
                 duplicates = cur.fetchall()
@@ -297,9 +299,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT name, id_muscle_group, COUNT(*) 
-                    FROM exercise 
-                    GROUP BY name, id_muscle_group 
+                    SELECT name, id_muscle_group, COUNT(*)
+                    FROM exercise
+                    GROUP BY name, id_muscle_group
                     HAVING COUNT(*) > 1
                 """)
                 duplicates = cur.fetchall()
@@ -318,64 +320,64 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
             with conn.cursor() as cur:
                 # trainer -> app_user
                 cur.execute("""
-                    SELECT t.id_trainer FROM trainer t 
-                    LEFT JOIN app_user u ON t.id_trainer = u.id_user 
+                    SELECT t.id_trainer FROM trainer t
+                    LEFT JOIN app_user u ON t.id_trainer = u.id_user
                     WHERE u.id_user IS NULL
                 """)
                 self.assertEqual(len(cur.fetchall()), 0)
-                
+
                 # client -> app_user
                 cur.execute("""
-                    SELECT c.id_client FROM client c 
-                    LEFT JOIN app_user u ON c.id_client = u.id_user 
+                    SELECT c.id_client FROM client c
+                    LEFT JOIN app_user u ON c.id_client = u.id_user
                     WHERE u.id_user IS NULL
                 """)
                 self.assertEqual(len(cur.fetchall()), 0)
-                
+
                 # client -> site
                 cur.execute("""
-                    SELECT c.id_client FROM client c 
-                    LEFT JOIN site s ON c.id_site = s.id_site 
+                    SELECT c.id_client FROM client c
+                    LEFT JOIN site s ON c.id_site = s.id_site
                     WHERE s.id_site IS NULL
                 """)
                 self.assertEqual(len(cur.fetchall()), 0)
-                
+
                 # exercise -> muscle_group
                 cur.execute("""
-                    SELECT e.id_exercise FROM exercise e 
-                    LEFT JOIN muscle_group mg ON e.id_muscle_group = mg.id_muscle_group 
+                    SELECT e.id_exercise FROM exercise e
+                    LEFT JOIN muscle_group mg ON e.id_muscle_group = mg.id_muscle_group
                     WHERE mg.id_muscle_group IS NULL
                 """)
                 self.assertEqual(len(cur.fetchall()), 0)
-                
+
                 # exercise -> exercise_type
                 cur.execute("""
-                    SELECT e.id_exercise FROM exercise e 
-                    LEFT JOIN exercise_type et ON e.id_exercise_type = et.id_exercise_type 
+                    SELECT e.id_exercise FROM exercise e
+                    LEFT JOIN exercise_type et ON e.id_exercise_type = et.id_exercise_type
                     WHERE et.id_exercise_type IS NULL
                 """)
                 self.assertEqual(len(cur.fetchall()), 0)
-                
+
                 # exercise -> trainer
                 cur.execute("""
-                    SELECT e.id_exercise FROM exercise e 
-                    LEFT JOIN trainer t ON e.id_trainer_creator = t.id_trainer 
+                    SELECT e.id_exercise FROM exercise e
+                    LEFT JOIN trainer t ON e.id_trainer_creator = t.id_trainer
                     WHERE t.id_trainer IS NULL
                 """)
                 self.assertEqual(len(cur.fetchall()), 0)
-                
+
                 # routine -> workout_program
                 cur.execute("""
-                    SELECT r.id_routine FROM routine r 
-                    LEFT JOIN workout_program wp ON r.id_workout_program = wp.id_workout_program 
+                    SELECT r.id_routine FROM routine r
+                    LEFT JOIN workout_program wp ON r.id_workout_program = wp.id_workout_program
                     WHERE wp.id_workout_program IS NULL
                 """)
                 self.assertEqual(len(cur.fetchall()), 0)
-                
+
                 # routine -> trainer
                 cur.execute("""
-                    SELECT r.id_routine FROM routine r 
-                    LEFT JOIN trainer t ON r.id_trainer_creator = t.id_trainer 
+                    SELECT r.id_routine FROM routine r
+                    LEFT JOIN trainer t ON r.id_trainer_creator = t.id_trainer
                     WHERE t.id_trainer IS NULL
                 """)
                 self.assertEqual(len(cur.fetchall()), 0)
@@ -414,8 +416,8 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
             with conn.cursor() as cur:
                 cur.execute("""
                     SELECT r.id_routine FROM routine r
-                    LEFT JOIN authorises a 
-                        ON r.id_trainer_creator = a.id_trainer 
+                    LEFT JOIN authorises a
+                        ON r.id_trainer_creator = a.id_trainer
                         AND r.id_workout_program = a.id_workout_program
                         AND a.can_generate = true
                     WHERE a.id_trainer IS NULL
@@ -438,8 +440,8 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
                 cur.execute("""
                     SELECT a.id_assignment FROM assignment a
                     JOIN routine r ON a.id_routine = r.id_routine
-                    LEFT JOIN enrolled e 
-                        ON a.id_client = e.id_client 
+                    LEFT JOIN inscribed e
+                        ON a.id_client = e.id_client
                         AND r.id_workout_program = e.id_workout_program
                     WHERE e.id_client IS NULL
                 """)
@@ -470,7 +472,7 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT r.id_routine, r.id_workout_program 
+                    SELECT r.id_routine, r.id_workout_program
                     FROM routine r
                     LEFT JOIN parameters_routine p ON r.id_routine = p.id_routine
                     WHERE p.covered_muscle_group_ids IS NOT NULL
@@ -488,8 +490,8 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
             with conn.cursor() as cur:
                 cur.execute("""
                     SELECT v.id_validation FROM validate v
-                    WHERE v.decision = 'REJECTED' 
-                    AND (v.observations IS NULL OR v.observations = '')
+                    WHERE v.decision = 'REJECTED'
+                    AND (v.observaciones IS NULL OR v.observaciones = '')
                 """)
                 missing = cur.fetchall()
                 self.assertEqual(len(missing), 0, f"Rejections without observations: {missing}")
@@ -497,15 +499,15 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
             conn.close()
 
     def test_r12_no_concurrent_adjustment_requests(self):
-        """R12: No concurrent pending adjustment requests for same routine."""
+        """R12: No concurrent pending adjustment requests for same client and routine."""
         conn = psycopg.connect(_target_db_dsn(), autocommit=True)
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT id_routine, COUNT(*) 
-                    FROM request 
-                    WHERE status IN ('PENDING', 'IN_PROGRESS')
-                    GROUP BY id_routine 
+                    SELECT id_client, id_routine, COUNT(*)
+                    FROM request
+                    WHERE estado IN ('PENDING', 'IN_PROGRESS')
+                    GROUP BY id_client, id_routine
                     HAVING COUNT(*) > 1
                 """)
                 concurrent = cur.fetchall()
@@ -556,10 +558,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
                 self.assertGreaterEqual(cur.fetchone()[0], 150)
                 # All exercises have type, intensity, muscle_group, creator
                 cur.execute("""
-                    SELECT COUNT(*) FROM exercise 
-                    WHERE id_exercise_type IS NOT NULL 
-                    AND intensity IS NOT NULL 
-                    AND id_muscle_group IS NOT NULL 
+                    SELECT COUNT(*) FROM exercise
+                    WHERE id_exercise_type IS NOT NULL
+                    AND id_muscle_group IS NOT NULL
                     AND id_trainer_creator IS NOT NULL
                 """)
                 self.assertGreaterEqual(cur.fetchone()[0], 150)
@@ -573,7 +574,7 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
             with conn.cursor() as cur:
                 cur.execute("SELECT COUNT(*) FROM authorises")
                 self.assertGreaterEqual(cur.fetchone()[0], 6)  # At least one per trainer
-                cur.execute("SELECT COUNT(*) FROM enrolled")
+                cur.execute("SELECT COUNT(*) FROM inscribed")
                 self.assertGreaterEqual(cur.fetchone()[0], 60)  # At least one per client
         finally:
             conn.close()
@@ -640,49 +641,49 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
             with conn.cursor() as cur:
                 # REP-01: routines with parameters per program
                 cur.execute("""
-                    SELECT wp.id_workout_program, COUNT(r.id_routine) 
+                    SELECT wp.id_workout_program, COUNT(r.id_routine)
                     FROM workout_program wp
                     LEFT JOIN routine r ON wp.id_workout_program = r.id_workout_program
                     GROUP BY wp.id_workout_program
                 """)
                 for row in cur.fetchall():
                     self.assertGreaterEqual(row[1], 0)
-                
+
                 # REP-02: exercises used in final routines
                 cur.execute("""
-                    SELECT COUNT(DISTINCT c.id_exercise) 
+                    SELECT COUNT(DISTINCT c.id_exercise)
                     FROM contains c
                     JOIN routine r ON c.id_routine = r.id_routine
                     WHERE r.status = 'APPROVED'
                 """)
                 self.assertGreater(cur.fetchone()[0], 0)
-                
+
                 # REP-03: validations by reviewer
                 cur.execute("""
-                    SELECT id_trainer_evaluator, COUNT(*) 
-                    FROM validate 
-                    GROUP BY id_trainer_evaluator
+                    SELECT id_room_chief, COUNT(*)
+                    FROM validate
+                    GROUP BY id_room_chief
                 """)
                 self.assertGreater(cur.fetchone()[0], 0)
-                
+
                 # REP-04: session performance per routine
                 cur.execute("""
-                    SELECT r.id_routine, COUNT(s.id_session) 
+                    SELECT r.id_routine, COUNT(s.id_session)
                     FROM routine r
                     LEFT JOIN assignment a ON r.id_routine = a.id_routine
                     LEFT JOIN session s ON a.id_assignment = s.id_assignment
                     GROUP BY r.id_routine
                 """)
                 self.assertTrue(True)  # At least some data
-                
+
                 # REP-05: routine comparison across programs
                 cur.execute("SELECT COUNT(DISTINCT id_workout_program) FROM routine")
                 self.assertGreaterEqual(cur.fetchone()[0], 1)
-                
+
                 # REP-06: correlations, abandonment, adjustment cohort
-                cur.execute("SELECT COUNT(*) FROM session WHERE completed = true")
+                cur.execute("SELECT COUNT(*) FROM session WHERE completada = true")
                 completed = cur.fetchone()[0]
-                cur.execute("SELECT COUNT(*) FROM session WHERE completed = false")
+                cur.execute("SELECT COUNT(*) FROM session WHERE completada = false")
                 incomplete = cur.fetchone()[0]
                 self.assertGreater(completed + incomplete, 0)
         finally:
@@ -698,7 +699,7 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT et.name, COUNT(e.id_exercise) 
+                    SELECT et.name, COUNT(e.id_exercise)
                     FROM exercise e
                     JOIN exercise_type et ON e.id_exercise_type = et.id_exercise_type
                     GROUP BY et.name
@@ -713,20 +714,20 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         finally:
             conn.close()
 
-    def test_exercise_intensity_distribution(self):
-        """Exercises distributed across intensities."""
+    def test_routine_intensity_distribution(self):
+        """Routines distributed across intensities."""
         conn = psycopg.connect(_target_db_dsn(), autocommit=True)
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT intensity, COUNT(*) 
-                    FROM exercise 
-                    GROUP BY intensity
+                    SELECT intensity_level, COUNT(*)
+                    FROM parameters_routine
+                    GROUP BY intensity_level
                 """)
                 counts = {row[0]: row[1] for row in cur.fetchall()}
-                self.assertIn("bajo", counts)
-                self.assertIn("medio", counts)
-                self.assertIn("alto", counts)
+                self.assertIn("LOW", counts)
+                self.assertIn("MEDIUM", counts)
+                self.assertIn("HIGH", counts)
         finally:
             conn.close()
 
@@ -736,8 +737,8 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT status, COUNT(*) 
-                    FROM routine 
+                    SELECT status, COUNT(*)
+                    FROM routine
                     GROUP BY status
                 """)
                 statuses = {row[0]: row[1] for row in cur.fetchall()}
@@ -755,7 +756,7 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    SELECT COUNT(*) FROM routine 
+                    SELECT COUNT(*) FROM routine
                     WHERE status = 'REPLACED' AND id_routine_origin IS NOT NULL
                 """)
                 self.assertGreaterEqual(cur.fetchone()[0], 5)
@@ -767,9 +768,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         conn = psycopg.connect(_target_db_dsn(), autocommit=True)
         try:
             with conn.cursor() as cur:
-                cur.execute("SELECT COUNT(*) FROM session WHERE completed = true")
+                cur.execute("SELECT COUNT(*) FROM session WHERE completada = true")
                 completed = cur.fetchone()[0]
-                cur.execute("SELECT COUNT(*) FROM session WHERE completed = false")
+                cur.execute("SELECT COUNT(*) FROM session WHERE completada = false")
                 incomplete = cur.fetchone()[0]
                 self.assertGreater(completed, 0)
                 self.assertGreater(incomplete, 0)
@@ -780,6 +781,10 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
         """At least one program has no routines (edge case for REP-01)."""
         # The dataset creation doesn't explicitly create a program without routines
         # but we can verify the edge case exists or can be created
+        def remove_extra_program():
+            with psycopg.connect(_target_db_dsn()) as conn:
+                conn.execute("DELETE FROM workout_program WHERE id_workout_program=999")
+        self.addCleanup(remove_extra_program)
         create_program_without_routines(999)
         conn = psycopg.connect(_target_db_dsn(), autocommit=True)
         try:
@@ -795,6 +800,11 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
 
     def test_exercises_never_used(self):
         """Some exercises are never used in any routine (edge case for REP-02)."""
+        def remove_extra_exercises():
+            with psycopg.connect(_target_db_dsn()) as conn:
+                conn.execute("DELETE FROM exercise WHERE id_muscle_group=999")
+                conn.execute("DELETE FROM muscle_group WHERE id_muscle_group=999")
+        self.addCleanup(remove_extra_exercises)
         create_exercises_never_used(5, 2)
         conn = psycopg.connect(_target_db_dsn(), autocommit=True)
         try:
@@ -814,10 +824,9 @@ class TestOfficialDatasetConsistency(unittest.TestCase):
 
     def test_dataset_deterministic(self):
         """Running dataset creation twice on clean DB produces same counts."""
-        clean_all_tables()
-        apply_schema_scripts()
+        asyncio.run(clean_all_tables())
         result2 = create_official_dataset()
-        
+
         self.assertEqual(self.result["sites"], result2["sites"])
         self.assertEqual(self.result["muscle_groups"], result2["muscle_groups"])
         self.assertEqual(self.result["trainers"], result2["trainers"])
@@ -832,11 +841,11 @@ class TestEdgeCaseFactories(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        apply_schema_scripts()
+        cls.addClassCleanup(lambda: asyncio.run(drop_test_database()))
+        asyncio.run(create_test_database())
+        asyncio.run(apply_schema_scripts())
 
-    @classmethod
-    def tearDownClass(cls):
-        clean_all_tables()
+
 
     def test_duplicate_exercise_scenario(self):
         """Duplicate exercise (same name, same muscle group) should be detectable."""
@@ -845,10 +854,10 @@ class TestEdgeCaseFactories(unittest.TestCase):
         user = build_user(name="Test Trainer", email="test@test.com", role=UserRole.TRAINER, id_user=200)
         build_trainer(user=user, id_trainer=200)
         mg = build_muscle_group(name="Test MG", id_muscle_group=200)
-        
+
         # Create first exercise
         create_duplicate_exercise_scenario(200, 200)
-        
+
         # Verify both exist (second insert may fail due to constraint)
         conn = psycopg.connect(_target_db_dsn(), autocommit=True)
         try:
@@ -864,9 +873,12 @@ class TestEdgeCaseFactories(unittest.TestCase):
         from backend.tests.testdata.builders import build_user, build_trainer
         user = build_user(name="Test Trainer 2", email="test2@test.com", role=UserRole.TRAINER, id_user=201)
         build_trainer(user=user, id_trainer=201)
-        
+
+        from backend.tests.testdata.builders import build_muscle_group
+        build_muscle_group("Pecho", 1)
+        build_muscle_group("Espalda", 2)
         create_exercise_same_name_different_muscle_group(201)
-        
+
         conn = psycopg.connect(_target_db_dsn(), autocommit=True)
         try:
             with conn.cursor() as cur:

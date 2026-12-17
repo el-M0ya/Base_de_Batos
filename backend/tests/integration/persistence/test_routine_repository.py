@@ -129,14 +129,14 @@ class RoutineRepositorySqlIntegrationTests(IntegrationTestCase):
             id_trainer_creator=trainer_id,
             status=status,
         )
-        routine._parameters = RoutineParameters(
-            id_routine=0,
+        routine.parameters = RoutineParameters(
+            id_routine=1,
             total_exercises=count,
             intensity_level=intensity_level,
             cardio_ratio=cardio_ratio,
             strength_ratio=strength_ratio,
         )
-        routine._contains = [
+        routine.contains = [
             {
                 "id_exercise": eid,
                 "execution_order": i + 1,
@@ -163,7 +163,7 @@ class RoutineRepositorySqlIntegrationTests(IntegrationTestCase):
                     rest_seconds=60,
                 )
             )
-        return RoutineStructure(id_routine=0, blocks=blocks)
+        return RoutineStructure(id_routine=1, blocks=blocks)
 
     def _routine_repo(
         self, tm
@@ -180,7 +180,7 @@ class RoutineRepositorySqlIntegrationTests(IntegrationTestCase):
         ex2 = _save_exercise_direct(602, "Press inclinado", muscle_group)
 
         structure = RoutineStructure(
-            id_routine=0,
+            id_routine=1,
             blocks=[
                 RoutineBlock(
                     block_type=BlockType.WARM_UP,
@@ -242,7 +242,7 @@ class RoutineRepositorySqlIntegrationTests(IntegrationTestCase):
         ex = _save_exercise_direct(610, "Sentadilla", muscle_group)
 
         deep_structure = RoutineStructure(
-            id_routine=0,
+            id_routine=1,
             blocks=[
                 RoutineBlock(
                     block_type=BlockType.WARM_UP,
@@ -364,7 +364,7 @@ class RoutineRepositorySqlIntegrationTests(IntegrationTestCase):
                     trainer_id, program_id, [ex1.id_exercise, ex2.id_exercise]
                 )
                 # Force duplicate execution order
-                routine._contains = [
+                routine.contains = [
                     {
                         "id_exercise": ex1.id_exercise,
                         "execution_order": 1,
@@ -390,21 +390,16 @@ class RoutineRepositorySqlIntegrationTests(IntegrationTestCase):
         trainer_id, program_id, muscle_group = self._setup_trainer_and_program()
         ex = _save_exercise_direct(640, "Zancada", muscle_group)
 
-        async def scenario() -> None:
-            async with self.transaction_manager() as tm:
-                repo = self._routine_repo(tm)
-                routine = self._build_routine(
+        from app.domain.exceptions.domain_exceptions import InvalidParameters
+        with self.assertRaises(InvalidParameters):
+            self._build_routine(
                     trainer_id,
                     program_id,
                     [ex.id_exercise],
                     cardio_ratio=Decimal("60"),
                     strength_ratio=Decimal("60"),
                 )
-                structure = self._build_structure([ex.id_exercise])
-                with self.assertRaises(Exception):
-                    await repo.save(routine, structure)
 
-        asyncio.run(scenario())
 
     def test_missing_program_reference_is_rejected(self) -> None:
         trainer_id, _, muscle_group = self._setup_trainer_and_program()
@@ -427,17 +422,12 @@ class RoutineRepositorySqlIntegrationTests(IntegrationTestCase):
     def test_routine_always_contains_at_least_one_exercise(self) -> None:
         trainer_id, program_id, _ = self._setup_trainer_and_program()
 
-        async def scenario() -> None:
-            async with self.transaction_manager() as tm:
-                repo = self._routine_repo(tm)
-                routine = self._build_routine(
+        from app.domain.exceptions.domain_exceptions import InvalidDomainValue
+        with self.assertRaises(InvalidDomainValue):
+            self._build_routine(
                     trainer_id, program_id, [], total_exercises=0
                 )
-                structure = RoutineStructure(id_routine=0, blocks=[])
-                with self.assertRaises(Exception):
-                    await repo.save(routine, structure)
 
-        asyncio.run(scenario())
 
     # ------------------------------------------------------------------
     # Validations
@@ -448,7 +438,7 @@ class RoutineRepositorySqlIntegrationTests(IntegrationTestCase):
         ex = _save_exercise_direct(660, "Remo", muscle_group)
 
         room_chief_user = build_user(
-            id_user=302, name="Jefe de Sala", role="TRAINER"
+            id_user=302, email="chief@test.com", name="Jefe de Sala", role="TRAINER"
         )
         build_trainer(room_chief_user, id_trainer=302, specialty="ROOM_CHIEF")
 

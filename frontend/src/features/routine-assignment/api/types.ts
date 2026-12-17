@@ -90,11 +90,11 @@ export interface AssignableRoutine {
   /** Review status; trainers may only assign approved routines (#204). */
   status: RoutineStatus;
   /** Number of exercises. */
-  totalExercises: number;
+  totalExercises?: number;
   /** Target intensity. */
-  intensity: RoutineIntensity;
+  intensity?: RoutineIntensity;
   /** Share of each exercise type. */
-  distribution: RoutineDistribution;
+  distribution?: RoutineDistribution;
 }
 
 /** Active assignment of a client, as the backend lists it. */

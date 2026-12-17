@@ -157,6 +157,16 @@ describe('routineAssignmentApi: queries', () => {
 });
 
 describe('routineAssignmentApi: creator names', () => {
+  it('combines scoped summaries without requiring admin parameters', async () => {
+    const row = { ...rawRoutine(200, '2026-01-01'), parameters: undefined };
+    const get = stubGet({
+      '/routines': [row],
+      '/training-programs/11/routines': [{ ...row, id_routine: 201 }],
+    });
+    const items = await routineAssignmentApi.listRoutines('trainer');
+    expect(items.map((r) => r.id)).toEqual(['201', '200']);
+    expect(get).toHaveBeenCalledWith('/routines', { params: { creator: 'me' } });
+  });
   it('still lists the routines when the names lookup fails', async () => {
     const get = stubGet({ '/routines': [rawRoutine(1001, '2026-11-25')] });
     get.mockImplementation((path: string) =>

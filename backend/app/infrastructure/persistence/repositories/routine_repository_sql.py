@@ -267,10 +267,12 @@ class RoutineRepositorySql(RoutineRepository):
             # Contains
             cursor = await self._conn.execute(
                 """
-                SELECT id_exercise, execution_order, sets, repetitions,
-                       rest_time_seconds
-                FROM contains
-                WHERE id_routine = %s
+                SELECT c.id_exercise, c.execution_order, c.sets, c.repetitions,
+                       c.rest_time_seconds, e.id_muscle_group, et.name AS exercise_type
+                FROM contains c
+                JOIN exercise e ON e.id_exercise = c.id_exercise
+                JOIN exercise_type et ON et.id_exercise_type = e.id_exercise_type
+                WHERE c.id_routine = %s
                 ORDER BY execution_order
                 """,
                 (id_routine,),

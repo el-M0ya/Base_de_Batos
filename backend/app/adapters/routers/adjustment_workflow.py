@@ -61,7 +61,7 @@ class AdjustmentResultResponse(BaseModel):
     response_date: date
     id_trainer_resolver: int
     trainer_resolver_name: str
-    id_routine_resulting: int
+    id_routine_resulting: int | None
     routine_resulting_name: str
 
 

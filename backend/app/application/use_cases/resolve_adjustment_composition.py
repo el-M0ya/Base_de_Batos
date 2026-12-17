@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import date
+from decimal import Decimal, ROUND_DOWN
+from app.domain.value_objects.exercise_type import ExerciseType
 from typing import Sequence
 
 from app.application.exceptions import AdjustmentWorkflowError
@@ -96,6 +98,24 @@ class ResolveAdjustmentCompositionUseCase:
                 "INVALID_COMPOSITION", 422, "The original routine has no complete parameters."
             )
         try:
+            original_items = {item["id_exercise"]: item for item in original.contains or []}
+            retained = [original_items[item["id_exercise"]] for item in normalized]
+            snapshot = original.parameters
+            if len(retained) != len(original_items):
+                kinds = [ExerciseType.from_value(item["exercise_type"]) for item in retained]
+                def percentage(kind: ExerciseType) -> Decimal:
+                    return (Decimal(100 * kinds.count(kind)) / len(kinds)).quantize(
+                        Decimal("0.01"), rounding=ROUND_DOWN
+                    )
+                snapshot = RoutineParameters(
+                    id_routine=1,
+                    total_exercises=len(retained),
+                    intensity_level=original.parameters.intensity_level,
+                    cardio_ratio=percentage(ExerciseType.CARDIO),
+                    strength_ratio=percentage(ExerciseType.STRENGTH),
+                    flexibility_ratio=percentage(ExerciseType.FLEXIBILITY),
+                    covered_muscle_group_ids=sorted({item["id_muscle_group"] for item in retained}),
+                )
             routine = Routine(
                 id_workout_program=original.id_workout_program,
                 id_trainer_creator=actor.id_user,
@@ -104,17 +124,7 @@ class ResolveAdjustmentCompositionUseCase:
                 creation_date=today,
                 id_client=request.id_client,
                 id_routine_origin=original.id_routine,
-                parameters=RoutineParameters(
-                    id_routine=1,
-                    total_exercises=len(normalized),
-                    intensity_level=original.parameters.intensity_level,
-                    cardio_ratio=original.parameters.cardio_ratio,
-                    strength_ratio=original.parameters.strength_ratio,
-                    flexibility_ratio=original.parameters.flexibility_ratio,
-                    covered_muscle_group_ids=list(
-                        original.parameters.covered_muscle_group_ids
-                    ),
-                ),
+                parameters=snapshot,
                 contains=normalized,
             )
             structure = RoutineStructure(

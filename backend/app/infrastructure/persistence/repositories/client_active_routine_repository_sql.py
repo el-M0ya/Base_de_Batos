@@ -83,7 +83,15 @@ class ClientActiveRoutineRepositorySql(ClientActiveRoutineRepository):
                     c.repetitions,
                     c.rest_time_seconds,
                     rs.structure_json
-                FROM assignment a
+                FROM (
+                    SELECT id_routine, fecha_asignacion, id_assignment
+                    FROM assignment
+                    WHERE id_client = %s AND fecha_asignacion <= %s
+                      AND (fecha_fin IS NULL OR fecha_fin > %s
+                           OR (fecha_fin = %s AND NOT closed_by_adjustment))
+                    ORDER BY fecha_asignacion DESC, id_assignment DESC
+                    LIMIT 1
+                ) a
                 JOIN routine r ON r.id_routine = a.id_routine
                 JOIN parameters_routine pr ON pr.id_routine = r.id_routine
                 LEFT JOIN LATERAL (
@@ -98,13 +106,10 @@ class ClientActiveRoutineRepositorySql(ClientActiveRoutineRepository):
                     FROM routine_structure
                     WHERE id_routine = r.id_routine
                 ) rs ON TRUE
-                WHERE a.id_client = %s
-                  AND a.fecha_asignacion <= %s
-                  AND (a.fecha_fin IS NULL OR a.fecha_fin >= %s)
                 ORDER BY a.fecha_asignacion DESC, a.id_assignment DESC,
                          c.execution_order
                 """,
-                (id_client, reference, reference),
+                (id_client, reference, reference, reference),
             )
             rows = await cursor.fetchall()
             if not rows:
@@ -139,7 +144,7 @@ class ClientActiveRoutineRepositorySql(ClientActiveRoutineRepository):
                     "execution_order": row["execution_order"],
                     "sets": row["sets"],
                     "repetitions": row["repetitions"],
-                    "rest_seconds": row["rest_time_seconds"] or 60,
+                    "rest_seconds": 60 if row["rest_time_seconds"] is None else row["rest_time_seconds"],
                 }
                 for row in rows
                 if row["id_exercise"] is not None

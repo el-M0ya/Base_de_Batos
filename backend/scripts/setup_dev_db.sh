@@ -66,7 +66,7 @@ echo "[INFO] Executing SQL scripts in numeric order with ON_ERROR_STOP..."
 # Execute in strict numeric order
 for script in \
   "${SCRIPTS_DIR}/001_identity_and_sites.sql" \
-  "${SCRIPTS_DIR}/002_catalogs_and_programs.sql.sql" \
+  "${SCRIPTS_DIR}/002_catalogs_and_programs.sql" \
   "${SCRIPTS_DIR}/003_exercises_authorisations_enrolments.sql" \
   "${SCRIPTS_DIR}/004_routines_and_structure.sql" \
   "${SCRIPTS_DIR}/005_validation_assignments_sessions_adjustments.sql" \
@@ -79,7 +79,10 @@ for script in \
   "${SCRIPTS_DIR}/013_assignment_indexes.sql" \
   "${SCRIPTS_DIR}/014_training_session_integrity.sql" \
   "${SCRIPTS_DIR}/015_remove_exercise_intensity.sql" \
-  "${SCRIPTS_DIR}/016_exercise_identity_uniqueness.sql" \n  "${SCRIPTS_DIR}/018_routine_lineage_adjustments.sql"
+  "${SCRIPTS_DIR}/015_routine_name.sql" \
+  "${SCRIPTS_DIR}/016_exercise_identity_uniqueness.sql" \
+  "${SCRIPTS_DIR}/018_routine_lineage_adjustments.sql" \
+  "${SCRIPTS_DIR}/019_routine_integrity.sql"
 do
   if [[ -f "${script}" ]]; then
     echo "[RUN] $(basename "${script}")"

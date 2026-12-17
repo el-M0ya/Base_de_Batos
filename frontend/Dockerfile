@@ -19,7 +19,7 @@ COPY . .
 
 # Build-time variables. Vite embeds them in the bundle, so they must be set
 # before `npm run build` (see src/vite-env.d.ts).
-ARG VITE_API_BASE_URL=/api
+ARG VITE_API_BASE_URL=http://localhost:8000/api/v1
 ARG VITE_API_MODE=real
 ARG VITE_BASE_PATH=/
 

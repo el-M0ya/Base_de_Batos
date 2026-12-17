@@ -422,7 +422,6 @@ def build_exercise(
                 id_muscle_group=row[5], name=muscle_group.name
             ),
             id_trainer_creator=row[6],
-            intensity=VOIntensityLevel.from_value(intensity),
         )
     finally:
         conn.close()
@@ -672,7 +671,7 @@ def build_validation(
             row = _execute_insert(
                 conn,
                 """
-                INSERT INTO validate (id_validation, id_routine, id_room_chief, decision, observations, validation_date)
+                INSERT INTO validate (id_validation, id_routine, id_room_chief, decision, observaciones, fecha_validacion)
                 VALUES (%s, %s, %s, %s, %s, %s)
                 RETURNING id_validation
                 """,
@@ -682,7 +681,7 @@ def build_validation(
             row = _execute_insert(
                 conn,
                 """
-                INSERT INTO validate (id_routine, id_room_chief, decision, observations, validation_date)
+                INSERT INTO validate (id_routine, id_room_chief, decision, observaciones, fecha_validacion)
                 VALUES (%s, %s, %s, %s, %s)
                 RETURNING id_validation
                 """,

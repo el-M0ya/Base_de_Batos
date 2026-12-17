@@ -10,17 +10,17 @@ Destructive cleanup is blocked unless the database name ends in ``_test``.
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 from typing import Optional
 
 import psycopg
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
-import os
 
 from app.infrastructure.persistence import connection as db_connection
 
@@ -38,25 +38,24 @@ class TestDatabaseSettings(BaseSettings):
         extra="ignore",
     )
 
-    name: str = Field(default="basedebatos_test", validation_alias="TEST_POSTGRES_DB")
-    user: str = Field(default="basedebatos", validation_alias="TEST_POSTGRES_USER")
+    name: str = Field(default="basedebatos_test", validation_alias=AliasChoices("TEST_POSTGRES_DB", "TEST_DB_NAME"))
+    user: str = Field(default="basedebatos", validation_alias=AliasChoices("TEST_POSTGRES_USER", "TEST_DB_USER"))
     password: SecretStr = Field(
         default=SecretStr("basedebatos"),
-        validation_alias="TEST_POSTGRES_PASSWORD",
+        validation_alias=AliasChoices("TEST_POSTGRES_PASSWORD", "TEST_DB_PASSWORD"),
     )
-    host: str = Field(default="localhost", validation_alias="TEST_POSTGRES_HOST")
-    port: int = Field(default=5432, ge=1, le=65535, validation_alias="TEST_POSTGRES_PORT")
+    host: str = Field(default="localhost", validation_alias=AliasChoices("TEST_POSTGRES_HOST", "TEST_DB_HOST"))
+    port: int = Field(default=5432, ge=1, le=65535, validation_alias=AliasChoices("TEST_POSTGRES_PORT", "TEST_DB_PORT"))
 
 
 _settings = TestDatabaseSettings()
 TEST_DB_NAME = _settings.name
 
 
-TEST_DB_NAME = os.environ.get("TEST_DB_NAME", "basedebatos_test")
-TEST_DB_USER = os.environ.get("TEST_DB_USER", "basedebatos")
-TEST_DB_PASSWORD = os.environ.get("TEST_DB_PASSWORD", "basedebatos")
-TEST_DB_HOST = os.environ.get("TEST_DB_HOST", "localhost")
-TEST_DB_PORT = int(os.environ.get("TEST_DB_PORT", "5432"))
+TEST_DB_USER = _settings.user
+TEST_DB_PASSWORD = _settings.password.get_secret_value()
+TEST_DB_HOST = _settings.host
+TEST_DB_PORT = _settings.port
 
 # Scripts must be applied in this numeric order.
 SCRIPT_FILES = [
@@ -73,12 +72,17 @@ SCRIPT_FILES = [
     "012_routine_replacement.sql",
     "013_assignment_indexes.sql",
     "014_training_session_integrity.sql",
+    "015_remove_exercise_intensity.sql",
     "015_routine_name.sql",
     "016_exercise_identity_uniqueness.sql",
     "018_routine_lineage_adjustments.sql",
+    "019_routine_integrity.sql",
 ]
 
 _pool: Optional[AsyncConnectionPool] = None
+# Event loop that opened ``_pool``. Tests call ``asyncio.run`` once per step, so
+# a pool can outlive its loop; such a pool is discarded, never awaited.
+_pool_loop: Optional[asyncio.AbstractEventLoop] = None
 
 
 def _test_db_dsn() -> str:
@@ -127,7 +131,7 @@ async def create_test_database() -> None:
                 (TEST_DB_NAME,),
             )
             if cur.fetchone() is None:
-                cur.execute(f'CREATE DATABASE "{TEST_DB_NAME}"')
+                cur.execute(psycopg.sql.SQL("CREATE DATABASE {}").format(psycopg.sql.Identifier(TEST_DB_NAME)))
     finally:
         conn.close()
 
@@ -135,6 +139,7 @@ async def create_test_database() -> None:
 async def drop_test_database() -> None:
     """Drop the test database. Only allowed when the name ends in ``_test``."""
     _guard_test_database_name(TEST_DB_NAME)
+    await close_test_pool()
     # Terminate other connections to the test database before dropping it.
     admin = psycopg.connect(_test_db_dsn(), autocommit=True)
     try:
@@ -147,17 +152,23 @@ async def drop_test_database() -> None:
                 """,
                 (TEST_DB_NAME,),
             )
-            cur.execute(f'DROP DATABASE IF EXISTS "{TEST_DB_NAME}"')
+            cur.execute(psycopg.sql.SQL("DROP DATABASE IF EXISTS {}").format(psycopg.sql.Identifier(TEST_DB_NAME)))
     finally:
         admin.close()
 
 
 async def apply_schema_scripts() -> None:
-    """Apply every schema script in order to the test database."""
+    """Apply every schema script in order to an empty test database.
+
+    The ``public`` schema is recreated first, so the scripts also apply to a
+    database that already holds them (CI prepares one before the tests run).
+    """
     _guard_test_database_name(TEST_DB_NAME)
     conn = psycopg.connect(_target_db_dsn(), autocommit=True)
     try:
         with conn.cursor() as cur:
+            cur.execute("DROP SCHEMA IF EXISTS public CASCADE")
+            cur.execute("CREATE SCHEMA public")
             for script_name in SCRIPT_FILES:
                 script_path = SCRIPTS_DIR / script_name
                 if not script_path.exists():
@@ -172,10 +183,10 @@ async def apply_schema_scripts() -> None:
 
 async def init_test_pool() -> AsyncConnectionPool:
     """Initialize and return the application pool pointing at the test DB."""
-    global _pool
-    if _pool is not None and not _pool.closed:
+    global _pool, _pool_loop
+    if _pool is not None and not _pool.closed and _pool_loop is asyncio.get_running_loop():
         return _pool
-    _pool = None
+    _forget_pool()
 
     # Override the database name to point at the test database.
     _pool = AsyncConnectionPool(
@@ -188,18 +199,25 @@ async def init_test_pool() -> AsyncConnectionPool:
         name="basedebatos-test-pool",
     )
     db_connection._pool = _pool
+    _pool_loop = asyncio.get_running_loop()
     await _pool.open(wait=True, timeout=30)
     return _pool
 
 
 async def close_test_pool() -> None:
     """Close the test pool if it is open."""
-    global _pool
-    if _pool is not None:
-        if db_connection._pool is _pool:
-            db_connection._pool = None
+    if _pool is not None and _pool_loop is asyncio.get_running_loop():
         await _pool.close()
-        _pool = None
+    _forget_pool()
+
+
+def _forget_pool() -> None:
+    """Drop the pool reference; its connections end when the database is dropped."""
+    global _pool, _pool_loop
+    if _pool is not None and db_connection._pool is _pool:
+        db_connection._pool = None
+    _pool = None
+    _pool_loop = None
 
 
 async def get_test_pool() -> AsyncConnectionPool:

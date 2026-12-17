@@ -53,3 +53,37 @@
     padding: var(--space-4);
   }
 }
+
+.view details {
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+.view summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.view details fieldset {
+  margin-top: 1rem;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  border: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.view details label {
+  display: grid;
+  gap: 0.4rem;
+}
+.view details :is(input, select, button) {
+  min-width: 0;
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+.view details button {
+  cursor: pointer;
+  background: var(--color-primary);
+  color: white;
+  border: 0;
+}

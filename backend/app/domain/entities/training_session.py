@@ -73,6 +73,8 @@ class TrainingSession:
         if self.id_session is not None:
             _ensure_positive_int(self.id_session, "id_session")
 
+        if self.start_time.tzinfo is not None or self.end_time.tzinfo is not None:
+            raise InvalidSessionData("Use local times without UTC offsets.")
         if self.end_time < self.start_time:
             raise InvalidSessionData(
                 "'end_time' can't be before 'start_time'."

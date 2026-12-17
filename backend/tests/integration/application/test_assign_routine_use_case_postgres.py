@@ -6,6 +6,8 @@ the U-9 duplicate guard, and rollback of the assignment write.
 """
 
 from __future__ import annotations
+from app.application.dto.actor import ActorDTO
+from app.infrastructure.persistence.repositories.authorisation_repository_sql import AuthorisationRepositorySql
 
 import asyncio
 import unittest
@@ -121,6 +123,7 @@ class AssignRoutineUseCaseIntegrationTests(IntegrationTestCase):
 
     def _input(self, **overrides) -> AssignRoutineInputDTO:
         values = {
+            "actor": ActorDTO(id_user=1, role=UserRole.ADMIN),
             "id_routine": ROUTINE_ID,
             "id_client": CLIENT_ID,
             "assignment_date": START_DATE,
@@ -146,7 +149,7 @@ class AssignRoutineUseCaseIntegrationTests(IntegrationTestCase):
                     )
                 )
             use_case = AssignRoutineUseCase(
-                routines, enrolments, assignments
+                routines, enrolments, assignments, AuthorisationRepositorySql(tm)
             )
             for input_dto in inputs:
                 results.append(await use_case.execute(input_dto))
@@ -214,7 +217,7 @@ class AssignRoutineUseCaseIntegrationTests(IntegrationTestCase):
                     )
                 )
                 use_case = AssignRoutineUseCase(
-                    routines, enrolments, assignments
+                    routines, enrolments, assignments, AuthorisationRepositorySql(tm)
                 )
                 await use_case.execute(self._input())
                 with self.assertRaises(DuplicateResource):
@@ -248,7 +251,7 @@ class AssignRoutineUseCaseIntegrationTests(IntegrationTestCase):
                     )
                 )
                 use_case = AssignRoutineUseCase(
-                    routines, enrolments, assignments
+                    routines, enrolments, assignments, AuthorisationRepositorySql(tm)
                 )
                 await use_case.execute(self._input())
 

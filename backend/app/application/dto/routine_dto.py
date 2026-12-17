@@ -9,7 +9,6 @@ from typing import Optional
 from app.application.dto.actor import ActorDTO
 from app.application.dto.muscle_group_dto import validate_actor, validate_positive_id
 from app.domain.entities.routine import Routine, RoutineStatus
-from app.domain.entities.routine_parameters import RoutineParameters
 from app.domain.exceptions.domain_exceptions import InvalidDomainValue
 
 
@@ -108,23 +107,22 @@ class AdminRoutineSummaryDTO:
     id_trainer_creator: int
     creation_date: date
     status: str
-    parameters: AdminRoutineParametersDTO
+    parameters: AdminRoutineParametersDTO | None
 
     @classmethod
     def from_entity(cls, routine: Routine) -> "AdminRoutineSummaryDTO":
-        if routine.id_routine is None or routine.parameters is None:
-            raise InvalidDomainValue(
-                "routine", routine.id_routine, "a persisted routine with parameters"
-            )
-        parameters: RoutineParameters = routine.parameters
+        # A creator query can return metadata only, even for a complete routine.
+        # Keep the persisted-id check and never substitute invented exercise data.
+        summary = RoutineSummaryDTO.from_entity(routine)
+        parameters = routine.parameters
         return cls(
-            id_routine=routine.id_routine,
-            name=routine.name,
-            id_workout_program=routine.id_workout_program,
-            id_trainer_creator=routine.id_trainer_creator,
-            creation_date=routine.creation_date,
-            status=routine.status.value,
-            parameters=AdminRoutineParametersDTO(
+            id_routine=summary.id_routine,
+            name=summary.name,
+            id_workout_program=summary.id_workout_program,
+            id_trainer_creator=summary.id_trainer_creator,
+            creation_date=summary.creation_date,
+            status=summary.status,
+            parameters=None if parameters is None else AdminRoutineParametersDTO(
                 total_exercises=parameters.total_exercises,
                 intensity_level=parameters.intensity_level.value,
                 cardio_ratio=str(parameters.cardio_ratio),

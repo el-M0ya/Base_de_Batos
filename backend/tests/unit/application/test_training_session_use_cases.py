@@ -92,6 +92,16 @@ def _request(**overrides) -> RegisterTrainingSessionInputDTO:
 
 
 class TrainingSessionUseCaseTests(unittest.IsolatedAsyncioTestCase):
+    async def test_future_sessions_and_mixed_offsets_are_rejected(self):
+        from datetime import timezone
+        sessions = MemorySessions()
+        use_case = RegisterTrainingSessionUseCase(MemoryAssignments(_assignment()), sessions)
+        with self.assertRaises(InvalidInput):
+            await use_case.execute(_request(session_date=date.max))
+        with self.assertRaises(InvalidInput):
+            await use_case.execute(_request(start_time=time(9, tzinfo=timezone.utc)))
+        self.assertEqual(sessions.rows, [])
+
     async def test_register_persists_all_session_attributes(self) -> None:
         sessions = MemorySessions()
         use_case = RegisterTrainingSessionUseCase(

@@ -25,6 +25,8 @@ case follows the transition table automatically.
 
 from __future__ import annotations
 
+from datetime import date
+
 from app.application.dto.routine_review_dto import (
     ReviewRoutineInputDTO,
     RoutineValidationOutputDTO,
@@ -65,6 +67,11 @@ class ReviewRoutineUseCase:
 
         routine, _structure = loaded
 
+        if input_dto.validation_date != date.today():
+            await require_validation_authorisation(
+                input_dto.actor, routine.id_workout_program,
+                date.today(), self._authorisations,
+            )
         await require_validation_authorisation(
             input_dto.actor,
             routine.id_workout_program,

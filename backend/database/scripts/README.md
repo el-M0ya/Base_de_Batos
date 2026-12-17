@@ -26,6 +26,7 @@ Scripts must be executed in the following numeric order:
 | `015_remove_exercise_intensity.sql` | Backend | Removes the obsolete exercise-level intensity column |
 | `016_exercise_identity_uniqueness.sql` | Backend | Enforces exercise-name uniqueness within a muscle group |
 | `018_routine_lineage_adjustments.sql` | RF-27 | Keeps one successor per routine only for replacements, so a routine can be adjusted for several clients |
+| `019_routine_integrity.sql` | RF-27 | Assignments closed by an adjustment end the day before; replacements record the review they come from; reviews only apply to routines pending review |
 
 ## Initialize from Scratch
 

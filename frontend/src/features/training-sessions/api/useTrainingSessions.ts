@@ -62,6 +62,7 @@ export function useRegisterTrainingSession(
       return getTrainingSessionApi().register(normalizedAssignmentId, input);
     },
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['reports', 'data', 'rep-04'] });
       if (normalizedAssignmentId !== null) {
         void queryClient.invalidateQueries({
           queryKey: trainingSessionKeys.history(normalizedAssignmentId),

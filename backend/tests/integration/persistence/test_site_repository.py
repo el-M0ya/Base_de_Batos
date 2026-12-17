@@ -215,25 +215,20 @@ class SiteRepositorySqlIntegrationTests(IntegrationTestCase):
                     Site(name="Sitio Con Clientes", address="Dir Con Clientes")
                 )
 
-                # Insert a client associated to this site directly
-                conn = _psycopg_connect(_target_db_dsn(), autocommit=True)
-                try:
-                    with conn.cursor() as cur:
-                        # Need a user with role CLIENT first
-                        cur.execute(
-                            "INSERT INTO app_user (name, email, password_hash, role) VALUES (%s, %s, %s, %s) RETURNING id_user",
-                            ("Cliente Test", "cliente@test.com", "hash", "CLIENT"),
-                        )
-                        id_user = cur.fetchone()[0]
-                        cur.execute(
-                            "INSERT INTO client (id_client, age, id_site) VALUES (%s, %s, %s)",
-                            (id_user, 30, site.id_site),
-                        )
-                finally:
-                    conn.close()
-
-                with self.assertRaises(Exception):
-                    await repo.deactivate(site.id_site)
+                from app.application.exceptions import BusinessRuleViolation
+                conn = tm.connection()
+                cursor = await conn.execute(
+                    "INSERT INTO app_user (name, email, password_hash, role) VALUES (%s, %s, %s, %s) RETURNING id_user",
+                    ("Cliente Test", "cliente@test.com", "hash", "CLIENT"),
+                )
+                user = await cursor.fetchone()
+                await conn.execute(
+                    "INSERT INTO client (id_client, age, id_site) VALUES (%s, %s, %s)",
+                    (user["id_user"], 30, site.id_site),
+                )
+                with self.assertRaises(BusinessRuleViolation):
+                    async with conn.transaction():
+                        await repo.deactivate(site.id_site)
 
                 # Site should still exist
                 fetched = await repo.get_by_id(site.id_site)

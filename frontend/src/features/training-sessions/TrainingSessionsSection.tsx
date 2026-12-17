@@ -16,6 +16,7 @@ import {
   validateTrainingSessionForm,
   type TrainingSessionFormErrors,
   type TrainingSessionFormValues,
+  todayLocal,
 } from './trainingSessionForm';
 import styles from './TrainingSessionsSection.module.css';
 
@@ -125,6 +126,7 @@ export function TrainingSessionsSection({
             <TextField
               label={t.dateLabel}
               type="date"
+              max={todayLocal()}
               value={values.sessionDate}
               onChange={(event) => {
                 const sessionDate = event.currentTarget.value;
@@ -178,6 +180,7 @@ export function TrainingSessionsSection({
             <TextArea
               label={t.observationsLabel}
               value={values.observations}
+              maxLength={5000}
               onChange={(event) => {
                 const observations = event.currentTarget.value;
                 setValues((current) => ({

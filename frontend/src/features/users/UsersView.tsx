@@ -79,14 +79,16 @@ export function UsersView({
       )}
 
       <section className={styles.content}>
-        <UserCardList
-          users={users}
-          loading={loading}
-          onEdit={onEdit}
-          onResetPassword={onResetPassword}
-          onDeactivate={onDeactivate}
-          onReactivate={onReactivate}
-        />
+        {(!error || users.length > 0) && (
+          <UserCardList
+            users={users}
+            loading={loading}
+            onEdit={onEdit}
+            onResetPassword={onResetPassword}
+            onDeactivate={onDeactivate}
+            onReactivate={onReactivate}
+          />
+        )}{' '}
       </section>
     </main>
   );

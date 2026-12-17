@@ -8,6 +8,8 @@ only using exercises whose muscle group is covered by the program (R9).
 from __future__ import annotations
 
 from decimal import Decimal
+from collections.abc import Mapping
+from app.domain.value_objects.intensity_level import IntensityLevel
 
 from app.domain.entities.routine_structure import BlockType, RoutineBlock
 from app.domain.exceptions.domain_exceptions import InvalidParameters
@@ -20,13 +22,14 @@ from app.domain.strategies.routine_generation_strategy import (
 from app.domain.value_objects.exercise_type import ExerciseType
 
 # Default prescription when the request does not specify per-exercise values.
-DEFAULT_SETS = 3
+# Demo volume scale. Preserve the existing high-intensity prescription.
+SETS_BY_INTENSITY = {IntensityLevel.LOW: 1, IntensityLevel.MEDIUM: 2, IntensityLevel.HIGH: 3}
 DEFAULT_REPETITIONS = 10
 DEFAULT_REST_SECONDS = 60
 
 
 def _distribute_by_largest_remainder(
-    total: int, proportions: dict[ExerciseType, Decimal]
+    total: int, proportions: Mapping[ExerciseType, Decimal]
 ) -> dict[ExerciseType, int]:
     """Distribute ``total`` items across exercise types (largest-remainder method).
 
@@ -89,6 +92,32 @@ class BalancedRoutineGenerationStrategy(RoutineGenerationStrategy):
             request.total_exercises, request.exercise_type_proportions
         )
 
+        # Match groups to exercise types with remaining capacity. If a group
+        # can only use a full type, move a previously matched group elsewhere.
+        available = {
+            kind: {ex.muscle_group.id_muscle_group for ex in candidates if ex.exercise_type is kind}
+            for kind, count in target_count_by_type.items() if count
+        }
+        matched: dict[ExerciseType, list[int]] = {kind: [] for kind in available}
+
+        def place(group: int, seen: set[ExerciseType]) -> bool:
+            for kind, groups in available.items():
+                if kind in seen or group not in groups:
+                    continue
+                seen.add(kind)
+                bucket = matched[kind]
+                if len(bucket) < target_count_by_type[kind]:
+                    bucket.append(group)
+                    return True
+                for index, previous in enumerate(bucket):
+                    if place(previous, seen):
+                        bucket[index] = group
+                        return True
+            return False
+
+        for group in sorted(g for g in covered_ids if g is not None):
+            place(group, set())
+
         selected: list[GeneratedExercise] = []
         order = 1
 
@@ -109,14 +138,24 @@ class BalancedRoutineGenerationStrategy(RoutineGenerationStrategy):
                     f"{len(by_type)} available in the covered muscle groups."
                 )
 
-            chosen = by_type[:needed]
+            required = set(matched[exercise_type])
+            chosen = []
+            remaining = []
+            for candidate in by_type:
+                group_id = candidate.muscle_group.id_muscle_group
+                if group_id is not None and group_id in required:
+                    chosen.append(candidate)
+                    required.remove(group_id)
+                else:
+                    remaining.append(candidate)
+            chosen.extend(remaining[:needed - len(chosen)])
 
             for exercise in chosen:
                 selected.append(
                     GeneratedExercise(
                         exercise=exercise,
                         order=order,
-                        sets=DEFAULT_SETS,
+                        sets=SETS_BY_INTENSITY[request.target_intensity],
                         repetitions=DEFAULT_REPETITIONS,
                         rest_seconds=DEFAULT_REST_SECONDS,
                     )

@@ -32,7 +32,7 @@ interface RawAdjustmentResult {
   response_date: string;
   id_trainer_resolver: RawId;
   trainer_resolver_name: string;
-  id_routine_resulting: RawId;
+  id_routine_resulting: RawId | null;
   /** Optional until backend issue #241 gives routines a name. */
   routine_resulting_name?: string | null;
 }
@@ -58,6 +58,7 @@ interface RawAdjustmentRequest {
 
 /** Selectable routine or trainer as returned by the backend. */
 interface RawOption {
+  routine_ids?: RawId[];
   id: RawId;
   name: string;
 }
@@ -104,8 +105,11 @@ function mapResult(raw: RawAdjustmentResult): AdjustmentResult {
     responseDate: raw.response_date,
     resolverTrainerId: String(raw.id_trainer_resolver),
     resolverTrainerName: raw.trainer_resolver_name,
-    resultingRoutineId: String(raw.id_routine_resulting),
-    resultingRoutineName: routineName(raw.routine_resulting_name, raw.id_routine_resulting),
+    resultingRoutineId: raw.id_routine_resulting == null ? null : String(raw.id_routine_resulting),
+    resultingRoutineName:
+      raw.id_routine_resulting == null
+        ? 'Sin nueva rutina'
+        : routineName(raw.routine_resulting_name, raw.id_routine_resulting),
   };
 }
 
@@ -138,7 +142,11 @@ function mapRequest(raw: RawAdjustmentRequest): AdjustmentRequest {
 
 /** Maps a backend option to the frontend model. */
 function mapOption(raw: RawOption): AdjustmentOption {
-  return { id: String(raw.id), name: raw.name };
+  return {
+    id: String(raw.id),
+    name: raw.name,
+    ...(raw.routine_ids ? { routineIds: raw.routine_ids.map(String) } : {}),
+  };
 }
 
 /** Builds `/adjustment-requests/<segment>/<id>` with the id safely encoded. */

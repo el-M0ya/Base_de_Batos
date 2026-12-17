@@ -53,7 +53,7 @@ class AssignmentRepositoryCloseTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(closed.end_date, today)
         sql, params = connection.call
-        self.assertIn("fecha_fin IS NULL OR fecha_fin >= %s", sql)
+        self.assertIn("fecha_fin IS NULL OR fecha_fin - closed_by_adjustment::int >= %s", sql)
         self.assertEqual(params, (today, 4, today, today))
 
 

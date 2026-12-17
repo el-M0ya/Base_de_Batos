@@ -7,6 +7,8 @@ unit of work.
 
 from __future__ import annotations
 
+from datetime import date
+
 from app.application.dto.adjustment_dto import (
     CreateAdjustmentRequestInputDTO,
     CreateAdjustmentRequestOutputDTO,
@@ -78,7 +80,7 @@ class CreateAdjustmentRequestUseCase:
             )
             if (
                 authorization is None
-                or not authorization.can_generate
+                or not authorization.allows_generation_on(date.today())
                 or not authorization.is_active_on(input_dto.request_date)
             ):
                 raise AdjustmentWorkflowError(

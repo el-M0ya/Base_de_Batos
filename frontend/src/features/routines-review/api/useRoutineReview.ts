@@ -64,7 +64,15 @@ export function useReviewRoutine(): UseMutationResult<
   return useMutation({
     mutationFn: ({ id, input }) => getRoutineApi().reviewRoutine(id, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: pendingReviewsQueryKey });
+      for (const queryKey of [
+        pendingReviewsQueryKey,
+        ['routines'],
+        ['routine-validations'],
+        ['routine-assignment', 'routines'],
+        ['reports'],
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
     },
   });
 }
@@ -84,7 +92,15 @@ export function useReplaceRoutine(): UseMutationResult<
   return useMutation({
     mutationFn: ({ id, input }) => getRoutineApi().replaceRoutine(id, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: pendingReviewsQueryKey });
+      for (const queryKey of [
+        pendingReviewsQueryKey,
+        ['routines'],
+        ['routine-validations'],
+        ['routine-assignment', 'routines'],
+        ['reports'],
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
     },
   });
 }

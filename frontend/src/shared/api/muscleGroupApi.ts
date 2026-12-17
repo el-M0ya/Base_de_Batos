@@ -26,7 +26,7 @@ export const muscleGroupApi: MuscleGroupApi = {
         id: String(g.id_muscle_group),
         name: g.name,
         description: g.description ?? '',
-      }))
+      })),
     );
   },
 
@@ -41,7 +41,13 @@ export const muscleGroupApi: MuscleGroupApi = {
 
   /** Sends an updated muscle group to the backend. */
   update(id: string, input: MuscleGroupInput): Promise<MuscleGroup> {
-    return httpClient.put<MuscleGroup>(`${MUSCLE_GROUPS_ENDPOINT}/${id}`, input);
+    return httpClient
+      .put<MuscleGroupDto>(`${MUSCLE_GROUPS_ENDPOINT}/${id}`, input)
+      .then((g) => ({
+        id: String(g.id_muscle_group),
+        name: g.name,
+        description: g.description ?? '',
+      }));
   },
 
   /** Deletes a muscle group from the backend. */

@@ -2,6 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { validateTrainingSessionForm } from './trainingSessionForm';
 
 describe('validateTrainingSessionForm', () => {
+  it('rejects future dates', () => {
+    expect(
+      validateTrainingSessionForm({
+        sessionDate: '2999-01-01',
+        startTime: '08:00',
+        endTime: '09:00',
+        intensityPerceived: '5',
+        completed: true,
+        observations: '',
+      }).sessionDate,
+    ).toBeDefined();
+  });
   it('requires date, start time and end time', () => {
     expect(
       validateTrainingSessionForm({

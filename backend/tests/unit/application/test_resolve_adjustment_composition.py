@@ -84,6 +84,8 @@ class ResolveAdjustmentCompositionTests(unittest.IsolatedAsyncioTestCase):
             contains=[
                 {
                     "id_exercise": exercise_id,
+                    "exercise_type": "cardio" if order == 1 else "fuerza",
+                    "id_muscle_group": order,
                     "execution_order": order,
                     "sets": 3,
                     "repetitions": 10,
@@ -131,6 +133,16 @@ class ResolveAdjustmentCompositionTests(unittest.IsolatedAsyncioTestCase):
             self.programs,
         )
         self.actor = ActorDTO(id_user=TRAINER_ID, role=UserRole.TRAINER)
+
+    async def test_removed_exercise_updates_parameters(self):
+        result = await self.use_case.execute(
+            actor=self.actor, id_request=REQUEST_ID, id_trainer_resolver=TRAINER_ID,
+            description="Reduced exercises", composition=_composition()[:1],
+        )
+        successor, _ = await self.routines.get_complete(result["id_routine_resulting"])
+        self.assertEqual(successor.parameters.cardio_ratio, 100)
+        self.assertEqual(successor.parameters.strength_ratio, 0)
+        self.assertEqual(successor.parameters.covered_muscle_group_ids, [1])
 
     async def test_resolution_creates_approved_successor_and_moves_assignment(self) -> None:
         result = await self.use_case.execute(

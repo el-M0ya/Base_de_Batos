@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from app.adapters.dependencies import (
     get_current_actor,
+    get_list_all_routines_use_case,
     get_list_my_routines_use_case,
 )
 from app.application.dto.actor import ActorDTO
@@ -58,6 +59,7 @@ class ListMyRoutinesApiIntegrationTests(unittest.TestCase):
         app.dependency_overrides[get_list_my_routines_use_case] = (
             lambda: self.use_case
         )
+        app.dependency_overrides[get_list_all_routines_use_case] = lambda: None
         self.client = TestClient(app)
 
     def tearDown(self) -> None:
@@ -66,7 +68,7 @@ class ListMyRoutinesApiIntegrationTests(unittest.TestCase):
     def test_lists_own_routines_with_optional_filters(self) -> None:
         self.use_case.result = (
             RoutineSummaryDTO(
-                id_routine=7,
+                id_routine=7, name="Test",
                 id_workout_program=PROGRAM_ID,
                 id_trainer_creator=TRAINER_ID,
                 creation_date=date(2026, 6, 1),
@@ -88,7 +90,7 @@ class ListMyRoutinesApiIntegrationTests(unittest.TestCase):
             response.json(),
             [
                 {
-                    "id_routine": 7,
+                    "id_routine": 7, "name": "Test",
                     "id_workout_program": PROGRAM_ID,
                     "id_trainer_creator": TRAINER_ID,
                     "creation_date": "2026-06-01",
@@ -111,8 +113,8 @@ class ListMyRoutinesApiIntegrationTests(unittest.TestCase):
     def test_creator_me_is_required(self) -> None:
         response = self.client.get("/api/v1/routines")
 
-        self.assertEqual(response.status_code, 422)
-        self.assertEqual(response.json()["code"], "VALIDATION_ERROR")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()["code"], "PERMISSION_DENIED")
 
     def test_invalid_status_is_rejected(self) -> None:
         response = self.client.get(

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.application.dto.routine_dto import (
     ListMyRoutinesInputDTO,
-    RoutineSummaryDTO,
+    AdminRoutineSummaryDTO,
 )
 from app.application.exceptions import PermissionDenied
 from app.domain.repositories.routine_repository import RoutineRepository
@@ -24,7 +24,7 @@ class ListMyRoutinesUseCase:
 
     async def execute(
         self, input_dto: ListMyRoutinesInputDTO
-    ) -> tuple[RoutineSummaryDTO, ...]:
+    ) -> tuple[AdminRoutineSummaryDTO, ...]:
         actor = input_dto.actor
         if not actor.is_trainer():
             raise PermissionDenied(
@@ -37,4 +37,4 @@ class ListMyRoutinesUseCase:
             status=input_dto.status,
             id_workout_program=input_dto.id_workout_program,
         )
-        return tuple(RoutineSummaryDTO.from_entity(routine) for routine in routines)
+        return tuple(AdminRoutineSummaryDTO.from_entity(routine) for routine in routines)

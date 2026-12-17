@@ -23,5 +23,5 @@ export function authorizedRoutineProgramsQueryKey() {
   return ['routines', 'authorized-programs'] as const;
 }
 
-/** Shared cache key for the routines waiting for a review (routines-review feature). */
-export const pendingReviewsQueryKey = ['pending-reviews'] as const;
+/** Cache key for the list of routines pending review; shared so other features can refresh it. */
+export const pendingReviewsQueryKey = ['routines', 'pending-reviews'] as const;

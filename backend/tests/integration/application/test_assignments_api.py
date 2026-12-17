@@ -141,17 +141,20 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
             name="Leg Day",
             objective="Lower body",
         )
+        from backend.tests.integration.support.builders import build_site
+        build_site(id_site=1)
+        users = {}
         for user_id, name, email, role in (
             (ADMIN_ID, "Admin User", "admin@example.com", "ADMIN"),
             (TRAINER_ID, "Trainer User", "trainer@example.com", "TRAINER"),
             (CLIENT_ID, "Client User", "client@example.com", "CLIENT"),
             (OTHER_CLIENT_ID, "Other Client", "other@example.com", "CLIENT"),
         ):
-            build_user(id_user=user_id, name=name, email=email, role=role)
+            users[user_id] = build_user(id_user=user_id, name=name, email=email, role=role)
 
-        build_trainer(id_trainer=TRAINER_ID)
-        build_client(id_client=CLIENT_ID)
-        build_client(id_client=OTHER_CLIENT_ID)
+        build_trainer(users[TRAINER_ID])
+        build_client(users[CLIENT_ID])
+        build_client(users[OTHER_CLIENT_ID])
 
         _execute(
             """
@@ -190,7 +193,7 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
             (ACTIVE_DATE, TRAINER_ID),
         )
 
-    def _seed_assignment_and_routine(self) -> int:
+    def _seed_assignment_and_routine(self, *, assigned=True) -> int:
         """Insert a routine with full aggregate and an active assignment.
 
         Returns the routine identifier.
@@ -210,7 +213,7 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
                 id_routine, total_exercises, intensity_level,
                 cardio_ratio, strength_ratio, flexibility_ratio,
                 covered_muscle_group_ids
-            ) VALUES (%s, 1, 'ALTO', 0.00, 100.00, 0.00, ARRAY[4])
+            ) VALUES (%s, 1, 'HIGH', 0.00, 100.00, 0.00, ARRAY[4])
             """,
             (ROUTINE_ID,),
         )
@@ -230,6 +233,9 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
             """,
             (ROUTINE_ID,),
         )
+        _execute("INSERT INTO inscribed(id_client,id_workout_program,enrollment_date) VALUES (%s,%s,%s)", (CLIENT_ID,PROGRAM_ID,ACTIVE_DATE))
+        if not assigned:
+            return ROUTINE_ID
         _execute(
             """
             INSERT INTO assignment (
@@ -301,7 +307,7 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
             ActorDTO(id_user=ADMIN_ID, role=UserRole.ADMIN)
         )
         try:
-            self._seed_assignment_and_routine()
+            self._seed_assignment_and_routine(assigned=False)
             response = self._post_assignment(ROUTINE_ID, CLIENT_ID)
             self.assertEqual(response.status_code, 201, response.text)
             body = response.json()
@@ -312,11 +318,13 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
         finally:
             app.dependency_overrides.clear()
 
-    def test_non_admin_cannot_create_assignment(self) -> None:
+    def test_unauthorized_trainer_cannot_create_assignment(self) -> None:
         self._install_overrides(
             ActorDTO(id_user=TRAINER_ID, role=UserRole.TRAINER)
         )
         try:
+            self._seed_assignment_and_routine(assigned=False)
+            _execute("DELETE FROM authorises WHERE id_trainer=%s", (TRAINER_ID,))
             response = self._post_assignment(ROUTINE_ID, CLIENT_ID)
             self.assertEqual(response.status_code, 403, response.text)
             body = response.json()
@@ -329,7 +337,7 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
             ActorDTO(id_user=ADMIN_ID, role=UserRole.ADMIN)
         )
         try:
-            self._seed_assignment_and_routine()
+            self._seed_assignment_and_routine(assigned=False)
             # First assignment
             response1 = self._post_assignment(ROUTINE_ID, CLIENT_ID)
             self.assertEqual(response1.status_code, 201, response1.text)
@@ -412,6 +420,38 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
     # Active routine retrieval
     # ------------------------------------------------------------------
 
+    def test_report_keeps_matching_ids_and_names_for_homonyms(self):
+        self._install_overrides(ActorDTO(id_user=ADMIN_ID, role=UserRole.ADMIN))
+        self._seed_assignment_and_routine()
+        _execute("INSERT INTO muscle_group(id_muscle_group,name) VALUES (15,'Other')")
+        _execute("""INSERT INTO exercise(id_exercise,name,description,registration_date,
+                        id_exercise_type,id_muscle_group,id_trainer_creator)
+                    SELECT 2,name,description,registration_date,id_exercise_type,15,id_trainer_creator
+                    FROM exercise WHERE id_exercise=1""")
+        _execute("INSERT INTO contains(id_routine,id_exercise,execution_order,sets,repetitions) VALUES (801,2,2,3,8)")
+        _execute("UPDATE parameters_routine SET total_exercises=2 WHERE id_routine=801")
+        response = self.client.get("/api/v1/reports/rep-04/routine-performance?id_routine=801")
+        self.assertEqual(response.status_code, 200, response.text)
+        report = response.json()[0]
+        self.assertEqual(report["exercise_ids"], [1, 2])
+        self.assertEqual(len(report["exercise_names"]), 2)
+        self.assertEqual(report["exercise_names"][0], report["exercise_names"][1])
+
+    def test_latest_active_routine_does_not_mix_exercises_or_replace_zero_rest(self):
+        self._install_overrides(ActorDTO(id_user=CLIENT_ID, role=UserRole.CLIENT))
+        self._seed_assignment_and_routine()
+        _execute("INSERT INTO routine (id_routine, status, creation_date, name, id_workout_program, id_trainer_creator) VALUES (802,'APPROVED',current_date,'New',701,3002)")
+        _execute("INSERT INTO parameters_routine (id_routine,total_exercises,intensity_level,cardio_ratio,strength_ratio) VALUES (802,1,'HIGH',0,100)")
+        _execute("INSERT INTO contains (id_routine,id_exercise,execution_order,sets,repetitions,rest_time_seconds) VALUES (802,1,1,2,8,0)")
+        _execute("INSERT INTO assignment (id_routine,id_client,fecha_asignacion) VALUES (802,3003,current_date)")
+        response = self._get_active_routine(CLIENT_ID)
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["id_routine"], 802)
+        self.assertEqual([row["rest_seconds"] for row in body["composition"]], [0])
+        _execute("UPDATE assignment SET fecha_fin=current_date, closed_by_adjustment=true WHERE id_routine=802")
+        self.assertEqual(self._get_active_routine(CLIENT_ID).json()["id_routine"], ROUTINE_ID)
+
     def test_client_gets_active_routine_with_full_structure(self) -> None:
         self._install_overrides(
             ActorDTO(id_user=CLIENT_ID, role=UserRole.CLIENT)
@@ -431,7 +471,7 @@ class AssignmentsApiIntegrationTests(IntegrationTestCase):
             # Parameters present
             parameters = body["parameters"]
             self.assertEqual(parameters["total_exercises"], 1)
-            self.assertEqual(parameters["intensity_level"], "ALTO")
+            self.assertEqual(parameters["intensity_level"], "HIGH")
             self.assertEqual(parameters["cardio_ratio"], "0.00")
             self.assertEqual(parameters["strength_ratio"], "100.00")
             self.assertEqual(parameters["flexibility_ratio"], "0.00")

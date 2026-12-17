@@ -19,7 +19,7 @@ from app.application.dto.client_routine_dto import (
 )
 from app.application.exceptions import PermissionDenied, ResourceNotFound
 from app.domain.entities.routine import RoutineStatus
-from app.domain.repositories.assignment_repository import AssignmentRepository
+from app.domain.repositories.client_active_routine_repository import ClientActiveRoutineRepository
 
 
 class GetClientActiveRoutineUseCase:
@@ -27,7 +27,7 @@ class GetClientActiveRoutineUseCase:
 
     def __init__(
         self,
-        assignment_repository: AssignmentRepository,
+        assignment_repository: ClientActiveRoutineRepository,
     ) -> None:
         self._assignments = assignment_repository
 

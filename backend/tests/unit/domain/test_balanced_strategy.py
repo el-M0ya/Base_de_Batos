@@ -66,6 +66,26 @@ def build_request(**overrides: object) -> RoutineGenerationRequest:
 
 
 class BalancedStrategyProportionTests(unittest.TestCase):
+    def test_intensity_and_coverage_with_constrained_type(self):
+        strategy = BalancedRoutineGenerationStrategy()
+        candidates = (
+            build_exercise(1, "Chest", ExerciseType.STRENGTH, CHEST),
+            build_exercise(2, "Legs", ExerciseType.STRENGTH, LEGS),
+            build_exercise(3, "Cardio", ExerciseType.CARDIO, CHEST),
+        )
+        volumes = []
+        for intensity in (IntensityLevel.LOW, IntensityLevel.MEDIUM, IntensityLevel.HIGH):
+            result = strategy.generate(build_request(
+                candidate_exercises=candidates, total_exercises=2,
+                target_intensity=intensity, covered_muscle_groups=(CHEST, LEGS),
+                exercise_type_proportions={ExerciseType.STRENGTH: Decimal("0.5"),
+                                           ExerciseType.CARDIO: Decimal("0.5")},
+            ))
+            self.assertEqual({entry.exercise.id_exercise for entry in result.exercises}, {2, 3})
+            volumes.append(sum(item.sets for item in result.exercises))
+        self.assertLess(volumes[0], volumes[1])
+        self.assertLess(volumes[1], volumes[2])
+
     def test_respects_type_proportions_ca06(self) -> None:
         """CA-06: 0.5 / 0.3 / 0.2 with 10 exercises -> 5 strength, 3 cardio, 2 flexibility."""
         strategy = BalancedRoutineGenerationStrategy()

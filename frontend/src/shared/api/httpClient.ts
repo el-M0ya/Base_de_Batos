@@ -53,8 +53,11 @@ export class HttpClient {
    * @throws {@link ApiError} When the network or server request fails.
    */
   async request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
-    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
-    const url = new URL(`${baseUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`);
+    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1';
+    const url = new URL(
+      `${baseUrl.replace(/\/$/, '')}/${path.replace(/^\//, '')}`,
+      window.location.origin,
+    );
 
     for (const [key, value] of Object.entries(options.params ?? {})) {
       if (value !== undefined) url.searchParams.set(key, String(value));
@@ -100,7 +103,8 @@ export class HttpClient {
       }
 
       // A rejected token means the session is over; login failures (no token sent) are not.
-      if (response.status === 401 && token !== null) this.authHandlers?.onUnauthorized();
+      if (response.status === 401 && token !== null && token === this.authHandlers?.getToken())
+        this.authHandlers?.onUnauthorized();
 
       throw new ApiError(response.status, message, code, details);
     }

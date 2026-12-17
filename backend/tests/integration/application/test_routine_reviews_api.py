@@ -156,7 +156,7 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
             _execute(
                 """
                 INSERT INTO app_user (id_user, name, email, password_hash, role)
-                VALUES (%s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s) ON CONFLICT (id_user) DO NOTHING
                 """,
                 (
                     trainer_id,
@@ -167,9 +167,11 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
                 ),
             )
             _execute(
-                "INSERT INTO trainer (id_trainer, specialty) VALUES (%s, %s)",
+                "INSERT INTO trainer (id_trainer, specialty) VALUES (%s, %s) ON CONFLICT (id_trainer) DO NOTHING",
                 (trainer_id, "GENERAL"),
             )
+            if not can_validate:
+                continue
             _execute(
                 """
                 INSERT INTO authorises (
@@ -230,7 +232,7 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
                 id_routine, total_exercises, intensity_level,
                 cardio_ratio, strength_ratio, flexibility_ratio,
                 covered_muscle_group_ids
-            ) VALUES (%s, 1, 'ALTO', 0.00, 100.00, 0.00, ARRAY[3])
+            ) VALUES (%s, 1, 'HIGH', 0.00, 100.00, 0.00, ARRAY[3])
             """,
             (id_routine,),
         )
@@ -446,24 +448,34 @@ class RoutineReviewsApiIntegrationTests(IntegrationTestCase):
                 ActorDTO(id_user=REVIEWER_ID, role=UserRole.TRAINER)
             )
 
-    def test_approve_already_approved_routine_returns_422(self, monkeypatch) -> None:
+    def test_concurrent_decisions_cannot_both_commit(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from time import monotonic, sleep
+
+        self._seed_pending_routine(1, OTHER_TRAINER_ID, PROGRAM_ID)
+        statement = """
+            INSERT INTO validate(id_routine, id_room_chief, fecha_validacion, decision, observaciones)
+            VALUES (1, %s, CURRENT_DATE, %s, 'Review')
+        """
+        with _connect() as first, _connect() as second, ThreadPoolExecutor(max_workers=1) as worker:
+            second.execute("SET statement_timeout='8s'")
+            with first.transaction():
+                first.execute(statement, (REVIEWER_ID, "APPROVED"))
+                pending = worker.submit(second.execute, statement, (OTHER_TRAINER_ID, "REJECTED"))
+                deadline = monotonic() + 4
+                while not first.execute("SELECT cardinality(pg_blocking_pids(%s))",
+                                        (second.info.backend_pid,)).fetchone()[0]:
+                    if monotonic() > deadline or pending.done():
+                        self.fail("Expected the second review to wait for the first")
+                    sleep(0.01)
+            with self.assertRaises(psycopg.errors.CheckViolation):
+                pending.result(timeout=10)
+            self.assertEqual(first.execute("SELECT decision FROM validate").fetchall(), [("APPROVED",)])
+
+    def test_approve_already_approved_routine_returns_422(self) -> None:
         """Approving an already APPROVED routine is an invalid transition."""
-        # Point the application at the test database (port 5433) so it finds
-        # routine 1 instead of connecting to the default port 5432 (404).
-        monkeypatch.setenv("POSTGRES_PORT", "5433")
-        monkeypatch.setenv("POSTGRES_DB", "basedebatos_test")
-        monkeypatch.setenv("POSTGRES_USER", "basedebatos")
-        monkeypatch.setenv("POSTGRES_PASSWORD", "basedebatos")
-        monkeypatch.setenv("POSTGRES_HOST", "localhost")
-        _execute(
-            """
-            INSERT INTO routine (
-                id_routine, status, creation_date, name,
-                id_workout_program, id_trainer_creator, id_client, id_routine_origin
-            ) VALUES (1, 'APPROVED', %s, 'Rutina aprobada', %s, %s, NULL, NULL)
-            """,
-            (REVIEW_DATE, PROGRAM_ID, REVIEWER_ID),
-        )
+        self._seed_pending_routine(1, OTHER_TRAINER_ID, PROGRAM_ID)
+        _execute("UPDATE routine SET status='APPROVED' WHERE id_routine=1")
         response = self._post_review(1, "APPROVED")
         self.assertEqual(response.status_code, 422, response.text)
         body = response.json()

@@ -82,13 +82,15 @@ export function MuscleGroupForm({
         autoFocus
         disabled={isSubmitting}
       />
-      <TextArea
-        label={t.form.descriptionLabel}
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-        placeholder={t.form.descriptionPlaceholder}
-        disabled={isSubmitting}
-      />
+      {import.meta.env.VITE_API_MODE !== 'real' && (
+        <TextArea
+          label={t.form.descriptionLabel}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder={t.form.descriptionPlaceholder}
+          disabled={isSubmitting}
+        />
+      )}{' '}
       <div className={styles.actions}>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
           {common.cancel}
