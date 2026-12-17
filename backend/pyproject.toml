@@ -47,6 +47,8 @@ disable_error_code = [
 [tool.ruff]
 target-version = "py311"
 line-length = 100
+# Belongs here, not in [tool.ruff.format]: ruff rejects it there.
+indent-width = 4
 select = [
     "E",   # pycodestyle errors
     "W",   # pycodestyle warnings
@@ -70,7 +72,6 @@ fixable = ["I", "F", "UP", "SIM", "T20"]
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
-indent-width = 4
 line-ending = "lf"
 docstring-code-format = true
 
