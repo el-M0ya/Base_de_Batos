@@ -1539,10 +1539,15 @@ export const messages = {
   routineSubmit: {
     button: 'Enviar a revisión',
     done: 'Rutina enviada a revisión. Un jefe de sala la validará.',
+    // Rejected routines: the creator applies the observations and sends it back.
+    resubmitButton: 'Reenviar a revisión',
+    resubmitHint: 'Revisa las observaciones del historial antes de reenviarla.',
+    resubmitDone: 'Rutina reenviada a revisión. Un jefe de sala la validará de nuevo.',
     errors: {
       forbidden: 'Solo quien creó la rutina puede enviarla a revisión.',
       notFound: 'La rutina ya no existe.',
       notDraft: 'Esta rutina ya no está en borrador. Actualiza la página para ver su estado.',
+      notRejected: 'Esta rutina ya no está rechazada. Actualiza la página para ver su estado.',
       failed: 'No se pudo enviar la rutina a revisión.',
     },
   },

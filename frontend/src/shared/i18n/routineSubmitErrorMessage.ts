@@ -8,12 +8,17 @@ const t = messages.routineSubmit.errors;
  *
  * @remarks
  * Read by HTTP status: the backend answers 403 when the user is not the
- * creator, 404 when the routine is gone and 422 when it is no longer a draft.
+ * creator, 404 when the routine is gone and 422 when it is no longer a
+ * draft (submit) or no longer rejected (resubmit).
  *
  * @param error - Whatever the request threw.
+ * @param kind - `submit` for a draft, `resubmit` for a rejected routine.
  * @returns A user-facing Spanish message.
  */
-export function routineSubmitErrorMessage(error: unknown): string {
+export function routineSubmitErrorMessage(
+  error: unknown,
+  kind: 'submit' | 'resubmit' = 'submit',
+): string {
   if (!(error instanceof ApiError)) return t.failed;
   if (error.isNetworkError()) return messages.common.networkError;
   switch (error.status) {
@@ -23,7 +28,7 @@ export function routineSubmitErrorMessage(error: unknown): string {
       return t.notFound;
     case 409:
     case 422:
-      return t.notDraft;
+      return kind === 'resubmit' ? t.notRejected : t.notDraft;
     default:
       return t.failed;
   }

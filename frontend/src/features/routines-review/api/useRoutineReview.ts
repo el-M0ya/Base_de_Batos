@@ -9,8 +9,6 @@ import { getRoutineApi } from '../../../shared/api/routinesApiSelector';
 import type {
   ReplaceRoutineInput,
   ReplaceRoutineOutput,
-  ResubmitRoutineInput,
-  ResubmitRoutineOutput,
   ReviewRoutineInput,
   ReviewRoutineOutput,
   RoutineSummary,
@@ -85,26 +83,6 @@ export function useReplaceRoutine(): UseMutationResult<
 
   return useMutation({
     mutationFn: ({ id, input }) => getRoutineApi().replaceRoutine(id, input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: pendingReviewsQueryKey });
-    },
-  });
-}
-
-/**
- * Resubmits a rejected routine for a new review cycle.
- *
- * @returns Mutation state for the resubmission.
- */
-export function useResubmitRoutine(): UseMutationResult<
-  ResubmitRoutineOutput,
-  Error,
-  { id: number; input: ResubmitRoutineInput }
-> {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, input }) => getRoutineApi().resubmitRoutine(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: pendingReviewsQueryKey });
     },
