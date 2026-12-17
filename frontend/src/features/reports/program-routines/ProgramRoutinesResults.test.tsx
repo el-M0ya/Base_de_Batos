@@ -57,10 +57,10 @@ vi.mock('../components/SegmentedBar', () => ({
 }));
 
 vi.mock('../components/ReportCardList', () => ({
-  ReportCardList: ({ items, renderItem, ariaLabel }: ReportCardListProps<Rep01Result>) => (
+  ReportCardList: ({ items, getKey, renderItem, ariaLabel }: ReportCardListProps<Rep01Result>) => (
     <ul data-testid="report-card-list" aria-label={ariaLabel}>
-      {items.map((item, index) => (
-        <li key={index}>{renderItem({ item, key: `${index}` })}</li>
+      {items.map((item) => (
+        <li key={getKey(item)}>{renderItem({ item })}</li>
       ))}
     </ul>
   ),

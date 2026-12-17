@@ -1,5 +1,6 @@
 import { httpClient } from '../../../shared/api/httpClient';
 import { routineName } from '../../../shared/i18n/routineName';
+import type { RoutineStatus } from '../../../shared/types/routine';
 import type { Rep01Result, Rep02Result, Rep03Result, ReportsApi } from './types';
 
 /** A Python `Decimal` as Pydantic serializes it (`"0.75"`); numbers are accepted too. */
@@ -80,7 +81,7 @@ const REPORTS_ENDPOINT = '/reports';
 
 interface RawRep01Result {
   id_routine: number;
-  status: string;
+  status: RoutineStatus;
   id_trainer_creator: number;
   trainer_name: string;
   creation_date: string;

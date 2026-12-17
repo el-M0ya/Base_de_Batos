@@ -264,6 +264,7 @@ export function StaffRoutinePerformance({
               <ReportCardList<ClientPerformance>
                 items={sortedClients}
                 ariaLabel={t.clientsLabel}
+                getKey={(item) => item.clientId}
                 renderItem={({ item }) => <ClientPerformanceCard client={item} />}
               />
             </>

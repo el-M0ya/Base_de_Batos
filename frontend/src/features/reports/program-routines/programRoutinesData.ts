@@ -1,6 +1,10 @@
 import type { Rep01Result } from '../api/types';
 import { intensityKey, intensityName } from '../../../shared/i18n/intensityName';
 import { formatPercent } from '../../../shared/i18n/formatPercent';
+import { messages } from '../../../shared/i18n/messages';
+import { routineName } from '../../../shared/i18n/routineName';
+
+const t = messages.reports.rep01;
 
 /** Summary tiles for report header. */
 export interface SummaryData {
@@ -39,7 +43,7 @@ export function computeSummary(rows: readonly Rep01Result[]): SummaryData {
     distinctTrainers,
     avgExercises,
     approved,
-    approvedLabel: `${approved} / ${total} aprobadas`,
+    approvedLabel: t.tiles.approved(approved, total),
   };
 }
 
@@ -51,23 +55,31 @@ export function intensitySegments(rows: readonly Rep01Result[]): IntensitySegmen
     if (key) counts[key]++;
   }
   return [
-    { key: 'HIGH', label: 'Alta', value: counts.HIGH, color: 'var(--color-intensity-high)' },
-    { key: 'MEDIUM', label: 'Media', value: counts.MEDIUM, color: 'var(--color-intensity-medium)' },
-    { key: 'LOW', label: 'Baja', value: counts.LOW, color: 'var(--color-intensity-low)' },
+    {
+      key: 'HIGH',
+      label: t.intensitySegments.HIGH,
+      value: counts.HIGH,
+      color: 'var(--color-intensity-high)',
+    },
+    {
+      key: 'MEDIUM',
+      label: t.intensitySegments.MEDIUM,
+      value: counts.MEDIUM,
+      color: 'var(--color-intensity-medium)',
+    },
+    {
+      key: 'LOW',
+      label: t.intensitySegments.LOW,
+      value: counts.LOW,
+      color: 'var(--color-intensity-low)',
+    },
   ];
 }
 
 /** 8 sort options for REP-01 (string-based for ReportResultsHeader). */
-export const rep01SortOptions: Rep01SortOption[] = [
-  { value: 'creationDate', label: 'Fecha (más reciente)' },
-  { value: 'trainerName', label: 'Entrenador (A–Z)' },
-  { value: 'status', label: 'Estado' },
-  { value: 'intensityLevel', label: 'Intensidad (Baja → Alta)' },
-  { value: 'totalExercises', label: 'Nº ejercicios' },
-  { value: 'strengthRatio', label: '% Fuerza' },
-  { value: 'cardioRatio', label: '% Cardio' },
-  { value: 'flexibilityRatio', label: '% Flexibilidad' },
-];
+export const rep01SortOptions: Rep01SortOption[] = (
+  Object.keys(t.sortOptions) as (keyof typeof t.sortOptions)[]
+).map((value) => ({ value, label: t.sortOptions[value] }));
 
 /** getSortValue for useReportSort - handles semantic intensity ordering. */
 export function getRep01SortValue(item: Rep01Result, accessor: keyof Rep01Result): string | number {
@@ -107,10 +119,10 @@ export function toPdfRows(
   _dateRange: { start?: string; end?: string },
 ): PdfRow[] {
   return rows.map((row) => ({
-    routine: row.routineName ?? `Rutina #${row.idRoutine}`,
+    routine: routineName(row.routineName, row.idRoutine),
     trainer: row.trainerName,
     date: row.creationDate,
-    status: row.status,
+    status: messages.routineList.status[row.status],
     intensity: intensityName(row.intensityLevel),
     exercises: row.totalExercises,
     strength: formatPercent(row.strengthRatio),
@@ -121,6 +133,6 @@ export function toPdfRows(
         ? row.coveredMuscleGroupIds
             .map((id: number) => muscleGroupMap.get(String(id)) ?? `#${id}`)
             .join(', ')
-        : '—',
+        : messages.common.emptyValue,
   }));
 }
