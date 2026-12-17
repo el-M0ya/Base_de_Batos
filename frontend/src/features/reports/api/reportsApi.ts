@@ -30,8 +30,8 @@ interface RawRoutinePerformanceRow {
 
 interface RawRoutineOption {
   id_routine: number;
-  /** Requested in backend issue #241; until then the routine shows "Rutina #id". */
   routine_name?: string | null;
+  status: string;
   creation_date: string;
   intensity_level: string;
   total_exercises: number;
@@ -90,7 +90,6 @@ interface RawRep01Result {
   strength_ratio: DecimalValue;
   flexibility_ratio: DecimalValue;
   covered_muscle_group_ids: number[];
-  /** Optional routine name from backend (issue #241). */
   routine_name?: string | null;
 }
 
@@ -106,7 +105,6 @@ interface RawRep02Result {
 interface RawRep03Result {
   id_validation: number;
   id_routine: number;
-  /** Requested in backend issue #241; until then the routine shows its name. */
   routine_name?: string | null;
   id_reviewer: number;
   reviewer_name: string;
@@ -207,6 +205,7 @@ export const reportsApi: ReportsApi = {
       routineId: row.id_routine,
       routineName: routineName(row.routine_name, row.id_routine),
       creationDate: row.creation_date,
+      status: row.status,
       intensityLevel: row.intensity_level,
       exerciseCount: row.total_exercises,
     }));

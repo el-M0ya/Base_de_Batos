@@ -56,8 +56,9 @@ describe('ReportContainer', () => {
   it('lets a client open the report allowed for clients', () => {
     renderAt('/reports/rep-04', 'client');
 
+    // Clients see their own progress, so the title speaks to them.
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Desempeño de clientes en una rutina',
+      'Tu desempeño en la rutina',
     );
   });
 

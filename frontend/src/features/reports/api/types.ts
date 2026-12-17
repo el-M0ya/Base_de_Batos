@@ -87,6 +87,8 @@ export interface RoutineOption {
   routineName: string;
   /** Routine creation date. */
   creationDate: string;
+  /** Lifecycle status; only approved routines are assigned to clients. */
+  status: string;
   /** Routine target intensity. */
   intensityLevel: string;
   /** Number of exercises in the routine. */
