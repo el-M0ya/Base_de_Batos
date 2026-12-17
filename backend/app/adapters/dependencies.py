@@ -85,6 +85,9 @@ from app.application.use_cases.get_informational_reports import (
 )
 from app.application.use_cases.replace_routine import ReplaceRoutineUseCase
 from app.application.use_cases.resubmit_routine import ResubmitRoutineUseCase
+from app.application.use_cases.submit_routine_for_review import (
+    SubmitRoutineForReviewUseCase,
+)
 from app.application.use_cases.resolve_adjustment_request import (
     ResolveAdjustmentRequestUseCase,
 )
@@ -584,6 +587,13 @@ def get_resubmit_routine_use_case(
 ) -> ResubmitRoutineUseCase:
     """Build the routine resubmission use case."""
     return ResubmitRoutineUseCase(routines)
+
+
+def get_submit_routine_for_review_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+) -> SubmitRoutineForReviewUseCase:
+    """Build the routine-submission-for-review use case."""
+    return SubmitRoutineForReviewUseCase(routines)
 
 
 def get_list_routine_validations_use_case(
