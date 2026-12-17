@@ -113,6 +113,12 @@ from app.domain.repositories.user_repository import UserRepository
 from app.domain.strategies.balanced_strategy import BalancedRoutineGenerationStrategy
 from app.domain.strategies.strategy_registry import StrategyRegistry
 from app.domain.value_objects.user_role import UserRole
+from app.infrastructure.persistence.queries.informational_performance_reports_sql import (
+    InformationalPerformanceReportsSql,
+)
+from app.infrastructure.persistence.queries.informational_reports_sql import (
+    InformationalReportsSql,
+)
 from app.infrastructure.persistence.repositories.assignment_repository_sql import (
     AssignmentRepositorySql,
 )
