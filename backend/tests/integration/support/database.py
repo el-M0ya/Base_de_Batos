@@ -10,6 +10,7 @@ Destructive cleanup is blocked unless the database name ends in ``_test``.
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 from typing import Optional
 
@@ -79,6 +80,9 @@ SCRIPT_FILES = [
 ]
 
 _pool: Optional[AsyncConnectionPool] = None
+# Event loop that opened ``_pool``. Tests call ``asyncio.run`` once per step, so
+# a pool can outlive its loop; such a pool is discarded, never awaited.
+_pool_loop: Optional[asyncio.AbstractEventLoop] = None
 
 
 def _test_db_dsn() -> str:
@@ -154,11 +158,17 @@ async def drop_test_database() -> None:
 
 
 async def apply_schema_scripts() -> None:
-    """Apply every schema script in order to the test database."""
+    """Apply every schema script in order to an empty test database.
+
+    The ``public`` schema is recreated first, so the scripts also apply to a
+    database that already holds them (CI prepares one before the tests run).
+    """
     _guard_test_database_name(TEST_DB_NAME)
     conn = psycopg.connect(_target_db_dsn(), autocommit=True)
     try:
         with conn.cursor() as cur:
+            cur.execute("DROP SCHEMA IF EXISTS public CASCADE")
+            cur.execute("CREATE SCHEMA public")
             for script_name in SCRIPT_FILES:
                 script_path = SCRIPTS_DIR / script_name
                 if not script_path.exists():
@@ -173,10 +183,10 @@ async def apply_schema_scripts() -> None:
 
 async def init_test_pool() -> AsyncConnectionPool:
     """Initialize and return the application pool pointing at the test DB."""
-    global _pool
-    if _pool is not None and not _pool.closed:
+    global _pool, _pool_loop
+    if _pool is not None and not _pool.closed and _pool_loop is asyncio.get_running_loop():
         return _pool
-    _pool = None
+    _forget_pool()
 
     # Override the database name to point at the test database.
     _pool = AsyncConnectionPool(
@@ -189,18 +199,25 @@ async def init_test_pool() -> AsyncConnectionPool:
         name="basedebatos-test-pool",
     )
     db_connection._pool = _pool
+    _pool_loop = asyncio.get_running_loop()
     await _pool.open(wait=True, timeout=30)
     return _pool
 
 
 async def close_test_pool() -> None:
     """Close the test pool if it is open."""
-    global _pool
-    if _pool is not None:
-        if db_connection._pool is _pool:
-            db_connection._pool = None
+    if _pool is not None and _pool_loop is asyncio.get_running_loop():
         await _pool.close()
-        _pool = None
+    _forget_pool()
+
+
+def _forget_pool() -> None:
+    """Drop the pool reference; its connections end when the database is dropped."""
+    global _pool, _pool_loop
+    if _pool is not None and db_connection._pool is _pool:
+        db_connection._pool = None
+    _pool = None
+    _pool_loop = None
 
 
 async def get_test_pool() -> AsyncConnectionPool:
