@@ -42,7 +42,7 @@ jobs:
           cache-dependency-path: backend/requirements.txt
 
       - name: Instalar dependencias
-        run: pip install --no-cache-dir -r requirements.txt
+        run: pip install -r requirements.txt
 
       # mypy y ruff aún reportan cientos de hallazgos heredados: se muestran en
       # el resultado pero no bloquean la integración hasta que se corrijan.
@@ -95,7 +95,7 @@ jobs:
           cache-dependency-path: backend/requirements.txt
 
       - name: Instalar dependencias
-        run: pip install --no-cache-dir -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Esperar a que PostgreSQL esté listo
         run: |
@@ -159,7 +159,7 @@ jobs:
           cache-dependency-path: backend/requirements.txt
 
       - name: Instalar dependencias
-        run: pip install --no-cache-dir -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Validar scripts SQL (sintaxis y orden)
         run: |
@@ -258,7 +258,7 @@ jobs:
           cache-dependency-path: backend/requirements.txt
 
       - name: Instalar dependencias
-        run: pip install --no-cache-dir -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Esperar a que PostgreSQL esté listo
         run: |
