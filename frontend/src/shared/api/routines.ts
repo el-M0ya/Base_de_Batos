@@ -99,6 +99,10 @@ interface RawRoutine {
     rest_seconds: number;
   }>;
   structure: Record<string, unknown>;
+  /** Routine this one replaces or adjusts (RF-27); null for an original routine. */
+  id_routine_origin?: number | string | null;
+  /** Routine that replaced this one, if any. */
+  id_successor_routine?: number | string | null;
 }
 
 /** Raw shape returned by the review endpoint. */
@@ -242,6 +246,12 @@ function mapRoutine(raw: RawRoutine): Routine {
     structure: {
       blocks: (structureRaw.blocks ?? []).map(mapBlock),
     },
+    ...(raw.id_routine_origin != null
+      ? { idRoutineOrigin: mapIdentifier(raw.id_routine_origin, 'id_routine_origin') }
+      : {}),
+    ...(raw.id_successor_routine != null
+      ? { idSuccessorRoutine: mapIdentifier(raw.id_successor_routine, 'id_successor_routine') }
+      : {}),
   };
 }
 
