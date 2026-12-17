@@ -13,6 +13,7 @@ function renderView(props: Partial<UsersViewProps> = {}) {
   const onEdit = vi.fn();
   const onResetPassword = vi.fn();
   const onDeactivate = vi.fn();
+  const onReactivate = vi.fn();
   const onCreate = vi.fn();
   const result = renderWithProviders(
     <UsersView
@@ -25,11 +26,12 @@ function renderView(props: Partial<UsersViewProps> = {}) {
       onEdit={onEdit}
       onResetPassword={onResetPassword}
       onDeactivate={onDeactivate}
+      onReactivate={onReactivate}
       onCreate={onCreate}
       {...props}
     />,
   );
-  return { onEdit, onResetPassword, onDeactivate, onCreate, ...result };
+  return { onEdit, onResetPassword, onDeactivate, onReactivate, onCreate, ...result };
 }
 
 /** The card (list item) that shows the account with this name. */
@@ -106,6 +108,7 @@ describe('UsersView: account cards', () => {
         onEdit={vi.fn()}
         onResetPassword={vi.fn()}
         onDeactivate={vi.fn()}
+        onReactivate={vi.fn()}
         onCreate={vi.fn()}
       />,
     );
@@ -137,8 +140,8 @@ describe('UsersView: card actions', () => {
     expect(onDeactivate).toHaveBeenCalledWith(users[0]);
   });
 
-  it('only offers Editar for an inactive account', async () => {
-    const { user, onEdit } = renderView();
+  it('offers Editar and Reactivar for an inactive account', async () => {
+    const { user, onEdit, onReactivate } = renderView();
 
     await user.click(screen.getByRole('button', { name: 'Acciones de Luis Pardo' }));
 
@@ -148,6 +151,18 @@ describe('UsersView: card actions', () => {
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
     expect(onEdit).toHaveBeenCalledWith(users[1]);
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de Luis Pardo' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Reactivar' }));
+    expect(onReactivate).toHaveBeenCalledWith(users[1]);
+  });
+
+  it('does not offer Reactivar for an active account', async () => {
+    const { user } = renderView();
+
+    await user.click(screen.getByRole('button', { name: 'Acciones de Ana Lorente' }));
+
+    expect(screen.queryByRole('menuitem', { name: 'Reactivar' })).not.toBeInTheDocument();
   });
 
   it('opens the password reset of an active account and shows its confirmation', async () => {

@@ -118,6 +118,21 @@ describe('usersApiMock: update and deactivate', () => {
     expect(result).toMatchObject({ ok: false, error: { code: 'notFound' } });
   });
 
+  it('reactivates a deactivated account', async () => {
+    const result = await usersApiMock.reactivateUser(5);
+    const list = await usersApiMock.listUsers();
+
+    expect(result).toMatchObject({ ok: true, data: { id: 5, status: 'active' } });
+    if (!list.ok) throw new Error('list failed');
+    expect(list.data.find((user) => user.id === 5)?.status).toBe('active');
+  });
+
+  it('answers notFound when reactivating an unknown account', async () => {
+    const result = await usersApiMock.reactivateUser(99999);
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'notFound' } });
+  });
+
   it('returns copies, so changing a result does not change the demo data', async () => {
     const first = await usersApiMock.listUsers();
     const changed = first.ok ? first.data[0] : undefined;

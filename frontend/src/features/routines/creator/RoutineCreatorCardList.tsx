@@ -25,8 +25,8 @@ export interface RoutineCreatorCardListProps {
  *
  * @remarks
  * Uses the same card layout as the trainer's routine list (features/routines/list).
- * Each card links to /routines/:id where the "Reenviar para revisión" button
- * appears for REJECTED routines (per the Option 2 design decision).
+ * Each card links to /routines/:id, where drafts get "Enviar a revisión" and
+ * rejected routines "Reenviar a revisión".
  *
  * @param props - Creator routine list properties.
  */

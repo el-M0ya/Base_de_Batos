@@ -45,6 +45,13 @@ const SEED: readonly Exercise[] = DEMO_EXERCISES.map((exercise, index) => ({
   trainerId: SEED_CREATORS[index % SEED_CREATORS.length] ?? SEED_CREATORS[0],
 }));
 
+/**
+ * Ids of the seed exercises. The demo routines are built from them, so the
+ * mock treats them as used by a routine and refuses to delete them, like the
+ * backend does; exercises registered during the demo can be deleted.
+ */
+const SEED_IDS: ReadonlySet<string> = new Set(SEED.map((exercise) => exercise.id));
+
 /** First id after the seed, like the table's identity column. */
 const FIRST_NEW_ID = Math.max(...DEMO_EXERCISES.map((exercise) => exercise.id)) + 1;
 
@@ -197,6 +204,25 @@ export const exerciseApiMock: ExerciseApi = {
     };
     records = records.map((record) => (record.id === id ? updated : record));
     return clone(updated);
+  },
+
+  /** Deletes a demo exercise with the backend's rules: administrators only, unused only. */
+  async remove(id: string): Promise<void> {
+    const user = sessionStore.readUser();
+    if (user?.role !== 'administrator') {
+      throw new ApiError(403, 'Only administrators can delete exercises.', CODES.permissionDenied);
+    }
+    if (!records.some((record) => record.id === id)) {
+      throw new ApiError(404, 'The exercise does not exist.', CODES.exerciseNotFound);
+    }
+    if (SEED_IDS.has(id)) {
+      throw new ApiError(
+        409,
+        'The exercise cannot be deleted because a routine references it.',
+        CODES.businessRule,
+      );
+    }
+    records = records.filter((record) => record.id !== id);
   },
 };
 

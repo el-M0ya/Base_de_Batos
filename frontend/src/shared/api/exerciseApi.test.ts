@@ -82,4 +82,12 @@ describe('exerciseApi', () => {
       exercise_type: 'cardio',
     });
   });
+
+  it('deletes with DELETE /exercises/{id}', async () => {
+    const remove = vi.spyOn(httpClient, 'delete').mockResolvedValue(rawExercise);
+
+    await exerciseApi.remove('12');
+
+    expect(remove).toHaveBeenCalledWith('/exercises/12');
+  });
 });

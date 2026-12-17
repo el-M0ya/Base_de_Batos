@@ -74,8 +74,12 @@ class SubmitRoutineForReviewUseCaseTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             result, {"id_routine": ROUTINE_ID, "status": "PENDING_REVIEW"}
         )
-        saved = self.routines.saved[-1][0]
-        self.assertEqual(saved.status, RoutineStatus.PENDING_REVIEW)
+        # The stored routine changes in place: no copy is inserted.
+        self.assertEqual(self.routines.saved, [])
+        self.assertEqual(list(self.routines.routines), [ROUTINE_ID])
+        self.assertEqual(
+            self.routines.routines[ROUTINE_ID].status, RoutineStatus.PENDING_REVIEW
+        )
 
     async def test_another_trainer_cannot_submit_routine(self) -> None:
         with self.assertRaises(PermissionDenied):

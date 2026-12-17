@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   useUpdateExercise: vi.fn(),
   useUpdateExerciseClassification: vi.fn(),
   useCreateExercise: vi.fn(),
+  useDeleteExercise: vi.fn(),
   exportToPdf: vi.fn(),
 }));
 
@@ -20,6 +21,7 @@ vi.mock('../../shared/hooks/useExercises', () => ({
   useUpdateExercise: mocks.useUpdateExercise,
   useUpdateExerciseClassification: mocks.useUpdateExerciseClassification,
   useCreateExercise: mocks.useCreateExercise,
+  useDeleteExercise: mocks.useDeleteExercise,
 }));
 vi.mock('../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
 // No account names in these tests: the lookup needs a QueryClient.
@@ -122,6 +124,7 @@ function renderView(user: AuthenticatedUser | null = trainer('trainer-1')) {
   mocks.useUpdateExercise.mockReturnValue(mutationState);
   mocks.useUpdateExerciseClassification.mockReturnValue(mutationState);
   mocks.useCreateExercise.mockReturnValue(mutationState);
+  mocks.useDeleteExercise.mockReturnValue(mutationState);
   return render(<ExercisesView />);
 }
 

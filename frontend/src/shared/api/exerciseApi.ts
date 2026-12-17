@@ -144,4 +144,9 @@ export const exerciseApi: ExerciseApi = {
     );
     return mapExercise(record);
   },
+
+  /** Deletes an exercise; the backend answers 409 when a routine uses it. */
+  async remove(id: string): Promise<void> {
+    await httpClient.delete<RawExercise>(`${EXERCISES_ENDPOINT}/${encodeURIComponent(id)}`);
+  },
 };

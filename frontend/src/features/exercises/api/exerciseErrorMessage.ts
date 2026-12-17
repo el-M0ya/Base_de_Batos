@@ -5,7 +5,7 @@ import { EXERCISE_ERROR_CODES as CODES } from '../../../shared/types/exercise';
 const t = messages.exercises.errors;
 
 /** Operation that failed; it decides the texts when the code is generic. */
-export type ExerciseAction = 'create' | 'reclassify' | 'update';
+export type ExerciseAction = 'create' | 'reclassify' | 'update' | 'delete';
 
 /**
  * Name of the conflicting exercise sent with a duplicate error
@@ -22,8 +22,18 @@ function existingName(details: unknown): string | undefined {
   return typeof existing.name === 'string' ? existing.name : undefined;
 }
 
+/** Message shown when deleting an exercise fails; a 409 means a routine uses it. */
+function deleteErrorMessage(error: unknown): string {
+  if (!(error instanceof ApiError)) return t.deleteFailed;
+  if (error.isNetworkError()) return messages.common.networkError;
+  if (error.code === CODES.businessRule || error.status === 409) return t.inUse;
+  if (error.code === CODES.exerciseNotFound || error.status === 404) return t.exerciseNotFound;
+  if (error.status === 403) return t.deleteForbidden;
+  return t.deleteFailed;
+}
+
 /**
- * Chooses the message shown when registering or reclassifying an exercise fails.
+ * Chooses the message shown when registering, changing or deleting an exercise fails.
  *
  * @remarks
  * The specific error code wins, then the HTTP status. A duplicate names the
@@ -35,6 +45,7 @@ function existingName(details: unknown): string | undefined {
  * @returns A user-facing Spanish message.
  */
 export function exerciseErrorMessage(error: unknown, action: ExerciseAction): string {
+  if (action === 'delete') return deleteErrorMessage(error);
   const fallback = action === 'create' ? t.createFailed : t.updateFailed;
   if (!(error instanceof ApiError)) return fallback;
   if (error.isNetworkError()) return messages.common.networkError;

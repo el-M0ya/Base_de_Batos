@@ -11,6 +11,7 @@ How the Ejercicios screen (`/exercises`) lets trainers register and reclassify e
 | Consult the exercise bank (RF-13)        |       ✔       |            ✔             |   —¹   |
 | Register an exercise (RF-11, RF-12)      |       —       |            ✔             |   —    |
 | Reclassify an exercise (RF-15)           |       —       |    ✔ only the creator    |   —    |
+| Delete an exercise                       |  ✔ if unused  |            —             |   —    |
 | Prevent duplicates, name + group (RF-14) |    backend    |         backend          |   —    |
 
 ¹ The route is registered for trainers and administrators only.
@@ -18,6 +19,7 @@ How the Ejercicios screen (`/exercises`) lets trainers register and reclassify e
 - **Nuevo ejercicio** is shown only to trainers. The backend also rejects anyone else (`403`).
 - Each card shows the exercise name with the creator under it, the type and intensity labels followed by the muscle group as a soft lavender tag, and the registration date.
 - **Reclasificar** is a button only on the signed-in trainer's own cards. It is the only card action, so it is a button rather than a "⋯" menu.
+- **Eliminar** is a button on every card, for administrators only. It asks for confirmation; the backend refuses exercises that a routine uses (`409 BUSINESS_RULE_VIOLATION`), and the screen then says "No puedes eliminar este ejercicio porque está usado en rutinas." above the cards. In the mock, the seed exercises count as used by the demo routines, so only exercises registered during the demo can be deleted.
 - The creator and the registration date are set by the backend: the creator comes from the token and the date defaults to today.
 
 ## 2. Pieces
@@ -45,8 +47,9 @@ The data layer lives in `shared/` because the routine screens also read the exer
 | Catalogs   | `GET /catalogs/exercises`            | —                                                                      |
 | Register   | `POST /exercises`                    | `{ name, description?, exercise_type, intensity, muscle_group_id }`    |
 | Reclassify | `PUT /exercises/{id}/classification` | `{ exercise_type, intensity, muscle_group_id }` (unknown fields → 422) |
+| Delete     | `DELETE /exercises/{id}`             | — (administrators only; 409 when a routine uses the exercise)          |
 
-Error codes the screen understands: `EXERCISE_DUPLICATE` (409, `details.existing.name` names the conflicting exercise), `MUSCLE_GROUP_NOT_FOUND` and `EXERCISE_NOT_FOUND` (404), `PERMISSION_DENIED` (403), `INVALID_INPUT` and `VALIDATION_ERROR` (422). The backend's English messages are never shown.
+Error codes the screen understands: `EXERCISE_DUPLICATE` (409, `details.existing.name` names the conflicting exercise), `MUSCLE_GROUP_NOT_FOUND` and `EXERCISE_NOT_FOUND` (404), `PERMISSION_DENIED` (403), `BUSINESS_RULE_VIOLATION` (409 on delete), `INVALID_INPUT` and `VALIDATION_ERROR` (422). The backend's English messages are never shown.
 
 ## 4. Known backend gap
 

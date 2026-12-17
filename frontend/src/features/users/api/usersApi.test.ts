@@ -249,4 +249,24 @@ describe('usersApi: update and deactivate', () => {
     expect(remove).toHaveBeenCalledWith('/users/5');
     expect(result).toEqual({ ok: true, data: undefined });
   });
+
+  it('reactivates with PATCH /users/{id}/activate and returns the active account', async () => {
+    const patch = vi.spyOn(httpClient, 'patch').mockResolvedValue({ ...rawClient, active: true });
+
+    const result = await usersApi.reactivateUser(5);
+
+    expect(patch).toHaveBeenCalledWith('/users/5/activate');
+    expect(result).toMatchObject({ ok: true, data: { status: 'active' } });
+  });
+
+  it('explains a failed reactivation', async () => {
+    vi.spyOn(httpClient, 'patch').mockRejectedValue(new ApiError(500, 'boom'));
+
+    const result = await usersApi.reactivateUser(5);
+
+    expect(result).toEqual({
+      ok: false,
+      error: { code: 'server', message: 'No se pudo reactivar la cuenta.' },
+    });
+  });
 });

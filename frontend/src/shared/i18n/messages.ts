@@ -879,6 +879,8 @@ export const messages = {
     },
     createButton: 'Crear cuenta',
     deactivateButton: 'Desactivar',
+    reactivateButton: 'Reactivar',
+    reactivated: (name: string) => `Se reactivó la cuenta de ${name}.`,
     status: {
       active: 'Activa',
       inactive: 'Inactiva',
@@ -900,6 +902,7 @@ export const messages = {
       createFailed: 'No se pudo crear la cuenta.',
       updateFailed: 'No se pudo modificar la cuenta.',
       deactivateFailed: 'No se pudo desactivar la cuenta.',
+      reactivateFailed: 'No se pudo reactivar la cuenta.',
       duplicateEmail: (email: string) => `Ya existe una cuenta con el correo "${email}".`,
       notFound: 'No se encontró la cuenta. Puede que ya no exista.',
       invalidInput: 'Revisa los datos de la cuenta.',
@@ -1081,6 +1084,9 @@ export const messages = {
       // Edits the name and description of an exercise created by the trainer.
       edit: 'Editar',
       editLabel: (name: string) => `Editar ${name}`,
+      // Administrators only; the backend refuses exercises used by a routine.
+      delete: 'Eliminar',
+      deleteLabel: (name: string) => `Eliminar ${name}`,
       createdByYou: 'Creado por ti',
       createdBy: (name: string) => `Creado por ${name}`,
       trainerFallback: (trainerId: string) => `Entrenador #${trainerId}`,
@@ -1120,6 +1126,9 @@ export const messages = {
       descriptionHint: 'Opcional. Explica cómo se realiza.',
       submit: 'Registrar ejercicio',
     },
+    deleteDialog: {
+      title: 'Eliminar ejercicio',
+    },
     updateForm: {
       title: 'Editar ejercicio',
       nameRequired: 'El nombre es obligatorio.',
@@ -1139,6 +1148,9 @@ export const messages = {
       invalid: 'Revisa los datos del ejercicio.',
       updateFailed: 'No se pudo actualizar el ejercicio.',
       createFailed: 'No se pudo registrar el ejercicio.',
+      inUse: 'No puedes eliminar este ejercicio porque está usado en rutinas.',
+      deleteForbidden: 'Solo un administrador puede eliminar ejercicios.',
+      deleteFailed: 'No se pudo eliminar el ejercicio.',
     },
   },
   routines: {
@@ -1523,6 +1535,22 @@ export const messages = {
       createEnrollmentFailed: 'No se pudo registrar la inscripción. Inténtalo de nuevo.',
     },
   },
+  // "Enviar a revisión": generated routines start as drafts (generation result, routine detail).
+  routineSubmit: {
+    button: 'Enviar a revisión',
+    done: 'Rutina enviada a revisión. Un jefe de sala la validará.',
+    // Rejected routines: the creator applies the observations and sends it back.
+    resubmitButton: 'Reenviar a revisión',
+    resubmitHint: 'Revisa las observaciones del historial antes de reenviarla.',
+    resubmitDone: 'Rutina reenviada a revisión. Un jefe de sala la validará de nuevo.',
+    errors: {
+      forbidden: 'Solo quien creó la rutina puede enviarla a revisión.',
+      notFound: 'La rutina ya no existe.',
+      notDraft: 'Esta rutina ya no está en borrador. Actualiza la página para ver su estado.',
+      notRejected: 'Esta rutina ya no está rechazada. Actualiza la página para ver su estado.',
+      failed: 'No se pudo enviar la rutina a revisión.',
+    },
+  },
   routineGeneration: {
     // Trainer form that generates a routine (RF-20, RF-21); texts from frontend_models/routine-generation.
     eyebrow: 'Entrenamiento',
@@ -1535,7 +1563,9 @@ export const messages = {
     noProgramsDescription: 'Pide a un administrador que te autorice en un programa.',
     result: {
       title: (name: string) => `Rutina «${name}» generada`,
-      status: 'La rutina quedó pendiente de validación.',
+      draftStatus:
+        'Está en borrador: envíala a revisión cuando quieras que un jefe de sala la valide.',
+      pendingStatus: 'Enviada a revisión: un jefe de sala la validará.',
       summaryLabel: 'Resumen de la rutina',
       program: 'Programa',
       intensity: 'Intensidad',

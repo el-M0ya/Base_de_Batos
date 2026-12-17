@@ -64,7 +64,7 @@ const FRONTEND_ROLE: Readonly<Record<string, UserRole>> = {
 const DEFAULT_SPECIALTY = 'GENERAL';
 
 /** Operation that failed, to pick the fallback text. */
-type UsersAction = 'load' | 'create' | 'update' | 'deactivate';
+type UsersAction = 'load' | 'create' | 'update' | 'deactivate' | 'reactivate';
 
 /** Text shown when an operation fails for an unexpected reason. */
 const FALLBACK_MESSAGE: Record<UsersAction, string> = {
@@ -72,6 +72,7 @@ const FALLBACK_MESSAGE: Record<UsersAction, string> = {
   create: messages.users.errors.createFailed,
   update: messages.users.errors.updateFailed,
   deactivate: messages.users.errors.deactivateFailed,
+  reactivate: messages.users.errors.reactivateFailed,
 };
 
 /**
@@ -236,5 +237,12 @@ export const usersApi: UsersApi = {
     return attempt('deactivate', async () => {
       await httpClient.delete<RawUser>(`${USERS_ENDPOINT}/${id}`);
     });
+  },
+
+  /** Reactivates the account with `PATCH /users/{id}/activate`. */
+  reactivateUser(id: number): Promise<UserApiResult<UserAccount>> {
+    return attempt('reactivate', async () =>
+      toUserAccount(await httpClient.patch<RawUser>(`${USERS_ENDPOINT}/${id}/activate`)),
+    );
   },
 };

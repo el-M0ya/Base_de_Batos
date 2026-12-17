@@ -32,6 +32,8 @@ export interface UseUsersReturn {
   updateUser: (id: number, input: UpdateUserInput) => Promise<UserAccount | null>;
   /** Deactivates an account (soft delete). */
   deactivateUser: (id: number) => Promise<boolean>;
+  /** Reactivates a deactivated account. */
+  reactivateUser: (id: number) => Promise<boolean>;
 }
 
 /**
@@ -125,6 +127,25 @@ export function useUsers(): UseUsersReturn {
     }
   }
 
+  async function reactivateUser(id: number): Promise<boolean> {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await getUsersApi().reactivateUser(id);
+      if (result.ok) {
+        setUsers((prev) => prev.map((u) => (u.id === id ? result.data : u)));
+        return true;
+      }
+      setError(getApiErrorMessage(result) ?? errorTexts.reactivateFailed);
+      return false;
+    } catch {
+      setError(errorTexts.reactivateFailed);
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return {
     users,
     loading,
@@ -133,5 +154,6 @@ export function useUsers(): UseUsersReturn {
     createUser,
     updateUser,
     deactivateUser,
+    reactivateUser,
   };
 }

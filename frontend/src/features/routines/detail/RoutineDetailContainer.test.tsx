@@ -14,6 +14,16 @@ const mocks = vi.hoisted(() => ({
   useMuscleGroups: vi.fn(),
   useRoutineValidations: vi.fn(),
   useAccountNames: vi.fn(),
+  useAuth: vi.fn(),
+  submit: { mutate: vi.fn(), isPending: false, isSuccess: false, isError: false, error: null },
+  resubmit: { mutate: vi.fn(), isPending: false, isSuccess: false, isError: false, error: null },
+}));
+
+vi.mock('../../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
+
+vi.mock('../../../shared/hooks/useSubmitRoutineForReview', () => ({
+  useSubmitRoutineForReview: () => mocks.submit,
+  useResubmitRejectedRoutine: () => mocks.resubmit,
 }));
 
 vi.mock('../api/useRoutines', () => ({
@@ -91,6 +101,16 @@ beforeEach(() => {
   mocks.useMuscleGroups.mockReset();
   mocks.useRoutineValidations.mockReset();
   mocks.useAccountNames.mockReset();
+  mocks.submit.mutate.mockReset();
+  mocks.resubmit.mutate.mockReset();
+  mocks.useAuth.mockReturnValue({
+    user: {
+      id: '7',
+      email: 'laura@forjafit.demo',
+      role: 'trainer',
+      capabilities: { can_generate: true, can_validate: false },
+    },
+  });
   mocks.useAccountNames.mockReturnValue(new Map([[7, 'Laura Pérez']]));
   mocks.useRoutineDetail.mockReturnValue({
     data: routine,
@@ -250,5 +270,41 @@ describe('RoutineDetailContainer', () => {
     await user.click(screen.getByRole('link', { name: 'Volver a rutinas' }));
 
     expect(screen.getByRole('heading', { name: 'Listado de rutinas' })).toBeInTheDocument();
+  });
+
+  it('sends a draft to review from the detail', async () => {
+    mocks.useRoutineDetail.mockReturnValue({
+      data: { ...routine, status: 'DRAFT' },
+      isLoading: false,
+      isError: false,
+      refetch,
+    });
+    render(detailRoute());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar a revisión' }));
+
+    expect(mocks.submit.mutate).toHaveBeenCalledWith(41);
+  });
+
+  it('offers no submission for routines that are not drafts', () => {
+    render(detailRoute());
+
+    expect(screen.queryByRole('button', { name: 'Enviar a revisión' })).not.toBeInTheDocument();
+  });
+
+  it('sends a rejected routine back to review from the detail', async () => {
+    mocks.useRoutineDetail.mockReturnValue({
+      data: { ...routine, status: 'REJECTED' },
+      isLoading: false,
+      isError: false,
+      refetch,
+    });
+    render(detailRoute());
+
+    expect(screen.queryByRole('button', { name: 'Enviar a revisión' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reenviar a revisión' }));
+
+    expect(mocks.resubmit.mutate).toHaveBeenCalledWith(41);
+    expect(mocks.submit.mutate).not.toHaveBeenCalled();
   });
 });

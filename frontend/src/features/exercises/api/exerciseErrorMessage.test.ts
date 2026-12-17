@@ -28,6 +28,15 @@ describe('exerciseErrorMessage', () => {
     ['create', 422, 'VALIDATION_ERROR', 'Revisa los datos del ejercicio.'],
     ['create', 500, 'INTERNAL_ERROR', 'No se pudo registrar el ejercicio.'],
     ['reclassify', 500, undefined, 'No se pudo actualizar el ejercicio.'],
+    [
+      'delete',
+      409,
+      'BUSINESS_RULE_VIOLATION',
+      'No puedes eliminar este ejercicio porque está usado en rutinas.',
+    ],
+    ['delete', 404, 'EXERCISE_NOT_FOUND', 'El ejercicio ya no existe.'],
+    ['delete', 403, 'PERMISSION_DENIED', 'Solo un administrador puede eliminar ejercicios.'],
+    ['delete', 500, undefined, 'No se pudo eliminar el ejercicio.'],
   ] as const)('%s, status %s, code %s', (action, status, code, expected) => {
     expect(exerciseErrorMessage(new ApiError(status, 'server text', code), action)).toBe(expected);
   });

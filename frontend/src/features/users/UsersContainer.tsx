@@ -30,7 +30,7 @@ const common = messages.common;
  * it (nothing in the list changes).
  */
 export function UsersContainer() {
-  const { users, loading, error, reload, deactivateUser } = useUsers();
+  const { users, loading, error, reload, deactivateUser, reactivateUser } = useUsers();
 
   const [editingUser, setEditingUser] = useState<UserAccount | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -68,6 +68,14 @@ export function UsersContainer() {
     setDeactivatingUser(null);
   }
 
+  /** Reactivates the account right away and confirms it on the page. */
+  async function handleReactivate(user: UserAccount) {
+    setNotice(null);
+    if (await reactivateUser(user.id)) {
+      setNotice(t.reactivated(user.name));
+    }
+  }
+
   return (
     <>
       <UsersView
@@ -78,6 +86,7 @@ export function UsersContainer() {
         onDismissNotice={() => setNotice(null)}
         onReload={reload}
         onDeactivate={handleDeactivateClick}
+        onReactivate={(user) => void handleReactivate(user)}
         onEdit={setEditingUser}
         onResetPassword={setResettingUser}
         onCreate={() => setIsCreateOpen(true)}
