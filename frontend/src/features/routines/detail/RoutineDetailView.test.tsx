@@ -200,4 +200,37 @@ describe('RoutineDetailView', () => {
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
+
+  it('offers "Enviar a revisión" for a draft and confirms it once sent', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const submit = { onSubmit, isSubmitting: false, isSubmitted: false, error: undefined };
+    const { rerender } = renderDetail({ routine: { ...routine, status: 'DRAFT' }, submit });
+
+    await user.click(screen.getByRole('button', { name: 'Enviar a revisión' }));
+    expect(onSubmit).toHaveBeenCalledOnce();
+
+    rerender(
+      <MemoryRouter>
+        <RoutineDetailView
+          routine={routine}
+          programName="Fuerza general"
+          accountNames={new Map()}
+          exercises={exercises}
+          muscleGroups={muscleGroups}
+          state="ready"
+          onRetry={vi.fn()}
+          submit={{ ...submit, isSubmitted: true }}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('button', { name: 'Enviar a revisión' })).not.toBeInTheDocument();
+    expect(screen.getByText(/^Rutina enviada a revisión/)).toBeInTheDocument();
+  });
+
+  it('offers no submission without the action', () => {
+    renderDetail();
+
+    expect(screen.queryByRole('button', { name: 'Enviar a revisión' })).not.toBeInTheDocument();
+  });
 });

@@ -61,3 +61,11 @@
     padding: var(--space-4);
   }
 }
+
+/* "Enviar a revisión" of a draft: any error above, the button at the start. */
+.submit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}

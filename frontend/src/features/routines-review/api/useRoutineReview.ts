@@ -17,8 +17,10 @@ import type {
   RoutineValidation,
 } from '../../../shared/types/routine';
 
-/** Cache key for the pending-review list. */
-export const pendingReviewsQueryKey = ['pending-reviews'] as const;
+import { pendingReviewsQueryKey } from '../../../shared/queryKeys/routines';
+
+/** Cache key for the pending-review list; shared so other features can refresh it. */
+export { pendingReviewsQueryKey };
 
 /** Cache key for the validation history of a routine. */
 export const routineValidationsQueryKey = (id: number) => ['routine-validations', id] as const;

@@ -29,6 +29,7 @@ Code: `features/routines/detail/` + `features/routines/components/`.
 Open to trainers with `can_generate` or `can_validate`: reviewers reach it from "Ver rutina" in Revisión de rutinas to see what they audit. The backend still requires `can_generate` for `GET /routines/{id}` (see the backend status above).
 
 - `RoutineHero`: program name as eyebrow, the routine name with its status badge, "#id", "Creada por name" and the creation date; pill links "Sustituye a la rutina #x" / "Sustituida por la rutina #y" when the routine has an origin or a successor.
+- **Enviar a revisión** under the header, only on drafts and for trainers with `can_generate`. The backend accepts it only from the routine's creator (403 otherwise, shown as "Solo quien creó la rutina puede enviarla a revisión."); after it succeeds every routine query and the pending-review list are refreshed, so the badge turns "Pendiente de revisión". The mutation is the shared `useSubmitRoutineForReview` hook, also used by the generation result. Drafts are opened from their card in Mis rutinas: cards are whole links, so the button lives on the detail rather than on the card.
 - `RoutineOverview`, shared with the client screen:
   - `RoutineSummaryTiles`: Ejercicios, Intensidad (shared `IntensityLabel`), Grupos musculares.
   - `TrainingTypeMix`: one bar split Fuerza / Cardio / Flexibilidad (exercise type colors) plus a legend. The database stores percentages; shares that add up to 1 or less are read as fractions.

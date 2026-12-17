@@ -42,7 +42,7 @@ export interface RoutineApi {
   getRoutine(id: number): Promise<Routine>;
   /** Retrieves the active routine assigned to the identified client. */
   getActiveRoutineForClient(clientId: string): Promise<Routine>;
-  /** Generates a routine automatically for a program; it starts pending review (E6-03). */
+  /** Generates a routine automatically for a program; it starts as a draft (E6-03). */
   generateRoutine(input: GenerateRoutineInput): Promise<Routine>;
   /** Registers an approval or rejection decision for a pending routine. */
   reviewRoutine(id: number, input: ReviewRoutineInput): Promise<ReviewRoutineOutput>;
@@ -52,6 +52,8 @@ export interface RoutineApi {
   listValidations(id: number): Promise<RoutineValidation[]>;
   /** Resubmits a rejected routine for a new review cycle. */
   resubmitRoutine(id: number, input: ResubmitRoutineInput): Promise<ResubmitRoutineOutput>;
+  /** Sends a draft routine of the signed-in creator to the review queue. */
+  submitForReview(id: number): Promise<ResubmitRoutineOutput>;
 }
 
 /** Raw shape returned by the pending-review endpoint. */
@@ -400,5 +402,16 @@ export const routineApi: RoutineApi = {
       },
     );
     return raw;
+  },
+
+  /** Sends a draft routine to review with `POST /routines/{id}/submit-for-review`. */
+  async submitForReview(id: number): Promise<ResubmitRoutineOutput> {
+    const raw = await httpClient.post<{ id_routine: number | string; status: string }>(
+      `${ROUTINES_ENDPOINT}/${id}/submit-for-review`,
+    );
+    return {
+      idRoutine: mapIdentifier(raw.id_routine, 'id_routine'),
+      status: mapStatus(raw.status),
+    };
   },
 };

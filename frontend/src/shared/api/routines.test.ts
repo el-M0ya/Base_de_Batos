@@ -10,6 +10,7 @@ vi.mock('./httpClient', () => ({
   httpClient: { get, post },
 }));
 
+import { httpClient } from './httpClient';
 import { routineApi } from './routines';
 
 describe('shared routine API', () => {
@@ -288,5 +289,16 @@ describe('shared routine API', () => {
       parameters: { strengthRatio: 50, cardioRatio: 35, flexibilityRatio: 15 },
       composition: [{ idExercise: 99, sets: 3, repetitions: 10, restSeconds: 60 }],
     });
+  });
+
+  it('sends a draft to review with POST /routines/{id}/submit-for-review', async () => {
+    const post = vi
+      .spyOn(httpClient, 'post')
+      .mockResolvedValue({ id_routine: 3001, status: 'PENDING_REVIEW' });
+
+    const output = await routineApi.submitForReview(3001);
+
+    expect(post).toHaveBeenCalledWith('/routines/3001/submit-for-review');
+    expect(output).toEqual({ idRoutine: 3001, status: 'PENDING_REVIEW' });
   });
 });

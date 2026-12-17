@@ -153,4 +153,16 @@ describe('RoutineGenerationPage', () => {
 
     expect(await screen.findByText(t.programsErrorTitle)).toBeInTheDocument();
   });
+
+  it('sends the generated draft to review', async () => {
+    const { user } = renderPage();
+    await chooseProgram(user, 'Fuerza');
+    await user.click(screen.getByRole('button', { name: t.form.submit }));
+
+    await user.click(await screen.findByRole('button', { name: messages.routineSubmit.button }));
+
+    expect(await screen.findByText(t.result.pendingStatus)).toBeInTheDocument();
+    const routine = await routineApiMock.getRoutine(3001);
+    expect(routine.status).toBe('PENDING_REVIEW');
+  });
 });

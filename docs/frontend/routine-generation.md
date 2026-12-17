@@ -12,9 +12,10 @@ Route `/generate-routine`, menu entry **Generar rutina**, for trainers with the 
 2. They choose the **target intensity** (Baja / Media / Alta) and the **number of exercises** (1 to 20, 8 by default).
 3. They set the **share of each exercise type** with three independent sliders in 5 % steps. A split bar shows the distribution live, and the total turns red while it is not 100 % (RF-21). **Limpiar** restores 50 / 30 / 20.
 4. **Generar rutina** sends the request; the button shows "Generando…" and the form is locked meanwhile.
-5. On success a **result card replaces the form**: "Rutina «name» generada", program, intensity, number of exercises, the exercises by name in execution order, and the prescription. The routine starts **pending review**.
+5. On success a **result card replaces the form**: "Rutina «name» generada", program, intensity, number of exercises, the exercises by name in execution order, and the prescription. The routine starts as a **draft** (`DRAFT`), which the card says.
+   - **Enviar a revisión** (main action) sends it to the review queue (`POST /routines/{id}/submit-for-review`); the status line then reads "Enviada a revisión: un jefe de sala la validará." and **Ver rutina** becomes the main action.
    - **Generar otra** brings the form back with the same settings.
-   - **Ver rutina** opens the routine detail (`/routines/:id`, E6-05).
+   - **Ver rutina** opens the routine detail (`/routines/:id`, E6-05), where a draft can also be sent to review.
 6. On failure an alert above the form explains what happened; when the catalog cannot fill one exercise type, it names that type (CA-06).
 
 The backend offers a single generation strategy (`balanced`), so the form has no strategy selector.
@@ -71,12 +72,13 @@ The UI checks are conveniences; the backend enforces every rule.
 
 Base path `/api/v1`.
 
-| Method | Path                            | Used for                                                      |
-| ------ | ------------------------------- | ------------------------------------------------------------- |
-| GET    | `/training-programs/authorized` | Programs the trainer may use (section 5)                      |
-| GET    | `/training-programs/{id}`       | Muscle groups of the selected program (`muscle_groups`)       |
-| POST   | `/routines/`                    | Generate                                                      |
-| GET    | `/exercises`                    | Exercise names for the result (the response only carries ids) |
+| Method | Path                               | Used for                                                       |
+| ------ | ---------------------------------- | -------------------------------------------------------------- |
+| GET    | `/training-programs/authorized`    | Programs the trainer may use (section 5)                       |
+| GET    | `/training-programs/{id}`          | Muscle groups of the selected program (`muscle_groups`)        |
+| POST   | `/routines/`                       | Generate                                                       |
+| GET    | `/exercises`                       | Exercise names for the result (the response only carries ids)  |
+| POST   | `/routines/{id}/submit-for-review` | "Enviar a revisión": `DRAFT` → `PENDING_REVIEW` (creator only) |
 
 **Request body:**
 
@@ -99,7 +101,7 @@ Base path `/api/v1`.
 - The form works in whole percentages; the adapter converts them to fractions **sent as strings**, so the backend's `Decimal` receives the exact value (it rejects any sum that is not exactly 1).
 - `strategy_name` (default `balanced`) and `generation_date` (default today, on the server) are not sent.
 
-**Response:** the same shape as `GET /routines/{id}`: status `PENDING_REVIEW`, parameters (ratios as percentages, intensity as `LOW` / `MEDIUM` / `HIGH`), composition (exercise id, order, sets, repetitions, rest) and the block structure. Today every exercise gets 3 × 10 with 60 s rest.
+**Response:** the same shape as `GET /routines/{id}`: status `DRAFT`, parameters (ratios as percentages, intensity as `LOW` / `MEDIUM` / `HIGH`), composition (exercise id, order, sets, repetitions, rest) and the block structure. Today every exercise gets 3 × 10 with 60 s rest.
 
 **Errors:** this router answers `{ "message", "code", "details" }`. The screen reads, in order:
 
