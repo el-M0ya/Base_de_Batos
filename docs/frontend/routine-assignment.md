@@ -94,7 +94,7 @@ Base path `/api/v1`. Client and trainer ids are the user id.
 
 Issue #204 holds the whole contract: trainers enroll clients and assign routines in their programs, `GET /clients`, and `GET /routines`. This section covers the routine list, the piece this screen depends on most.
 
-The screen needs each routine's parameters (picker, detail panel, program and status of each assignment). Nobody can list them today: administrators cannot read routines at all, and for trainers `GET /routines?creator=me` and `GET /training-programs/{id}/routines` return summaries without parameters, while `GET /routines/{id}` requires `can_generate`.
+The screen needs each routine's parameters (picker, detail panel, program and status of each assignment). Administrators read them from `GET /routines`. Trainers combine `GET /routines?creator=me` (their own routines) with `GET /training-programs/{id}/routines` (colleagues' routines in each authorized program); since #294 both include `parameters`, so the detail shows exercises and intensity for every routine.
 
 `GET /api/v1/routines`, newest first: administrators get every routine; a trainer gets the routines of the programs they hold an active authorization on, of any status, so earlier assignments still show their routine. Each item is the existing `RoutineResponse` without `composition` and `structure`:
 

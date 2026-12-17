@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from datetime import date
 
-from app.domain.entities.routine import Routine, RoutineStatus
+from app.domain.entities.routine import Routine
+from app.infrastructure.persistence.repositories.routine_repository_sql import (
+    SUMMARY_PARAMETER_COLUMNS,
+    summary_routine_from_row,
+)
 from app.domain.repositories.routine_consultation_repository import (
     RoutineConsultationRepository,
 )
@@ -54,10 +58,12 @@ class RoutineConsultationRepositorySql(RoutineConsultationRepository):
         on_date: date,
     ) -> list[Routine]:
         cursor = await self._conn.execute(
-            """
+            f"""
             SELECT r.id_routine, r.status, r.creation_date, r.name,
-                   r.id_workout_program, r.id_trainer_creator, r.id_client
+                   r.id_workout_program, r.id_trainer_creator, r.id_client,
+                   r.id_routine_origin, {SUMMARY_PARAMETER_COLUMNS}
             FROM routine AS r
+            LEFT JOIN parameters_routine AS p USING (id_routine)
             WHERE r.id_workout_program = %s
               AND r.id_trainer_creator <> %s
               AND EXISTS (
@@ -98,15 +104,4 @@ class RoutineConsultationRepositorySql(RoutineConsultationRepository):
             ),
         )
         rows = await cursor.fetchall()
-        return [
-            Routine(
-                id_routine=row["id_routine"],
-                status=RoutineStatus(row["status"]),
-                creation_date=row["creation_date"],
-                name=row["name"],
-                id_workout_program=row["id_workout_program"],
-                id_trainer_creator=row["id_trainer_creator"],
-                id_client=row["id_client"],
-            )
-            for row in rows
-        ]
+        return [summary_routine_from_row(row) for row in rows]

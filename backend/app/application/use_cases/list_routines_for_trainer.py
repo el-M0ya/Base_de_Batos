@@ -6,7 +6,7 @@ from datetime import date
 
 from app.application.dto.routine_dto import (
     ListRoutinesForTrainerInputDTO,
-    RoutineSummaryDTO,
+    AdminRoutineSummaryDTO,
 )
 from app.application.exceptions import PermissionDenied
 from app.domain.repositories.routine_consultation_repository import (
@@ -23,7 +23,7 @@ class ListRoutinesForTrainerUseCase:
 
     async def execute(
         self, input_dto: ListRoutinesForTrainerInputDTO
-    ) -> tuple[RoutineSummaryDTO, ...]:
+    ) -> tuple[AdminRoutineSummaryDTO, ...]:
         if input_dto.actor.role is not UserRole.TRAINER:
             raise PermissionDenied("only trainers can consult peer routines")
 
@@ -42,4 +42,4 @@ class ListRoutinesForTrainerUseCase:
             id_workout_program=input_dto.id_workout_program,
             on_date=on_date,
         )
-        return tuple(RoutineSummaryDTO.from_entity(routine) for routine in routines)
+        return tuple(AdminRoutineSummaryDTO.from_entity(routine) for routine in routines)

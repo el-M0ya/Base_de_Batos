@@ -65,6 +65,42 @@ def _translate_error(error: Exception) -> Exception:
     return error
 
 
+# Parameters of a routine summary (alias p); NULL when the routine has no parameters row.
+SUMMARY_PARAMETER_COLUMNS = (
+    "p.total_exercises, p.intensity_level, p.cardio_ratio, p.strength_ratio, "
+    "p.flexibility_ratio, p.covered_muscle_group_ids"
+)
+
+
+def summary_routine_from_row(row) -> Routine:
+    """Map a list row to a routine header, with its parameters when present.
+
+    Trainers' lists (by creator and by program) need the same parameters as
+    the administrator list: the assignment screen shows exercises and intensity.
+    """
+    routine = Routine(
+        name=row["name"],
+        id_workout_program=row["id_workout_program"],
+        id_trainer_creator=row["id_trainer_creator"],
+        id_routine=row["id_routine"],
+        status=RoutineStatus(row["status"]),
+        creation_date=row["creation_date"],
+        id_client=row["id_client"],
+        id_routine_origin=row["id_routine_origin"],
+    )
+    if row["total_exercises"] is not None:
+        routine.parameters = RoutineParameters(
+            id_routine=row["id_routine"],
+            total_exercises=row["total_exercises"],
+            intensity_level=row["intensity_level"],
+            cardio_ratio=row["cardio_ratio"],
+            strength_ratio=row["strength_ratio"],
+            flexibility_ratio=row["flexibility_ratio"],
+            covered_muscle_group_ids=row["covered_muscle_group_ids"],
+        )
+    return routine
+
+
 class RoutineRepositorySql(RoutineRepository):
     """PostgreSQL adapter of ``RoutineRepository``."""
 
@@ -321,30 +357,19 @@ class RoutineRepositorySql(RoutineRepository):
         """Return routines belonging to a workout program."""
         try:
             cursor = await self._conn.execute(
-                """
-                SELECT id_routine, status, creation_date, name,
-                       id_workout_program, id_trainer_creator, id_client,
-                       id_routine_origin
-                FROM routine
-                WHERE id_workout_program = %s
-                ORDER BY creation_date DESC, id_routine DESC
+                f"""
+                SELECT r.id_routine, r.status, r.creation_date, r.name,
+                       r.id_workout_program, r.id_trainer_creator, r.id_client,
+                       r.id_routine_origin, {SUMMARY_PARAMETER_COLUMNS}
+                FROM routine AS r
+                LEFT JOIN parameters_routine AS p USING (id_routine)
+                WHERE r.id_workout_program = %s
+                ORDER BY r.creation_date DESC, r.id_routine DESC
                 """,
                 (id_workout_program,),
             )
             rows = await cursor.fetchall()
-            return [
-                Routine(
-                    id_workout_program=row["id_workout_program"],
-                    id_trainer_creator=row["id_trainer_creator"],
-                    name=row["name"],
-                    id_routine=row["id_routine"],
-                    status=RoutineStatus(row["status"]),
-                    creation_date=row["creation_date"],
-                    id_client=row["id_client"],
-                    id_routine_origin=row["id_routine_origin"],
-                )
-                for row in rows
-            ]
+            return [summary_routine_from_row(row) for row in rows]
         except (ForeignKeyViolation, CheckViolation) as error:
             raise _translate_error(error) from error
 
@@ -372,27 +397,16 @@ class RoutineRepositorySql(RoutineRepository):
             f"""
             SELECT r.id_routine, r.name, r.status, r.creation_date,
                    r.id_workout_program, r.id_trainer_creator, r.id_client,
-                   r.id_routine_origin
+                   r.id_routine_origin, {SUMMARY_PARAMETER_COLUMNS}
             FROM routine AS r
+            LEFT JOIN parameters_routine AS p USING (id_routine)
             WHERE {where_clause}
             ORDER BY r.creation_date DESC, r.id_routine DESC
             """,
             tuple(params),
         )
         rows = await cursor.fetchall()
-        return [
-            Routine(
-                name=row["name"],
-                id_workout_program=row["id_workout_program"],
-                id_trainer_creator=row["id_trainer_creator"],
-                id_routine=row["id_routine"],
-                status=RoutineStatus(row["status"]),
-                creation_date=row["creation_date"],
-                id_client=row["id_client"],
-                id_routine_origin=row["id_routine_origin"],
-            )
-            for row in rows
-        ]
+        return [summary_routine_from_row(row) for row in rows]
 
     async def list_all(
         self,

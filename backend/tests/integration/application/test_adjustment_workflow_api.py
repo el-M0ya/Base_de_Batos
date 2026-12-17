@@ -71,6 +71,8 @@ class FakeAdjustmentRepository:
             "client_name": "Client Three",
             "id_routine": 9,
             "routine_name": "Rutina #9",
+            "id_workout_program": 4,
+            "program_name": "Fuerza",
             "id_trainer": TRAINER_ID,
             "trainer_name": "Trainer Two",
             "reason": "Adjust volume",
@@ -182,6 +184,8 @@ class AdjustmentWorkflowApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.text)
         self.assertEqual(response.json()["id_request"], REQUEST_ID)
         self.assertEqual(response.json()["status"], "PENDING")
+        self.assertEqual(response.json()["program_name"], "Fuerza")
+        self.assertEqual(response.json()["id_workout_program"], 4)
 
     def test_selected_trainer_can_resolve_request_with_composition(self) -> None:
         self.actor = ActorDTO(id_user=TRAINER_ID, role=UserRole.TRAINER)

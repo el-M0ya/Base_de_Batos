@@ -17,7 +17,7 @@ from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
 from app.application.dto.routine_dto import (
     ListRoutinesForTrainerInputDTO,
-    RoutineSummaryDTO,
+    AdminRoutineSummaryDTO,
 )
 from app.application.exceptions import ApplicationError, PermissionDenied
 from app.domain.exceptions.domain_exceptions import DomainException
@@ -27,14 +27,14 @@ router = APIRouter(prefix="/training-programs", tags=["routine consultation"])
 
 @router.get(
     "/{id_workout_program}/routines",
-    response_model=tuple[RoutineSummaryDTO, ...],
+    response_model=tuple[AdminRoutineSummaryDTO, ...],
     summary="List routines from other trainers in the same authorized program",
 )
 async def list_routines_for_trainer(
     id_workout_program: int = Path(..., ge=1),
     actor: ActorDTO = Depends(get_current_actor),
     use_case=Depends(get_list_routines_for_trainer_use_case),
-) -> tuple[RoutineSummaryDTO, ...]:
+) -> tuple[AdminRoutineSummaryDTO, ...]:
     """Return routines visible to the authenticated trainer in a program.
 
     Only routines created by *other* trainers who are authorized for the same

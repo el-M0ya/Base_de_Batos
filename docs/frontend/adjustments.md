@@ -86,7 +86,7 @@ Base path `/api/v1/adjustment-requests`. Field names follow the backend entities
 }
 ```
 
-`id_workout_program` and `program_name` are **optional** (the routine's program, for the card's icon and eyebrow); without them the card shows the plain program icon and no program line, so the backend can leave them out.
+`id_workout_program` and `program_name` are the program of the routine to adjust (the card's icon and eyebrow). The backend sends them since #294; the adapter still treats them as optional, and without them the card shows the plain program icon and no program line.
 
 `status` is one of `PENDING`, `IN_PROGRESS`, `RESOLVED`, `CANCELLED`. When resolved, `result` is
 `{ "adjustment_description", "response_date", "id_trainer_resolver", "trainer_resolver_name", "id_routine_resulting", "routine_resulting_name" }`.

@@ -71,6 +71,8 @@ class AdjustmentRequestResponse(BaseModel):
     client_name: str
     id_routine: int
     routine_name: str
+    id_workout_program: int | None = None
+    program_name: str | None = None
     id_trainer: int
     trainer_name: str
     reason: str
@@ -105,6 +107,8 @@ def _request_response(row: dict) -> AdjustmentRequestResponse:
         client_name=row["client_name"],
         id_routine=row["id_routine"],
         routine_name=row["routine_name"],
+        id_workout_program=row.get("id_workout_program"),
+        program_name=row.get("program_name"),
         id_trainer=row["id_trainer"],
         trainer_name=row["trainer_name"],
         reason=row["reason"],
