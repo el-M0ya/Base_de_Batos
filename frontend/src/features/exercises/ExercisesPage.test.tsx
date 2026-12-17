@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionStore } from '../../shared/auth/sessionStore';
 import type { AuthenticatedUser } from '../../shared/types/roles';
-import { renderWithQueryClient, screen, within } from '../../test/test-utils';
-import { resetExerciseApiMock } from '../../shared/api/exerciseApi.mock';
+import { renderWithQueryClient, screen, waitFor, within } from '../../test/test-utils';
+import { exerciseApiMock, resetExerciseApiMock } from '../../shared/api/exerciseApi.mock';
 import { ExercisesPage } from './ExercisesPage';
 
 const session = vi.hoisted(() => ({ user: null as AuthenticatedUser | null }));
@@ -86,5 +86,48 @@ describe('ExercisesPage (registering exercises against the mock API)', () => {
     await screen.findByText('Press de banca con barra');
 
     expect(screen.queryByRole('button', { name: 'Nuevo ejercicio' })).not.toBeInTheDocument();
+  });
+});
+
+describe('ExercisesPage (deleting exercises against the mock API)', () => {
+  const admin: AuthenticatedUser = {
+    ...trainer,
+    id: 'user-admin@forjafit.demo',
+    email: 'admin@forjafit.demo',
+    role: 'administrator',
+  };
+
+  it('deletes an unused exercise after the confirmation', async () => {
+    signIn(trainer);
+    await exerciseApiMock.create({
+      name: 'Sentadilla',
+      muscleGroupId: '3',
+      exerciseType: 'fuerza',
+    });
+    signIn(admin);
+    const { user } = renderWithQueryClient(<ExercisesPage />);
+
+    await user.click(await screen.findByRole('button', { name: 'Eliminar Sentadilla' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Eliminar ejercicio' });
+    await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+
+    await waitFor(() => expect(screen.queryByText('Sentadilla')).not.toBeInTheDocument());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('explains that an exercise used in routines cannot be deleted', async () => {
+    signIn(admin);
+    const { user } = renderWithQueryClient(<ExercisesPage />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Eliminar Press de banca con barra' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Eliminar ejercicio' });
+    await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+
+    expect(
+      await screen.findByText('No puedes eliminar este ejercicio porque está usado en rutinas.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Press de banca con barra')).toBeInTheDocument();
   });
 });

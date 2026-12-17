@@ -879,6 +879,8 @@ export const messages = {
     },
     createButton: 'Crear cuenta',
     deactivateButton: 'Desactivar',
+    reactivateButton: 'Reactivar',
+    reactivated: (name: string) => `Se reactivó la cuenta de ${name}.`,
     status: {
       active: 'Activa',
       inactive: 'Inactiva',
@@ -900,6 +902,7 @@ export const messages = {
       createFailed: 'No se pudo crear la cuenta.',
       updateFailed: 'No se pudo modificar la cuenta.',
       deactivateFailed: 'No se pudo desactivar la cuenta.',
+      reactivateFailed: 'No se pudo reactivar la cuenta.',
       duplicateEmail: (email: string) => `Ya existe una cuenta con el correo "${email}".`,
       notFound: 'No se encontró la cuenta. Puede que ya no exista.',
       invalidInput: 'Revisa los datos de la cuenta.',
@@ -1081,6 +1084,9 @@ export const messages = {
       // Edits the name and description of an exercise created by the trainer.
       edit: 'Editar',
       editLabel: (name: string) => `Editar ${name}`,
+      // Administrators only; the backend refuses exercises used by a routine.
+      delete: 'Eliminar',
+      deleteLabel: (name: string) => `Eliminar ${name}`,
       createdByYou: 'Creado por ti',
       createdBy: (name: string) => `Creado por ${name}`,
       trainerFallback: (trainerId: string) => `Entrenador #${trainerId}`,
@@ -1120,6 +1126,9 @@ export const messages = {
       descriptionHint: 'Opcional. Explica cómo se realiza.',
       submit: 'Registrar ejercicio',
     },
+    deleteDialog: {
+      title: 'Eliminar ejercicio',
+    },
     updateForm: {
       title: 'Editar ejercicio',
       nameRequired: 'El nombre es obligatorio.',
@@ -1139,6 +1148,9 @@ export const messages = {
       invalid: 'Revisa los datos del ejercicio.',
       updateFailed: 'No se pudo actualizar el ejercicio.',
       createFailed: 'No se pudo registrar el ejercicio.',
+      inUse: 'No puedes eliminar este ejercicio porque está usado en rutinas.',
+      deleteForbidden: 'Solo un administrador puede eliminar ejercicios.',
+      deleteFailed: 'No se pudo eliminar el ejercicio.',
     },
   },
   routines: {

@@ -49,6 +49,7 @@ function renderList(
   mocks.useAuth.mockReturnValue({ user });
   const onReclassify = vi.fn();
   const onUpdate = vi.fn();
+  const onDelete = vi.fn();
   const result = renderWithProviders(
     <ExerciseCardList
       exercises={exercises}
@@ -56,10 +57,11 @@ function renderList(
       creatorNames={new Map()}
       onReclassify={onReclassify}
       onUpdate={onUpdate}
+      onDelete={onDelete}
       {...props}
     />,
   );
-  return { onReclassify, onUpdate, ...result };
+  return { onReclassify, onUpdate, onDelete, ...result };
 }
 
 /** The card (list item) that shows the exercise with this name. */
@@ -121,6 +123,24 @@ describe('ExerciseCardList', () => {
     renderList(user);
 
     expect(screen.queryByRole('button', { name: /^Reclasificar/ })).not.toBeInTheDocument();
+  });
+
+  it('lets administrators delete any exercise with the card button', async () => {
+    const admin = { ...trainer('1'), role: 'administrator' } as AuthenticatedUser;
+    const { user, onDelete } = renderList(admin);
+
+    expect(within(cardOf('Press de banca')).getByRole('button')).toHaveAccessibleName(
+      'Eliminar Press de banca',
+    );
+    await user.click(screen.getByRole('button', { name: 'Eliminar Remo' }));
+
+    expect(onDelete).toHaveBeenCalledWith(exercises[1]);
+  });
+
+  it('offers no delete button to trainers', () => {
+    renderList(trainer('1'));
+
+    expect(screen.queryByRole('button', { name: /^Eliminar/ })).not.toBeInTheDocument();
   });
 
   it('shows a spinner on the first load and a message when there are no exercises', () => {

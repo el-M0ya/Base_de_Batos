@@ -113,3 +113,40 @@ describe('exerciseApiMock: demo catalog', () => {
     expect(used.filter((id) => !known.has(id))).toEqual([]);
   });
 });
+
+describe('exerciseApiMock.remove', () => {
+  const admin: AuthenticatedUser = {
+    ...trainer,
+    id: 'user-admin@forjafit.demo',
+    role: 'administrator',
+  };
+
+  it('deletes an exercise no routine uses', async () => {
+    const created = await exerciseApiMock.create(input);
+    sessionStore.save('token', admin);
+
+    await exerciseApiMock.remove(created.id);
+
+    const ids = (await exerciseApiMock.list()).map((exercise) => exercise.id);
+    expect(ids).not.toContain(created.id);
+  });
+
+  it('refuses a demo exercise, which the demo routines use', async () => {
+    sessionStore.save('token', admin);
+    const id = String(DEMO_EXERCISES[0]?.id);
+
+    const error = await apiErrorOf(() => exerciseApiMock.remove(id));
+
+    expect(error).toMatchObject({ status: 409, code: 'BUSINESS_RULE_VIOLATION' });
+  });
+
+  it('refuses anyone who is not an administrator and unknown exercises', async () => {
+    expect(await apiErrorOf(() => exerciseApiMock.remove('1'))).toMatchObject({ status: 403 });
+
+    sessionStore.save('token', admin);
+    expect(await apiErrorOf(() => exerciseApiMock.remove('99999'))).toMatchObject({
+      status: 404,
+      code: 'EXERCISE_NOT_FOUND',
+    });
+  });
+});
