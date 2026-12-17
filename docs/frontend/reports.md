@@ -11,7 +11,7 @@ The feature follows the same layout as `features/adjustments`:
 ```
 features/reports/
 ├── api/                    types.ts, reportsApi.ts (real), reportsApi.mock.ts, reportsApiSelector.ts, useReportsData.ts
-├── components/             pieces shared by the screens: ReportView, ReportSectionPanel, ChartPanel, ToggleChips, reportsRegistry
+├── components/             pieces shared by the screens: ReportView, ReportSectionPanel, ChartPanel, ReportCardList, reportsRegistry
 ├── catalog/                /reports: ReportsIndexPage, ReportCard, filterReports
 ├── detail/                 /reports/:id: ReportContainer, which renders the screen of each connected report
 ├── routine-performance/    REP-04
@@ -26,7 +26,7 @@ features/reports/
 | Catalog search   | `features/reports/catalog/filterReports.ts`                      | Pure filter by text (accent- and case-insensitive; code, RF and section titles too) and status.                |
 | Detail container | `features/reports/detail/ReportContainer.tsx`                    | `/reports/:id`: finds the report, checks the role, dispatches connected report views and renders `ReportView`. |
 | Detail view      | `features/reports/components/ReportView.tsx`                     | Presentational skeleton: header, filters slot, export button and the body for each state.                      |
-| Result block     | `features/reports/components/ReportSectionPanel.tsx`             | One "chart + sortable table" block (RF-43). REP-06 renders three.                                              |
+| Result block     | `features/reports/components/ReportSectionPanel.tsx`             | One "chart + sortable table" block (RF-43) for reports built on a table.                                       |
 | Chart wrapper    | `features/reports/components/ChartPanel.tsx`                     | Thin wrapper over Recharts (single series, lazy-loaded); used by REP-05.                                       |
 | PDF table        | `shared/export/buildPdfTable.ts`                                 | Pure: columns + visible rows → plain-text `{ head, body }`, formatted like the screen.                         |
 | PDF document     | `shared/export/exportToPdf.ts`                                   | Draws title, optional subtitle, generation date and table with jsPDF, then downloads it.                       |
@@ -50,7 +50,7 @@ Client data stays restricted to the authenticated client (e.g. REP-04 shows only
 the client's own routine). PDF export and dynamic column sorting are available
 on every report the user's role may open.
 
-REP-06 has three independently loaded sections (intensity/performance correlation, highest abandonment, adjustments vs. site average) because the original item groups three queries. REP-06a charts calculated Pearson correlations only and keeps unavailable calculation statuses in its table. REP-06b shows a localized pending-definition state without fabricating ranking rows. REP-06c compares adjustment-client completion with the same program's site average. Each data section has its own table export, matching the sort order shown on screen.
+REP-06 groups three queries (intensity/performance correlation, highest abandonment, adjustments vs. site average), shown as three tabs; see section 10.
 
 The backend enforces the same split (`GetInformationalReportsUseCase`, issue #293), so the
 registry's `roles` only decide which cards a user sees:
@@ -96,18 +96,7 @@ REP-04 is described in section 8.
 
 REP-05 is described in section 9.
 
-REP-06 follows the same pattern in `program-performance/ProgramPerformanceReport.tsx`.
-Its three query states are independent, so an unavailable REP-06b ranking does
-not hide the correlation or adjustment results.
-
-- **REP-06a:** the "Correlación más fuerte" card features the calculated
-  coefficient farthest from zero; programs without a coefficient stay in the
-  table with their calculation status (`INSUFFICIENT_DATA`, `NO_VARIANCE`).
-- **REP-06b:** shows a localized state chosen by the backend `status`; the
-  backend `reason` text is never displayed.
-- **REP-06c:** filtered by site and program (selects with "Todas/Todos"); pairs
-  with no known rate are left out of the chart but kept in the table, and the
-  PDF subtitle names the active filters.
+REP-06 is described in section 10.
 
 Exports are per section because the PDF helper accepts one table per file.
 
@@ -140,7 +129,7 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 
 ## 6. Known limitations
 
-- **One table per export.** `exportToPdf` draws one table. REP-06 exports each data section separately, each with its own chart.
+- **One table per export.** `exportToPdf` draws one table. REP-06 exports the active tab only, with an image of its cards.
 - **REP-06b has no exportable chart.** Exercise abandonment is not defined by the session data, so it shows a localized pending-definition state without fabricating rows or a chart.
 - **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). `html2canvas` is also loaded lazily only when a chart needs to be captured. Recharts is lazy-loaded through `ChartPanel`.
 - **Standard PDF font.** jsPDF's built-in Helvetica covers Spanish characters (accents, ñ, —, …), which was checked with a generated file; characters outside Latin-1 would need an embedded font.
@@ -231,3 +220,27 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 ### Removed
 
 - The chip per program (dozens on a real database), the Recharts chart and the table of REP-05.
+
+## 10. REP-06 "Análisis de rendimiento y abandono" — rebuilt design (issue #292)
+
+### Structure
+
+- **Folder:** `features/reports/program-performance/`
+- `ProgramPerformanceReport.tsx` — tab switch only: reads `?section=correlation|abandonment|adjustments` (`sections.ts`, unknown values fall back to Correlación) and renders one section. Only the active section mounts, so only its query runs.
+- `SectionTabs.tsx` — segmented control "Correlación · Abandono · Ajustes" (buttons with `aria-pressed`). Changing tab replaces the query string, so a section can be linked.
+- `CorrelationSection.tsx` + `CorrelationCard.tsx`, `AbandonmentSection.tsx`, `AdjustmentSection.tsx` + `AdjustmentCard.tsx`. Each section renders the whole `ReportView` with the tabs (and its own filters) in the filter slot, so the tabs never move and the header's PDF button exports the section on screen.
+- `correlationData.ts`, `adjustmentData.ts` — pure: summary, readings, sort, filters, differences, PDF rows. `sections.module.css` holds the layout shared by the three sections.
+
+### Behavior
+
+- **Correlación (RF-40):** tiles Correlación más fuerte (r and program), Programas con datos ("3 de 9"), Sin datos suficientes. One card per program with a calculated coefficient: r as a dot on a −1…0…+1 track (green positive, red negative), the value, its reading ("Débil / Moderada / Fuerte" below 0.3 / 0.7, plus the sign) and the observations. Programs without a coefficient wait behind "Mostrar programas sin datos suficientes (n)" with their status. Sort: fuerza de la correlación (|r|, default), programa, observaciones. PDF: every program (calculated first) with r, reading, observations and status.
+- **Abandono (RF-41):** the pending-definition state. Sessions store one completion flag for the whole session, not per exercise; the text says so. No PDF.
+- **Ajustes (RF-42):** Sede and Programa selects next to the tabs (disabled while loading). One card per site and program: "Clientes con ajuste (n)" and "Promedio de la sede" as bars with their percentages, and the difference in points (green when the cohort is at or above the average, red below, gray when a rate is missing). Sort: diferencia (default, lowest first; missing ones last), sede, programa. PDF: Sede, Programa, Clientes con ajuste, Finalización con ajuste, Promedio de la sede, Diferencia; the subtitle names the filters.
+
+### Open question (RF-41)
+
+Abandonment per exercise needs data the schema does not store. Options: (a) record completion per exercise in a session, (b) approximate it as "sessions not completed of routines that contain the exercise", or (c) document REP-06b as not computable with this model. The screen keeps the pending state until the team decides.
+
+### Removed
+
+- The three stacked sections with their tables and hand-made charts, and `components/ToggleChips.tsx` (no longer used).
