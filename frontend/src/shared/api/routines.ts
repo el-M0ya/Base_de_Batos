@@ -391,7 +391,7 @@ export const routineApi: RoutineApi = {
       strategy_name: input.strategyName,
       total_exercises: input.totalExercises,
       target_intensity: input.targetIntensity,
-      exercise_type_proportions: input.exerciseTypeProportions,
+      exercise_type_proportions: toFractions(input.exerciseTypeProportions),
       ...(input.requestDate !== undefined ? { request_date: input.requestDate } : {}),
     });
     return mapReplaceOutput(raw);

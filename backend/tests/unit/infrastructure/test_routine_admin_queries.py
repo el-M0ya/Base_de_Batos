@@ -72,6 +72,51 @@ class RoutineAdminQueriesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(routines[0].parameters.covered_muscle_group_ids, [1, 2])
         self.assertIn("JOIN parameters_routine", connection.calls[0][0])
 
+    async def test_trainer_lists_include_parameters_when_present(self) -> None:
+        base = {
+            "name": "Rutina del test",
+            "status": "APPROVED",
+            "creation_date": date(2026, 1, 2),
+            "id_workout_program": 10,
+            "id_trainer_creator": 2,
+            "id_client": None,
+            "id_routine_origin": None,
+        }
+        with_parameters = {
+            **base,
+            "id_routine": 5,
+            "total_exercises": 6,
+            "intensity_level": "HIGH",
+            "cardio_ratio": Decimal("20"),
+            "strength_ratio": Decimal("60"),
+            "flexibility_ratio": Decimal("20"),
+            "covered_muscle_group_ids": [1],
+        }
+        without_parameters = {
+            **base,
+            "id_routine": 6,
+            "total_exercises": None,
+            "intensity_level": None,
+            "cardio_ratio": None,
+            "strength_ratio": None,
+            "flexibility_ratio": None,
+            "covered_muscle_group_ids": None,
+        }
+        connection = FakeConnection(
+            FakeCursor(rows=[with_parameters, without_parameters]),
+            FakeCursor(rows=[with_parameters]),
+        )
+        repository = RoutineRepositorySql(FakeTransactionManager(connection))
+
+        by_creator = await repository.list_by_creator(2)
+        by_program = await repository.list_by_program(10)
+
+        self.assertEqual(by_creator[0].parameters.total_exercises, 6)
+        self.assertIsNone(by_creator[1].parameters)
+        self.assertEqual(by_program[0].parameters.total_exercises, 6)
+        for sql, _params in connection.calls:
+            self.assertIn("LEFT JOIN parameters_routine", sql)
+
     async def test_resubmit_updates_only_creator_owned_rejected_routine(self) -> None:
         row = {
             "id_routine": 5,

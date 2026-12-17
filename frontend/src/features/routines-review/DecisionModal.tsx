@@ -59,7 +59,7 @@ export function DecisionModal({
               variant={decision === 'REJECTED' ? 'primary' : 'ghost'}
               onClick={() => setDecision('REJECTED')}
             >
-              {t.decision.replace}
+              {t.decision.reject}
             </Button>
           </div>
         </div>

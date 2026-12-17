@@ -42,8 +42,11 @@ export function RoutineDetails({ routine }: RoutineDetailsProps) {
     [t.program, routine.programName],
     [t.creator, routine.creatorName],
     [t.creationDate, formatDate(routine.creationDate)],
-    [t.exercises, routine.totalExercises ?? '—'],
-    [t.intensity, routine.intensity ? t.intensityLevels[routine.intensity] : '—'],
+    [t.exercises, routine.totalExercises ?? messages.common.emptyValue],
+    [
+      t.intensity,
+      routine.intensity ? t.intensityLevels[routine.intensity] : messages.common.emptyValue,
+    ],
   ];
 
   return (
@@ -61,7 +64,11 @@ export function RoutineDetails({ routine }: RoutineDetailsProps) {
         ))}
         <div className={styles.wide}>
           <dt>{t.distribution}</dt>
-          <dd>{routine.distribution ? distributionText(routine.distribution) : '—'}</dd>
+          <dd>
+            {routine.distribution
+              ? distributionText(routine.distribution)
+              : messages.common.emptyValue}
+          </dd>
         </div>
       </dl>
     </section>

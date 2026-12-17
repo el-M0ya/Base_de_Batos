@@ -168,7 +168,7 @@ describe('useReplaceRoutine', () => {
       input: {
         strategyName: 'balanced',
         totalExercises: 8,
-        targetIntensity: 'MEDIO',
+        targetIntensity: 'medio',
         exerciseTypeProportions: { fuerza: 60, cardio: 20, flexibilidad: 20 },
       },
     });
@@ -176,7 +176,7 @@ describe('useReplaceRoutine', () => {
     expect(mocks.getRoutineApi().replaceRoutine).toHaveBeenCalledWith(1001, {
       strategyName: 'balanced',
       totalExercises: 8,
-      targetIntensity: 'MEDIO',
+      targetIntensity: 'medio',
       exerciseTypeProportions: { fuerza: 60, cardio: 20, flexibilidad: 20 },
     });
     expect(result.current.isPending).toBe(false);

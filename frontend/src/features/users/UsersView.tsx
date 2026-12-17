@@ -88,7 +88,7 @@ export function UsersView({
             onDeactivate={onDeactivate}
             onReactivate={onReactivate}
           />
-        )}{' '}
+        )}
       </section>
     </main>
   );

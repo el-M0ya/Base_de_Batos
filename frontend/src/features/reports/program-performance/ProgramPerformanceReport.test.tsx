@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { formatPercent } from '../../../shared/i18n/formatPercent';
 import { messages } from '../../../shared/i18n/messages';
 import type {
   AdjustmentCohortComparison,
@@ -15,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   useIntensityPerformanceCorrelations: vi.fn(),
   useExerciseAbandonmentReport: vi.fn(),
   useAdjustmentCohortComparisons: vi.fn(),
-  exportToPdf: vi.fn(),
+  captureExport: vi.fn(),
   captureChartAsPng: vi.fn(),
 }));
 
@@ -24,7 +25,13 @@ vi.mock('../api/useReportsData', () => ({
   useExerciseAbandonmentReport: mocks.useExerciseAbandonmentReport,
   useAdjustmentCohortComparisons: mocks.useAdjustmentCohortComparisons,
 }));
-vi.mock('../../../shared/export/exportToPdf', () => ({ exportToPdf: mocks.exportToPdf }));
+vi.mock('../../../shared/components/actions/ExportPdfButton', () => ({
+  ExportPdfButton: ({ getExport }: { getExport: () => unknown }) => (
+    <button onClick={async () => mocks.captureExport(await getExport())}>
+      {messages.pdfExport.button}
+    </button>
+  ),
+}));
 vi.mock('../../../shared/export/captureChart', () => ({
   captureChartAsPng: mocks.captureChartAsPng,
 }));
@@ -33,8 +40,15 @@ const correlations: IntensityPerformanceCorrelation[] = [
   {
     programId: 1,
     programName: 'Fuerza',
-    correlation: 0.75,
-    observationCount: 8,
+    correlation: -0.62,
+    observationCount: 14,
+    calculationStatus: 'CALCULATED',
+  },
+  {
+    programId: 3,
+    programName: 'Cardio',
+    correlation: 0.21,
+    observationCount: 6,
     calculationStatus: 'CALCULATED',
   },
   {
@@ -51,268 +65,156 @@ const comparisons: AdjustmentCohortComparison[] = [
     siteName: 'Centro',
     programId: 1,
     programName: 'Fuerza',
-    adjustmentClientCount: 5,
-    adjustmentCohortCompletionRate: 0.8,
-    siteAverageCompletionRate: 0.65,
+    adjustmentClientCount: 3,
+    adjustmentCohortCompletionRate: 0.62,
+    siteAverageCompletionRate: 0.78,
   },
   {
-    siteId: 1,
-    siteName: 'Centro',
+    siteId: 2,
+    siteName: 'Playa',
     programId: 2,
     programName: 'Movilidad',
     adjustmentClientCount: 2,
-    adjustmentCohortCompletionRate: null,
+    adjustmentCohortCompletionRate: 0.9,
     siteAverageCompletionRate: 0.7,
   },
 ];
-
-const t = messages.reports.programPerformance;
-
-/**
- * Finds a section chart by the start of its caption (the legend follows it).
- *
- * @param title - Chart title from `messages.ts`.
- */
-function chart(title: string): HTMLElement {
-  return screen.getByRole('figure', { name: (name) => name.startsWith(title) });
-}
-
-const idleQuery = { isPending: false, isError: false, isFetching: false, refetch: vi.fn() };
-const pendingAbandonment: ExerciseAbandonmentReport = {
+const abandonment: ExerciseAbandonmentReport = {
   available: false,
   status: 'DEFINITION_PENDING',
-  reason: 'not exposed in the interface',
+  reason: 'pending',
   rows: [],
 };
 
-function renderReport() {
+const t = messages.reports.programPerformance;
+const ready = { isPending: false, isError: false, isFetching: false, refetch: vi.fn() };
+
+/** Shows the current query string so tests can check the tab in the URL. */
+function LocationProbe() {
+  return <output data-testid="location">{useLocation().search}</output>;
+}
+
+function renderReport(entry = '/reports/rep-06') {
   const report = findReport('rep-06');
   if (report === undefined) throw new Error('REP-06 is missing from the report registry.');
-  return render(
-    <MemoryRouter>
-      <ProgramPerformanceReport report={report} />
-    </MemoryRouter>,
-  );
+  return {
+    user: userEvent.setup(),
+    ...render(
+      <MemoryRouter initialEntries={[entry]}>
+        <ProgramPerformanceReport report={report} />
+        <LocationProbe />
+      </MemoryRouter>,
+    ),
+  };
+}
+
+function headings(listName: string) {
+  return within(screen.getByRole('list', { name: listName }))
+    .getAllByRole('article')
+    .map((card) => within(card).getByRole('heading', { level: 3 }).textContent);
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.exportToPdf.mockReset();
-  mocks.exportToPdf.mockResolvedValue(undefined);
-  mocks.captureChartAsPng.mockReset();
   mocks.captureChartAsPng.mockResolvedValue('data:image/png;base64,abc');
-  mocks.useIntensityPerformanceCorrelations.mockReturnValue({ ...idleQuery, data: correlations });
-  mocks.useExerciseAbandonmentReport.mockReturnValue({ ...idleQuery, data: pendingAbandonment });
-  mocks.useAdjustmentCohortComparisons.mockReturnValue({ ...idleQuery, data: comparisons });
+  mocks.useIntensityPerformanceCorrelations.mockReturnValue({ ...ready, data: correlations });
+  mocks.useExerciseAbandonmentReport.mockReturnValue({ ...ready, data: abandonment });
+  mocks.useAdjustmentCohortComparisons.mockReturnValue({ ...ready, data: comparisons });
 });
 
 describe('ProgramPerformanceReport', () => {
-  it('charts every program and keeps incomplete ones in the table', () => {
+  it('opens the correlation tab and renders only that section', () => {
     renderReport();
 
-    const figure = chart(t.correlation.chartTitle);
-    expect(within(figure).getByText('Fuerza')).toBeInTheDocument();
-    expect(within(figure).getByText('+0,75')).toBeInTheDocument();
-    expect(within(figure).getByText('Movilidad')).toBeInTheDocument();
-    expect(within(figure).getByText(messages.common.emptyValue)).toBeInTheDocument();
-    const table = screen.getByRole('table', { name: t.correlation.tableLabel });
-    expect(within(table).getAllByRole('row')).toHaveLength(3);
-    expect(within(table).getByText(t.correlation.statuses.INSUFFICIENT_DATA)).toBeInTheDocument();
-    expect(screen.queryByText(t.correlation.chartEmptyTitle)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t.tabs.correlation })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(mocks.useAdjustmentCohortComparisons).not.toHaveBeenCalled();
+    expect(mocks.useExerciseAbandonmentReport).not.toHaveBeenCalled();
   });
 
-  it('features the coefficient farthest from zero, not the first one returned', () => {
-    mocks.useIntensityPerformanceCorrelations.mockReturnValue({
-      ...idleQuery,
-      data: [
-        ...correlations,
-        {
-          programId: 3,
-          programName: 'Cardio',
-          correlation: -0.9,
-          observationCount: 1,
-          calculationStatus: 'CALCULATED',
-        },
-      ],
-    });
+  it('shows the tiles and one card per calculated program, strongest first', () => {
     renderReport();
 
-    const insight = screen.getByRole('complementary', { name: t.correlation.insightLabel });
-    expect(within(insight).getByText('Cardio')).toBeInTheDocument();
-    expect(within(insight).getByText(t.correlation.insightValue('-0,90'))).toBeInTheDocument();
-    expect(within(insight).getByText(t.correlation.observationCount(1))).toBeInTheDocument();
-    expect(within(insight).getByText(t.correlation.relationships.negative)).toBeInTheDocument();
+    const tiles = screen.getByText(t.correlation.tiles.strongest).closest('dl') as HTMLElement;
+    expect(within(tiles).getByText('-0,62')).toBeInTheDocument();
+    expect(within(tiles).getByText('2 de 3')).toBeInTheDocument();
+    expect(headings(t.correlation.cardsLabel)).toEqual(['Fuerza', 'Cardio']);
+    const card = screen.getByRole('article', { name: 'Fuerza' });
+    expect(card).toHaveTextContent('Moderada negativa · 14 observaciones');
   });
 
-  it('keeps adjustment rows if either completion rate is missing', () => {
-    renderReport();
+  it('hides programs without a coefficient behind a toggle', async () => {
+    const { user } = renderReport();
 
-    const figure = chart(t.adjustments.chartTitle);
-    expect(within(figure).getByText('Fuerza · Centro')).toBeInTheDocument();
-    expect(within(figure).getByText('Movilidad · Centro')).toBeInTheDocument();
-    expect(within(figure).getAllByText(messages.common.emptyValue)).toHaveLength(1);
-    expect(within(figure).getByText(t.adjustments.cohortSizeValue(5))).toBeInTheDocument();
-    expect(within(figure).getByText(t.adjustments.cohortSizeValue(2))).toBeInTheDocument();
-    const table = screen.getByRole('table', { name: t.adjustments.tableLabel });
-    expect(within(table).getAllByRole('row')).toHaveLength(3);
-    expect(within(table).getByText(messages.common.emptyValue)).toBeInTheDocument();
+    expect(screen.queryByText('Movilidad')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: t.correlation.showWithoutData(1) }));
+
+    const others = screen.getByRole('list', { name: t.correlation.withoutDataLabel });
+    expect(others).toHaveTextContent('Movilidad');
+    expect(others).toHaveTextContent('Datos insuficientes');
   });
 
-  it('filters the cohort comparison by site and program', async () => {
-    const user = userEvent.setup();
-    mocks.useAdjustmentCohortComparisons.mockReturnValue({
-      ...idleQuery,
-      data: [
-        ...comparisons,
-        {
-          siteId: 2,
-          siteName: 'Playa',
-          programId: 1,
-          programName: 'Fuerza',
-          adjustmentClientCount: 1,
-          adjustmentCohortCompletionRate: 0.5,
-          siteAverageCompletionRate: 0.6,
-        },
-      ],
-    });
-    renderReport();
-    const table = () => screen.getByRole('table', { name: t.adjustments.tableLabel });
-    expect(within(table()).getAllByRole('row')).toHaveLength(4);
+  it('keeps the tab in the URL and opens a linked section', async () => {
+    const { user } = renderReport();
+
+    await user.click(screen.getByRole('button', { name: t.tabs.adjustments }));
+    expect(screen.getByTestId('location')).toHaveTextContent('?section=adjustments');
+    expect(screen.getByRole('combobox', { name: t.adjustments.siteFilterLabel })).toBeVisible();
+  });
+
+  it('explains why the abandonment ranking is pending', () => {
+    renderReport('/reports/rep-06?section=abandonment');
+
+    expect(screen.getByRole('heading', { name: t.abandonment.pendingTitle })).toBeVisible();
+    expect(screen.getByText(t.abandonment.pendingDescription)).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: messages.pdfExport.button }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('compares each site and program and colors the difference by sign', async () => {
+    const { user } = renderReport('/reports/rep-06?section=adjustments');
+
+    // Sorted by difference, lowest first.
+    expect(headings(t.adjustments.cardsLabel)).toEqual(['Centro · Fuerza', 'Playa · Movilidad']);
+    expect(screen.getByText(t.adjustments.difference(-16))).toHaveClass('negative');
+    expect(screen.getByText(t.adjustments.difference(20))).toHaveClass('positive');
 
     await user.selectOptions(
       screen.getByRole('combobox', { name: t.adjustments.siteFilterLabel }),
       'Playa',
     );
-    expect(within(table()).getAllByRole('row')).toHaveLength(2);
-    expect(within(chart(t.adjustments.chartTitle)).getByText('Fuerza · Playa')).toBeInTheDocument();
-
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: t.adjustments.programFilterLabel }),
-      'Movilidad',
-    );
-    expect(screen.getByText(t.adjustments.filteredEmptyTitle)).toBeInTheDocument();
-    expect(screen.queryByRole('table', { name: t.adjustments.tableLabel })).not.toBeInTheDocument();
+    expect(headings(t.adjustments.cardsLabel)).toEqual(['Playa · Movilidad']);
   });
 
-  it('explains the missing cohort chart when no pair has a known rate', () => {
+  it('keeps the adjustment filters in place while loading', () => {
     mocks.useAdjustmentCohortComparisons.mockReturnValue({
-      ...idleQuery,
-      data: comparisons.map((row) => ({
-        ...row,
-        adjustmentCohortCompletionRate: null,
-        siteAverageCompletionRate: null,
-      })),
+      ...ready,
+      data: undefined,
+      isPending: true,
     });
-    renderReport();
+    renderReport('/reports/rep-06?section=adjustments');
 
-    expect(screen.getByText(t.adjustments.chartEmptyTitle)).toBeInTheDocument();
-    expect(screen.getByRole('table', { name: t.adjustments.tableLabel })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: t.adjustments.siteFilterLabel })).toBeDisabled();
   });
 
-  it('shows localized abandonment availability states without interpreting backend reason text', () => {
-    const { rerender } = renderReport();
-    expect(
-      screen.getByText(messages.reports.programPerformance.abandonment.pendingStatus),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(messages.reports.programPerformance.abandonment.pendingDescription),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('not exposed in the interface')).not.toBeInTheDocument();
+  it('exports the active section with its own table', async () => {
+    const { user } = renderReport('/reports/rep-06?section=adjustments');
 
-    const report = findReport('rep-06');
-    if (report === undefined) throw new Error('REP-06 is missing from the report registry.');
-    mocks.useExerciseAbandonmentReport.mockReturnValue({
-      ...idleQuery,
-      data: { ...pendingAbandonment, status: 'UNSUPPORTED' },
-    });
-    rerender(
-      <MemoryRouter>
-        <ProgramPerformanceReport report={report} />
-      </MemoryRouter>,
-    );
-    expect(
-      screen.getByText(messages.reports.programPerformance.abandonment.unsupportedStatus),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(messages.reports.programPerformance.abandonment.unsupportedDescription),
-    ).toBeInTheDocument();
-  });
+    await user.click(screen.getByRole('button', { name: messages.pdfExport.button }));
 
-  it('handles each query error independently and lets its section retry', async () => {
-    const user = userEvent.setup();
-    const retry = vi.fn();
-    mocks.useIntensityPerformanceCorrelations.mockReturnValue({
-      ...idleQuery,
-      isError: true,
-      refetch: retry,
-    });
-    renderReport();
-
-    expect(
-      screen.getByRole('table', {
-        name: messages.reports.programPerformance.adjustments.tableLabel,
-      }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: messages.states.retry }));
-    expect(retry).toHaveBeenCalledOnce();
-  });
-
-  it('shows the correlation chart empty state when no row has a coefficient', () => {
-    mocks.useIntensityPerformanceCorrelations.mockReturnValue({
-      ...idleQuery,
-      data: correlations.map((row) => ({ ...row, correlation: null })),
-    });
-    renderReport();
-
-    expect(
-      screen.getByText(messages.reports.programPerformance.correlation.chartEmptyTitle),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('table', {
-        name: messages.reports.programPerformance.correlation.tableLabel,
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it('includes the correlation chart image in the REP-06a PDF export options', async () => {
-    renderReport();
-    const buttons = screen.getAllByRole('button', { name: 'Exportar PDF' });
-    expect(buttons.length).toBeGreaterThan(0);
-    await userEvent.click(buttons[0] as HTMLElement);
-
-    const options = mocks.exportToPdf.mock.calls[0]?.[0];
-    expect(options).toBeDefined();
-    expect(options.chartImage).toBe('data:image/png;base64,abc');
-    expect(mocks.captureChartAsPng).toHaveBeenCalledTimes(1);
-  });
-
-  it('offers table-only export when correlation chart capture fails', async () => {
-    renderReport();
-    mocks.captureChartAsPng.mockRejectedValue(new Error('chart-capture: boom'));
-    const buttons = screen.getAllByRole('button', { name: 'Exportar PDF' });
-    expect(buttons.length).toBeGreaterThan(0);
-    await userEvent.click(buttons[0] as HTMLElement);
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No se pudo capturar el gráfico para el PDF.',
-    );
-    expect(screen.getByRole('button', { name: 'Reintentar captura' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Exportar solo la tabla' })).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar solo la tabla' }));
-    const options = mocks.exportToPdf.mock.calls[0]?.[0];
-    expect(options).toBeDefined();
-    expect(options.chartImage).toBeUndefined();
-  });
-
-  it('includes the adjustments chart image in the REP-06c PDF export options', async () => {
-    renderReport();
-    const buttons = screen.getAllByRole('button', { name: 'Exportar PDF' });
-    expect(buttons.length).toBeGreaterThan(0);
-    await userEvent.click(buttons[buttons.length - 1] as HTMLElement);
-    const options = mocks.exportToPdf.mock.calls[mocks.exportToPdf.mock.calls.length - 1]?.[0];
-    expect(options).toBeDefined();
-    expect(options.chartImage).toBe('data:image/png;base64,abc');
-    expect(mocks.captureChartAsPng).toHaveBeenCalledTimes(1);
+    const options = mocks.captureExport.mock.calls[0]?.[0];
+    expect(options.fileName).toBe(t.adjustments.pdfFileName);
+    expect(options.table.head).toEqual(Object.values(t.adjustments.pdfColumns));
+    expect(options.table.body[0]).toEqual([
+      'Centro',
+      'Fuerza',
+      '3',
+      formatPercent(0.62),
+      formatPercent(0.78),
+      t.adjustments.difference(-16),
+    ]);
   });
 });

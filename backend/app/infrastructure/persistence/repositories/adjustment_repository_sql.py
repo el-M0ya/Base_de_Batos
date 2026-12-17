@@ -39,10 +39,12 @@ _RESULT_COLUMNS = """
 
 
 # Full request card: request, people, routine names and the optional result.
-# ``r`` is the request; ``ro`` and ``result_routine`` are the routines it names.
+# ``r`` is the request; ``ro`` and ``result_routine`` are the routines it names;
+# ``wp`` is the program of the routine to adjust (card icon and eyebrow).
 _WORKFLOW_REQUEST_SELECT = """
     SELECT r.id_request, r.id_client, c.name AS client_name,
            r.id_routine, ro.name AS routine_name,
+           ro.id_workout_program, wp.name AS program_name,
            r.id_trainer, t.name AS trainer_name,
            r.motivo AS reason, r.fecha_solicitud AS request_date,
            r.estado AS status,
@@ -54,6 +56,7 @@ _WORKFLOW_REQUEST_SELECT = """
            result_routine.name AS result_routine_name
     FROM request AS r
     JOIN routine AS ro ON ro.id_routine = r.id_routine
+    JOIN workout_program AS wp ON wp.id_workout_program = ro.id_workout_program
     JOIN client AS c_profile ON c_profile.id_client = r.id_client
     JOIN app_user AS c ON c.id_user = c_profile.id_client
     JOIN trainer AS t_profile ON t_profile.id_trainer = r.id_trainer

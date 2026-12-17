@@ -286,6 +286,35 @@ describe('shared routine API', () => {
     ]);
   });
 
+  it('requests a replacement sending the percentages as exact fractions', async () => {
+    post.mockResolvedValueOnce({
+      id_replaced_routine: 50,
+      replaced_status: 'REPLACED',
+      id_successor_routine: 51,
+      successor_name: 'Fuerza A',
+      id_routine_origin: 50,
+      id_workout_program: 12,
+      id_trainer_creator: 7,
+      successor_status: 'DRAFT',
+      creation_date: '2026-12-17',
+    });
+
+    const output = await routineApi.replaceRoutine(50, {
+      strategyName: 'balanced',
+      totalExercises: 6,
+      targetIntensity: 'alto',
+      exerciseTypeProportions: { fuerza: 50, cardio: 25, flexibilidad: 25 },
+    });
+
+    expect(post).toHaveBeenCalledWith('/routines/50/replacement', {
+      strategy_name: 'balanced',
+      total_exercises: 6,
+      target_intensity: 'alto',
+      exercise_type_proportions: { fuerza: '0.50', cardio: '0.25', flexibilidad: '0.25' },
+    });
+    expect(output).toMatchObject({ idSuccessorRoutine: 51, successorStatus: 'DRAFT' });
+  });
+
   it('generates a routine sending the proportions as exact fractions', async () => {
     post.mockResolvedValueOnce({
       id_routine: 50,

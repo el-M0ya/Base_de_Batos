@@ -272,6 +272,8 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
         """The request card names both routines with ``routine.name``."""
         self.assertIn("ro.name AS routine_name", sql)
         self.assertIn("result_routine.name AS result_routine_name", sql)
+        # And the program of the routine to adjust, for the card.
+        self.assertIn("wp.name AS program_name", sql)
         self.assertNotIn("Rutina #", sql)
 
     async def test_save_result_persists_and_returns(self) -> None:

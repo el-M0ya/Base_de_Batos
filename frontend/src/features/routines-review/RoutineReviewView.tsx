@@ -10,11 +10,18 @@ import styles from './RoutineReviewView.module.css';
 
 const t = messages.routineReview;
 
+/** Decisions the reviewer made since opening the screen. */
+export type ReviewSessionCounts = Record<RoutineDecision, number>;
+
 /** Props for the routine review screen. */
 export interface RoutineReviewViewProps {
+  /** Approvals and rejections made since the screen was opened. */
+  counts: ReviewSessionCounts;
+  /** Decision just saved, shown as a confirmation until dismissed. */
+  lastDecision: RoutineDecision | null;
+  /** Hides the confirmation of the last decision. */
+  onDismissLastDecision: () => void;
   /** Routines waiting for a decision. */
-  children?: React.ReactNode;
-  counts?: Record<'APPROVED' | 'REJECTED' | 'REPLACED', number>;
   routines: RoutineSummary[];
   /** Names of the trainers who created the routines. */
   creatorNames: ReadonlyMap<number, string>;
@@ -34,20 +41,21 @@ export interface RoutineReviewViewProps {
   onCloseDecision: () => void;
   /** Submits the chosen decision. */
   onSubmitDecision: (decision: RoutineDecision, observations: string) => void;
-  /** Whether a review or replacement request is in flight. */
+  /** Whether a review request is in flight. */
   isSubmitting: boolean;
-  /** Error from the review or replacement mutation. */
+  /** Error from the review mutation. */
   backendError: Error | null;
 }
 
-/** Coordinates the review list, decision modal, and replacement flow. */
+/** Review screen: summary cards, pending routines and the decision modal. */
 export function RoutineReviewView({
   routines,
   creatorNames,
   programNames,
   isLoading,
-  children,
-  counts = { APPROVED: 0, REJECTED: 0, REPLACED: 0 },
+  counts,
+  lastDecision,
+  onDismissLastDecision,
   hasLoadError,
   canValidate,
   selectedRoutine,
@@ -73,8 +81,14 @@ export function RoutineReviewView({
 
       {!canValidate && <Alert>{t.errors.forbidden}</Alert>}
 
+      {lastDecision !== null && (
+        <Alert variant="success" onDismiss={onDismissLastDecision}>
+          {t.saved[lastDecision]}
+        </Alert>
+      )}
+
       {/* Same cards as Ajustes, colored and iconed like the status badges of this screen. */}
-      <p>Pendientes actuales y acciones realizadas desde que abriste esta pantalla.</p>
+      <p className={styles.sectionSubtitle}>{t.kpi.caption}</p>
       <SummaryCards label={t.kpi.label}>
         <SummaryCard
           label={t.kpi.pending}
@@ -91,14 +105,8 @@ export function RoutineReviewView({
           value={counts.REJECTED}
           {...ROUTINE_STATUS_LOOK.REJECTED}
         />
-        <SummaryCard
-          label={t.kpi.replacement}
-          value={counts.REPLACED}
-          {...ROUTINE_STATUS_LOOK.REPLACED}
-        />
       </SummaryCards>
 
-      {children}
       <h2 className={styles.sectionTitle}>{t.list.title}</h2>
       <p className={styles.sectionSubtitle}>{t.list.subtitle}</p>
 

@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
   useAccountNames: vi.fn(),
   usePendingReviews: vi.fn(),
   useReviewRoutine: vi.fn(),
-  useReplaceRoutine: vi.fn(),
 }));
 
 vi.mock('../../shared/auth/useAuth', () => ({ useAuth: mocks.useAuth }));
@@ -23,7 +22,6 @@ vi.mock('../../shared/hooks/useAuthorizedRoutinePrograms', () => ({
 vi.mock('./api/useRoutineReview', () => ({
   usePendingReviews: mocks.usePendingReviews,
   useReviewRoutine: mocks.useReviewRoutine,
-  useReplaceRoutine: mocks.useReplaceRoutine,
 }));
 vi.mock('../../shared/components/feedback/Modal', () => ({
   Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
@@ -102,6 +100,7 @@ const mutationState = {
   error: null as Error | null,
   isPending: false,
   mutateAsync: vi.fn().mockResolvedValue(undefined),
+  reset: vi.fn(),
 };
 
 beforeEach(() => {
@@ -118,7 +117,6 @@ function renderView(user: AuthenticatedUser | null = reviewer()) {
   mocks.useAccountNames.mockReturnValue(new Map([[10, 'Laura Pérez']]));
   mocks.usePendingReviews.mockReturnValue(queryState);
   mocks.useReviewRoutine.mockReturnValue(mutationState);
-  mocks.useReplaceRoutine.mockReturnValue(mutationState);
   return render(
     <MemoryRouter>
       <RoutineReviewPage />
@@ -158,7 +156,7 @@ describe('RoutineReviewPage', () => {
     expect(card('Pendientes')).toHaveClass('info');
     expect(card('Aprobadas')).toHaveClass('success');
     expect(card('Observadas')).toHaveClass('error');
-    expect(card('Nueva generación')).toHaveClass('neutral');
+    expect(summary.queryByText('Nueva generación')).not.toBeInTheDocument();
   });
 
   it('shows forbidden when user cannot validate', () => {
@@ -182,7 +180,7 @@ describe('RoutineReviewPage', () => {
     renderView();
     await user.click(screen.getByRole('button', { name: 'Auditar rutina' }));
 
-    await user.click(screen.getByText('Pedir nueva generación'));
+    await user.click(screen.getByText('Rechazar con observaciones'));
     expect(screen.getByTestId('observations-error')).toBeInTheDocument();
 
     const submitButton = screen.getByTestId('button-Emitir dictamen y notificar al entrenador');
@@ -194,7 +192,7 @@ describe('RoutineReviewPage', () => {
     renderView();
     await user.click(screen.getByRole('button', { name: 'Auditar rutina' }));
 
-    await user.click(screen.getByText('Pedir nueva generación'));
+    await user.click(screen.getByText('Rechazar con observaciones'));
     const textarea = screen.getByTestId('observations-input');
     await user.clear(textarea);
     await user.type(textarea, 'Observaciones de prueba para rechazo.');
@@ -241,6 +239,18 @@ describe('RoutineReviewPage', () => {
         input: { decision: 'APPROVED', observations: '' },
       }),
     );
+    expect(
+      await screen.findByText('Rutina aprobada. Ya se puede asignar a los clientes.'),
+    ).toBeInTheDocument();
+    const summary = within(screen.getByLabelText('Resumen de revisiones'));
+    expect(summary.getByText('Aprobadas').nextElementSibling?.textContent).toBe('1');
+  });
+
+  it('offers no replacement form: reviewers only approve or reject', () => {
+    renderView();
+
+    expect(screen.queryByText('Solicitar nueva generación')).not.toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
   });
 
   it('shows empty state when no pending reviews', () => {

@@ -98,6 +98,7 @@ class ProgramDistributionReportResponse(BaseModel):
     intensity_level: str | None
     exercise_count: int
     routine_count: int
+    program_routine_count: int
     balance_criteria_met: bool | None
     balance_status: str
 

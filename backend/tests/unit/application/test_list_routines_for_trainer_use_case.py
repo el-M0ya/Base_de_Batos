@@ -12,7 +12,7 @@ from datetime import date
 from app.application.dto.actor import ActorDTO
 from app.application.dto.routine_dto import (
     ListRoutinesForTrainerInputDTO,
-    RoutineSummaryDTO,
+    AdminRoutineSummaryDTO,
 )
 from app.application.exceptions import PermissionDenied
 from app.application.use_cases.list_routines_for_trainer import (
@@ -132,7 +132,7 @@ class ListRoutinesForTrainerUseCaseTests(unittest.TestCase):
         self.assertEqual(result[0].id_routine, 2)
         self.assertEqual(result[0].id_trainer_creator, self.trainer_b.id_user)
         self.assertEqual(result[0].status, "PENDING_REVIEW")
-        self.assertIsInstance(result[0], RoutineSummaryDTO)
+        self.assertIsInstance(result[0], AdminRoutineSummaryDTO)
 
     def test_own_routine_is_excluded(self) -> None:
         # Trainer A should not see their own routine in program A.

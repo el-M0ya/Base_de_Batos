@@ -28,12 +28,11 @@ router = APIRouter(prefix="/muscle-groups", tags=["muscle groups"])
 
 
 class MuscleGroupRequest(BaseModel):
-    """Fields accepted when creating or renaming a muscle group."""
+    """Fields accepted when creating or renaming a muscle group (the table stores only the name)."""
 
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=100)
-    description: str | None = None
 
 
 @router.get(

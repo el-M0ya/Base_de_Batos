@@ -66,6 +66,7 @@ class InformationalPerformanceReportsSqlTests(unittest.IsolatedAsyncioTestCase):
                     "intensity_level": None,
                     "exercise_count": 0,
                     "routine_count": 0,
+                    "program_routine_count": 0,
                     "balance_criteria_met": None,
                     "balance_status": "CRITERIA_UNSPECIFIED",
                 }
@@ -75,6 +76,18 @@ class InformationalPerformanceReportsSqlTests(unittest.IsolatedAsyncioTestCase):
         rows = await reports.program_distributions(ProgramDistributionQuery())
         self.assertEqual(rows[0].routine_count, 0)
         self.assertIsNone(rows[0].balance_criteria_met)
+        self.assertEqual(rows[0].program_routine_count, 0)
+
+    async def test_program_distributions_count_only_approved_routines(self):
+        sql = " ".join(InformationalPerformanceReportsSql.REP05_SQL.split())
+        # The filter sits in the JOIN, so programs without approved routines still appear.
+        self.assertIn(
+            "LEFT JOIN routine r ON r.id_workout_program = wp.id_workout_program "
+            "AND r.status = 'APPROVED'",
+            sql,
+        )
+        self.assertIn("WHERE status = 'APPROVED'", sql)
+        self.assertNotIn("WHERE r.status", sql)
 
 
 if __name__ == "__main__":

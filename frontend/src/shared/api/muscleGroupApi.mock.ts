@@ -6,13 +6,11 @@ let records: MuscleGroup[] = [
   {
     id: 'muscle-group-1',
     name: 'Pecho',
-    description: 'Músculos pectorales.',
     createdAt: '2026-01-01T00:00:00.000Z',
   },
   {
     id: 'muscle-group-2',
     name: 'Espalda',
-    description: 'Músculos dorsales y de la espalda alta.',
     createdAt: '2026-01-02T00:00:00.000Z',
   },
 ];
@@ -51,7 +49,6 @@ export const muscleGroupApiMock: MuscleGroupApi = {
     const record: MuscleGroup = {
       id: `muscle-group-${Date.now()}`,
       name: input.name.trim(),
-      description: input.description.trim(),
       createdAt: now,
       updatedAt: now,
     };
@@ -68,7 +65,6 @@ export const muscleGroupApiMock: MuscleGroupApi = {
     const updated: MuscleGroup = {
       ...current,
       name: input.name.trim(),
-      description: input.description.trim(),
       updatedAt: new Date().toISOString(),
     };
     records = records.map((record) => (record.id === id ? updated : record));

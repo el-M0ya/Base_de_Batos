@@ -3,10 +3,16 @@ import { useAuth } from '../../shared/auth/useAuth';
 import { useAccountNames } from '../../shared/hooks/useAccountNames';
 import { useAuthorizedRoutinePrograms } from '../../shared/hooks/useAuthorizedRoutinePrograms';
 import type { RoutineDecision, RoutineSummary } from '../../shared/types/routine';
-import { usePendingReviews, useReplaceRoutine, useReviewRoutine } from './api/useRoutineReview';
-import { RoutineReviewView } from './RoutineReviewView';
+import { usePendingReviews, useReviewRoutine } from './api/useRoutineReview';
+import { RoutineReviewView, type ReviewSessionCounts } from './RoutineReviewView';
 
-/** Coordinates routine review data and actions for the presentational view. */
+/**
+ * Coordinates routine review data and actions for the presentational view.
+ *
+ * @remarks
+ * Reviewers only approve or reject with observations (ADR-004): the creator
+ * fixes and resubmits a rejected routine, so this screen has no replacement form.
+ */
 export function RoutineReviewPage() {
   const { user } = useAuth();
   const canValidate = user?.capabilities.can_validate === true;
@@ -18,10 +24,9 @@ export function RoutineReviewPage() {
     (programsQuery.data ?? []).map((program) => [program.id, program.name]),
   );
   const reviewMutation = useReviewRoutine();
-  const replaceMutation = useReplaceRoutine();
-  const [counts, setCounts] = useState({ APPROVED: 0, REJECTED: 0, REPLACED: 0 });
-  const [reviewed, setReviewed] = useState<number[]>([]);
-  const [notice, setNotice] = useState('');
+  // Decisions made since the screen was opened; the backend has no per-reviewer totals.
+  const [counts, setCounts] = useState<ReviewSessionCounts>({ APPROVED: 0, REJECTED: 0 });
+  const [lastDecision, setLastDecision] = useState<RoutineDecision | null>(null);
   const [selectedRoutine, setSelectedRoutine] = useState<{
     id: number;
     status: string;
@@ -29,7 +34,7 @@ export function RoutineReviewPage() {
 
   function handleReview(routine: RoutineSummary) {
     if (!canValidate) return;
-    reviewMutation.reset?.();
+    reviewMutation.reset();
     setSelectedRoutine({ id: routine.id, status: routine.status });
   }
 
@@ -40,10 +45,8 @@ export function RoutineReviewPage() {
         id: selectedRoutine.id,
         input: { decision, observations },
       });
-      const id = selectedRoutine.id;
-      setCounts((prev) => ({ ...prev, [decision]: prev[decision] + 1 }));
-      setNotice('Dictamen guardado. Para sustituir la rutina, abre «Solicitar nueva generación».');
-      setReviewed((prev) => [id, ...prev.filter((n) => n !== id)]);
+      setCounts((previous) => ({ ...previous, [decision]: previous[decision] + 1 }));
+      setLastDecision(decision);
       setSelectedRoutine(null);
     } catch {
       // Error is surfaced via mutation.error
@@ -53,6 +56,8 @@ export function RoutineReviewPage() {
   return (
     <RoutineReviewView
       counts={counts}
+      lastDecision={lastDecision}
+      onDismissLastDecision={() => setLastDecision(null)}
       routines={routines}
       creatorNames={creatorNames}
       programNames={programNames}
@@ -63,87 +68,8 @@ export function RoutineReviewPage() {
       onReview={handleReview}
       onCloseDecision={() => setSelectedRoutine(null)}
       onSubmitDecision={handleSubmitDecision}
-      isSubmitting={reviewMutation.isPending || replaceMutation.isPending}
+      isSubmitting={reviewMutation.isPending}
       backendError={reviewMutation.error ?? null}
-    >
-      {notice && <p role="status">{notice}</p>}
-      {canValidate && reviewed.length > 0 && (
-        <details>
-          <summary>Solicitar nueva generación</summary>
-          <form
-            key={reviewed.join(',')}
-            onSubmit={async (event) => {
-              event.preventDefault();
-              const data = new FormData(event.currentTarget);
-              const id = Number(data.get('source'));
-              const strength = Number(data.get('strength')),
-                cardio = Number(data.get('cardio'));
-              if (strength + cardio > 100) {
-                setNotice('Fuerza y cardio no pueden superar el 100 % en conjunto.');
-                return;
-              }
-              setNotice('');
-              try {
-                const successor = await replaceMutation.mutateAsync({
-                  id,
-                  input: {
-                    strategyName: 'balanced',
-                    totalExercises: Number(data.get('total')),
-                    targetIntensity: String(data.get('level')),
-                    exerciseTypeProportions: {
-                      fuerza: strength / 100,
-                      cardio: cardio / 100,
-                      flexibilidad: (100 - strength - cardio) / 100,
-                    },
-                  },
-                });
-                setCounts((prev) => ({ ...prev, REPLACED: prev.REPLACED + 1 }));
-                setReviewed((prev) => prev.filter((n) => n !== id));
-                setNotice('Se generó la rutina #' + successor.idSuccessorRoutine + '.');
-              } catch {
-                setNotice(
-                  'No se pudo generar la rutina. Comprueba los parámetros y los permisos del programa.',
-                );
-              }
-            }}
-          >
-            <fieldset disabled={replaceMutation.isPending}>
-              <legend>La rutina revisada se marcará como reemplazada.</legend>
-              <label>
-                Rutina revisada{' '}
-                <select name="source">
-                  {reviewed.map((n) => (
-                    <option key={n} value={n}>
-                      #{n}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Ejercicios <input required type="number" name="total" min={1} defaultValue={6} />
-              </label>
-              <label>
-                Intensidad{' '}
-                <select name="level">
-                  <option value="bajo">Baja</option>
-                  <option value="medio">Media</option>
-                  <option value="alto">Alta</option>
-                </select>
-              </label>
-              <label>
-                Fuerza (%){' '}
-                <input required type="number" name="strength" min={0} max={100} defaultValue={50} />
-              </label>
-              <label>
-                Cardio (%){' '}
-                <input required type="number" name="cardio" min={0} max={100} defaultValue={30} />
-              </label>
-              <p>El porcentaje restante se destina a flexibilidad.</p>
-              <button type="submit">Generar sucesora</button>
-            </fieldset>
-          </form>
-        </details>
-      )}
-    </RoutineReviewView>
+    />
   );
 }

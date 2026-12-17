@@ -11,7 +11,7 @@ The feature follows the same layout as `features/adjustments`:
 ```
 features/reports/
 ├── api/                    types.ts, reportsApi.ts (real), reportsApi.mock.ts, reportsApiSelector.ts, useReportsData.ts
-├── components/             pieces shared by the screens: ReportView, ReportSectionPanel, ChartPanel, ToggleChips, reportsRegistry
+├── components/             pieces shared by the screens: ReportView, ReportSectionPanel, ChartPanel, ReportCardList, reportsRegistry
 ├── catalog/                /reports: ReportsIndexPage, ReportCard, filterReports
 ├── detail/                 /reports/:id: ReportContainer, which renders the screen of each connected report
 ├── routine-performance/    REP-04
@@ -26,7 +26,7 @@ features/reports/
 | Catalog search   | `features/reports/catalog/filterReports.ts`                      | Pure filter by text (accent- and case-insensitive; code, RF and section titles too) and status.                |
 | Detail container | `features/reports/detail/ReportContainer.tsx`                    | `/reports/:id`: finds the report, checks the role, dispatches connected report views and renders `ReportView`. |
 | Detail view      | `features/reports/components/ReportView.tsx`                     | Presentational skeleton: header, filters slot, export button and the body for each state.                      |
-| Result block     | `features/reports/components/ReportSectionPanel.tsx`             | One "chart + sortable table" block (RF-43). REP-06 renders three.                                              |
+| Result block     | `features/reports/components/ReportSectionPanel.tsx`             | One "chart + sortable table" block (RF-43) for reports built on a table.                                       |
 | Chart wrapper    | `features/reports/components/ChartPanel.tsx`                     | Thin wrapper over Recharts (single series, lazy-loaded); used by REP-05.                                       |
 | PDF table        | `shared/export/buildPdfTable.ts`                                 | Pure: columns + visible rows → plain-text `{ head, body }`, formatted like the screen.                         |
 | PDF document     | `shared/export/exportToPdf.ts`                                   | Draws title, optional subtitle, generation date and table with jsPDF, then downloads it.                       |
@@ -50,9 +50,25 @@ Client data stays restricted to the authenticated client (e.g. REP-04 shows only
 the client's own routine). PDF export and dynamic column sorting are available
 on every report the user's role may open.
 
-REP-06 has three independently loaded sections (intensity/performance correlation, highest abandonment, adjustments vs. site average) because the original item groups three queries. REP-06a charts calculated Pearson correlations only and keeps unavailable calculation statuses in its table. REP-06b shows a localized pending-definition state without fabricating ranking rows. REP-06c compares adjustment-client completion with the same program's site average. Each data section has its own table export, matching the sort order shown on screen.
+REP-06 groups three queries (intensity/performance correlation, highest abandonment, adjustments vs. site average), shown as three tabs; see section 10.
 
-> **To confirm with the team:** the requirements do not say which role may see each report. The split above is an assumption: reports about routines, programs and validations are for staff; REP-04 also includes clients because the functional requirements let clients consult their progress reports. Changing it only means editing `roles` in the registry.
+The backend enforces the same split (`GetInformationalReportsUseCase`, issue #293), so the
+registry's `roles` only decide which cards a user sees:
+
+| Report              | Administrator | Trainer                                                        | Client             |
+| ------------------- | ------------- | -------------------------------------------------------------- | ------------------ |
+| REP-01, REP-02      | every program | programs with an active `can_generate` or `can_validate` grant | 403                |
+| REP-03              | any reviewer  | any reviewer                                                   | 403                |
+| REP-04              | any routine   | routines of those programs                                     | only their own row |
+| REP-05, REP-06a/b/c | yes           | yes                                                            | 403                |
+
+REP-04 answers 404 when the routine does not exist. A routine nobody has assigned still
+returns one row with `id_client = null`, which the screen uses for the exercise names.
+
+> **Assumption:** the requirements do not say which role may see each report. Reports about
+> routines, programs and validations are for staff; REP-04 also includes clients because the
+> functional requirements let clients consult their progress. Changing it means editing both
+> `roles` in the registry and the checks in the use case.
 
 ## 3. Report states
 
@@ -78,30 +94,9 @@ REP-06 has three independently loaded sections (intensity/performance correlatio
 
 REP-04 is described in section 8.
 
-REP-05 follows this pattern in `program-distribution/ProgramDistributionReport.tsx`: it
-loads all program distribution rows and lets the user pick which programs to
-compare with toggle chips (`components/ToggleChips.tsx`, all on by default).
-The chart sums exercise uses per program and muscle group; the shared sortable
-table shows the detailed intensity rows; the PDF exports the selected programs
-in the on-screen order and names them in its subtitle. With every chip off the
-screen asks for a program; when the selected programs have no exercises the
-chart is replaced by an explanation and the table stays. The backend currently
-returns `balance_criteria_met = NULL` because the project's balance criteria
-are unspecified; the screen labels this as pending instead of claiming a pass
-or failure.
+REP-05 is described in section 9.
 
-REP-06 follows the same pattern in `program-performance/ProgramPerformanceReport.tsx`.
-Its three query states are independent, so an unavailable REP-06b ranking does
-not hide the correlation or adjustment results.
-
-- **REP-06a:** the "Correlación más fuerte" card features the calculated
-  coefficient farthest from zero; programs without a coefficient stay in the
-  table with their calculation status (`INSUFFICIENT_DATA`, `NO_VARIANCE`).
-- **REP-06b:** shows a localized state chosen by the backend `status`; the
-  backend `reason` text is never displayed.
-- **REP-06c:** filtered by site and program (selects with "Todas/Todos"); pairs
-  with no known rate are left out of the chart but kept in the table, and the
-  PDF subtitle names the active filters.
+REP-06 is described in section 10.
 
 Exports are per section because the PDF helper accepts one table per file.
 
@@ -134,14 +129,15 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 
 ## 6. Known limitations
 
-- **One table per export.** `exportToPdf` draws one table. REP-06 exports each data section separately, each with its own chart.
+- **One table per export.** `exportToPdf` draws one table. REP-06 exports the active tab only, with an image of its cards.
 - **REP-06b has no exportable chart.** Exercise abandonment is not defined by the session data, so it shows a localized pending-definition state without fabricating rows or a chart.
-- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). `html2canvas` is also loaded lazily only when a chart needs to be captured. Recharts is lazy-loaded through `ChartPanel` and is used by REP-05; REP-06 draws its charts with plain HTML and CSS.
+- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). `html2canvas` is also loaded lazily only when a chart needs to be captured. Recharts is lazy-loaded through `ChartPanel`.
 - **Standard PDF font.** jsPDF's built-in Helvetica covers Spanish characters (accents, ñ, —, …), which was checked with a generated file; characters outside Latin-1 would need an embedded font.
 
 ## 7. REP-02 "Ejercicios más utilizados" — rebuilt design (issue #250)
 
 ### Structure
+
 - **Folder:** `features/reports/exercise-usage/`
 - **Components:**
   - `ExerciseUsageReport.tsx` — container: server filters (program/date), client-side muscle group chips, sort, PDF export
@@ -151,6 +147,7 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
   - `exerciseUsageData.ts` — pure logic: filter, sort (Usos/Ejercicio/Grupo/Intensidad with custom LOW<MEDIUM<HIGH), ranks, totals, percentages, chips with counters, PDF rows
 
 ### Behavior
+
 - Opens with first authorized program preselected (same as REP-01)
 - Default sort: Usos descending (most used first)
 - Muscle group `ChoiceChips` filter instantly without new request (chips built from returned rows)
@@ -160,12 +157,14 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 - PDF export: table (Nº, Ejercicio, Grupo muscular, Intensidad, Usos) + distribution panel image; respects active sort + chip filter; subtitle includes program, date range, and active muscle group
 
 ### Removed
+
 - `features/reports/components/Rep02View.tsx` and `rep02Data.ts` (old Recharts-based single-bar-per-row chart)
 - `BarChartCanvas` + `ChartPanel` no longer used for REP-02
 
 ## 8. REP-04 "Desempeño de clientes en una rutina" — rebuilt design (issue #252)
 
 ### Structure
+
 - **Folder:** `features/reports/routine-performance/`
 - `RoutinePerformanceReport.tsx` — role switch only: clients → `ClientRoutinePerformance`; trainers → authorized programs (`useAuthorizedRoutinePrograms`); administrators → every program (`useAdminReportOptions`, `GET /training-programs`), both into `StaffRoutinePerformance`.
 - `StaffRoutinePerformance.tsx` — program and routine `SelectField`s, `useRoutineOptions` (one REP-01 request for the selected program), `useRoutinePerformance`, sort and PDF.
@@ -174,6 +173,7 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 - `routinePerformanceData.ts` — pure: approved options newest first, client rows, summary, average, sort (no-session clients last), comparison rows, PDF rows, `getRoutineCompletionTone` (success from 80 %, warning from 50 %, error below).
 
 ### Behavior
+
 - One `ReportView` whose filter bar never moves: loading, errors and empty lists of programs, routines and results show in the results area or as the select's disabled placeholder.
 - The first program and its newest **approved** routine are preselected and load on arrival; picking a routine loads it at once (no dates, so no "Aplicar"). Only approved routines are offered: they are the only ones assigned to clients. A program without approved routines disables the routine select ("Este programa no tiene rutinas aprobadas") and shows the matching empty state.
 - Routine card: program eyebrow, routine name, intensity, exercise count and the first 6 exercises as chips (+n).
@@ -185,8 +185,62 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 - Clients: their active routine card with their own completion and "n de m sesiones completadas"; no selector, comparison or sort. Without an active routine they keep the "no active routine" state.
 
 ### Backend notes
+
 - `GET /reports/rep-04/routine-performance` answers one row per client. A routine nobody has assigned comes back as **one row with `id_client: null`**; the screen uses it only for the exercise names and shows "Nadie tiene asignada esta rutina".
 - REP-01 (`routine_name`, `status`) feeds the routine select; REP-01 and REP-03 return `routine_name` since this change, so real mode no longer shows "Rutina #id".
 
 ### Removed
+
 - `RoutinePerformanceResults.tsx`, `RoutineCompletionChart.tsx`, `routinePerformancePresentation.ts` and the old table, native `<select>` and per-program routine loading (`useRoutineOptionsForPrograms`).
+
+## 9. REP-05 "Comparación de rutinas entre programas" — rebuilt design (issue #291)
+
+### Structure
+
+- **Folder:** `features/reports/program-distribution/`
+- `ProgramDistributionReport.tsx` — container: `useProgramDistributions`, selection, sort and PDF.
+- `ProgramPicker.tsx` — filter bar: one green chip per compared program with a remove button, and an "Añadir programa" select.
+- `ProgramDistributionCard.tsx` — presentational card of one program.
+- `programDistributionData.ts` — pure: rows grouped by program, default selection, add/remove with the limit, sort, visible muscle groups (+n), bar widths, PDF rows.
+
+### Behavior
+
+- Two to four programs are compared. The first two by name that have approved routines are preselected; the picker is rendered from the first frame and is only disabled while loading, so it never moves.
+- One card per program, two columns on desktop and one on phones: program icon and name, "n rutinas aprobadas · n ejercicios", **Ejercicios por intensidad** (`SegmentedBar`, Alta / Media / Baja) and **Grupos musculares** (bars against the most used group, the top five, then "+n más"). A program without approved routines keeps its card with "Sin rutinas aprobadas".
+- Balance: one line at the bottom of each card. While the backend answers `CRITERIA_UNSPECIFIED` it reads "Criterio de equilibrio pendiente de definir" in gray; a `true`/`false` would show it in green or red.
+- Sort (RF-45): Programa (A–Z, default), Rutinas aprobadas, Ejercicios.
+- PDF: Programa, Grupo muscular, Intensidad, Ejercicios, Rutinas for the compared programs in the card order; the subtitle names them; the image is the card grid.
+
+### Backend notes
+
+- `REP05_SQL` counts only **approved** routines (the filter sits in the `LEFT JOIN`, so programs without them still come back as one row with `null` group and intensity).
+- Each row carries `program_routine_count`, the approved routines of the whole program. The per-row `routine_count` counts routines per muscle group and intensity, so adding it up would count a routine once per group it trains.
+- RF-39 does not define the balance criteria; until the team does (e.g. "no muscle group above 40 % of the exercises"), the backend keeps `CRITERIA_UNSPECIFIED`.
+
+### Removed
+
+- The chip per program (dozens on a real database), the Recharts chart and the table of REP-05.
+
+## 10. REP-06 "Análisis de rendimiento y abandono" — rebuilt design (issue #292)
+
+### Structure
+
+- **Folder:** `features/reports/program-performance/`
+- `ProgramPerformanceReport.tsx` — tab switch only: reads `?section=correlation|abandonment|adjustments` (`sections.ts`, unknown values fall back to Correlación) and renders one section. Only the active section mounts, so only its query runs.
+- `SectionTabs.tsx` — segmented control "Correlación · Abandono · Ajustes" (buttons with `aria-pressed`). Changing tab replaces the query string, so a section can be linked.
+- `CorrelationSection.tsx` + `CorrelationCard.tsx`, `AbandonmentSection.tsx`, `AdjustmentSection.tsx` + `AdjustmentCard.tsx`. Each section renders the whole `ReportView` with the tabs (and its own filters) in the filter slot, so the tabs never move and the header's PDF button exports the section on screen.
+- `correlationData.ts`, `adjustmentData.ts` — pure: summary, readings, sort, filters, differences, PDF rows. `sections.module.css` holds the layout shared by the three sections.
+
+### Behavior
+
+- **Correlación (RF-40):** tiles Correlación más fuerte (r and program), Programas con datos ("3 de 9"), Sin datos suficientes. One card per program with a calculated coefficient: r as a dot on a −1…0…+1 track (green positive, red negative), the value, its reading ("Débil / Moderada / Fuerte" below 0.3 / 0.7, plus the sign) and the observations. Programs without a coefficient wait behind "Mostrar programas sin datos suficientes (n)" with their status. Sort: fuerza de la correlación (|r|, default), programa, observaciones. PDF: every program (calculated first) with r, reading, observations and status.
+- **Abandono (RF-41):** the pending-definition state. Sessions store one completion flag for the whole session, not per exercise; the text says so. No PDF.
+- **Ajustes (RF-42):** Sede and Programa selects next to the tabs (disabled while loading). One card per site and program: "Clientes con ajuste (n)" and "Promedio de la sede" as bars with their percentages, and the difference in points (green when the cohort is at or above the average, red below, gray when a rate is missing). Sort: diferencia (default, lowest first; missing ones last), sede, programa. PDF: Sede, Programa, Clientes con ajuste, Finalización con ajuste, Promedio de la sede, Diferencia; the subtitle names the filters.
+
+### Open question (RF-41)
+
+Abandonment per exercise needs data the schema does not store. Options: (a) record completion per exercise in a session, (b) approximate it as "sessions not completed of routines that contain the exercise", or (c) document REP-06b as not computable with this model. The screen keeps the pending state until the team decides.
+
+### Removed
+
+- The three stacked sections with their tables and hand-made charts, and `components/ToggleChips.tsx` (no longer used).

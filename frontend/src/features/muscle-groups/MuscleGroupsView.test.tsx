@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../../shared/hooks/useMuscleGroups', () => ({
   useMuscleGroups: () => ({
-    data: [{ id: 'group-1', name: 'Pecho', description: 'Músculos pectorales.' }],
+    data: [{ id: 'group-1', name: 'Pecho' }],
     error: null,
     isLoading: false,
   }),
@@ -29,19 +29,20 @@ describe('MuscleGroupsView', () => {
   });
 
   it('edits a group chosen from its card menu', async () => {
-    mocks.update.mockResolvedValue({ id: 'group-1', name: 'Pecho', description: 'Pectorales.' });
+    mocks.update.mockResolvedValue({ id: 'group-1', name: 'Pectorales' });
     const { user } = renderWithProviders(<MuscleGroupsView />);
 
     await user.click(screen.getByRole('button', { name: 'Acciones de Pecho' }));
     await user.click(screen.getByRole('menuitem', { name: 'Editar' }));
-    const description = screen.getByLabelText('Descripción');
-    await user.clear(description);
-    await user.type(description, 'Pectorales.');
+    expect(screen.queryByLabelText('Descripción')).not.toBeInTheDocument();
+    const name = screen.getByLabelText(/Nombre/);
+    await user.clear(name);
+    await user.type(name, 'Pectorales');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     expect(mocks.update).toHaveBeenCalledWith({
       id: 'group-1',
-      input: { name: 'Pecho', description: 'Pectorales.' },
+      input: { name: 'Pectorales' },
     });
   });
 

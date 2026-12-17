@@ -50,8 +50,8 @@ const exercises: Exercise[] = [
 ];
 
 const muscleGroups: MuscleGroup[] = [
-  { id: '3', name: 'Pecho', description: '' },
-  { id: '4', name: 'Piernas', description: '' },
+  { id: '3', name: 'Pecho' },
+  { id: '4', name: 'Piernas' },
 ];
 
 const validations: RoutineValidation[] = [

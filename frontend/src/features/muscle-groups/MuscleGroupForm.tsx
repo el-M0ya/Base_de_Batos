@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { ApiError } from '../../shared/api/apiError';
 import { Alert } from '../../shared/components/feedback/Alert';
 import { Button } from '../../shared/components/forms/Button';
-import { TextArea } from '../../shared/components/forms/TextArea';
 import { TextField } from '../../shared/components/forms/TextField';
 import type { MuscleGroup, MuscleGroupInput } from '../../shared/types/muscleGroup';
 import { messages } from '../../shared/i18n/messages';
@@ -25,7 +24,6 @@ export interface MuscleGroupFormProps {
 
 interface MuscleGroupFormErrors {
   name?: string;
-  description?: string;
 }
 
 /**
@@ -42,7 +40,6 @@ export function MuscleGroupForm({
   isSubmitting = false,
 }: MuscleGroupFormProps) {
   const [name, setName] = useState(initialValue?.name ?? '');
-  const [description, setDescription] = useState(initialValue?.description ?? '');
   const [errors, setErrors] = useState<MuscleGroupFormErrors>({});
   const [serverError, setServerError] = useState<string>();
 
@@ -59,7 +56,7 @@ export function MuscleGroupForm({
     setErrors({});
     setServerError(undefined);
     try {
-      await onSubmit({ name: name.trim(), description: description.trim() });
+      await onSubmit({ name: name.trim() });
     } catch (error) {
       if (error instanceof ApiError) {
         setServerError(error.isNetworkError() ? common.networkError : error.message);
@@ -82,15 +79,6 @@ export function MuscleGroupForm({
         autoFocus
         disabled={isSubmitting}
       />
-      {import.meta.env.VITE_API_MODE !== 'real' && (
-        <TextArea
-          label={t.form.descriptionLabel}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          placeholder={t.form.descriptionPlaceholder}
-          disabled={isSubmitting}
-        />
-      )}{' '}
       <div className={styles.actions}>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
           {common.cancel}
