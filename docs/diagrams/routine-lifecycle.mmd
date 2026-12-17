@@ -5,6 +5,8 @@ stateDiagram-v2
     PENDING_REVIEW --> REJECTED: reject(observations)
     PENDING_REVIEW --> REPLACED: replace()
     REJECTED --> PENDING_REVIEW: resubmit_for_review()
+    REJECTED --> REPLACED: replace()
+    APPROVED --> REPLACED: replace()
     APPROVED --> [*]
     REPLACED --> [*]
 
@@ -18,9 +20,10 @@ stateDiagram-v2
     end note
 
     note right of REPLACED
-        The replacement keeps a lineage reference to the routine it replaces
-        (R11). REPLACED is a domain state; the physical CHECK constraint and
-        the E1-08 trigger must be extended before it can be persisted.
+        The successor stores the replaced routine in id_routine_origin and the
+        reviews stay on the replaced routine (R11, RF-27; see ADR-004).
+        replace() needs at least one review, so it applies to reviewed
+        routines. Script 012 added REPLACED to the CHECK constraint.
     end note
 
     note right of PENDING_REVIEW

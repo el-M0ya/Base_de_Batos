@@ -127,7 +127,7 @@
 - [ ] Portada: título, equipo, fecha, asignatura
 - [ ] Resumen ejecutivo
 - [ ] Planificación con GitHub Projects (Capturas Kanban, issues, PRs)
-- [ ] Arquitectura: Clean Architecture, ADR-001, ADR-002, ADR-003
+- [ ] Arquitectura: Clean Architecture, ADR-001, ADR-002, ADR-003, ADR-004
 - [ ] Patrones de diseño: Repository, Strategy, State, Custom Hooks, Container/Presentational
 - [ ] Diagrama de casos de uso, secuencia, estados, clases
 - [ ] Pruebas: unitarias (backend/frontend), integración, aceptación (64 tests)
@@ -161,7 +161,7 @@
 | 7 | Reglas de negocio: R1-R13 (demo) | 2 min | Equipo |
 | 8 | Consultas informativas (6 reportes) | 3 min | Equipo |
 | 9 | Pruebas y resultados (cobertura, CI) | 2 min | QA |
-| 10 | Decisiones técnicas (ADR-001/002/003) | 2 min | Arquitecto |
+| 10 | Decisiones técnicas (ADR-001/002/003/004) | 2 min | Arquitecto |
 | 11 | Limitaciones conocidas | 1 min | Equipo |
 | 12 | Aportes por integrante (commits) | 2 min | Cada uno |
 
