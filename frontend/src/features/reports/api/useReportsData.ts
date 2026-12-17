@@ -1,4 +1,4 @@
-import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { getReportsApi } from './reportsApiSelector';
 import type {
   AdjustmentCohortComparison,
@@ -29,16 +29,19 @@ export const reportDataKeys = {
   adjustmentCohortComparisons: ['reports', 'data', 'rep-06c'] as const,
 };
 
-/** Loads routine choices for all supplied programs, preserving one cache per program. */
-export function useRoutineOptionsForPrograms(
-  programs: readonly { id: number }[],
-): UseQueryResult<RoutineOption[], Error>[] {
-  return useQueries({
-    queries: programs.map((program) => ({
-      queryKey: reportDataKeys.routineOptions(program.id),
-      queryFn: () => getReportsApi().getRoutineOptions(program.id),
-      enabled: Number.isSafeInteger(program.id) && program.id > 0,
-    })),
+/**
+ * Loads the routine options of one program (REP-04 staff selector).
+ *
+ * @param programId - Selected program, or `null` while none is selected.
+ */
+export function useRoutineOptions(
+  programId: number | null,
+): UseQueryResult<RoutineOption[], Error> {
+  const enabled = programId !== null && Number.isSafeInteger(programId) && programId > 0;
+  return useQuery({
+    queryKey: reportDataKeys.routineOptions(programId ?? 0),
+    queryFn: () => getReportsApi().getRoutineOptions(programId ?? 0),
+    enabled,
   });
 }
 

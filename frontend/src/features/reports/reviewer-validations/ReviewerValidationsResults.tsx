@@ -136,6 +136,7 @@ export function ReviewerValidationsResults({
       <ReportCardList
         items={rows}
         ariaLabel={t.cardListAriaLabel}
+        getKey={(item) => item.idValidation}
         renderItem={({ item }) => renderCard(item)}
       />
     </div>

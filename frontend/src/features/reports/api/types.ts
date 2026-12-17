@@ -1,3 +1,5 @@
+import type { RoutineStatus } from '../../../shared/types/routine';
+
 /** Filters for REP-01 and REP-02. */
 export interface WorkoutProgramReportFilters {
   idWorkoutProgram: string | number;
@@ -20,7 +22,7 @@ export interface Rep03Filters {
 /** REP-01 result row. */
 export interface Rep01Result {
   idRoutine: number;
-  status: string;
+  status: RoutineStatus;
   idTrainerCreator: number;
   trainerName: string;
   creationDate: string;
@@ -87,6 +89,8 @@ export interface RoutineOption {
   routineName: string;
   /** Routine creation date. */
   creationDate: string;
+  /** Lifecycle status; only approved routines are assigned to clients. */
+  status: string;
   /** Routine target intensity. */
   intensityLevel: string;
   /** Number of exercises in the routine. */

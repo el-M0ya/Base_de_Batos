@@ -3,8 +3,6 @@ import styles from './ReportCardList.module.css';
 
 /** Props for rendering a single card in the list. */
 export interface ReportCardListItemProps<T> {
-  /** Unique key for the item. */
-  key: string;
   /** The item data. */
   item: T;
 }
@@ -13,6 +11,8 @@ export interface ReportCardListItemProps<T> {
 export interface ReportCardListProps<T> {
   /** Items to render. */
   items: readonly T[];
+  /** Stable id of an item, used as the React key so sorting keeps each card's DOM node. */
+  getKey: (item: T) => string | number;
   /** Render function for each item. */
   renderItem: (props: ReportCardListItemProps<T>) => ReactNode;
   /** Accessible label for the list. */
@@ -25,8 +25,7 @@ export interface ReportCardListProps<T> {
  * Semantic list of report cards using `<ul>` and `<li>`.
  *
  * @remarks
- * Renders items as a semantic list. The render function receives the item
- * and its key. Unlike DataTable, this is designed for card-based layouts.
+ * Renders items as a semantic list keyed by `getKey`. Unlike DataTable, this is designed for card-based layouts.
  * Does not include sorting or pagination - those are handled by the parent.
  *
  * @example
@@ -34,14 +33,14 @@ export interface ReportCardListProps<T> {
  * <ReportCardList
  *   items={rows}
  *   ariaLabel="Rutinas generadas"
- *   renderItem={({ item, key }) => (
- *     <ReportCard key={key} ... />
- *   )}
+ *   getKey={(row) => row.idRoutine}
+ *   renderItem={({ item }) => <ReportCard ... />}
  * />
  * ```
  */
 export function ReportCardList<T>({
   items,
+  getKey,
   renderItem,
   ariaLabel,
   className,
@@ -52,9 +51,9 @@ export function ReportCardList<T>({
 
   return (
     <ul className={[styles.list, className ?? ''].filter(Boolean).join(' ')} aria-label={ariaLabel}>
-      {items.map((item, index) => (
-        <li key={`${item}-${index}`} className={styles.item}>
-          {renderItem({ item, key: `${item}-${index}` })}
+      {items.map((item) => (
+        <li key={getKey(item)} className={styles.item}>
+          {renderItem({ item })}
         </li>
       ))}
     </ul>

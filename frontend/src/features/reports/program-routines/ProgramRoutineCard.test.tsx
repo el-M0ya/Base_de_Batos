@@ -3,20 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { ProgramRoutineCard } from './ProgramRoutineCard';
 import type { Rep01Result } from '../api/types';
 
-vi.mock('../../../shared/i18n/routineName', () => ({
-  routineName: vi.fn((name, id) => name ?? `Rutina #${id}`),
-}));
-
-vi.mock('../../../shared/i18n/plural', () => ({
-  plural: vi.fn((count, { one, other }) => (count === 1 ? one : other)),
-}));
-
 vi.mock('../../../shared/i18n/formatDate', () => ({
   formatDate: vi.fn((date) => date),
 }));
 
 describe('ProgramRoutineCard', () => {
-  const mockRoutine: Rep01Result & { routineName?: string | null } = {
+  const mockRoutine: Rep01Result = {
     idRoutine: 1001,
     status: 'APPROVED',
     idTrainerCreator: 2,
@@ -27,127 +19,107 @@ describe('ProgramRoutineCard', () => {
     cardioRatio: 0.3,
     strengthRatio: 0.5,
     flexibilityRatio: 0.2,
-    coveredMuscleGroupIds: [1, 2, 3],
+    coveredMuscleGroupIds: [2, 3],
     routineName: 'Fuerza tren superior',
   };
 
-  const mockMuscleGroupNames = ['Piernas', 'Pecho', 'Espalda'];
+  const muscleGroupMap = new Map<string, string>([
+    ['1', 'Piernas'],
+    ['2', 'Pecho'],
+    ['3', 'Espalda'],
+    ['4', 'Hombros'],
+    ['5', 'Core'],
+  ]);
+
+  function renderCard(routine: Rep01Result = mockRoutine) {
+    return render(
+      <ProgramRoutineCard routine={routine} programId={1} muscleGroupMap={muscleGroupMap} />,
+    );
+  }
 
   it('renders routine name from routineName', () => {
-    render(
-      <ProgramRoutineCard
-        routine={mockRoutine}
-        programId={1}
-        muscleGroupNames={mockMuscleGroupNames}
-      />,
-    );
+    renderCard();
     expect(screen.getByText('Fuerza tren superior')).toBeInTheDocument();
   });
 
   it('falls back to "Rutina #id" when routineName is null', () => {
-    const routine = { ...mockRoutine, routineName: null };
-    render(
-      <ProgramRoutineCard
-        routine={routine}
-        programId={1}
-        muscleGroupNames={mockMuscleGroupNames}
-      />,
-    );
+    renderCard({ ...mockRoutine, routineName: null });
     expect(screen.getByText('Rutina #1001')).toBeInTheDocument();
   });
 
-  it('renders status badge with success tone for APPROVED', () => {
-    render(
-      <ProgramRoutineCard
-        routine={mockRoutine}
-        programId={1}
-        muscleGroupNames={mockMuscleGroupNames}
-      />,
-    );
-    const badge = screen.getByText('APPROVED').closest('[class*="badge"]');
-    expect(badge).toHaveClass('success');
-  });
-
-  it('renders status badge with warning tone for non-APPROVED', () => {
-    const routine = { ...mockRoutine, status: 'PENDING' };
-    render(
-      <ProgramRoutineCard
-        routine={routine}
-        programId={1}
-        muscleGroupNames={mockMuscleGroupNames}
-      />,
-    );
-    const badge = screen.getByText('PENDING').closest('[class*="badge"]');
-    expect(badge).toHaveClass('warning');
+  it.each([
+    ['APPROVED', 'Aprobada'],
+    ['PENDING_REVIEW', 'Pendiente de revisión'],
+    ['REJECTED', 'Rechazada'],
+    ['DRAFT', 'Borrador'],
+    ['REPLACED', 'Sustituida'],
+  ] as const)('shows status %s as "%s"', (status, label) => {
+    renderCard({ ...mockRoutine, status });
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.queryByText(status)).not.toBeInTheDocument();
   });
 
   it('renders trainer name and formatted date', () => {
-    render(
-      <ProgramRoutineCard
-        routine={mockRoutine}
-        programId={1}
-        muscleGroupNames={mockMuscleGroupNames}
-      />,
-    );
-    // Text content might be in a single element
+    renderCard();
     expect(screen.getByText(/Marcos García/)).toBeInTheDocument();
     expect(screen.getByText(/2026-11-25/)).toBeInTheDocument();
   });
 
-  it('renders intensity label', () => {
-    render(
-      <ProgramRoutineCard
-        routine={mockRoutine}
-        programId={1}
-        muscleGroupNames={mockMuscleGroupNames}
-      />,
-    );
-    // Intensity label is rendered via IntensityLabel component
+  it('renders intensity label and exercise count', () => {
+    renderCard();
     expect(screen.getByText(/Medio/)).toBeInTheDocument();
+    expect(screen.getByText('8 ejercicios')).toBeInTheDocument();
   });
 
   it('renders CompositionBar with correct segments', () => {
-    render(
-      <ProgramRoutineCard
-        routine={mockRoutine}
-        programId={1}
-        muscleGroupNames={mockMuscleGroupNames}
-      />,
-    );
-    // Just verify the legend text is present - use more specific matchers
+    renderCard();
     expect(screen.getByText(/Fuerza 50/)).toBeInTheDocument();
     expect(screen.getByText(/Cardio 30/)).toBeInTheDocument();
     expect(screen.getByText(/Flexibilidad 20/)).toBeInTheDocument();
   });
 
-  it('shows muscle group badges (max 3 + "+n")', () => {
-    const manyGroups = ['Piernas', 'Pecho', 'Espalda', 'Hombros', 'Core'];
+  it("shows the routine's own muscle groups, not the catalog", () => {
+    renderCard();
+    expect(screen.getByText('Pecho')).toBeInTheDocument();
+    expect(screen.getByText('Espalda')).toBeInTheDocument();
+    expect(screen.queryByText('Piernas')).not.toBeInTheDocument();
+  });
+
+  it('shows two cards with different muscle groups', () => {
     render(
-      <ProgramRoutineCard routine={mockRoutine} programId={1} muscleGroupNames={manyGroups} />,
+      <>
+        <ProgramRoutineCard routine={mockRoutine} programId={1} muscleGroupMap={muscleGroupMap} />
+        <ProgramRoutineCard
+          routine={{ ...mockRoutine, idRoutine: 1002, coveredMuscleGroupIds: [1, 5] }}
+          programId={1}
+          muscleGroupMap={muscleGroupMap}
+        />
+      </>,
     );
+    const [first, second] = screen.getAllByRole('article');
+    expect(first).toHaveTextContent('Pecho');
+    expect(first).not.toHaveTextContent('Core');
+    expect(second).toHaveTextContent('Piernas');
+    expect(second).toHaveTextContent('Core');
+    expect(second).not.toHaveTextContent('Pecho');
+  });
+
+  it('shows at most 3 muscle groups plus "+n"', () => {
+    renderCard({ ...mockRoutine, coveredMuscleGroupIds: [1, 2, 3, 4, 5] });
     expect(screen.getByText('Piernas')).toBeInTheDocument();
     expect(screen.getByText('Pecho')).toBeInTheDocument();
     expect(screen.getByText('Espalda')).toBeInTheDocument();
     expect(screen.getByText('+2')).toBeInTheDocument();
     expect(screen.queryByText('Hombros')).not.toBeInTheDocument();
-    expect(screen.queryByText('Core')).not.toBeInTheDocument();
   });
 
-  it('shows em dash when no muscle groups', () => {
-    const routine = { ...mockRoutine, coveredMuscleGroupIds: [] };
-    render(<ProgramRoutineCard routine={routine} programId={1} muscleGroupNames={[]} />);
+  it('shows "#id" for a muscle group missing from the catalog', () => {
+    renderCard({ ...mockRoutine, coveredMuscleGroupIds: [99] });
+    expect(screen.getByText('#99')).toBeInTheDocument();
+  });
+
+  it('hides the muscle group row when the routine covers none', () => {
+    renderCard({ ...mockRoutine, coveredMuscleGroupIds: [] });
     expect(screen.queryByText('Grupos musculares')).not.toBeInTheDocument();
-  });
-
-  it('renders ProgramIcon', () => {
-    render(
-      <ProgramRoutineCard
-        routine={mockRoutine}
-        programId={5}
-        muscleGroupNames={mockMuscleGroupNames}
-      />,
-    );
-    // ProgramIcon renders an SVG icon, just verify component renders without error
-    expect(screen.getByText('Fuerza tren superior')).toBeInTheDocument();
   });
 });
