@@ -189,16 +189,6 @@ def get_informational_performance_reports_query(
     return InformationalPerformanceReportsSql(tm)
 
 
-def get_informational_reports_use_case(
-    reports: InformationalReportsQuery = Depends(get_informational_reports_query),
-    performance_reports: InformationalPerformanceReportsQuery = Depends(
-        get_informational_performance_reports_query
-    ),
-) -> GetInformationalReportsUseCase:
-    """Build the report use case over request-scoped read adapters."""
-    return GetInformationalReportsUseCase(reports, performance_reports)
-
-
 # ---------------------------------------------------------------------------
 # Persistence providers
 # ---------------------------------------------------------------------------
@@ -562,6 +552,20 @@ async def get_routine_repository(
 ) -> AsyncGenerator[RoutineRepositorySql, None]:
     """Yield a routine repository bound to the request transaction."""
     yield RoutineRepositorySql(tm)
+
+
+def get_informational_reports_use_case(
+    reports: InformationalReportsQuery = Depends(get_informational_reports_query),
+    performance_reports: InformationalPerformanceReportsQuery = Depends(
+        get_informational_performance_reports_query
+    ),
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+    authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
+) -> GetInformationalReportsUseCase:
+    """Build the report use case over request-scoped read adapters."""
+    return GetInformationalReportsUseCase(
+        reports, performance_reports, routines, authorisations
+    )
 
 
 def get_list_all_routines_use_case(

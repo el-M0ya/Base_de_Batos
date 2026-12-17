@@ -5,6 +5,7 @@ from __future__ import annotations
 import unittest
 from datetime import date
 from decimal import Decimal
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
@@ -189,12 +190,31 @@ class _FakePerformanceReports(InformationalPerformanceReportsQuery):
         )
 
 
+class _FakeRoutines:
+    """Only routine 11 exists, in program 61."""
+
+    async def get_complete(self, id_routine: int):
+        if id_routine != 11:
+            return None
+        return SimpleNamespace(id_routine=11, id_workout_program=61), None
+
+
+class _FakeAuthorisations:
+    """Trainer 21 holds an active grant on program 61 only."""
+
+    async def allows(self, id_trainer, id_workout_program, operation, on_date) -> bool:
+        return id_trainer == 21 and id_workout_program == 61
+
+
 class InformationalReportsApiIntegrationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.reports = _FakeInformationalReports()
         self.performance_reports = _FakePerformanceReports()
         self.use_case = GetInformationalReportsUseCase(
-            self.reports, self.performance_reports
+            self.reports,
+            self.performance_reports,
+            _FakeRoutines(),
+            _FakeAuthorisations(),
         )
         self.actor = ActorDTO(id_user=21, role=UserRole.TRAINER)
         app.dependency_overrides[get_current_actor] = lambda: self.actor
@@ -356,3 +376,38 @@ class InformationalReportsApiIntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_client_is_forbidden_from_staff_reports(self) -> None:
+        self.actor = ActorDTO(id_user=52, role=UserRole.CLIENT)
+        paths = (
+            ("/api/v1/reports/rep-01/routines-by-program", {"id_workout_program": 61}),
+            ("/api/v1/reports/rep-02/exercise-usage-by-program", {"id_workout_program": 61}),
+            ("/api/v1/reports/rep-03/validations-by-reviewer", {"id_reviewer": 21}),
+            ("/api/v1/reports/rep-05/program-distributions", {}),
+            ("/api/v1/reports/rep-06a/intensity-performance-correlations", {}),
+            ("/api/v1/reports/rep-06b/exercise-abandonment-ranking", {}),
+            ("/api/v1/reports/rep-06c/adjustment-cohort-comparisons", {}),
+        )
+
+        for path, params in paths:
+            with self.subTest(path=path):
+                response = self.client.get(path, params=params)
+                self.assertEqual(response.status_code, 403, response.text)
+                self.assertEqual(response.json()["code"], "PERMISSION_DENIED")
+
+    def test_trainer_is_forbidden_from_programs_without_a_grant(self) -> None:
+        response = self.client.get(
+            "/api/v1/reports/rep-01/routines-by-program",
+            params={"id_workout_program": 62},
+        )
+
+        self.assertEqual(response.status_code, 403, response.text)
+
+    def test_unknown_routine_answers_404(self) -> None:
+        response = self.client.get(
+            "/api/v1/reports/rep-04/routine-performance",
+            params={"id_routine": 999},
+        )
+
+        self.assertEqual(response.status_code, 404, response.text)
+        self.assertEqual(response.json()["code"], "RESOURCE_NOT_FOUND")

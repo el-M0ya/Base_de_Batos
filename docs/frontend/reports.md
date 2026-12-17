@@ -52,7 +52,23 @@ on every report the user's role may open.
 
 REP-06 has three independently loaded sections (intensity/performance correlation, highest abandonment, adjustments vs. site average) because the original item groups three queries. REP-06a charts calculated Pearson correlations only and keeps unavailable calculation statuses in its table. REP-06b shows a localized pending-definition state without fabricating ranking rows. REP-06c compares adjustment-client completion with the same program's site average. Each data section has its own table export, matching the sort order shown on screen.
 
-> **To confirm with the team:** the requirements do not say which role may see each report. The split above is an assumption: reports about routines, programs and validations are for staff; REP-04 also includes clients because the functional requirements let clients consult their progress reports. Changing it only means editing `roles` in the registry.
+The backend enforces the same split (`GetInformationalReportsUseCase`, issue #293), so the
+registry's `roles` only decide which cards a user sees:
+
+| Report              | Administrator | Trainer                                                        | Client             |
+| ------------------- | ------------- | -------------------------------------------------------------- | ------------------ |
+| REP-01, REP-02      | every program | programs with an active `can_generate` or `can_validate` grant | 403                |
+| REP-03              | any reviewer  | any reviewer                                                   | 403                |
+| REP-04              | any routine   | routines of those programs                                     | only their own row |
+| REP-05, REP-06a/b/c | yes           | yes                                                            | 403                |
+
+REP-04 answers 404 when the routine does not exist. A routine nobody has assigned still
+returns one row with `id_client = null`, which the screen uses for the exercise names.
+
+> **Assumption:** the requirements do not say which role may see each report. Reports about
+> routines, programs and validations are for staff; REP-04 also includes clients because the
+> functional requirements let clients consult their progress. Changing it means editing both
+> `roles` in the registry and the checks in the use case.
 
 ## 3. Report states
 
@@ -142,6 +158,7 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 ## 7. REP-02 "Ejercicios más utilizados" — rebuilt design (issue #250)
 
 ### Structure
+
 - **Folder:** `features/reports/exercise-usage/`
 - **Components:**
   - `ExerciseUsageReport.tsx` — container: server filters (program/date), client-side muscle group chips, sort, PDF export
@@ -151,6 +168,7 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
   - `exerciseUsageData.ts` — pure logic: filter, sort (Usos/Ejercicio/Grupo/Intensidad with custom LOW<MEDIUM<HIGH), ranks, totals, percentages, chips with counters, PDF rows
 
 ### Behavior
+
 - Opens with first authorized program preselected (same as REP-01)
 - Default sort: Usos descending (most used first)
 - Muscle group `ChoiceChips` filter instantly without new request (chips built from returned rows)
@@ -160,12 +178,14 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 - PDF export: table (Nº, Ejercicio, Grupo muscular, Intensidad, Usos) + distribution panel image; respects active sort + chip filter; subtitle includes program, date range, and active muscle group
 
 ### Removed
+
 - `features/reports/components/Rep02View.tsx` and `rep02Data.ts` (old Recharts-based single-bar-per-row chart)
 - `BarChartCanvas` + `ChartPanel` no longer used for REP-02
 
 ## 8. REP-04 "Desempeño de clientes en una rutina" — rebuilt design (issue #252)
 
 ### Structure
+
 - **Folder:** `features/reports/routine-performance/`
 - `RoutinePerformanceReport.tsx` — role switch only: clients → `ClientRoutinePerformance`; trainers → authorized programs (`useAuthorizedRoutinePrograms`); administrators → every program (`useAdminReportOptions`, `GET /training-programs`), both into `StaffRoutinePerformance`.
 - `StaffRoutinePerformance.tsx` — program and routine `SelectField`s, `useRoutineOptions` (one REP-01 request for the selected program), `useRoutinePerformance`, sort and PDF.
@@ -174,6 +194,7 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 - `routinePerformanceData.ts` — pure: approved options newest first, client rows, summary, average, sort (no-session clients last), comparison rows, PDF rows, `getRoutineCompletionTone` (success from 80 %, warning from 50 %, error below).
 
 ### Behavior
+
 - One `ReportView` whose filter bar never moves: loading, errors and empty lists of programs, routines and results show in the results area or as the select's disabled placeholder.
 - The first program and its newest **approved** routine are preselected and load on arrival; picking a routine loads it at once (no dates, so no "Aplicar"). Only approved routines are offered: they are the only ones assigned to clients. A program without approved routines disables the routine select ("Este programa no tiene rutinas aprobadas") and shows the matching empty state.
 - Routine card: program eyebrow, routine name, intensity, exercise count and the first 6 exercises as chips (+n).
@@ -185,8 +206,10 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 - Clients: their active routine card with their own completion and "n de m sesiones completadas"; no selector, comparison or sort. Without an active routine they keep the "no active routine" state.
 
 ### Backend notes
+
 - `GET /reports/rep-04/routine-performance` answers one row per client. A routine nobody has assigned comes back as **one row with `id_client: null`**; the screen uses it only for the exercise names and shows "Nadie tiene asignada esta rutina".
 - REP-01 (`routine_name`, `status`) feeds the routine select; REP-01 and REP-03 return `routine_name` since this change, so real mode no longer shows "Rutina #id".
 
 ### Removed
+
 - `RoutinePerformanceResults.tsx`, `RoutineCompletionChart.tsx`, `routinePerformancePresentation.ts` and the old table, native `<select>` and per-program routine loading (`useRoutineOptionsForPrograms`).
