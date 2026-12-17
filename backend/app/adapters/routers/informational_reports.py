@@ -47,6 +47,7 @@ class GeneratedRoutineReportResponse(BaseModel):
     strength_ratio: Decimal
     flexibility_ratio: Decimal
     covered_muscle_group_ids: tuple[int, ...]
+    routine_name: str | None
 
 
 class ExerciseUsageReportResponse(BaseModel):
@@ -70,6 +71,7 @@ class ValidatedRoutineReportResponse(BaseModel):
     validation_date: date
     decision: str
     observations: str | None
+    routine_name: str | None
 
 
 class RoutinePerformanceReportResponse(BaseModel):

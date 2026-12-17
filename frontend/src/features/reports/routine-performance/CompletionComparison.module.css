@@ -1,0 +1,137 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.description,
+.empty {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Name, bar, percentage. The average row uses the same columns so its label
+   lines up with the dashed line drawn inside each track. */
+.row,
+.averageRow {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) 1fr 3.5rem;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track,
+.averageTrack {
+  position: relative;
+}
+
+.track {
+  height: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+}
+
+.averageTrack {
+  height: 1.25rem;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.success {
+  background: var(--color-success);
+}
+
+.warning {
+  background: var(--color-warning);
+}
+
+.error {
+  background: var(--color-error);
+}
+
+.averageLine {
+  position: absolute;
+  top: -0.375rem;
+  bottom: -0.375rem;
+  border-left: 2px dashed var(--color-text-subtle);
+}
+
+.averageLabel {
+  position: absolute;
+  bottom: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.value {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  text-align: right;
+}
+
+/* Phones: the name goes above its bar. */
+@media (max-width: 39.99rem) {
+  .row,
+  .averageRow {
+    grid-template-columns: 1fr 3rem;
+    row-gap: var(--space-1);
+  }
+
+  .row .name {
+    grid-column: 1 / -1;
+  }
+
+  .averageRow .name {
+    display: none;
+  }
+}

@@ -49,6 +49,7 @@ class InformationalReportQueryTests(unittest.IsolatedAsyncioTestCase):
             [
                 {
                     "id_routine": 20,
+                    "routine_name": "Fuerza base",
                     "status": "APPROVED",
                     "id_trainer_creator": 7,
                     "trainer_name": "Trainer",
@@ -69,6 +70,7 @@ class InformationalReportQueryTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(rows[0].trainer_name, "Trainer")
+        self.assertEqual(rows[0].routine_name, "Fuerza base")
         self.assertEqual(rows[0].strength_ratio, Decimal("80.00"))
         self.assertEqual(rows[0].covered_muscle_group_ids, (2, 3))
         self.assertEqual(
@@ -112,6 +114,7 @@ class InformationalReportQueryTests(unittest.IsolatedAsyncioTestCase):
                 {
                     "id_validation": 9,
                     "id_routine": 20,
+                    "routine_name": "Fuerza base",
                     "id_reviewer": 8,
                     "reviewer_name": "Room Chief",
                     "validation_date": date(2026, 4, 9),
@@ -127,6 +130,7 @@ class InformationalReportQueryTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(rows[0].observations, "Lower the volume")
+        self.assertEqual(rows[0].routine_name, "Fuerza base")
         self.assertEqual(connection.calls[0][1][0], 8)
 
     def test_reversed_date_range_is_rejected(self) -> None:

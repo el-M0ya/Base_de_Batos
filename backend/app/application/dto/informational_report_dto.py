@@ -72,6 +72,7 @@ class GeneratedRoutineReportRow:
     strength_ratio: Decimal
     flexibility_ratio: Decimal
     covered_muscle_group_ids: tuple[int, ...]
+    routine_name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -93,3 +94,4 @@ class ValidatedRoutineReportRow:
     validation_date: date
     decision: str
     observations: str | None
+    routine_name: str | None = None

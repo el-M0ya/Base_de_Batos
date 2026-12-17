@@ -17,7 +17,7 @@ from app.application.ports.transaction_manager import TransactionManager
 class InformationalReportsSql(InformationalReportsQuery):
     """Read-only report adapter using the current request/test transaction."""
 
-    REP01_SQL = """SELECT r.id_routine, r.status, r.id_trainer_creator,
+    REP01_SQL = """SELECT r.id_routine, r.name AS routine_name, r.status, r.id_trainer_creator,
                       u.name AS trainer_name, r.creation_date,
                       p.total_exercises, p.intensity_level,
                       p.cardio_ratio, p.strength_ratio, p.flexibility_ratio,
@@ -51,11 +51,12 @@ class InformationalReportsSql(InformationalReportsQuery):
                ORDER BY usage_count DESC, e.name, p.intensity_level,
                         mg.name"""
 
-    REP03_SQL = """SELECT v.id_validation, v.id_routine,
+    REP03_SQL = """SELECT v.id_validation, v.id_routine, r.name AS routine_name,
                       v.id_room_chief AS id_reviewer, u.name AS reviewer_name,
                       v.fecha_validacion AS validation_date,
                       v.decision, v.observaciones AS observations
                FROM validate AS v
+               JOIN routine AS r ON r.id_routine = v.id_routine
                JOIN trainer AS t ON t.id_trainer = v.id_room_chief
                JOIN app_user AS u ON u.id_user = t.id_trainer
                WHERE v.id_room_chief = %s
@@ -102,6 +103,7 @@ class InformationalReportsSql(InformationalReportsQuery):
                 cardio_ratio=row["cardio_ratio"],
                 strength_ratio=row["strength_ratio"],
                 flexibility_ratio=row["flexibility_ratio"],
+                routine_name=row["routine_name"],
                 covered_muscle_group_ids=tuple(
                     row["covered_muscle_group_ids"] or ()
                 ),
@@ -156,6 +158,7 @@ class InformationalReportsSql(InformationalReportsQuery):
                 validation_date=row["validation_date"],
                 decision=row["decision"],
                 observations=row["observations"],
+                routine_name=row["routine_name"],
             )
             for row in await cursor.fetchall()
         )

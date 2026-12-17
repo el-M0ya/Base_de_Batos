@@ -76,12 +76,7 @@ REP-06 has three independently loaded sections (intensity/performance correlatio
 5. Set `status: 'available'` in the registry. The card then links to `/reports/<id>`.
 6. Add tests for the hook and for the container states.
 
-REP-04 (`routine-performance/RoutinePerformanceReport.tsx`) picks the routine by role:
-clients see their active routine (`shared/hooks/useActiveRoutine`), trainers
-choose among the routines of their authorized programs, and administrators
-among every program's routines (listed through the REP-01 query). The chart
-only draws clients with at least one session; when none has one, it says so and
-the table still lists every client.
+REP-04 is described in section 8.
 
 REP-05 follows this pattern in `program-distribution/ProgramDistributionReport.tsx`: it
 loads all program distribution rows and lets the user pick which programs to
@@ -167,3 +162,31 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 ### Removed
 - `features/reports/components/Rep02View.tsx` and `rep02Data.ts` (old Recharts-based single-bar-per-row chart)
 - `BarChartCanvas` + `ChartPanel` no longer used for REP-02
+
+## 8. REP-04 "Desempeño de clientes en una rutina" — rebuilt design (issue #252)
+
+### Structure
+- **Folder:** `features/reports/routine-performance/`
+- `RoutinePerformanceReport.tsx` — role switch only: clients → `ClientRoutinePerformance`; trainers → authorized programs (`useAuthorizedRoutinePrograms`); administrators → every program (`useAdminReportOptions`, `GET /training-programs`), both into `StaffRoutinePerformance`.
+- `StaffRoutinePerformance.tsx` — program and routine `SelectField`s, `useRoutineOptions` (one REP-01 request for the selected program), `useRoutinePerformance`, sort and PDF.
+- `ClientRoutinePerformance.tsx` — `useActiveRoutine` + `useRoutinePerformance`; title "Tu desempeño en la rutina".
+- `RoutineSummaryCard.tsx`, `CompletionComparison.tsx`, `ClientPerformanceCard.tsx` — presentational.
+- `routinePerformanceData.ts` — pure: approved options newest first, client rows, summary, average, sort (no-session clients last), comparison rows, PDF rows, `getRoutineCompletionTone` (success from 80 %, warning from 50 %, error below).
+
+### Behavior
+- One `ReportView` whose filter bar never moves: loading, errors and empty lists of programs, routines and results show in the results area or as the select's disabled placeholder.
+- The first program and its newest **approved** routine are preselected and load on arrival; picking a routine loads it at once (no dates, so no "Aplicar"). Only approved routines are offered: they are the only ones assigned to clients. A program without approved routines disables the routine select ("Este programa no tiene rutinas aprobadas") and shows the matching empty state.
+- Routine card: program eyebrow, routine name, intensity, exercise count and the first 6 exercises as chips (+n).
+- Tiles: Clientes, Sesiones, Finalización media (mean of the clients with sessions), Sin sesiones.
+- Comparison (RF-43): plain CSS bars, one per client with sessions, highest first, colored by tone, with the mean as a dashed line. On phones the name goes above its bar.
+- Client cards: avatar, name, "n sesiones · n completadas", rate badge and bar; clients without sessions read "Sin sesiones todavía" and always go last.
+- Sort (RF-45): Finalización (default, highest first), Cliente (A–Z), Sesiones, Completadas.
+- PDF: Cliente, Sesiones, Completadas, Finalización in the on-screen order; subtitle "program · routine · intensity"; chart image of the comparison.
+- Clients: their active routine card with their own completion and "n de m sesiones completadas"; no selector, comparison or sort. Without an active routine they keep the "no active routine" state.
+
+### Backend notes
+- `GET /reports/rep-04/routine-performance` answers one row per client. A routine nobody has assigned comes back as **one row with `id_client: null`**; the screen uses it only for the exercise names and shows "Nadie tiene asignada esta rutina".
+- REP-01 (`routine_name`, `status`) feeds the routine select; REP-01 and REP-03 return `routine_name` since this change, so real mode no longer shows "Rutina #id".
+
+### Removed
+- `RoutinePerformanceResults.tsx`, `RoutineCompletionChart.tsx`, `routinePerformancePresentation.ts` and the old table, native `<select>` and per-program routine loading (`useRoutineOptionsForPrograms`).
