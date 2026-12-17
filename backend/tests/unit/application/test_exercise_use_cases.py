@@ -22,6 +22,7 @@ from fakes.in_memory_exercise_repository import InMemoryExerciseRepository
 from app.application.dto.actor import ActorDTO
 from app.application.dto.exercise_dto import (
     CreateExerciseInputDTO,
+    DeleteExerciseInputDTO,
     ListExercisesInputDTO,
     ReclassifyExerciseInputDTO,
     UpdateExerciseInputDTO,
@@ -33,6 +34,7 @@ from app.application.exceptions import (
     ResourceNotFound,
 )
 from app.application.use_cases.create_exercise import CreateExerciseUseCase
+from app.application.use_cases.delete_exercise import DeleteExerciseUseCase
 from app.application.use_cases.list_exercise_catalogs import ListExerciseCatalogsUseCase
 from app.application.use_cases.list_exercises import ListExercisesUseCase
 from app.application.use_cases.reclassify_exercise import ReclassifyExerciseUseCase
@@ -399,6 +401,56 @@ class UpdateExerciseTests(ExerciseUseCaseTestCase):
                 id_exercise=0,
                 name="Press",
             )
+
+
+class DeleteExerciseTests(ExerciseUseCaseTestCase):
+    async def asyncSetUp(self) -> None:
+        self.exercise = await self.create_exercise(
+            name="Press de banca",
+            description="Barra y banco",
+            exercise_type="strength",
+        )
+        self.delete_use_case = DeleteExerciseUseCase(self.exercises)
+
+    async def stored_exercise(self):
+        return await self.exercises.get_by_id(self.exercise.id_exercise)
+
+    async def test_administrator_deletes_an_exercise(self) -> None:
+        output = await self.delete_use_case.execute(
+            DeleteExerciseInputDTO(
+                actor=self.admin,
+                id_exercise=self.exercise.id_exercise,
+            )
+        )
+
+        self.assertEqual(output.id_exercise, self.exercise.id_exercise)
+        self.assertEqual(output.name, self.exercise.name)
+        self.assertIsNone(await self.stored_exercise())
+        self.assertEqual(self.exercises.count(), 0)
+
+    async def test_missing_exercise_is_rejected(self) -> None:
+        with self.assertRaises(ResourceNotFound) as context:
+            await self.delete_use_case.execute(
+                DeleteExerciseInputDTO(actor=self.admin, id_exercise=999)
+            )
+
+        self.assertEqual(context.exception.resource, "exercise")
+        self.assertIsNotNone(await self.stored_exercise())
+
+    async def test_non_admin_cannot_delete(self) -> None:
+        for actor in (self.trainer, self.client):
+            with self.subTest(role=actor.role.value):
+                with self.assertRaises(PermissionDenied):
+                    await self.delete_use_case.execute(
+                        DeleteExerciseInputDTO(
+                            actor=actor,
+                            id_exercise=self.exercise.id_exercise,
+                        )
+                    )
+
+        stored = await self.stored_exercise()
+        self.assertIsNotNone(stored)
+        self.assertEqual(self.exercises.count(), 1)
 
 
 class ListExercisesTests(ExerciseUseCaseTestCase):

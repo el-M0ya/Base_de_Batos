@@ -70,6 +70,16 @@ class InMemoryExerciseRepository(ExerciseRepository):
         }
         return sorted(rows, key=keys[order_by], reverse=descending)
 
+    async def delete(self, id_exercise: int) -> Exercise:
+        """Remove the exercise with that identifier, or raise if missing."""
+        exercise = self._rows.get(id_exercise)
+        if exercise is None:
+            from app.application.exceptions import ResourceNotFound
+
+            raise ResourceNotFound("exercise", id_exercise)
+        del self._rows[id_exercise]
+        return exercise
+
     # ------------------------------------------------------------------
     # Test helpers
     # ------------------------------------------------------------------

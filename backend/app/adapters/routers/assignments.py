@@ -2,16 +2,18 @@
 
 Exposes:
 
-* ``POST /assignments`` — creates a routine assignment (administrators only).
+* ``POST /assignments`` — creates a routine assignment (administrators and
+  authorized trainers).
 * ``GET /assignments/client/{id_client}`` — lists a client's active assignments.
 * ``GET /assignments/clients/{id_client}/active-routine`` — returns the
   client's active routine with parameters, composition and JSONB structure
   through an optimized single JOIN query.
 
-Administrators can manage assignments. Clients can access only their own
-assigned routines. Domain and application errors are translated to the uniform
-API error format through ``to_http_exception``. No business rules are placed
-in the controller; all decisions are delegated to the application use cases.
+Administrators and authorized trainers can manage assignments. Clients can
+access only their own assigned routines. Domain and application errors are
+translated to the uniform API error format through ``to_http_exception``. No
+business rules are placed in the controller; all decisions are delegated to the
+application use cases.
 """
 
 from __future__ import annotations
@@ -183,7 +185,8 @@ async def create_assignment(
     actor: ActorDTO = Depends(get_current_actor),
     use_case: AssignRoutineUseCase = Depends(get_assign_routine_use_case),
 ) -> AssignmentResponse:
-    """Create a routine assignment. Admins or authorized trainers (approved routine)."""
+    """Create a routine assignment. Administrators and authorized trainers can
+    assign; no APPROVED restriction applies to administrators."""
     try:
         result = await use_case.execute(
             AssignRoutineInputDTO(

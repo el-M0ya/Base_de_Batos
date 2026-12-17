@@ -33,6 +33,7 @@ from app.adapters.dependencies import (
     get_list_my_routines_use_case,
     get_resubmit_routine_use_case,
     get_list_routine_validations_use_case,
+    get_submit_routine_for_review_use_case,
 )
 from app.adapters.routers._errors import to_http_exception
 from app.application.dto.actor import ActorDTO
@@ -54,6 +55,9 @@ from app.application.use_cases.get_routine import GetRoutineUseCase
 from app.application.use_cases.list_all_routines import ListAllRoutinesUseCase
 from app.application.use_cases.list_my_routines import ListMyRoutinesUseCase
 from app.application.use_cases.resubmit_routine import ResubmitRoutineUseCase
+from app.application.use_cases.submit_routine_for_review import (
+    SubmitRoutineForReviewUseCase,
+)
 from app.domain.entities.routine import RoutineStatus
 from app.domain.exceptions.domain_exceptions import DomainException
 
@@ -66,6 +70,15 @@ class ResubmitRoutineRequest(BaseModel):
 
 
 class ResubmitRoutineResponse(BaseModel):
+    id_routine: int
+    status: str
+
+
+class SubmitRoutineForReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class SubmitRoutineForReviewResponse(BaseModel):
     id_routine: int
     status: str
 
@@ -336,3 +349,24 @@ async def resubmit_routine(
     except (ApplicationError, DomainException) as error:
         raise to_http_exception(error) from error
     return ResubmitRoutineResponse(**result)
+
+
+@router.post(
+    "/{id_routine}/submit-for-review",
+    response_model=SubmitRoutineForReviewResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Submit a draft routine for review",
+)
+async def submit_routine_for_review(
+    id_routine: int = Path(ge=1),
+    actor: ActorDTO = Depends(get_current_actor),
+    use_case: SubmitRoutineForReviewUseCase = Depends(
+        get_submit_routine_for_review_use_case
+    ),
+) -> SubmitRoutineForReviewResponse:
+    """Send a creator-owned draft routine to the review queue."""
+    try:
+        result = await use_case.execute(actor, id_routine)
+    except (ApplicationError, DomainException) as error:
+        raise to_http_exception(error) from error
+    return SubmitRoutineForReviewResponse(**result)

@@ -40,6 +40,7 @@ from app.application.use_cases.create_training_program import (
     CreateTrainingProgramUseCase,
 )
 from app.application.use_cases.deactivate_site import DeactivateSiteUseCase
+from app.application.use_cases.delete_exercise import DeleteExerciseUseCase
 from app.application.use_cases.delete_muscle_group import DeleteMuscleGroupUseCase
 from app.application.use_cases.delete_training_program import (
     DeleteTrainingProgramUseCase,
@@ -84,6 +85,9 @@ from app.application.use_cases.get_informational_reports import (
 )
 from app.application.use_cases.replace_routine import ReplaceRoutineUseCase
 from app.application.use_cases.resubmit_routine import ResubmitRoutineUseCase
+from app.application.use_cases.submit_routine_for_review import (
+    SubmitRoutineForReviewUseCase,
+)
 from app.application.use_cases.resolve_adjustment_request import (
     ResolveAdjustmentRequestUseCase,
 )
@@ -585,6 +589,13 @@ def get_resubmit_routine_use_case(
     return ResubmitRoutineUseCase(routines)
 
 
+def get_submit_routine_for_review_use_case(
+    routines: RoutineRepositorySql = Depends(get_routine_repository),
+) -> SubmitRoutineForReviewUseCase:
+    """Build the routine-submission-for-review use case."""
+    return SubmitRoutineForReviewUseCase(routines)
+
+
 def get_list_routine_validations_use_case(
     routines: RoutineRepositorySql = Depends(get_routine_repository),
     authorisations: AuthorisationRepository = Depends(get_authorisation_repository),
@@ -758,3 +769,10 @@ async def get_update_exercise_use_case(
 ) -> AsyncGenerator[UpdateExerciseUseCase, None]:
     """Yield an ``UpdateExerciseUseCase`` wired with the exercise repository."""
     yield UpdateExerciseUseCase(exercises)
+
+
+async def get_delete_exercise_use_case(
+    exercises: ExerciseRepositorySql = Depends(get_exercise_repository),
+) -> AsyncGenerator[DeleteExerciseUseCase, None]:
+    """Yield a ``DeleteExerciseUseCase`` wired with the exercise repository."""
+    yield DeleteExerciseUseCase(exercises)
