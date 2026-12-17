@@ -178,17 +178,19 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
     async def test_request_options_include_active_routines_and_trainers(self) -> None:
         self.connection._responses.extend(
             [
-                [{"id": 201, "name": "Rutina #201"}],
+                [{"id": 201, "name": "Fuerza tren superior"}],
                 [{"id": 401, "name": "Trainer"}],
             ]
         )
 
         options = await self.repository.get_request_options(301)
 
-        self.assertEqual(options["routines"], [{"id": 201, "name": "Rutina #201"}])
+        self.assertEqual(options["routines"], [{"id": 201, "name": "Fuerza tren superior"}])
         self.assertEqual(options["trainers"], [{"id": 401, "name": "Trainer"}])
         self.assertEqual(len(self.connection.calls), 2)
         self.assertIn("a.fecha_fin", self.connection.calls[0][0])
+        self.assertIn("r.name", self.connection.calls[0][0])
+        self.assertNotIn("Rutina #", self.connection.calls[0][0])
         self.assertIn("auth.can_generate = TRUE", self.connection.calls[1][0])
 
     async def test_original_composition_includes_exercise_names_in_order(self) -> None:
@@ -217,7 +219,7 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
             "id_client": 301,
             "client_name": "Client",
             "id_routine": 201,
-            "routine_name": "Rutina #201",
+            "routine_name": "Fuerza tren superior",
             "id_trainer": 401,
             "trainer_name": "Trainer",
             "reason": "Adjust volume",
@@ -236,6 +238,7 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result, [row])
         self.assertIn("WHERE r.id_client = %s", self.connection.calls[0][0])
+        self._assert_reads_routine_names(self.connection.calls[0][0])
         self.assertEqual(self.connection.calls[0][1], (301,))
 
     async def test_workflow_detail_returns_enriched_request_row(self) -> None:
@@ -244,7 +247,7 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
             "id_client": 301,
             "client_name": "Client",
             "id_routine": 201,
-            "routine_name": "Rutina #201",
+            "routine_name": "Fuerza tren superior",
             "id_trainer": 401,
             "trainer_name": "Trainer",
             "reason": "Adjust volume",
@@ -255,7 +258,7 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
             "result_resolver_id": 401,
             "result_resolver_name": "Trainer",
             "result_routine_id": 202,
-            "result_routine_name": "Rutina #202",
+            "result_routine_name": "Fuerza tren superior ajustada",
         }
         self.connection._responses.append(row)
 
@@ -263,6 +266,13 @@ class AdjustmentRepositorySqlTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result, row)
         self.assertEqual(self.connection.calls[0][1], (7,))
+        self._assert_reads_routine_names(self.connection.calls[0][0])
+
+    def _assert_reads_routine_names(self, sql: str) -> None:
+        """The request card names both routines with ``routine.name``."""
+        self.assertIn("ro.name AS routine_name", sql)
+        self.assertIn("result_routine.name AS result_routine_name", sql)
+        self.assertNotIn("Rutina #", sql)
 
     async def test_save_result_persists_and_returns(self) -> None:
         result = AdjustmentResult(

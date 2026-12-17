@@ -38,6 +38,34 @@ _RESULT_COLUMNS = """
 """
 
 
+# Full request card: request, people, routine names and the optional result.
+# ``r`` is the request; ``ro`` and ``result_routine`` are the routines it names.
+_WORKFLOW_REQUEST_SELECT = """
+    SELECT r.id_request, r.id_client, c.name AS client_name,
+           r.id_routine, ro.name AS routine_name,
+           r.id_trainer, t.name AS trainer_name,
+           r.motivo AS reason, r.fecha_solicitud AS request_date,
+           r.estado AS status,
+           ar.descripcion_ajuste AS result_description,
+           ar.fecha_respuesta AS result_response_date,
+           ar.id_trainer_resolutor AS result_resolver_id,
+           resolver.name AS result_resolver_name,
+           ar.id_routine_resultante AS result_routine_id,
+           result_routine.name AS result_routine_name
+    FROM request AS r
+    JOIN routine AS ro ON ro.id_routine = r.id_routine
+    JOIN client AS c_profile ON c_profile.id_client = r.id_client
+    JOIN app_user AS c ON c.id_user = c_profile.id_client
+    JOIN trainer AS t_profile ON t_profile.id_trainer = r.id_trainer
+    JOIN app_user AS t ON t.id_user = t_profile.id_trainer
+    LEFT JOIN adjustment_result AS ar ON ar.id_request = r.id_request
+    LEFT JOIN routine AS result_routine
+      ON result_routine.id_routine = ar.id_routine_resultante
+    LEFT JOIN app_user AS resolver
+      ON resolver.id_user = ar.id_trainer_resolutor
+"""
+
+
 def _translate_error(error: Exception) -> Exception:
     """Translate a psycopg error into an application error."""
     detail = error.args[0] if error.args else ""
@@ -195,27 +223,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
             else ("r.id_trainer", id_trainer)
         )
         cursor = await self._conn.execute(
-            f"""SELECT r.id_request, r.id_client, c.name AS client_name,
-                       r.id_routine, 'Rutina #' || r.id_routine AS routine_name,
-                       r.id_trainer, t.name AS trainer_name,
-                       r.motivo AS reason, r.fecha_solicitud AS request_date,
-                       r.estado AS status,
-                       ar.descripcion_ajuste AS result_description,
-                       ar.fecha_respuesta AS result_response_date,
-                       ar.id_trainer_resolutor AS result_resolver_id,
-                       resolver.name AS result_resolver_name,
-                       ar.id_routine_resultante AS result_routine_id,
-                       CASE WHEN ar.id_routine_resultante IS NULL THEN NULL
-                            ELSE 'Rutina #' || ar.id_routine_resultante END
-                            AS result_routine_name
-                FROM request AS r
-                JOIN client AS c_profile ON c_profile.id_client = r.id_client
-                JOIN app_user AS c ON c.id_user = c_profile.id_client
-                JOIN trainer AS t_profile ON t_profile.id_trainer = r.id_trainer
-                JOIN app_user AS t ON t.id_user = t_profile.id_trainer
-                LEFT JOIN adjustment_result AS ar ON ar.id_request = r.id_request
-                LEFT JOIN app_user AS resolver
-                  ON resolver.id_user = ar.id_trainer_resolutor
+            f"""{_WORKFLOW_REQUEST_SELECT}
                 WHERE {column} = %s
                 ORDER BY r.fecha_solicitud DESC, r.id_request DESC""",
             (identifier,),
@@ -224,27 +232,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
 
     async def get_workflow_request(self, id_request: int) -> dict | None:
         cursor = await self._conn.execute(
-            """SELECT r.id_request, r.id_client, c.name AS client_name,
-                      r.id_routine, 'Rutina #' || r.id_routine AS routine_name,
-                      r.id_trainer, t.name AS trainer_name,
-                      r.motivo AS reason, r.fecha_solicitud AS request_date,
-                      r.estado AS status,
-                      ar.descripcion_ajuste AS result_description,
-                      ar.fecha_respuesta AS result_response_date,
-                      ar.id_trainer_resolutor AS result_resolver_id,
-                      resolver.name AS result_resolver_name,
-                      ar.id_routine_resultante AS result_routine_id,
-                      CASE WHEN ar.id_routine_resultante IS NULL THEN NULL
-                           ELSE 'Rutina #' || ar.id_routine_resultante END
-                           AS result_routine_name
-               FROM request AS r
-               JOIN client AS c_profile ON c_profile.id_client = r.id_client
-               JOIN app_user AS c ON c.id_user = c_profile.id_client
-               JOIN trainer AS t_profile ON t_profile.id_trainer = r.id_trainer
-               JOIN app_user AS t ON t.id_user = t_profile.id_trainer
-               LEFT JOIN adjustment_result AS ar ON ar.id_request = r.id_request
-               LEFT JOIN app_user AS resolver
-                 ON resolver.id_user = ar.id_trainer_resolutor
+            f"""{_WORKFLOW_REQUEST_SELECT}
                WHERE r.id_request = %s""",
             (id_request,),
         )
@@ -255,8 +243,7 @@ class AdjustmentRepositorySql(AdjustmentRepository):
         """Return active assigned routines and eligible trainers for a client."""
         today = date.today()
         routines_cursor = await self._conn.execute(
-            """SELECT r.id_routine AS id,
-                      'Rutina #' || r.id_routine AS name
+            """SELECT r.id_routine AS id, r.name
                FROM assignment AS a
                JOIN routine AS r ON r.id_routine = a.id_routine
                WHERE a.id_client = %s
