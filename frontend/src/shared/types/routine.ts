@@ -381,9 +381,9 @@ export interface ReplaceRoutineInput {
   /** Cantidad total de ejercicios (entero > 0). */
   totalExercises: number;
   /** Intensidad objetivo. */
-  targetIntensity: string;
-  /** Proporciones por tipo de ejercicio (clave: tipo, valor: proporción 0-100). */
-  exerciseTypeProportions: Record<string, number>;
+  targetIntensity: RoutineTargetIntensity;
+  /** Porcentaje de ejercicios de cada tipo (0-100); los tres suman 100. El adaptador los envía como fracciones. */
+  exerciseTypeProportions: Record<RoutineExerciseType, number>;
   /** Fecha de la solicitud (por defecto, hoy). */
   requestDate?: string;
 }
