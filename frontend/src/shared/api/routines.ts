@@ -353,8 +353,8 @@ export const routineApi: RoutineApi = {
 
   /** Generates a routine; the backend answers with the same shape as `getRoutine`. */
   async generateRoutine(input: GenerateRoutineInput): Promise<Routine> {
-    // The trailing slash matches the FastAPI route and avoids a redirect.
-    const raw = await httpClient.post<RawRoutine>(`${ROUTINES_ENDPOINT}/`, {
+    // No trailing slash: the FastAPI route is `/routines`, and `/routines/` answers a 307 redirect.
+    const raw = await httpClient.post<RawRoutine>(ROUTINES_ENDPOINT, {
       name: input.name,
       id_workout_program: input.programId,
       total_exercises: input.totalExercises,

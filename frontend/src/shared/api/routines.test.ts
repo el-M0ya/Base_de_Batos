@@ -275,7 +275,7 @@ describe('shared routine API', () => {
       proportions: { fuerza: 50, cardio: 35, flexibilidad: 15 },
     });
 
-    expect(post).toHaveBeenCalledWith('/routines/', {
+    expect(post).toHaveBeenCalledWith('/routines', {
       name: 'Fuerza A',
       id_workout_program: 12,
       total_exercises: 1,
