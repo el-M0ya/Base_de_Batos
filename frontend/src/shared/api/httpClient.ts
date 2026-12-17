@@ -27,6 +27,23 @@ export interface AuthHandlers {
   onUnauthorized: () => void;
 }
 
+/** Our error body: `{ message, code, details }`, possibly nested in FastAPI's `detail`. */
+interface ErrorBody {
+  message?: string;
+  code?: string;
+  details?: unknown;
+}
+
+/** Whether a value looks like {@link ErrorBody} (an object with a string `message`). */
+function isErrorBody(value: unknown): value is ErrorBody {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    typeof (value as ErrorBody).message === 'string'
+  );
+}
+
 /**
  * Small typed wrapper around the browser Fetch API.
  *
@@ -94,10 +111,16 @@ export class HttpClient {
           /** FastAPI's default error field: a string, or a list for 422 validation errors. */
           detail?: unknown;
         };
+        // FastAPI nests a dict detail ({"detail": {"message", "code"}}) when our handler is bypassed.
+        const nested = isErrorBody(payload.detail) ? payload.detail : undefined;
         if (payload.message !== undefined) message = payload.message;
         else if (typeof payload.detail === 'string') message = payload.detail;
-        code = payload.code;
-        details = payload.details ?? (Array.isArray(payload.detail) ? payload.detail : undefined);
+        else if (nested?.message !== undefined) message = nested.message;
+        code = payload.code ?? nested?.code;
+        details =
+          payload.details ??
+          nested?.details ??
+          (Array.isArray(payload.detail) ? payload.detail : undefined);
       } catch {
         // A non-JSON response still produces a useful ApiError from its status.
       }

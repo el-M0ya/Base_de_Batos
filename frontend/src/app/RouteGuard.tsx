@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 /**
  * Guarda de ruta que admite varios roles y capacidades.
  *
@@ -16,6 +15,9 @@ import type { UserRole } from '../shared/types/roles';
 import type { UserCapabilities } from '../shared/types/roles';
 import { useAuth } from '../shared/auth/useAuth';
 import { ProtectedRoute } from '../shared/auth/ProtectedRoute';
+import { EmptyState } from '../shared/components/feedback/EmptyState';
+import { ButtonLink } from '../shared/components/forms/ButtonLink';
+import { messages } from '../shared/i18n/messages';
 
 /**
  * Props del guarda de ruta que admite varios roles y capacidades.
@@ -53,9 +55,12 @@ export function RouteGuard({ element, roles, capabilities }: RouteGuardProps) {
       {allowed ? (
         element
       ) : (
-        <main role="alert">
-          No tienes permiso para acceder a esta página. <Link to="/">Volver al inicio</Link>
-        </main>
+        <div role="alert">
+          <EmptyState
+            title={messages.auth.notAuthorized}
+            action={<ButtonLink to="/">{messages.auth.backHome}</ButtonLink>}
+          />
+        </div>
       )}
     </ProtectedRoute>
   );

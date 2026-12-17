@@ -98,6 +98,20 @@ describe('HttpClient', () => {
     expect((error as ApiError).message).toBe('The account is inactive.');
   });
 
+  it('lee el mensaje y el código cuando FastAPI anida el cuerpo de error en detail', async () => {
+    mockFetch(
+      jsonResponse(401, {
+        detail: { message: 'The account is inactive.', code: 'AUTHENTICATION_FAILED' },
+      }),
+    );
+    const client = new HttpClient();
+
+    const error = await client.post('/auth/login', {}).catch((e: unknown) => e);
+
+    expect((error as ApiError).message).toBe('The account is inactive.');
+    expect((error as ApiError).code).toBe('AUTHENTICATION_FAILED');
+  });
+
   it('avisa con onUnauthorized cuando el backend rechaza el token', async () => {
     mockFetch(jsonResponse(401, { detail: 'The access token is invalid.' }));
     const onUnauthorized = vi.fn();

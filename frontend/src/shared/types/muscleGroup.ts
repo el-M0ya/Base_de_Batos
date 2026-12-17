@@ -6,8 +6,6 @@ export interface MuscleGroup {
   id: string;
   /** Required display name. */
   name: string;
-  /** Optional explanation of the muscles covered by the group. */
-  description: string;
   /** Creation timestamp when supplied by the backend. */
   createdAt?: string;
   /** Last update timestamp when supplied by the backend. */
@@ -20,8 +18,6 @@ export interface MuscleGroup {
 export interface MuscleGroupInput {
   /** Required display name. */
   name: string;
-  /** Optional description. */
-  description: string;
 }
 
 /** Contract implemented by both real and mock muscle-group APIs. */

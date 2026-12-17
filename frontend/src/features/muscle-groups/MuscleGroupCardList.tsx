@@ -36,8 +36,7 @@ export interface MuscleGroupCardListProps {
  * The muscle groups as a column of cards, one below the other, on every screen.
  *
  * @remarks
- * Biceps icon, name with the description under it (the description is
- * optional, so it may be missing) and the "⋯" menu (Editar, Eliminar) on top;
+ * Biceps icon, name and the "⋯" menu (Editar, Eliminar) on top;
  * the creation date in gray below when the backend sends one. Sorted by name,
  * like the table it replaces.
  *
@@ -64,7 +63,6 @@ export function MuscleGroupCardList({
           key={group.id}
           leading={<RoundIcon icon={BicepsFlexed} />}
           title={group.name}
-          subtitle={group.description === '' ? undefined : group.description}
           trailing={
             <RowActions
               label={messages.common.rowActions(group.name)}

@@ -108,7 +108,7 @@ const exercises: Exercise[] = [
   },
 ];
 
-const muscleGroups: MuscleGroup[] = [{ id: 'muscle-group-3', name: 'Pecho', description: '' }];
+const muscleGroups: MuscleGroup[] = [{ id: 'muscle-group-3', name: 'Pecho' }];
 
 function setRoutineQuery(overrides: Record<string, unknown> = {}): void {
   mocks.useClientActiveRoutine.mockReturnValue({

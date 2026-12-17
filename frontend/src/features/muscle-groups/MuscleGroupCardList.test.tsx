@@ -8,8 +8,8 @@ const created = '2026-01-15T15:00:00.000Z';
 const shownDate = new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(new Date(created));
 
 const groups: MuscleGroup[] = [
-  { id: 'group-2', name: 'Pecho', description: 'Músculos pectorales.', createdAt: created },
-  { id: 'group-1', name: 'Espalda', description: '' },
+  { id: 'group-2', name: 'Pecho', createdAt: created },
+  { id: 'group-1', name: 'Espalda' },
 ];
 
 /** Renders the cards with spies for the actions. */
@@ -49,19 +49,17 @@ describe('MuscleGroupCardList', () => {
     expect(screen.getByText('2 grupos musculares')).toBeInTheDocument();
   });
 
-  it('shows the description under the name and the creation date in gray', () => {
+  it('shows the name with the creation date in gray, without a description', () => {
     renderList();
 
-    expect(screen.getByText('Pecho').nextElementSibling).toHaveTextContent('Músculos pectorales.');
+    expect(cardOf('Pecho').querySelector('.subtitle')).not.toBeInTheDocument();
     expect(within(cardOf('Pecho')).getByText(`Creado el ${shownDate}`)).toHaveClass('note');
   });
 
-  it('leaves out an empty description and a missing date', () => {
+  it('leaves out a missing date', () => {
     renderList();
 
-    const card = cardOf('Espalda');
-    expect(card.querySelector('.subtitle')).not.toBeInTheDocument();
-    expect(card).not.toHaveTextContent('Creado');
+    expect(cardOf('Espalda')).not.toHaveTextContent('Creado');
   });
 
   it('edits and deletes a group from its "⋯" menu', async () => {

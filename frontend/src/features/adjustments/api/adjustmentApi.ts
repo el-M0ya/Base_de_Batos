@@ -108,7 +108,7 @@ function mapResult(raw: RawAdjustmentResult): AdjustmentResult {
     resultingRoutineId: raw.id_routine_resulting == null ? null : String(raw.id_routine_resulting),
     resultingRoutineName:
       raw.id_routine_resulting == null
-        ? 'Sin nueva rutina'
+        ? null
         : routineName(raw.routine_resulting_name, raw.id_routine_resulting),
   };
 }

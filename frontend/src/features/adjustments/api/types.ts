@@ -99,8 +99,8 @@ export interface AdjustmentResult {
   resolverTrainerName: string;
   /** Identifier of the routine the backend created from the adjusted composition. */
   resultingRoutineId: string | null;
-  /** Display name of the routine the backend created. */
-  resultingRoutineName: string;
+  /** Display name of the routine the backend created; `null` when the answer created none. */
+  resultingRoutineName: string | null;
 }
 
 /**
@@ -159,6 +159,7 @@ export interface AdjustmentRequest {
 
 /** Selectable item (routine or trainer) shown in the forms. */
 export interface AdjustmentOption {
+  /** Routines a trainer option can adjust; omitted when the trainer can adjust any of them. */
   routineIds?: string[];
   /** Identifier sent to the API. */
   id: string;

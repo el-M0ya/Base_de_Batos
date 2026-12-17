@@ -36,7 +36,7 @@ export function AdjustmentResultDetail({ request }: AdjustmentResultDetailProps)
     <div className={styles.result}>
       <p className={styles.routine}>
         <span className={styles.routineLabel}>{t.resultingRoutine}</span>
-        {result.resultingRoutineName}
+        {result.resultingRoutineName ?? t.noResultingRoutine}
       </p>
       <p className={styles.description}>{result.description}</p>
       <p className={styles.meta}>

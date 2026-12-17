@@ -30,7 +30,7 @@ export function validateTrainingSessionForm(
   if (values.sessionDate.trim() === '') {
     errors.sessionDate = t.dateRequired;
   } else if (values.sessionDate > todayLocal()) {
-    errors.sessionDate = 'La fecha no puede ser futura.';
+    errors.sessionDate = t.dateInFuture;
   }
   if (values.startTime.trim() === '') {
     errors.startTime = t.startRequired;

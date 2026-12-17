@@ -4,9 +4,9 @@ import type { TrainingProgram } from './api/types';
 import { programMuscleGroups } from './programMuscleGroups';
 
 const catalog: MuscleGroup[] = [
-  { id: 'group-1', name: 'Pecho', description: '' },
-  { id: 'group-2', name: 'Espalda', description: '' },
-  { id: 'group-3', name: 'Piernas', description: '' },
+  { id: 'group-1', name: 'Pecho' },
+  { id: 'group-2', name: 'Espalda' },
+  { id: 'group-3', name: 'Piernas' },
 ];
 
 /** A program covering the given groups. */
@@ -24,7 +24,7 @@ describe('programMuscleGroups', () => {
 
   it('uses the names the API sends with the program when the catalog lacks them', () => {
     const withGroups = program(['group-9'], {
-      muscleGroups: [{ id: 'group-9', name: 'Hombros', description: '' }],
+      muscleGroups: [{ id: 'group-9', name: 'Hombros' }],
     });
 
     expect(programMuscleGroups(withGroups, [])).toEqual([{ id: 'group-9', name: 'Hombros' }]);

@@ -80,7 +80,7 @@ const exercises: Exercise[] = [
   },
 ];
 
-const muscleGroups: MuscleGroup[] = [{ id: '3', name: 'Pecho', description: '' }];
+const muscleGroups: MuscleGroup[] = [{ id: '3', name: 'Pecho' }];
 const refetch = vi.fn();
 const refetchValidations = vi.fn();
 

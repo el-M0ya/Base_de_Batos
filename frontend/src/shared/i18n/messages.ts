@@ -616,6 +616,7 @@ export const messages = {
     endRequired: 'Selecciona la hora de finalización.',
     intensityRequired: 'Introduce una intensidad entre 1 y 10.',
     endAfterStart: 'La hora de finalización debe ser posterior a la de inicio.',
+    dateInFuture: 'La fecha no puede ser futura.',
   },
   dashboard: {
     greeting: {
@@ -797,6 +798,7 @@ export const messages = {
   auth: {
     notAuthenticated: 'Debes iniciar sesión para acceder a esta página.',
     notAuthorized: 'No tienes permiso para acceder a esta página.',
+    backHome: 'Volver al inicio',
   },
   nav: {
     home: 'Inicio',
@@ -1107,8 +1109,6 @@ export const messages = {
       editTitle: 'Editar grupo muscular',
       nameLabel: 'Nombre',
       namePlaceholder: 'Ej. Piernas',
-      descriptionLabel: 'Descripción',
-      descriptionPlaceholder: 'Describe los músculos incluidos (opcional)',
       createButton: 'Crear grupo',
     },
     delete: {
@@ -1247,7 +1247,7 @@ export const messages = {
   },
   routineReview: {
     title: 'Revisión de rutinas',
-    subtitle: 'Revisa, aprueba o solicita una nueva generación para las rutinas pendientes.',
+    subtitle: 'Aprueba las rutinas pendientes o recházalas con observaciones para su creador.',
     loadError: 'No se pudieron cargar las rutinas pendientes.',
     pdfFileName: 'revisiones-rutinas',
     kpi: {
@@ -1255,7 +1255,11 @@ export const messages = {
       pending: 'Pendientes',
       approved: 'Aprobadas',
       rejected: 'Observadas',
-      replacement: 'Nueva generación',
+      caption: 'Pendientes actuales y dictámenes que emitiste desde que abriste esta pantalla.',
+    },
+    saved: {
+      APPROVED: 'Rutina aprobada. Ya se puede asignar a los clientes.',
+      REJECTED: 'Rutina rechazada. Su creador verá tus observaciones y podrá reenviarla.',
     },
     tabs: {
       pending: 'Bandeja de Revisiones Pendientes',
@@ -1284,15 +1288,7 @@ export const messages = {
       role: 'Jefe de Sala',
       resolution: 'Resolución oficial',
       approve: 'Aprobar formalmente',
-      replace: 'Pedir nueva generación',
-      newParameters: 'Nuevos Parámetros Requeridos',
-      forCreator: 'Para el entrenador creador',
-      targetIntensity: 'Nueva Intensidad Objetivo',
-      proportions: 'Distribución de Proporciones',
-      strength: 'Fuerza',
-      cardio: 'Cardio',
-      flexibility: 'Flexibilidad',
-      exerciseLimit: 'Límite de Ejercicios por Sesión',
+      reject: 'Rechazar con observaciones',
       observationsLabel: 'Observaciones técnicas obligatorias',
       observationsHint:
         'Las observaciones biomecánicas y de seguridad quedarán registradas en la auditoría del sistema.',
@@ -1304,11 +1300,6 @@ export const messages = {
       title: 'Registro Histórico de Auditorías',
       subtitle: 'Últimas decisiones de validación registradas formalmente.',
       exportPdf: 'Exportar Acta de Revisiones a PDF',
-    },
-    replacement: {
-      title: 'Solicitud de Nueva Generación',
-      created: 'Rutina solicitada correctamente.',
-      failed: 'No se pudo solicitar la nueva generación.',
     },
     errors: {
       forbidden: 'No tienes permiso para revisar esta rutina.',
@@ -1380,6 +1371,7 @@ export const messages = {
       pending: 'En espera de la respuesta del entrenador.',
       cancelled: 'La solicitud se canceló.',
       resultingRoutine: 'Rutina resultante',
+      noResultingRoutine: 'Sin nueva rutina',
       respondedBy: (trainer: string, date: string) => `Respondida por ${trainer} el ${date}`,
     },
     requestForm: {

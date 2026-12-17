@@ -8,8 +8,8 @@ import {
 } from './TrainingProgramCardList';
 
 const muscleGroups: MuscleGroup[] = [
-  { id: 'group-1', name: 'Pecho', description: '' },
-  { id: 'group-2', name: 'Espalda', description: '' },
+  { id: 'group-1', name: 'Pecho' },
+  { id: 'group-2', name: 'Espalda' },
 ];
 
 const programs: TrainingProgram[] = [

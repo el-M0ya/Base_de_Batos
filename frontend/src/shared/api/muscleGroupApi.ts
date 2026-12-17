@@ -8,7 +8,11 @@ const MUSCLE_GROUPS_ENDPOINT = '/muscle-groups';
 interface MuscleGroupDto {
   id_muscle_group: number;
   name: string;
-  description?: string;
+}
+
+/** Maps a backend muscle group; the catalog stores only its name (no description column). */
+function mapMuscleGroup(raw: MuscleGroupDto): MuscleGroup {
+  return { id: String(raw.id_muscle_group), name: raw.name };
 }
 
 /**
@@ -21,33 +25,19 @@ interface MuscleGroupDto {
 export const muscleGroupApi: MuscleGroupApi = {
   /** Fetches all muscle groups from the backend. */
   list(): Promise<MuscleGroup[]> {
-    return httpClient.get<MuscleGroupDto[]>(MUSCLE_GROUPS_ENDPOINT).then((groups) =>
-      groups.map((g) => ({
-        id: String(g.id_muscle_group),
-        name: g.name,
-        description: g.description ?? '',
-      })),
-    );
+    return httpClient.get<MuscleGroupDto[]>(MUSCLE_GROUPS_ENDPOINT).then((groups) => groups.map(mapMuscleGroup));
   },
 
   /** Sends a new muscle group to the backend. */
   create(input: MuscleGroupInput): Promise<MuscleGroup> {
-    return httpClient.post<MuscleGroupDto>(MUSCLE_GROUPS_ENDPOINT, input).then((g) => ({
-      id: String(g.id_muscle_group),
-      name: g.name,
-      description: g.description ?? '',
-    }));
+    return httpClient.post<MuscleGroupDto>(MUSCLE_GROUPS_ENDPOINT, input).then(mapMuscleGroup);
   },
 
   /** Sends an updated muscle group to the backend. */
   update(id: string, input: MuscleGroupInput): Promise<MuscleGroup> {
     return httpClient
       .put<MuscleGroupDto>(`${MUSCLE_GROUPS_ENDPOINT}/${id}`, input)
-      .then((g) => ({
-        id: String(g.id_muscle_group),
-        name: g.name,
-        description: g.description ?? '',
-      }));
+      .then(mapMuscleGroup);
   },
 
   /** Deletes a muscle group from the backend. */
