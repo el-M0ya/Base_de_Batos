@@ -30,6 +30,7 @@ from app.domain.value_objects.user_role import UserRole
 from app.domain.entities.workout_program import WorkoutProgram
 
 CLIENT_ID = 3
+OTHER_CLIENT_ID = 4
 TRAINER_ID = 2
 PROGRAM_ID = 10
 ROUTINE_ID = 5
@@ -58,7 +59,7 @@ def _composition():
 
 class FakeEnrolmentRepository:
     async def get(self, id_client: int, id_workout_program: int):
-        if (id_client, id_workout_program) == (CLIENT_ID, PROGRAM_ID):
+        if id_client in (CLIENT_ID, OTHER_CLIENT_ID) and id_workout_program == PROGRAM_ID:
             return object()
         return None
 
@@ -168,6 +169,46 @@ class ResolveAdjustmentCompositionTests(unittest.IsolatedAsyncioTestCase):
             (await self.assignments.find_by_routine_and_client(successor_id, CLIENT_ID)).id_routine,
             successor_id,
         )
+
+    async def test_same_routine_can_be_adjusted_for_two_clients(self) -> None:
+        other_request_id = REQUEST_ID + 1
+        self.assignments.assignments[2] = Assignment(
+            id_assignment=2,
+            id_routine=ROUTINE_ID,
+            id_client=OTHER_CLIENT_ID,
+            assignment_date=date.today(),
+        )
+        self.adjustments.requests[other_request_id] = AdjustmentRequest(
+            id_request=other_request_id,
+            id_client=OTHER_CLIENT_ID,
+            id_routine=ROUTINE_ID,
+            id_trainer=TRAINER_ID,
+            reason="Less rest between sets",
+            request_date=date.today(),
+            status=RequestStatus.PENDING,
+        )
+
+        first = await self.use_case.execute(
+            actor=self.actor,
+            id_request=REQUEST_ID,
+            id_trainer_resolver=TRAINER_ID,
+            description="Reduced repetitions as requested.",
+            composition=_composition(),
+        )
+        second = await self.use_case.execute(
+            actor=self.actor,
+            id_request=other_request_id,
+            id_trainer_resolver=TRAINER_ID,
+            description="Shorter rests as requested.",
+            composition=_composition(),
+        )
+
+        self.assertNotEqual(first["id_routine_resulting"], second["id_routine_resulting"])
+        for result in (first, second):
+            adjusted, _ = await self.routines.get_complete(result["id_routine_resulting"])
+            self.assertEqual(adjusted.id_routine_origin, ROUTINE_ID)
+        # Adjusted routines are not replacements of the original.
+        self.assertIsNone(await self.routines.get_replacement_successor_id(ROUTINE_ID))
 
     async def test_composition_cannot_add_an_exercise_or_repeat_one(self) -> None:
         invalid = _composition()

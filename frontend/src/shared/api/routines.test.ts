@@ -141,6 +141,47 @@ describe('shared routine API', () => {
     expect(get).toHaveBeenCalledWith('/routines/41');
   });
 
+  it('maps the routine lineage of the detail response (RF-27)', async () => {
+    const detail = {
+      id_workout_program: 12,
+      id_trainer_creator: 7,
+      creation_date: '2026-03-01',
+      parameters: {
+        total_exercises: 0,
+        intensity_level: 'HIGH',
+        cardio_ratio: '0',
+        strength_ratio: '1',
+        flexibility_ratio: '0',
+        covered_muscle_group_ids: [],
+      },
+      composition: [],
+      structure: { blocks: [] },
+    };
+    get
+      .mockResolvedValueOnce({
+        ...detail,
+        id_routine: 41,
+        status: 'REPLACED',
+        id_routine_origin: '40',
+        id_successor_routine: 42,
+      })
+      .mockResolvedValueOnce({
+        ...detail,
+        id_routine: 43,
+        status: 'APPROVED',
+        id_routine_origin: null,
+        id_successor_routine: null,
+      });
+
+    await expect(routineApi.getRoutine(41)).resolves.toMatchObject({
+      idRoutineOrigin: 40,
+      idSuccessorRoutine: 42,
+    });
+    const original = await routineApi.getRoutine(43);
+    expect(original).not.toHaveProperty('idRoutineOrigin');
+    expect(original).not.toHaveProperty('idSuccessorRoutine');
+  });
+
   it('loads the authenticated client active routine and maps its nested blocks', async () => {
     get.mockResolvedValueOnce({
       id_routine: 51,

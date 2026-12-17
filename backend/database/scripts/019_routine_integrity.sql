@@ -1,4 +1,4 @@
--- Apply once, after 017. Existing end dates remain inclusive except for
+-- Apply once, after 018. Existing end dates remain inclusive except for
 -- assignments demonstrably superseded by a resolved adjustment.
 BEGIN;
 ALTER TABLE assignment ADD COLUMN IF NOT EXISTS closed_by_adjustment boolean NOT NULL DEFAULT false;
@@ -8,11 +8,6 @@ JOIN routine r ON r.id_routine = ar.id_routine_resultante
 WHERE a.id_client=q.id_client AND a.id_routine=q.id_routine
   AND a.fecha_fin=ar.fecha_respuesta AND r.id_routine_origin=q.id_routine
   AND r.id_client=q.id_client AND NOT a.closed_by_adjustment;
-
--- Personal adaptations must not consume the single general replacement.
-DROP INDEX IF EXISTS uq_routine_successor_origin;
-CREATE UNIQUE INDEX uq_routine_successor_origin ON routine(id_routine_origin)
-    WHERE id_routine_origin IS NOT NULL AND id_client IS NULL;
 
 -- Keep history intact. New replacements identify the last recorded review
 -- of the source. Old rows are left null when provenance is uncertain.

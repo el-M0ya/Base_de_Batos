@@ -591,7 +591,8 @@ class RoutineRepositorySql(RoutineRepository):
                      AND source.status = %s
                      AND EXISTS (
                          SELECT 1 FROM routine AS successor
-                         WHERE successor.id_routine_origin = source.id_routine AND successor.id_client IS NULL
+                         WHERE successor.id_routine_origin = source.id_routine
+                           AND successor.id_client IS NULL
                      )
                      AND EXISTS (
                          SELECT 1 FROM validate AS review
@@ -622,3 +623,13 @@ class RoutineRepositorySql(RoutineRepository):
             )
         except (ForeignKeyViolation, CheckViolation) as error:
             raise _translate_error(error) from error
+
+    async def get_replacement_successor_id(self, id_routine: int) -> int | None:
+        """Return the replacement successor; adjusted routines are excluded."""
+        cursor = await self._conn.execute(
+            """SELECT id_routine FROM routine
+               WHERE id_routine_origin = %s AND id_client IS NULL""",
+            (id_routine,),
+        )
+        row = await cursor.fetchone()
+        return row["id_routine"] if row else None

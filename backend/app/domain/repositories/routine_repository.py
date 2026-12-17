@@ -76,3 +76,11 @@ class RoutineRepository(ABC):
         Implementations must only update the status, preserving all validation
         history, and must require a linked successor in the same transaction.
         """
+
+    @abstractmethod
+    async def get_replacement_successor_id(self, id_routine: int) -> int | None:
+        """Return the routine that replaced ``id_routine``, if any.
+
+        Adjusted routines also point to their origin but belong to a client,
+        so they are not replacement successors.
+        """

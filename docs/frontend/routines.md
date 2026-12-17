@@ -2,15 +2,7 @@
 
 The trainer's routine list and detail, and the client's active routine. All three use cards instead of tables, so the same layout works on desktop and phones.
 
-**Status:** works end to end in mock mode (`VITE_API_MODE=mock` or unset).
-
-**Backend status:** in real mode four things are still missing:
-
-- Routines have no name yet. The trainer names each routine when generating it and every screen shows that name, but the backend still has to store and return it (backend issue #241, section 6). Until then real mode shows "Rutina #id" instead of the name.
-
-- People's names need a lookup endpoint (`GET /api/v1/users/names`, section 5), requested in backend issue #223. Until it lands, real mode shows "Entrenador #id" / "Revisor #id" instead of names.
-- The detail calls `GET /routines/{id}/validations` for the review history; the backend has the use case but no route for it, so in real mode the history panel shows its own error with "Reintentar" while the rest of the routine loads normally (backend issue #234).
-- `GET /routines/{id}` only lets trainers with `can_generate` on the program read a routine, so a reviewer who only validates gets a 403 when opening it from Revisión de rutinas (section 2; backend issue #234).
+**Status:** works end to end in mock mode (`VITE_API_MODE=mock` or unset) and against the real backend: routine names, people's names (`GET /users/names`), the review history (`GET /routines/{id}/validations`) and reviewers opening a routine (`can_validate` is enough for `GET /routines/{id}`) are all served.
 
 ## 1. Rutinas (`/routines`, trainers)
 
@@ -26,9 +18,9 @@ Code: `features/routines/list/`.
 
 Code: `features/routines/detail/` + `features/routines/components/`.
 
-Open to trainers with `can_generate` or `can_validate`: reviewers reach it from "Ver rutina" in Revisión de rutinas to see what they audit. The backend still requires `can_generate` for `GET /routines/{id}` (see the backend status above).
+Open to trainers with `can_generate` or `can_validate`: reviewers reach it from "Ver rutina" in Revisión de rutinas to see what they audit.
 
-- `RoutineHero`: program name as eyebrow, the routine name with its status badge, "#id", "Creada por name" and the creation date; pill links "Sustituye a la rutina #x" / "Sustituida por la rutina #y" when the routine has an origin or a successor (RF-27, see ADR-004). Only in mock mode for now: `GET /routines/{id}` does not return the origin or the successor yet.
+- `RoutineHero`: program name as eyebrow, the routine name with its status badge, "#id", "Creada por name" and the creation date; pill links "Sustituye a la rutina #x" / "Sustituida por la rutina #y" when the routine has an origin or a successor (RF-27, see ADR-004). `GET /routines/{id}` returns both as `id_routine_origin` and `id_successor_routine`; an adjusted routine has the client's previous routine as origin.
 - **Enviar a revisión** under the header, only on drafts and for trainers with `can_generate`. The backend accepts it only from the routine's creator (403 otherwise, shown as "Solo quien creó la rutina puede enviarla a revisión."); after it succeeds every routine query and the pending-review list are refreshed, so the badge turns "Pendiente de revisión". The mutation is the shared `useSubmitRoutineForReview` hook, also used by the generation result. Drafts are opened from their card in Mis rutinas: cards are whole links, so the button lives on the detail rather than on the card.
 - **Reenviar a revisión** in the same place, only on rejected routines (same rules). A short line reminds the trainer to read the observations in the review history first; the backend ignores resubmission notes, so none are asked for. It uses the shared `useResubmitRejectedRoutine` hook (`POST /routines/{id}/resubmit`), which refreshes the same queries plus the review histories. The confirmation stays on screen after the status turns "Pendiente de revisión".
 - `RoutineOverview`, shared with the client screen:

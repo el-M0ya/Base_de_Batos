@@ -74,7 +74,8 @@ SCRIPT_FILES = [
     "015_remove_exercise_intensity.sql",
     "015_routine_name.sql",
     "016_exercise_identity_uniqueness.sql",
-    "018_routine_integrity.sql",
+    "018_routine_lineage_adjustments.sql",
+    "019_routine_integrity.sql",
 ]
 
 _pool: Optional[AsyncConnectionPool] = None

@@ -157,6 +157,10 @@ class RoutineResponse(BaseModel):
     parameters: ParametersResponse
     composition: list[CompositionEntry]
     structure: dict
+    # Lineage (RF-27): the routine this one derives from (replaced or adjusted)
+    # and the routine that replaced this one.
+    id_routine_origin: int | None = None
+    id_successor_routine: int | None = None
 
 
 class GenerateRoutineRequest(BaseModel):
@@ -233,6 +237,8 @@ def _map_output_to_response(output: GeneratedRoutineOutputDTO) -> RoutineRespons
         ),
         composition=composition,
         structure=output.structure.to_dict(),
+        id_routine_origin=routine.id_routine_origin,
+        id_successor_routine=output.id_successor_routine,
     )
 
 

@@ -58,6 +58,9 @@ class GetRoutineUseCase:
             parameters=routine.parameters,
             composition=self._composition_entries(routine),
             structure=structure,
+            id_successor_routine=await self._routines.get_replacement_successor_id(
+                input_dto.id_routine
+            ),
         )
 
     # ------------------------------------------------------------------
