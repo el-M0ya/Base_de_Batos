@@ -54,6 +54,10 @@ class RoutineRepository(ABC):
         """Move a creator-owned rejected routine back to pending review."""
 
     @abstractmethod
+    async def submit_draft(self, id_routine: int, id_trainer_creator: int) -> Routine:
+        """Move a creator-owned draft routine to pending review, in place."""
+
+    @abstractmethod
     async def save_validation(
         self, validation: RoutineValidation
     ) -> RoutineValidation:

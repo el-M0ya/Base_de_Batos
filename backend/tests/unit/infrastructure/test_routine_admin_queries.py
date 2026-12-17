@@ -89,8 +89,49 @@ class RoutineAdminQueriesTests(unittest.IsolatedAsyncioTestCase):
         routine = await repository.resubmit_rejected(5, 2)
 
         self.assertEqual(routine.status, RoutineStatus.PENDING_REVIEW)
-        self.assertEqual(connection.calls[0][1], (5, 2))
-        self.assertIn("status = 'REJECTED'", connection.calls[0][0])
+        self.assertEqual(connection.calls[0][1], (5, 2, "REJECTED"))
+        self.assertIn("UPDATE routine", connection.calls[0][0])
+
+    async def test_submit_draft_updates_the_existing_draft(self) -> None:
+        row = {
+            "id_routine": 5,
+            "name": "Rutina del test",
+            "status": "PENDING_REVIEW",
+            "creation_date": date(2026, 1, 2),
+            "id_workout_program": 10,
+            "id_trainer_creator": 2,
+            "id_client": None,
+            "id_routine_origin": None,
+        }
+        connection = FakeConnection(FakeCursor(row=row))
+        repository = RoutineRepositorySql(FakeTransactionManager(connection))
+
+        routine = await repository.submit_draft(5, 2)
+
+        self.assertEqual(routine.id_routine, 5)
+        self.assertEqual(routine.status, RoutineStatus.PENDING_REVIEW)
+        self.assertEqual(connection.calls[0][1], (5, 2, "DRAFT"))
+        self.assertIn("UPDATE routine", connection.calls[0][0])
+        self.assertNotIn("INSERT", connection.calls[0][0])
+
+
+    async def test_list_validations_reads_the_spanish_date_column(self) -> None:
+        row = {
+            "id_validation": 1,
+            "id_routine": 5,
+            "id_room_chief": 7,
+            "fecha_validacion": date(2026, 1, 3),
+            "decision": "REJECTED",
+            "observaciones": "Más descanso",
+        }
+        connection = FakeConnection(FakeCursor(rows=[row]))
+        repository = RoutineRepositorySql(FakeTransactionManager(connection))
+
+        validations = await repository.list_validations(5)
+
+        self.assertEqual(len(validations), 1)
+        self.assertEqual(validations[0].validation_date, date(2026, 1, 3))
+        self.assertEqual(validations[0].observations, "Más descanso")
 
 
 if __name__ == "__main__":

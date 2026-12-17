@@ -22,7 +22,7 @@ class SubmitRoutineForReviewUseCase:
         loaded = await self._routines.get_complete(id_routine)
         if loaded is None:
             raise ResourceNotFound("routine", id_routine)
-        routine, structure = loaded
+        routine, _structure = loaded
         if routine.id_trainer_creator != actor.id_user:
             raise PermissionDenied("only the routine creator can submit it for review.")
         if routine.status is not RoutineStatus.DRAFT:
@@ -33,5 +33,6 @@ class SubmitRoutineForReviewUseCase:
         except DomainException as error:
             raise InvalidInput(str(error)) from error
 
-        saved = await self._routines.save(routine, structure)
+        # Update the stored routine; `save` would insert a copy of it.
+        saved = await self._routines.submit_draft(id_routine, actor.id_user)
         return {"id_routine": id_routine, "status": saved.status.value}

@@ -140,6 +140,22 @@ class InMemoryRoutineRepository(RoutineRepository):
         submitted = replace(routine, status=RoutineStatus.PENDING_REVIEW)
         self.routines[id_routine] = submitted
         return submitted
+
+    async def submit_draft(
+        self, id_routine: int, id_trainer_creator: int
+    ) -> Routine:
+        routine = self.routines.get(id_routine)
+        if (
+            routine is None
+            or routine.id_trainer_creator != id_trainer_creator
+            or routine.status is not RoutineStatus.DRAFT
+        ):
+            from app.application.exceptions import ResourceNotFound
+
+            raise ResourceNotFound("draft routine", id_routine)
+        submitted = replace(routine, status=RoutineStatus.PENDING_REVIEW)
+        self.routines[id_routine] = submitted
+        return submitted
     async def save_validation(
         self, validation: RoutineValidation
     ) -> RoutineValidation:
