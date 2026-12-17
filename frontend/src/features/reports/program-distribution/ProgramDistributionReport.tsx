@@ -1,170 +1,105 @@
-import { useMemo, useState, useRef } from 'react';
-import { Clock } from 'lucide-react';
-import { messages } from '../../../shared/i18n/messages';
+import { useMemo, useRef, useState } from 'react';
+import { EmptyState } from '../../../shared/components/feedback/EmptyState';
 import { buildPdfTable } from '../../../shared/export/buildPdfTable';
 import { captureChartAsPng } from '../../../shared/export/captureChart';
-import { sortRows } from '../../../shared/components/DataTable/sortRows';
-import type { ColumnDef, SortDirection } from '../../../shared/components/DataTable/columns';
-import { Badge } from '../../../shared/components/badges/Badge';
-import { EmptyState } from '../../../shared/components/feedback/EmptyState';
-import { IntensityLabel } from '../../../shared/components/badges/IntensityLabel';
-import { intensityName } from '../../../shared/i18n/intensityName';
-import { StatusBadge } from '../../../shared/components/badges/StatusBadge';
 import type { PdfExportOptions } from '../../../shared/export/exportToPdf';
+import { intensityKey } from '../../../shared/i18n/intensityName';
+import { messages } from '../../../shared/i18n/messages';
 import type { ProgramDistributionRow } from '../api/types';
 import { useProgramDistributions } from '../api/useReportsData';
-import type { ReportDefinition } from '../components/reportsRegistry';
-import type { ChartDatum } from '../components/ChartPanel';
-import { ReportSectionPanel } from '../components/ReportSectionPanel';
+import { ReportCardList } from '../components/ReportCardList';
+import { ReportResultsHeader } from '../components/ReportResultsHeader';
 import { ReportView, type ReportViewState } from '../components/ReportView';
-import { ToggleChips, type ToggleChipOption } from '../components/ToggleChips';
+import type { ReportDefinition } from '../components/reportsRegistry';
+import { ProgramDistributionCard } from './ProgramDistributionCard';
+import { ProgramPicker } from './ProgramPicker';
+import {
+  addProgram,
+  defaultSelection,
+  removeProgram,
+  sortPrograms,
+  toPdfRows,
+  toProgramDistributions,
+  type ProgramDistribution,
+  type ProgramDistributionPdfRow,
+  type ProgramSortKey,
+} from './programDistributionData';
 import styles from './ProgramDistributionReport.module.css';
 
 const t = messages.reports.programDistribution;
 const EMPTY_ROWS: ProgramDistributionRow[] = [];
+const SORT_KEYS: readonly ProgramSortKey[] = ['programName', 'routineCount', 'exerciseCount'];
+
+const pdfColumns: { header: string; accessor: keyof ProgramDistributionPdfRow }[] = [
+  { header: t.pdfColumns.program, accessor: 'program' },
+  { header: t.pdfColumns.muscleGroup, accessor: 'muscleGroup' },
+  { header: t.pdfColumns.intensity, accessor: 'intensity' },
+  { header: t.pdfColumns.exercises, accessor: 'exercises' },
+  { header: t.pdfColumns.routines, accessor: 'routines' },
+];
+
+/** Intensity as the cards write it ("Alta"), for the PDF table. */
+function intensityText(value: string | null): string {
+  const key = value === null ? undefined : intensityKey(value);
+  return key === undefined ? messages.common.emptyValue : t.intensityLevels[key];
+}
 
 interface SortState {
-  accessor: keyof ProgramDistributionRow;
+  key: ProgramSortKey;
   direction: 'asc' | 'desc';
 }
 
-function formatBalance(value: ProgramDistributionRow[keyof ProgramDistributionRow]): string {
-  if (value === true) return t.balanceMet;
-  if (value === false) return t.balanceNotMet;
-  return t.balancePending;
-}
-
-const columns: ColumnDef<ProgramDistributionRow>[] = [
-  { accessor: 'programName', header: t.columns.program },
-  {
-    accessor: 'muscleGroupName',
-    header: t.columns.muscleGroup,
-    format: (value) => (typeof value === 'string' ? value : t.missingMuscleGroup),
-  },
-  {
-    accessor: 'intensityLevel',
-    header: t.columns.intensity,
-    format: (value) => intensityName(typeof value === 'string' ? value : null),
-    render: (row) =>
-      row.intensityLevel === null ? (
-        messages.common.emptyValue
-      ) : (
-        <IntensityLabel intensity={row.intensityLevel} />
-      ),
-  },
-  {
-    accessor: 'exerciseCount',
-    header: t.columns.exerciseCount,
-    format: (value) => t.exerciseCountValue(typeof value === 'number' ? value : 0),
-    render: (row) => (
-      <span className={styles.exerciseCount}>{t.exerciseCountValue(row.exerciseCount)}</span>
-    ),
-  },
-  {
-    accessor: 'routineCount',
-    header: t.columns.routineCount,
-    format: (value) => t.routineCountValue(typeof value === 'number' ? value : 0),
-  },
-  {
-    accessor: 'balanceCriteriaMet',
-    header: t.columns.balance,
-    format: formatBalance,
-    render: (row) =>
-      row.balanceCriteriaMet === null ? (
-        <StatusBadge tone="info" icon={Clock}>
-          {formatBalance(row.balanceCriteriaMet)}
-        </StatusBadge>
-      ) : (
-        <Badge tone={row.balanceCriteriaMet ? 'success' : 'error'} compact>
-          {formatBalance(row.balanceCriteriaMet)}
-        </Badge>
-      ),
-  },
-];
-
 /**
- * Programs present in the rows, once each and sorted by name.
+ * REP-05 "Comparación de rutinas entre programas" (RF-39, #291): the user picks
+ * two to four programs and sees one card per program with its approved
+ * routines, exercises by intensity and by muscle group, and the balance line.
  *
- * @param rows - Distribution rows of every program.
+ * @remarks
+ * Container: the only place with data hooks and state. The filter bar is
+ * rendered from the first frame (disabled while loading) so it never moves.
+ * The first two programs by name, preferring ones with approved routines, are
+ * compared until the user changes the selection.
  */
-function programsOf(rows: ProgramDistributionRow[]): ToggleChipOption[] {
-  const names = new Map<number, string>();
-  for (const row of rows) names.set(row.programId, row.programName);
-  return [...names]
-    .map(([id, label]) => ({ id, label }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'es'));
-}
-
-/**
- * Chart bars: exercise uses per program and muscle group (intensities summed).
- *
- * @param rows - Distribution rows of the selected programs.
- */
-function chartDataOf(rows: ProgramDistributionRow[]): ChartDatum[] {
-  const totals = new Map<string, ChartDatum>();
-  for (const row of rows) {
-    const key = `${row.programId}:${row.muscleGroupId ?? 'none'}`;
-    const current = totals.get(key);
-    if (current === undefined) {
-      const muscleGroup = row.muscleGroupName ?? t.missingMuscleGroup;
-      totals.set(key, { label: `${row.programName} · ${muscleGroup}`, value: row.exerciseCount });
-    } else {
-      current.value += row.exerciseCount;
-    }
-  }
-  return [...totals.values()];
-}
-
-/** REP-05 detail: program filter, chart, table and export of the selected programs. */
 export function ProgramDistributionReport({ report }: { report: ReportDefinition }) {
   const query = useProgramDistributions();
   const rows = query.data ?? EMPTY_ROWS;
-  const [sort, setSort] = useState<SortState>({ accessor: 'programName', direction: 'asc' });
-  // `null` until the user touches a chip: every program is compared by default.
-  const [chosen, setChosen] = useState<ReadonlySet<number> | null>(null);
-  // Ref to the chart container, used to capture it for PDF export.
-  const chartRef = useRef<HTMLDivElement>(null);
+  const programs = useMemo(() => toProgramDistributions(rows), [rows]);
+  // `null` until the user adds or removes a program.
+  const [chosen, setChosen] = useState<number[] | null>(null);
+  const [sort, setSort] = useState<SortState>({ key: 'programName', direction: 'asc' });
+  const cardsRef = useRef<HTMLDivElement>(null);
 
-  const programs = useMemo(() => programsOf(rows), [rows]);
-  const selected = useMemo(
-    () => chosen ?? new Set(programs.map((program) => program.id)),
-    [chosen, programs],
+  const selected = useMemo(() => chosen ?? defaultSelection(programs), [chosen, programs]);
+  const compared = useMemo(
+    () =>
+      sortPrograms(
+        programs.filter((program) => selected.includes(program.programId)),
+        sort.key,
+        sort.direction,
+      ),
+    [programs, selected, sort],
   );
-  const visibleRows = useMemo(
-    () => rows.filter((row) => selected.has(row.programId)),
-    [rows, selected],
-  );
-  const chartData = useMemo(() => chartDataOf(visibleRows), [visibleRows]);
-  const hasChartData = chartData.some((datum) => datum.value > 0);
 
   let state: ReportViewState = 'ready';
   if (query.isPending) state = 'loading';
   else if (query.isError) state = 'error';
-  else if (rows.length === 0) state = 'empty';
+  else if (programs.length === 0) state = 'empty';
 
-  async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
-    const programNames = programs
-      .filter((program) => selected.has(program.id))
-      .map((program) => program.label)
-      .join(', ');
+  async function buildExport(withChart: boolean): Promise<PdfExportOptions> {
+    const names = compared.map((program) => program.programName).join(', ');
     const options: PdfExportOptions = {
       title: report.title,
       fileName: t.pdfFileName,
-      subtitle: `${t.pdfSubtitle} · ${t.pdfProgramsSubtitle(programNames)}`,
-      table: buildPdfTable(columns, sortRows(visibleRows, sort.accessor, sort.direction)),
+      subtitle: `${t.pdfSubtitle} · ${t.pdfProgramsSubtitle(names)}`,
+      table: buildPdfTable(
+        pdfColumns,
+        toPdfRows(rows, compared, { noRoutines: t.noApprovedRoutines, intensity: intensityText }),
+      ),
     };
-    if (withChart && chartRef.current !== null) {
-      options.chartImage = await captureChartAsPng(chartRef.current);
+    if (withChart && cardsRef.current !== null) {
+      options.chartImage = await captureChartAsPng(cardsRef.current);
     }
     return options;
-  }
-
-  async function getExport(): Promise<PdfExportOptions> {
-    return buildExportOptions(true);
-  }
-
-  async function getExportWithoutChart(): Promise<PdfExportOptions> {
-    return buildExportOptions(false);
   }
 
   return (
@@ -172,49 +107,59 @@ export function ProgramDistributionReport({ report }: { report: ReportDefinition
       report={report}
       state={state}
       onRetry={() => void query.refetch()}
-      {...(state === 'ready'
+      filters={
+        <ProgramPicker
+          programs={programs.map((program) => ({
+            id: program.programId,
+            name: program.programName,
+          }))}
+          selected={selected}
+          isLoading={query.isPending}
+          onAdd={(id) => setChosen(addProgram(selected, id))}
+          onRemove={(id) => setChosen(removeProgram(selected, id))}
+        />
+      }
+      {...(compared.length > 0
         ? {
-            filters: (
-              <ToggleChips
-                legend={t.filterLegend}
-                options={programs}
-                selected={selected}
-                onChange={setChosen}
-              />
-            ),
+            getExport: () => buildExport(true),
+            getExportWithoutChart: () => buildExport(false),
           }
         : {})}
-      {...(visibleRows.length > 0 ? { getExport, getExportWithoutChart } : {})}
     >
-      {state === 'ready' &&
-        (visibleRows.length === 0 ? (
-          <EmptyState
-            title={t.noProgramsSelectedTitle}
-            description={t.noProgramsSelectedDescription}
+      {compared.length === 0 ? (
+        <EmptyState
+          title={t.noProgramsSelectedTitle}
+          description={t.noProgramsSelectedDescription}
+        />
+      ) : (
+        <div className={styles.results}>
+          <ReportResultsHeader
+            count={compared.length}
+            sortOptions={SORT_KEYS.map((key) => ({ value: key, label: t.sortOptions[key] }))}
+            activeSort={sort.key}
+            direction={sort.direction}
+            onSortChange={(value) => {
+              const key = value as ProgramSortKey;
+              setSort({ key, direction: key === 'programName' ? 'asc' : 'desc' });
+            }}
+            onDirectionChange={() =>
+              setSort((current) => ({
+                ...current,
+                direction: current.direction === 'asc' ? 'desc' : 'asc',
+              }))
+            }
           />
-        ) : (
-          <>
-            {!hasChartData && (
-              <EmptyState title={t.chartEmptyTitle} description={t.chartEmptyDescription} />
-            )}
-            <ReportSectionPanel
-              {...(hasChartData
-                ? {
-                    chart: { title: t.chartTitle, valueLabel: t.chartValueLabel, data: chartData },
-                    chartRef,
-                  }
-                : { chartRef })}
-              columns={columns}
-              rows={visibleRows}
-              tableLabel={t.tableLabel}
-              onSortChange={(accessor, direction: SortDirection) => {
-                if (accessor !== null && direction !== undefined) {
-                  setSort({ accessor, direction });
-                }
-              }}
+          <div ref={cardsRef}>
+            <ReportCardList<ProgramDistribution>
+              items={compared}
+              ariaLabel={t.cardsLabel}
+              className={styles.cards ?? ''}
+              getKey={(program) => program.programId}
+              renderItem={({ item }) => <ProgramDistributionCard program={item} />}
             />
-          </>
-        ))}
+          </div>
+        </div>
+      )}
     </ReportView>
   );
 }

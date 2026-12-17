@@ -43,6 +43,8 @@ class ProgramDistributionRow:
     routine_count: int
     balance_criteria_met: bool | None
     balance_status: str
+    # Approved routines of the whole program (routine_count is per group/intensity).
+    program_routine_count: int = 0
 
 
 @dataclass(frozen=True)

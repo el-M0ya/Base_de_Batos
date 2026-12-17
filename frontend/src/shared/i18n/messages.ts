@@ -279,34 +279,49 @@ export const messages = {
       sortDescending: 'Ordenar descendente',
     },
     programDistribution: {
-      chartTitle: 'Ejercicios por programa y grupo muscular',
-      chartValueLabel: 'Ejercicios utilizados',
-      tableLabel: 'Distribución de rutinas por programa',
-      columns: {
+      // Program picker: removable chips plus an "add" select (2 to 4 programs).
+      pickerLegend: 'Programas a comparar',
+      pickerHint: (max: number) => `Compara hasta ${max} programas.`,
+      addProgram: 'Añadir programa',
+      addProgramPlaceholder: 'Elige un programa',
+      loadingPrograms: 'Cargando programas…',
+      maxReached: (max: number) => `Ya comparas ${max} programas`,
+      noMorePrograms: 'No quedan más programas',
+      removeProgram: (name: string) => `Quitar ${name} de la comparación`,
+      noProgramsSelectedTitle: 'Elige al menos un programa',
+      noProgramsSelectedDescription: 'Añade los programas que quieras comparar.',
+      cardsLabel: 'Distribución de cada programa',
+      approvedRoutines: (count: number) =>
+        `${count} ${plural(count, { one: 'rutina aprobada', other: 'rutinas aprobadas' })}`,
+      exerciseCountValue: (count: number) =>
+        `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
+      noApprovedRoutines: 'Sin rutinas aprobadas',
+      noApprovedRoutinesDescription:
+        'Cuando se apruebe una rutina de este programa aparecerá aquí.',
+      intensityTitle: 'Ejercicios por intensidad',
+      intensityLegend: (program: string) => `Ejercicios por intensidad en ${program}`,
+      intensityLevels: { HIGH: 'Alta', MEDIUM: 'Media', LOW: 'Baja' },
+      muscleGroupsTitle: 'Grupos musculares',
+      muscleGroupsLegend: (program: string) => `Ejercicios por grupo muscular en ${program}`,
+      moreMuscleGroups: (count: number) => `+${count} más`,
+      balancePending: 'Criterio de equilibrio pendiente de definir',
+      balanceMet: 'Cumple el criterio de equilibrio',
+      balanceNotMet: 'No cumple el criterio de equilibrio',
+      sortOptions: {
+        programName: 'Programa',
+        routineCount: 'Rutinas aprobadas',
+        exerciseCount: 'Ejercicios',
+      },
+      pdfColumns: {
         program: 'Programa',
         muscleGroup: 'Grupo muscular',
         intensity: 'Intensidad',
-        exerciseCount: 'Ejercicios',
-        routineCount: 'Rutinas',
-        balance: 'Criterio de equilibrio',
+        exercises: 'Ejercicios',
+        routines: 'Rutinas',
       },
-      missingMuscleGroup: 'Sin grupo muscular',
-      balanceMet: 'Cumple',
-      balanceNotMet: 'No cumple',
-      balancePending: 'Criterios pendientes',
-      pdfSubtitle: 'Distribución de ejercicios por programa, grupo muscular e intensidad',
+      pdfSubtitle: 'Rutinas aprobadas por grupo muscular e intensidad',
       pdfFileName: 'distribucion-programas',
       pdfProgramsSubtitle: (programNames: string) => `Programas: ${programNames}`,
-      filterLegend: 'Programas a comparar',
-      noProgramsSelectedTitle: 'Selecciona al menos un programa',
-      noProgramsSelectedDescription: 'Activa los programas que quieras comparar.',
-      chartEmptyTitle: 'No hay ejercicios para graficar',
-      chartEmptyDescription:
-        'Las rutinas de los programas seleccionados todavía no tienen ejercicios. La tabla muestra el detalle.',
-      exerciseCountValue: (count: number) =>
-        `${count} ${plural(count, { one: 'ejercicio', other: 'ejercicios' })}`,
-      routineCountValue: (count: number) =>
-        `${count} ${plural(count, { one: 'rutina', other: 'rutinas' })}`,
     },
     programPerformance: {
       sectionContexts: {

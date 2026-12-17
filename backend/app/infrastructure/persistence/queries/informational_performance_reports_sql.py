@@ -37,20 +37,31 @@ class InformationalPerformanceReportsSql(InformationalPerformanceReportsQuery):
       GROUP BY r.id_routine, p.intensity_level, a.id_client, u.name
       ORDER BY a.id_client NULLS FIRST"""
 
+    # Only approved ("final") routines count, like REP-02. The LEFT JOINs keep
+    # programs without approved routines as one row with NULL group/intensity.
     REP05_SQL = """SELECT wp.id_workout_program, wp.name AS program_name,
         mg.id_muscle_group, mg.name AS muscle_group_name,
         p.intensity_level,
         COUNT(c.id_exercise)::INTEGER AS exercise_count,
         COUNT(DISTINCT r.id_routine)::INTEGER AS routine_count,
+        COALESCE(pc.approved_routine_count, 0)::INTEGER AS program_routine_count,
         NULL::BOOLEAN AS balance_criteria_met,
         'CRITERIA_UNSPECIFIED'::TEXT AS balance_status
       FROM workout_program wp
+      LEFT JOIN (
+        SELECT id_workout_program, COUNT(*) AS approved_routine_count
+        FROM routine
+        WHERE status = 'APPROVED'
+        GROUP BY id_workout_program
+      ) pc ON pc.id_workout_program = wp.id_workout_program
       LEFT JOIN routine r ON r.id_workout_program = wp.id_workout_program
+        AND r.status = 'APPROVED'
       LEFT JOIN parameters_routine p ON p.id_routine = r.id_routine
       LEFT JOIN contains c ON c.id_routine = r.id_routine
       LEFT JOIN exercise e ON e.id_exercise = c.id_exercise
       LEFT JOIN muscle_group mg ON mg.id_muscle_group = e.id_muscle_group
-      GROUP BY wp.id_workout_program, wp.name, mg.id_muscle_group, mg.name, p.intensity_level
+      GROUP BY wp.id_workout_program, wp.name, mg.id_muscle_group, mg.name,
+        p.intensity_level, pc.approved_routine_count
       ORDER BY wp.name, mg.name NULLS FIRST, p.intensity_level NULLS FIRST"""
 
     REP06A_SQL = """WITH client_performance AS (

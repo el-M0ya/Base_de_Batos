@@ -113,6 +113,8 @@ export interface ProgramDistributionRow {
   exerciseCount: number;
   /** Number of routines represented in this row. */
   routineCount: number;
+  /** Approved routines of the whole program (the same on every row of the program). */
+  programRoutineCount: number;
   /** Whether the balance criterion is met; currently `null` until defined. */
   balanceCriteriaMet: boolean | null;
   /** Backend status explaining whether balance could be evaluated. */

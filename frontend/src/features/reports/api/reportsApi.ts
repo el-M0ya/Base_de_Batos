@@ -46,6 +46,7 @@ interface RawProgramDistributionRow {
   intensity_level: string | null;
   exercise_count: number;
   routine_count: number;
+  program_routine_count: number;
   balance_criteria_met: boolean | null;
   balance_status: string;
 }
@@ -244,6 +245,7 @@ export const reportsApi: ReportsApi = {
       intensityLevel: row.intensity_level,
       exerciseCount: row.exercise_count,
       routineCount: row.routine_count,
+      programRoutineCount: row.program_routine_count,
       balanceCriteriaMet: row.balance_criteria_met,
       balanceStatus: row.balance_status,
     }));

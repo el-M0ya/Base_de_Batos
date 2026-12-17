@@ -94,17 +94,7 @@ returns one row with `id_client = null`, which the screen uses for the exercise 
 
 REP-04 is described in section 8.
 
-REP-05 follows this pattern in `program-distribution/ProgramDistributionReport.tsx`: it
-loads all program distribution rows and lets the user pick which programs to
-compare with toggle chips (`components/ToggleChips.tsx`, all on by default).
-The chart sums exercise uses per program and muscle group; the shared sortable
-table shows the detailed intensity rows; the PDF exports the selected programs
-in the on-screen order and names them in its subtitle. With every chip off the
-screen asks for a program; when the selected programs have no exercises the
-chart is replaced by an explanation and the table stays. The backend currently
-returns `balance_criteria_met = NULL` because the project's balance criteria
-are unspecified; the screen labels this as pending instead of claiming a pass
-or failure.
+REP-05 is described in section 9.
 
 REP-06 follows the same pattern in `program-performance/ProgramPerformanceReport.tsx`.
 Its three query states are independent, so an unavailable REP-06b ranking does
@@ -152,7 +142,7 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 
 - **One table per export.** `exportToPdf` draws one table. REP-06 exports each data section separately, each with its own chart.
 - **REP-06b has no exportable chart.** Exercise abandonment is not defined by the session data, so it shows a localized pending-definition state without fabricating rows or a chart.
-- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). `html2canvas` is also loaded lazily only when a chart needs to be captured. Recharts is lazy-loaded through `ChartPanel` and is used by REP-05; REP-06 draws its charts with plain HTML and CSS.
+- **Lazy loading.** jsPDF and its table plugin are loaded with `import()` only when the user exports (verified in the build: they are separate chunks). `html2canvas` is also loaded lazily only when a chart needs to be captured. Recharts is lazy-loaded through `ChartPanel`.
 - **Standard PDF font.** jsPDF's built-in Helvetica covers Spanish characters (accents, ñ, —, …), which was checked with a generated file; characters outside Latin-1 would need an embedded font.
 
 ## 7. REP-02 "Ejercicios más utilizados" — rebuilt design (issue #250)
@@ -213,3 +203,31 @@ adapter (`api/reportsApi.ts`) converts them to numbers with `toRate`.
 ### Removed
 
 - `RoutinePerformanceResults.tsx`, `RoutineCompletionChart.tsx`, `routinePerformancePresentation.ts` and the old table, native `<select>` and per-program routine loading (`useRoutineOptionsForPrograms`).
+
+## 9. REP-05 "Comparación de rutinas entre programas" — rebuilt design (issue #291)
+
+### Structure
+
+- **Folder:** `features/reports/program-distribution/`
+- `ProgramDistributionReport.tsx` — container: `useProgramDistributions`, selection, sort and PDF.
+- `ProgramPicker.tsx` — filter bar: one green chip per compared program with a remove button, and an "Añadir programa" select.
+- `ProgramDistributionCard.tsx` — presentational card of one program.
+- `programDistributionData.ts` — pure: rows grouped by program, default selection, add/remove with the limit, sort, visible muscle groups (+n), bar widths, PDF rows.
+
+### Behavior
+
+- Two to four programs are compared. The first two by name that have approved routines are preselected; the picker is rendered from the first frame and is only disabled while loading, so it never moves.
+- One card per program, two columns on desktop and one on phones: program icon and name, "n rutinas aprobadas · n ejercicios", **Ejercicios por intensidad** (`SegmentedBar`, Alta / Media / Baja) and **Grupos musculares** (bars against the most used group, the top five, then "+n más"). A program without approved routines keeps its card with "Sin rutinas aprobadas".
+- Balance: one line at the bottom of each card. While the backend answers `CRITERIA_UNSPECIFIED` it reads "Criterio de equilibrio pendiente de definir" in gray; a `true`/`false` would show it in green or red.
+- Sort (RF-45): Programa (A–Z, default), Rutinas aprobadas, Ejercicios.
+- PDF: Programa, Grupo muscular, Intensidad, Ejercicios, Rutinas for the compared programs in the card order; the subtitle names them; the image is the card grid.
+
+### Backend notes
+
+- `REP05_SQL` counts only **approved** routines (the filter sits in the `LEFT JOIN`, so programs without them still come back as one row with `null` group and intensity).
+- Each row carries `program_routine_count`, the approved routines of the whole program. The per-row `routine_count` counts routines per muscle group and intensity, so adding it up would count a routine once per group it trains.
+- RF-39 does not define the balance criteria; until the team does (e.g. "no muscle group above 40 % of the exercises"), the backend keeps `CRITERIA_UNSPECIFIED`.
+
+### Removed
+
+- The chip per program (dozens on a real database), the Recharts chart and the table of REP-05.

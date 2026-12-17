@@ -6,7 +6,7 @@
 .bar {
   display: flex;
   height: 1.5rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   overflow: hidden;
   background: var(--color-border);
 }
@@ -38,7 +38,7 @@
   display: inline-block;
   width: 0.75rem;
   height: 0.75rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   background: var(--segment-color);
   flex-shrink: 0;
 }

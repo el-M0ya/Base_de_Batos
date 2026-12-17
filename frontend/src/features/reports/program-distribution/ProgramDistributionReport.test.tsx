@@ -9,19 +9,12 @@ import { ProgramDistributionReport } from './ProgramDistributionReport';
 
 const mocks = vi.hoisted(() => ({
   useProgramDistributions: vi.fn(),
-  chart: vi.fn(),
   captureExport: vi.fn(),
   captureChartAsPng: vi.fn(),
 }));
 
 vi.mock('../api/useReportsData', () => ({
   useProgramDistributions: mocks.useProgramDistributions,
-}));
-vi.mock('../components/ChartPanel', () => ({
-  ChartPanel: (props: { title: string; data: unknown[] }) => {
-    mocks.chart(props);
-    return <div data-testid="report-chart" />;
-  },
 }));
 vi.mock('../../../shared/components/actions/ExportPdfButton', () => ({
   ExportPdfButton: ({ getExport }: { getExport: () => unknown }) => (
@@ -34,45 +27,59 @@ vi.mock('../../../shared/export/captureChart', () => ({
   captureChartAsPng: mocks.captureChartAsPng,
 }));
 
-const rows: ProgramDistributionRow[] = [
-  {
-    programId: 1,
-    programName: 'Fuerza general',
-    muscleGroupId: 1,
-    muscleGroupName: 'Piernas',
-    intensityLevel: 'LOW',
-    exerciseCount: 8,
-    routineCount: 2,
-    balanceCriteriaMet: null,
-    balanceStatus: 'CRITERIA_UNSPECIFIED',
-  },
-  {
+function row(overrides: Partial<ProgramDistributionRow>): ProgramDistributionRow {
+  return {
     programId: 1,
     programName: 'Fuerza general',
     muscleGroupId: 1,
     muscleGroupName: 'Piernas',
     intensityLevel: 'HIGH',
-    exerciseCount: 3,
-    routineCount: 1,
-    balanceCriteriaMet: true,
-    balanceStatus: 'MET',
-  },
-  {
+    exerciseCount: 8,
+    routineCount: 2,
+    programRoutineCount: 3,
+    balanceCriteriaMet: null,
+    balanceStatus: 'CRITERIA_UNSPECIFIED',
+    ...overrides,
+  };
+}
+
+const rows: ProgramDistributionRow[] = [
+  row({}),
+  row({ muscleGroupId: 2, muscleGroupName: 'Espalda', intensityLevel: 'MEDIUM', exerciseCount: 4 }),
+  row({
     programId: 2,
+    programName: 'Movilidad',
+    muscleGroupId: 3,
+    muscleGroupName: 'Cadera',
+    intensityLevel: 'LOW',
+    exerciseCount: 5,
+    routineCount: 1,
+    programRoutineCount: 1,
+  }),
+  row({
+    programId: 3,
     programName: 'Acondicionamiento',
     muscleGroupId: null,
     muscleGroupName: null,
     intensityLevel: null,
+    exerciseCount: 0,
+    routineCount: 0,
+    programRoutineCount: 0,
+  }),
+  row({
+    programId: 4,
+    programName: 'Zancadas',
+    muscleGroupId: 1,
+    muscleGroupName: 'Piernas',
     exerciseCount: 2,
     routineCount: 1,
-    balanceCriteriaMet: false,
-    balanceStatus: 'NOT_MET',
-  },
+    programRoutineCount: 1,
+  }),
 ];
 
 const t = messages.reports.programDistribution;
 
-const idleQuery = {
+const readyQuery = {
   data: rows,
   isPending: false,
   isError: false,
@@ -83,141 +90,130 @@ const idleQuery = {
 function renderReport() {
   const report = findReport('rep-05');
   if (report === undefined) throw new Error('REP-05 is missing from the report registry.');
-  return render(
-    <MemoryRouter>
-      <ProgramDistributionReport report={report} />
-    </MemoryRouter>,
-  );
+  return {
+    user: userEvent.setup(),
+    ...render(
+      <MemoryRouter>
+        <ProgramDistributionReport report={report} />
+      </MemoryRouter>,
+    ),
+  };
+}
+
+function cards() {
+  return within(screen.getByRole('list', { name: t.cardsLabel }))
+    .getAllByRole('article')
+    .map((card) => within(card).getByRole('heading', { level: 3 }).textContent);
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.captureChartAsPng.mockReset();
   mocks.captureChartAsPng.mockResolvedValue('data:image/png;base64,abc');
-  mocks.useProgramDistributions.mockReturnValue(idleQuery);
+  mocks.useProgramDistributions.mockReturnValue(readyQuery);
 });
 
 describe('ProgramDistributionReport', () => {
-  it('aggregates chart totals while keeping detail rows and incomplete criteria visible', () => {
+  it('compares the first two programs with approved routines by default', () => {
     renderReport();
 
-    expect(mocks.chart).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: [
-          { label: 'Fuerza general · Piernas', value: 11 },
-          { label: 'Acondicionamiento · Sin grupo muscular', value: 2 },
-        ],
-      }),
-    );
-
-    const table = screen.getByRole('table', {
-      name: messages.reports.programDistribution.tableLabel,
-    });
-    expect(within(table).getAllByRole('row')).toHaveLength(4);
-    expect(
-      within(table).getByText(messages.reports.programDistribution.balancePending),
-    ).toBeInTheDocument();
-    expect(
-      within(table).getByText(messages.reports.programDistribution.missingMuscleGroup),
-    ).toBeInTheDocument();
-    expect(within(table).getByText(messages.common.emptyValue)).toBeInTheDocument();
-  });
-
-  it('keeps the PDF export in the table sort order selected by the user', async () => {
-    const user = userEvent.setup();
-    renderReport();
-
-    const programSort = screen.getByRole('button', {
-      name: messages.dataTable.sortBy(messages.reports.programDistribution.columns.program, 'desc'),
-    });
-    await user.click(programSort);
-    await user.click(screen.getByRole('button', { name: messages.pdfExport.button }));
-
-    const exported = mocks.captureExport.mock.calls[0]?.[0] as
-      | {
-          table: { body: string[][] };
-        }
-      | undefined;
-    expect(exported?.table.body[0]?.[0]).toBe('Fuerza general');
-    expect(exported?.table.body.at(-1)?.[0]).toBe('Acondicionamiento');
-  });
-
-  it('compares only the programs left on, in the chart, the table and the PDF', async () => {
-    const user = userEvent.setup();
-    renderReport();
-
-    const filter = screen.getByRole('group', { name: t.filterLegend });
-    expect(within(filter).getByRole('checkbox', { name: 'Fuerza general' })).toBeChecked();
-    await user.click(within(filter).getByRole('checkbox', { name: 'Fuerza general' }));
-
-    expect(mocks.chart).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        data: [{ label: 'Acondicionamiento · Sin grupo muscular', value: 2 }],
-      }),
-    );
-    const table = screen.getByRole('table', { name: t.tableLabel });
-    expect(within(table).getAllByRole('row')).toHaveLength(2);
-
-    await user.click(screen.getByRole('button', { name: messages.pdfExport.button }));
-    const exported = mocks.captureExport.mock.calls[0]?.[0] as
-      { subtitle: string; table: { body: string[][] } } | undefined;
-    expect(exported?.table.body).toHaveLength(1);
-    expect(exported?.subtitle).toContain(t.pdfProgramsSubtitle('Acondicionamiento'));
-  });
-
-  it('asks for a program and hides the export when every chip is off', async () => {
-    const user = userEvent.setup();
-    renderReport();
-
-    const filter = screen.getByRole('group', { name: t.filterLegend });
-    for (const checkbox of within(filter).getAllByRole('checkbox')) await user.click(checkbox);
-
-    expect(screen.getByText(t.noProgramsSelectedTitle)).toBeInTheDocument();
+    // "Acondicionamiento" comes first by name but has no approved routines.
+    expect(cards()).toEqual(['Fuerza general', 'Movilidad']);
+    expect(screen.getByRole('button', { name: t.removeProgram('Fuerza general') })).toBeVisible();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('shows approved routines, exercises, intensity and muscle groups on each card', () => {
+    renderReport();
+
+    const card = within(screen.getByRole('article', { name: 'Fuerza general' }));
+    expect(card.getByText('3 rutinas aprobadas · 12 ejercicios')).toBeInTheDocument();
+    const intensity = card.getByRole('list', { name: t.intensityLegend('Fuerza general') });
+    expect(within(intensity).getByText('Alta').nextElementSibling).toHaveTextContent('8');
+    expect(within(intensity).getByText('Media').nextElementSibling).toHaveTextContent('4');
+    const groups = card.getByRole('list', { name: t.muscleGroupsLegend('Fuerza general') });
+    expect(
+      within(groups)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Piernas8', 'Espalda4']);
+    expect(card.getByText(t.balancePending)).toBeInTheDocument();
+  });
+
+  it('adds up to four programs and removes them', async () => {
+    const { user } = renderReport();
+
+    const add = screen.getByRole('combobox', { name: t.addProgram });
+    await user.selectOptions(add, 'Acondicionamiento');
+    await user.selectOptions(add, 'Zancadas');
+
+    expect(cards()).toEqual(['Acondicionamiento', 'Fuerza general', 'Movilidad', 'Zancadas']);
+    expect(screen.getByRole('article', { name: 'Acondicionamiento' })).toHaveTextContent(
+      t.noApprovedRoutines,
+    );
+    expect(add).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: t.removeProgram('Movilidad') }));
+    expect(cards()).toEqual(['Acondicionamiento', 'Fuerza general', 'Zancadas']);
+    expect(add).toBeEnabled();
+  });
+
+  it('sorts the cards by approved routines', async () => {
+    const { user } = renderReport();
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Ordenar por' }), 'routineCount');
+
+    expect(cards()).toEqual(['Fuerza general', 'Movilidad']);
+    await user.click(screen.getByRole('button', { name: /ascendente|descendente/i }));
+    expect(cards()).toEqual(['Movilidad', 'Fuerza general']);
+  });
+
+  it('keeps the program picker in place while loading', () => {
+    mocks.useProgramDistributions.mockReturnValue({
+      ...readyQuery,
+      data: undefined,
+      isPending: true,
+    });
+    renderReport();
+
+    const add = screen.getByRole('combobox', { name: t.addProgram });
+    expect(add).toBeDisabled();
+    expect(screen.getByRole('option', { name: t.loadingPrograms })).toBeInTheDocument();
+  });
+
+  it('asks for a program when the user removes every one', async () => {
+    const { user } = renderReport();
+
+    await user.click(screen.getByRole('button', { name: t.removeProgram('Fuerza general') }));
+    await user.click(screen.getByRole('button', { name: t.removeProgram('Movilidad') }));
+
+    expect(screen.getByRole('heading', { name: t.noProgramsSelectedTitle })).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: messages.pdfExport.button }),
     ).not.toBeInTheDocument();
   });
 
-  it('keeps the table but explains the missing chart when no program has exercises', () => {
-    mocks.useProgramDistributions.mockReturnValue({
-      ...idleQuery,
-      data: rows.map((row) => ({ ...row, exerciseCount: 0 })),
-    });
-    renderReport();
+  it('exports the rows of the compared programs with an image of the cards', async () => {
+    const { user } = renderReport();
 
-    expect(screen.getByText(t.chartEmptyTitle)).toBeInTheDocument();
-    expect(mocks.chart).not.toHaveBeenCalled();
-    expect(screen.getByRole('table', { name: t.tableLabel })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: messages.pdfExport.button }));
+
+    const options = mocks.captureExport.mock.calls[0]?.[0];
+    expect(options.subtitle).toBe(
+      `${t.pdfSubtitle} · ${t.pdfProgramsSubtitle('Fuerza general, Movilidad')}`,
+    );
+    expect(options.table.head).toEqual(Object.values(t.pdfColumns));
+    expect(options.table.body).toEqual([
+      ['Fuerza general', 'Espalda', 'Media', '4', '2'],
+      ['Fuerza general', 'Piernas', 'Alta', '8', '2'],
+      ['Movilidad', 'Cadera', 'Baja', '5', '1'],
+    ]);
+    expect(options.chartImage).toBe('data:image/png;base64,abc');
   });
 
-  it('shows loading, empty and retryable error states from the query', async () => {
-    mocks.useProgramDistributions.mockReturnValue({
-      ...idleQuery,
-      isPending: true,
-      data: undefined,
-    });
-    const { rerender } = renderReport();
-    expect(screen.getByRole('status')).toHaveTextContent(messages.states.loading);
+  it('shows the empty state when there are no programs', () => {
+    mocks.useProgramDistributions.mockReturnValue({ ...readyQuery, data: [] });
+    renderReport();
 
-    mocks.useProgramDistributions.mockReturnValue({ ...idleQuery, data: [] });
-    const report = findReport('rep-05');
-    if (report === undefined) throw new Error('REP-05 is missing from the report registry.');
-    rerender(
-      <MemoryRouter>
-        <ProgramDistributionReport report={report} />
-      </MemoryRouter>,
-    );
-    expect(screen.getByText(messages.reports.detail.emptyTitle)).toBeInTheDocument();
-
-    const refetch = vi.fn();
-    mocks.useProgramDistributions.mockReturnValue({ ...idleQuery, isError: true, refetch });
-    rerender(
-      <MemoryRouter>
-        <ProgramDistributionReport report={report} />
-      </MemoryRouter>,
-    );
-    await userEvent.setup().click(screen.getByRole('button', { name: messages.states.retry }));
-    expect(refetch).toHaveBeenCalledOnce();
+    expect(screen.getByRole('heading', { name: messages.reports.detail.emptyTitle })).toBeVisible();
   });
 });
