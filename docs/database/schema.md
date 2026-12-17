@@ -69,7 +69,7 @@ The complete field-by-field dictionary, including types, nullability, defaults, 
 - `trainer` to `workout_program`: many-to-many through `authorises`, with permission and validity attributes.
 - `client` to `workout_program`: many-to-many through `inscribed`, with enrollment date.
 - `workout_program` and `trainer` to `routine`: each routine has one required program and one required creator. A routine may also reference one client through nullable `routine.id_client`.
-- A successor routine may reference its source through `routine.id_routine_origin`; the partial unique index allows at most one successor per source.
+- A successor routine may reference its source through `routine.id_routine_origin`. Script 018 limits the partial unique index to replacements (`id_client IS NULL`): a source has at most one replacement but may have one adjusted routine per client.
 - `routine` to `parameters_routine`: one-to-zero-or-one in the DDL; the shared `id_routine` primary/foreign key prevents more than one parameter row.
 - `routine` to `routine_structure`: one-to-zero-or-one in the DDL; `id_routine` is both primary and foreign key. The application design expects the routine and structure to be persisted atomically.
 - `routine` to `exercise`: many-to-many through `contains`, which stores order, sets, repetitions, and rest.

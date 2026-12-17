@@ -115,6 +115,24 @@ class RoutineAdminAndResubmitUseCaseTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(result.routine.id_routine, ROUTINE_ID)
+        self.assertIsNone(result.id_successor_routine)
+
+    async def test_read_routine_returns_replacement_successor(self) -> None:
+        successor = _routine(RoutineStatus.DRAFT)
+        successor.id_routine = None
+        successor.id_routine_origin = ROUTINE_ID
+        saved = await self.routines.save(successor, RoutineStructure(id_routine=1))
+
+        result = await GetRoutineUseCase(
+            self.routines, InMemoryAuthorisationRepository()
+        ).execute(
+            GetRoutineInputDTO(
+                actor=ActorDTO(id_user=1, role=UserRole.ADMIN),
+                id_routine=ROUTINE_ID,
+            )
+        )
+
+        self.assertEqual(result.id_successor_routine, saved.id_routine)
 
 
 if __name__ == "__main__":

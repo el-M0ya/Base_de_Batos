@@ -75,6 +75,7 @@ SCRIPT_FILES = [
     "014_training_session_integrity.sql",
     "015_routine_name.sql",
     "016_exercise_identity_uniqueness.sql",
+    "018_routine_lineage_adjustments.sql",
 ]
 
 _pool: Optional[AsyncConnectionPool] = None

@@ -1,6 +1,6 @@
 # ADR-004: Routine review lineage (RF-27, R11)
 
-- **Status:** **Accepted and Implemented** (replacement and adjustments; see the limitations below)
+- **Status:** **Accepted and Implemented** (replacement and adjustments; database rule completed by script 018)
 - **Date:** 2026-12-17
 - **Decision owners:** Project team; confirm through normal review
 
@@ -14,17 +14,17 @@ Script 012 (issue #122) already added `routine.id_routine_origin` and the `REPLA
 
 No new schema. The lineage is stored once, on the routine, and the review is reached through it:
 
-- **Routine → previous routine:** `routine.id_routine_origin` points to the routine it replaces. `NULL` means an original routine.
+- **Routine → previous routine:** `routine.id_routine_origin` points to the routine it replaces or adjusts. `NULL` means an original routine.
 - **Routine → originating review:** the review is the latest `validate` row of the origin routine. `validate` rows are never deleted or moved, so the reviews that led to a successor stay attached to the routine they judged.
 - **Previous routine → superseded:** the origin routine moves to `REPLACED`.
 
-Integrity is enforced by the database (script 012):
+Integrity is enforced by the database (scripts 012 and 018):
 
 | Constraint | Rule |
 |------------|------|
 | `fk_routine_origin` | The origin is an existing routine (`ON DELETE RESTRICT`). |
 | `chk_routine_not_own_origin` | A routine cannot be its own origin. |
-| `uq_routine_successor_origin` | A routine has at most one successor (partial unique index). |
+| `uq_routine_replacement_successor` | A routine has at most one replacement (partial unique index on rows with `id_client IS NULL`). Adjusted routines belong to a client, so one routine can be adjusted for several clients. Script 018 replaced 012's `uq_routine_successor_origin`, which also blocked a second adjustment. |
 | `chk_routine_status` | Accepts `REPLACED`. |
 
 ## How each flow writes the lineage
@@ -39,7 +39,9 @@ Replacement rules (`ReplaceRoutineUseCase`):
 
 - The source must have at least one review and the requester needs `can_validate` on the program.
 - The successor is generated as the source's creator, so the creator stays the trainer who owns the routine.
-- Generation and `mark_replaced` run in one transaction. `mark_replaced` only updates the source when a successor with that origin and at least one review exist; if either check fails, nothing is saved.
+- Generation and `mark_replaced` run in one transaction. `mark_replaced` only updates the source when a replacement successor (`id_client IS NULL`) with that origin and at least one review exist; if either check fails, nothing is saved.
+
+`GET /routines/{id}` returns `id_routine_origin` and `id_successor_routine` (the replacement, never an adjusted routine). The routine detail shows them as "Sustituye a la rutina #x" / "Sustituida por la rutina #y".
 
 ## Queries
 
@@ -70,7 +72,7 @@ SELECT * FROM chain ORDER BY depth DESC;
 ## Alternatives considered
 
 - **`routine.id_validation_origin` column:** points straight to the review, but repeats what `id_routine_origin` plus the review history already give, and an adjustment has no review to point to.
-- **Lineage table (`routine_lineage`):** would allow several successors per routine, but adds a table and joins for a one-to-one chain.
+- **Lineage table (`routine_lineage`):** would make the kind of link explicit, but adds a table and joins; `id_client` already tells a replacement (program routine) from an adjustment (client routine).
 - **Copying the observations into the new routine:** duplicates data and drifts from the review record.
 
 ## Consequences
@@ -81,10 +83,8 @@ SELECT * FROM chain ORDER BY depth DESC;
 
 ## Known limitations
 
-- **Real mode does not show the lineage yet.** `GET /routines/{id}` (`RoutineResponse`) returns neither `id_routine_origin` nor the successor id, so the routine detail links "Sustituye a la rutina #x" / "Sustituida por la rutina #y" only appear in mock mode. Fix: add both fields to `RoutineResponse`, the successor via `SELECT id_routine FROM routine WHERE id_routine_origin = :id`.
-- **One successor per routine also limits adjustments.** Because of `uq_routine_successor_origin`, once one adjustment (or a replacement) is created from a routine, a second one from the same routine fails, for example when two clients assigned the same routine both ask for an adjustment. This follows from the index; it has not been reproduced on the running stack yet. Options: drop the unique index and keep "one successor" as an application rule for replacements only, or scope the index to replacements.
 - **The UI does not request replacements.** The reviewer's action in Revisión de rutinas only rejects with observations; the trainer then corrects and resubmits. `POST /routines/{id}/replacement` is covered by backend tests but has no screen.
 
 ## Revisit when
 
-Revisit if a routine must have several successors (see the limitation above) or if a review needs to point to a routine other than the one it judged.
+Revisit if a routine must have several replacements, if adjusted routines stop being client-specific, or if a review needs to point to a routine other than the one it judged.

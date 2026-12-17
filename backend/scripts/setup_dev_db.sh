@@ -79,7 +79,7 @@ for script in \
   "${SCRIPTS_DIR}/013_assignment_indexes.sql" \
   "${SCRIPTS_DIR}/014_training_session_integrity.sql" \
   "${SCRIPTS_DIR}/015_remove_exercise_intensity.sql" \
-  "${SCRIPTS_DIR}/016_exercise_identity_uniqueness.sql"
+  "${SCRIPTS_DIR}/016_exercise_identity_uniqueness.sql" \n  "${SCRIPTS_DIR}/018_routine_lineage_adjustments.sql"
 do
   if [[ -f "${script}" ]]; then
     echo "[RUN] $(basename "${script}")"
