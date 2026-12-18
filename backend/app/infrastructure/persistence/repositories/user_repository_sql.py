@@ -220,21 +220,22 @@ class UserRepositorySql(UserRepository):
             raise ResourceNotFound("user", user.id_user)
         saved = self._entity(row)
 
+        # Upsert instead of delete + insert: the profile row is referenced by
+        # routines, enrollments, assignments and sessions, so deleting it
+        # violates their foreign keys.
         if profile is not None:
             if isinstance(profile, Trainer):
                 await self._conn.execute(
-                    "DELETE FROM trainer WHERE id_trainer = %s", (saved.id_user,)
-                )
-                await self._conn.execute(
-                    "INSERT INTO trainer (id_trainer, specialty) VALUES (%s, %s)",
+                    """INSERT INTO trainer (id_trainer, specialty) VALUES (%s, %s)
+                       ON CONFLICT (id_trainer)
+                       DO UPDATE SET specialty = EXCLUDED.specialty""",
                     (saved.id_user, profile.specialty.value),
                 )
             elif isinstance(profile, Client):
                 await self._conn.execute(
-                    "DELETE FROM client WHERE id_client = %s", (saved.id_user,)
-                )
-                await self._conn.execute(
-                    "INSERT INTO client (id_client, age, id_site) VALUES (%s, %s, %s)",
+                    """INSERT INTO client (id_client, age, id_site) VALUES (%s, %s, %s)
+                       ON CONFLICT (id_client)
+                       DO UPDATE SET age = EXCLUDED.age, id_site = EXCLUDED.id_site""",
                     (saved.id_user, profile.age, profile.id_site),
                 )
 
