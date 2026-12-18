@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { captureChartAsPng } from './captureChart';
 
-vi.mock('html2canvas', () => ({
+vi.mock('html2canvas-pro', () => ({
   default: vi.fn().mockResolvedValue(document.createElement('canvas')),
 }));
 
@@ -56,7 +56,7 @@ describe('captureChartAsPng', () => {
   });
 
   it('uses html2canvas for non-canvas elements', async () => {
-    const html2canvas = (await import('html2canvas')).default as unknown as ReturnType<
+    const html2canvas = (await import('html2canvas-pro')).default as unknown as ReturnType<
       typeof vi.fn
     >;
     const mockCanvas = document.createElement('canvas');
@@ -75,5 +75,17 @@ describe('captureChartAsPng', () => {
       logging: false,
       backgroundColor: null,
     });
+  });
+
+  it('reports a rasterization failure as a chart-capture error', async () => {
+    const html2canvas = (await import('html2canvas-pro')).default as unknown as ReturnType<
+      typeof vi.fn
+    >;
+    html2canvas.mockRejectedValue(new Error('Attempting to parse an unsupported color function'));
+
+    const div = document.createElement('div');
+    vi.spyOn(div, 'getBoundingClientRect').mockReturnValue(rect(100, 50));
+
+    await expect(captureChartAsPng(div)).rejects.toThrow(/^chart-capture: .*unsupported color/);
   });
 });
