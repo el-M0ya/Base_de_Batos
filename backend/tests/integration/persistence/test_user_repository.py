@@ -8,7 +8,13 @@ import unittest
 from psycopg import connect as _psycopg_connect
 
 from backend.tests.integration.base import IntegrationTestCase
-from backend.tests.integration.support.builders import build_site
+from backend.tests.integration.support.builders import (
+    build_client,
+    build_site,
+    build_trainer,
+    build_user,
+    build_workout_program,
+)
 from backend.tests.integration.support.database import _target_db_dsn
 from app.domain.entities.client import Client
 from app.domain.entities.trainer import Trainer
@@ -205,6 +211,44 @@ class UserRepositorySqlIntegrationTests(IntegrationTestCase):
 
                 fetched = await repo.get_by_id(saved.id_user)
                 self.assertEqual(fetched.name, "Modificado")
+
+        asyncio.run(scenario())
+
+    def test_update_client_profile_with_enrollment(self) -> None:
+        """Editing an enrolled client must not delete the referenced profile row."""
+
+        async def scenario() -> None:
+            site_id = build_site(name="Sede A", address="Calle A").id_site
+            other_site_id = build_site(name="Sede B", address="Calle B").id_site
+            user = build_client(id_site=site_id)
+            program_id = build_workout_program()
+            conn = _psycopg_connect(_target_db_dsn(), autocommit=True)
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "INSERT INTO inscribed (id_client, id_workout_program) VALUES (%s, %s)",
+                        (user.id_user, program_id),
+                    )
+            finally:
+                conn.close()
+
+            async with self.transaction_manager() as tm:
+                repo = self._repo(tm)
+                await repo.update(user, Client(user=user, age=41, id_site=other_site_id))
+                profile = await repo.get_profile(user.id_user)
+                self.assertEqual(profile.age, 41)
+                self.assertEqual(profile.id_site, other_site_id)
+
+        asyncio.run(scenario())
+
+    def test_update_trainer_specialty(self) -> None:
+        async def scenario() -> None:
+            user = build_trainer(build_user(), specialty="GENERAL")
+            async with self.transaction_manager() as tm:
+                repo = self._repo(tm)
+                await repo.update(user, Trainer(user=user, specialty="CARDIO"))
+                profile = await repo.get_profile(user.id_user)
+                self.assertEqual(profile.specialty.value, "CARDIO")
 
         asyncio.run(scenario())
 
