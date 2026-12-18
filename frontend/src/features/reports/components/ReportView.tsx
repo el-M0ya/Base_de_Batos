@@ -26,7 +26,7 @@ export type ReportViewState =
 
 /** Props of the report view. */
 export interface ReportViewProps {
-  /** Report from the registry (code, title, requirements...). */
+  /** Report from the registry (title, description...). */
   report: ReportDefinition;
   /** What the body shows. */
   state: ReportViewState;
@@ -64,14 +64,6 @@ export function ReportView({
 
       <header className={styles.header}>
         <div>
-          <div className={styles.codes}>
-            <span className={styles.code}>{report.code}</span>
-            {report.requirements.map((requirement) => (
-              <span key={requirement} className={styles.badge}>
-                {requirement}
-              </span>
-            ))}
-          </div>
           <h1 id="report-title" className={styles.title}>
             {report.title}
           </h1>

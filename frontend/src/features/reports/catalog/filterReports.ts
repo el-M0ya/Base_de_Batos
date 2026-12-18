@@ -11,12 +11,10 @@ function normalize(text: string): string {
     .toLowerCase();
 }
 
-/** All the texts of a report the search looks into. */
+/** All the texts of a report the search looks into: the ones the card shows, plus section titles. */
 function searchableText(report: ReportDefinition): string {
   const sections = report.sections?.map((section) => section.title) ?? [];
-  return normalize(
-    [report.code, report.title, report.description, ...report.requirements, ...sections].join(' '),
-  );
+  return normalize([report.title, report.description, ...sections].join(' '));
 }
 
 /**

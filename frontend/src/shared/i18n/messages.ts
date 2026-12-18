@@ -46,6 +46,8 @@ export const messages = {
     adminEyebrow: 'Administración',
     // Label above the title of training screens shared by trainers and administrators.
     trainingEyebrow: 'Entrenamiento',
+    // Label above the title of the reports screen.
+    analysisEyebrow: 'Análisis',
     cancel: 'Cancelar',
     edit: 'Editar',
     delete: 'Eliminar',
@@ -103,7 +105,7 @@ export const messages = {
     summary: (count: number) =>
       `${count} ${plural(count, { one: 'informe', other: 'informes' })} para tu perfil`,
     searchLabel: 'Buscar informes',
-    searchPlaceholder: 'Buscar por nombre, código o requisito',
+    searchPlaceholder: 'Buscar por nombre o descripción',
     filtersLabel: 'Filtrar informes por estado',
     tabs: {
       all: (count: number) => `Todos (${count})`,
@@ -129,13 +131,7 @@ export const messages = {
       optionsErrorDescription: 'Comprueba tu conexión e inténtalo de nuevo.',
     },
     status: {
-      available: 'Disponible',
       comingSoon: 'Próximamente',
-    },
-    formats: {
-      table: 'Tabla',
-      tableAndChart: 'Tabla y gráfico',
-      comparativeTable: 'Comparativa y tabla',
     },
     rep01: {
       tableLabel: 'Rutinas generadas por programa',
@@ -260,7 +256,6 @@ export const messages = {
       trainerNoValidatePermissionDescription:
         'Este informe muestra las rutinas que has validado. Tu cuenta no tiene permiso de validación.',
     },
-    viewReport: 'Ver informe',
     detail: {
       back: 'Volver a informes',
       idleTitle: 'Elige los filtros del informe',
@@ -467,7 +462,6 @@ export const messages = {
       pdfNoSessions: 'Sin sesiones',
       pdfFileName: 'desempeno-clientes-rutina',
     },
-    sectionsLabel: 'Secciones del informe',
     noResults: 'No hay informes que coincidan',
     noResultsHint: 'Prueba con otra búsqueda u otra pestaña.',
     items: {

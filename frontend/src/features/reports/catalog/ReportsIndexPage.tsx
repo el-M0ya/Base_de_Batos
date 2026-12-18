@@ -40,6 +40,7 @@ export function ReportsIndexPage() {
     <section className={styles.page} aria-labelledby="reports-title">
       <header className={styles.header}>
         <div>
+          <p className={styles.eyebrow}>{messages.common.analysisEyebrow}</p>
           <h1 id="reports-title" className={styles.title}>
             {t.title}
           </h1>

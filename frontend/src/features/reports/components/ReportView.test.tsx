@@ -60,14 +60,14 @@ function renderView(state: ReportViewState, options: RenderOptions = {}) {
 }
 
 describe('ReportView', () => {
-  it('shows the report header with its code and requirements', () => {
+  it('shows the report header without internal codes or requirements', () => {
     renderView('coming-soon');
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Ejercicios más utilizados',
     );
-    expect(screen.getByText('REP-02')).toBeInTheDocument();
-    expect(screen.getByText('RF-36')).toBeInTheDocument();
+    expect(screen.queryByText('REP-02')).not.toBeInTheDocument();
+    expect(screen.queryByText('RF-36')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a informes' })).toHaveAttribute(
       'href',
       '/reports',
@@ -133,7 +133,6 @@ describe('ReportView', () => {
         <ReportSectionPanel<Row>
           key={item.requirement}
           title={item.title}
-          requirement={item.requirement}
           columns={[{ accessor: 'name', header: 'Ejercicio' }]}
           rows={[{ name: 'Sentadilla', uses: 1 }]}
           tableLabel={item.title}
@@ -143,9 +142,9 @@ describe('ReportView', () => {
 
     const headings = screen.getAllByRole('heading', { level: 2 });
     expect(headings.map((heading) => heading.textContent)).toEqual([
-      'Correlación intensidad-rendimientoRF-40',
-      'Ejercicios con mayor abandonoRF-41',
-      'Ajustes frente al promedio de la sedeRF-42',
+      'Correlación intensidad-rendimiento',
+      'Ejercicios con mayor abandono',
+      'Ajustes frente al promedio de la sede',
     ]);
     expect(screen.getAllByRole('table')).toHaveLength(3);
   });
