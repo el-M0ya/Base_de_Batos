@@ -14,8 +14,8 @@ from fastapi.testclient import TestClient
 from app.adapters.dependencies import get_current_actor
 from app.application.dto.actor import ActorDTO
 from app.application.dto.routine_dto import (
+    AdminRoutineSummaryDTO,
     ListRoutinesForTrainerInputDTO,
-    RoutineSummaryDTO,
 )
 from app.domain.entities.routine import Routine, RoutineStatus
 from app.domain.repositories.routine_consultation_repository import (
@@ -182,13 +182,14 @@ class RoutineConsultationApiIntegrationTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200, response.text)
             body = response.json()
             self.assertEqual(len(body), 1)
-            dto = RoutineSummaryDTO(**body[0])
+            dto = AdminRoutineSummaryDTO(**body[0])
             self.assertEqual(dto.id_routine, 2)
             self.assertEqual(dto.name, "Rutina 2")
             self.assertEqual(dto.id_workout_program, self.program_a)
             self.assertEqual(dto.id_trainer_creator, self.trainer_b.id_user)
             self.assertIsInstance(dto.creation_date, str)
             self.assertEqual(dto.status, "APPROVED")
+            self.assertIn("parameters", body[0])
         finally:
             app.dependency_overrides.clear()
 
