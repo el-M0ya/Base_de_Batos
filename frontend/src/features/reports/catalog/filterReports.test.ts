@@ -13,10 +13,10 @@ describe('filterReports', () => {
     expect(codes(filterReports(reports, 'ANALISIS', 'all'))).toEqual(['REP-06']);
   });
 
-  it('searches report codes, requirements and section titles', () => {
-    expect(codes(filterReports(reports, 'rep-03', 'all'))).toEqual(['REP-03']);
-    expect(codes(filterReports(reports, 'RF-41', 'all'))).toEqual(['REP-06']);
+  it('searches section titles but not the internal codes or requirements', () => {
     expect(codes(filterReports(reports, 'abandono', 'all'))).toEqual(['REP-06']);
+    expect(filterReports(reports, 'rep-03', 'all')).toEqual([]);
+    expect(filterReports(reports, 'RF-41', 'all')).toEqual([]);
   });
 
   it('requires every search word to match', () => {

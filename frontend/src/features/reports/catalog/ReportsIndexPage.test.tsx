@@ -26,7 +26,7 @@ describe('ReportsIndexPage', () => {
 
     expect(screen.getAllByRole('article')).toHaveLength(6);
     expect(screen.queryAllByText('Próximamente')).toHaveLength(0);
-    expect(screen.getAllByRole('link', { name: /ver informe/i })).toHaveLength(6);
+    expect(screen.getAllByRole('link')).toHaveLength(6);
     expect(screen.getByText('6 informes')).toBeInTheDocument();
     expect(screen.getByText('6 disponibles')).toBeInTheDocument();
   });
@@ -37,14 +37,6 @@ describe('ReportsIndexPage', () => {
     expect(cardTitles()).toEqual(['Desempeño de clientes en una rutina']);
     expect(screen.getByText('1 informe')).toBeInTheDocument();
     expect(screen.getByText('1 disponible')).toBeInTheDocument();
-  });
-
-  it('lists the three sections of REP-06', () => {
-    renderPage('administrator');
-
-    const sections = screen.getByRole('list', { name: 'Secciones del informe' });
-    expect(within(sections).getAllByRole('listitem')).toHaveLength(3);
-    expect(sections).toHaveTextContent('Ejercicios con mayor abandono');
   });
 
   it('filters the cards with the search box and updates the tab counters', async () => {

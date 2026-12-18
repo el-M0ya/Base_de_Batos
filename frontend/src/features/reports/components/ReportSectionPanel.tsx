@@ -10,8 +10,6 @@ export interface ReportSectionPanelProps<T extends object> {
   title?: string;
   /** Optional section action, such as its own PDF export button. */
   actions?: ReactNode;
-  /** Requirement covered by the section, e.g. "RF-41". */
-  requirement?: string;
   /** Optional chart drawn above the table. */
   chart?: ChartPanelProps;
   /** Optional ref to the chart container, used to capture it for PDF export. */
@@ -33,7 +31,6 @@ export interface ReportSectionPanelProps<T extends object> {
 export function ReportSectionPanel<T extends object>({
   title,
   actions,
-  requirement,
   chart,
   chartRef,
   columns,
@@ -45,12 +42,7 @@ export function ReportSectionPanel<T extends object>({
     <section className={styles.section}>
       {(title !== undefined || actions !== undefined) && (
         <div className={styles.sectionHeading}>
-          {title !== undefined && (
-            <h2 className={styles.sectionTitle}>
-              {title}
-              {requirement !== undefined && <span className={styles.badge}>{requirement}</span>}
-            </h2>
-          )}
+          {title !== undefined && <h2 className={styles.sectionTitle}>{title}</h2>}
           {actions}
         </div>
       )}
