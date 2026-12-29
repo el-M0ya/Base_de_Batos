@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { SegmentedBar, type BarSegment } from '../../../shared/components/dashboard/SegmentedBar';
+import { messages } from '../../../shared/i18n/messages';
 import type { ExerciseUsageComputed, IntensityLevel } from './exerciseUsageData';
 import styles from './UsageDistributionPanel.module.css';
 
@@ -10,11 +11,9 @@ interface UsageDistributionPanelProps {
   chartRef?: React.RefObject<HTMLDivElement | null>;
 }
 
-const INTENSITY_LABELS: Record<IntensityLevel, string> = {
-  HIGH: 'Alta',
-  MEDIUM: 'Media',
-  LOW: 'Baja',
-};
+const t = messages.reports.rep02;
+
+const INTENSITY_LABELS: Record<IntensityLevel, string> = t.intensityLevels;
 
 const INTENSITY_COLORS: Record<IntensityLevel, string> = {
   HIGH: 'var(--color-intensity-high)',
@@ -44,19 +43,19 @@ export const UsageDistributionPanel = forwardRef<HTMLDivElement, UsageDistributi
     const intensitySegments: BarSegment[] = [
       {
         key: 'HIGH',
-        label: 'Alta',
+        label: INTENSITY_LABELS.HIGH,
         value: percentages.byIntensity.HIGH,
         color: INTENSITY_COLORS.HIGH,
       },
       {
         key: 'MEDIUM',
-        label: 'Media',
+        label: INTENSITY_LABELS.MEDIUM,
         value: percentages.byIntensity.MEDIUM,
         color: INTENSITY_COLORS.MEDIUM,
       },
       {
         key: 'LOW',
-        label: 'Baja',
+        label: INTENSITY_LABELS.LOW,
         value: percentages.byIntensity.LOW,
         color: INTENSITY_COLORS.LOW,
       },
@@ -76,22 +75,14 @@ export const UsageDistributionPanel = forwardRef<HTMLDivElement, UsageDistributi
       : [];
 
     return (
-      <div
-        ref={mergedRef}
-        className={styles.panel}
-        role="region"
-        aria-label="Distribución de ejercicios"
-      >
+      <div ref={mergedRef} className={styles.panel} role="region" aria-label={t.distributionLabel}>
         {/* Intensity section */}
         <section className={styles.section} aria-labelledby="intensity-heading">
           <h2 id="intensity-heading" className={styles.sectionTitle}>
-            Distribución por intensidad
+            {t.intensityTitle}
           </h2>
 
-          <SegmentedBar
-            label="Usos de ejercicios por intensidad objetivo"
-            segments={intensitySegments}
-          />
+          <SegmentedBar label={t.intensityBarLabel} segments={intensitySegments} />
 
           {/* Three intensity tiles */}
           <div className={styles.tiles} aria-hidden="true">
@@ -104,7 +95,7 @@ export const UsageDistributionPanel = forwardRef<HTMLDivElement, UsageDistributi
                 />
                 <span className={styles.tileLabel}>{INTENSITY_LABELS[level]}</span>
                 <span className={styles.tilePercent}>{percentages.byIntensity[level]}%</span>
-                <span className={styles.tileCount}>{totals.byIntensity[level]} usos</span>
+                <span className={styles.tileCount}>{t.usageCount(totals.byIntensity[level])}</span>
               </div>
             ))}
           </div>
@@ -113,7 +104,7 @@ export const UsageDistributionPanel = forwardRef<HTMLDivElement, UsageDistributi
         {/* Muscle group section */}
         <section className={styles.section} aria-labelledby="muscle-group-heading">
           <h2 id="muscle-group-heading" className={styles.sectionTitle}>
-            Por grupo muscular
+            {t.muscleGroupTitle}
           </h2>
 
           <div className={styles.muscleGroupBars}>
@@ -127,7 +118,7 @@ export const UsageDistributionPanel = forwardRef<HTMLDivElement, UsageDistributi
                   />
                 </div>
                 <span className={styles.mgValue}>
-                  {group.percentage}% · {group.count} usos
+                  {group.percentage}% · {t.usageCount(group.count)}
                 </span>
               </div>
             ))}

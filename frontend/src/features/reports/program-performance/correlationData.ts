@@ -1,3 +1,4 @@
+import { intlLocale } from '../../../shared/i18n/locale';
 import { messages } from '../../../shared/i18n/messages';
 import type { IntensityPerformanceCorrelation } from '../api/types';
 
@@ -31,7 +32,7 @@ export interface CorrelationPdfRow {
 }
 
 // Two decimals with an explicit sign, Spanish style ("+0,75", "-0,40", "0,00").
-const correlationFormat = new Intl.NumberFormat('es', {
+const correlationFormat = new Intl.NumberFormat(intlLocale, {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
   signDisplay: 'exceptZero',

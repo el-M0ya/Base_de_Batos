@@ -1,6 +1,6 @@
 # Settings page (Configuración)
 
-The page where every signed-in user sees their account, changes their password, picks the text size of this browser and checks the app version. It follows the Stitch prototypes in `frontend_models/settings/` (desktop, phone and the change password dialog).
+The page where every signed-in user sees their account, changes their password, picks the language and the text size of this browser and checks the app version. It follows the Stitch prototypes in `frontend_models/settings/` (desktop, phone and the change password dialog).
 
 **Status:** works end to end in mock mode (`VITE_API_MODE=mock` or unset).
 
@@ -20,6 +20,7 @@ One column of cards, at most 45rem (720px) wide.
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Mi cuenta**     | Read only, from the session: avatar, email and the role in its color (shared `RoleName`, same as the sidebar card). Trainers also get green chips "Puede generar rutinas" / "Puede validar rutinas". Note: "Para cambiar tus datos, contacta con un administrador." (administrators: "Puedes cambiar tus datos en Usuarios."). |
 | **Seguridad**     | "Contraseña" with "Usa al menos 8 caracteres" and the "Cambiar contraseña" button, which opens the dialog (section 3).                                                                                                                                                                                                         |
+| **Idioma**        | "Idioma de la interfaz": Español or English, each named in its own language (section 5). Picking the other one stores it and reloads the page.                                                                                                                                                                                 |
 | **Accesibilidad** | "Tamaño del texto": Normal or Grande (section 5).                                                                                                                                                                                                                                                                              |
 | **Acerca de**     | "Versión", from `frontend/package.json`, injected at build time (`__APP_VERSION__`, Vite `define`), and "Modo": "Demostración" unless `VITE_API_MODE=real`, then "Conectado al servidor".                                                                                                                                      |
 
@@ -64,39 +65,41 @@ The code wins over the status (`changePasswordErrorMessage.ts`).
 
 The frontend side is `AuthApi.changePassword(token, currentPassword, newPassword)` in `shared/auth/authApi.ts` (real) and `authApi.mock.ts` (mock). The mock checks the current password against the demo account and changes it in memory; a reload restores the demo passwords. The rules (8, 256) and the error codes live in `shared/auth/passwordRules.ts`, shared by the form, the error messages and the mock.
 
-## 5. Text size and where preferences are stored
+## 5. Language, text size and where preferences are stored
 
 "Grande" raises the root font size to 112.5% (18px with the browser default). Every size in the app is in `rem`, so the whole layout scales; media queries in `rem` still use the browser's size, so the phone breakpoint does not move. Checked at 1280px and 390px wide: nothing overflows.
 
-The preference lives in `shared/preferences/` (in `shared/` because startup needs it):
+The language changes every text, date and number format and `<html lang>`. Screens read their texts once, when they load, so the page reloads after the change instead of re-rendering (see `ui-text-guidelines.md`, section 8).
+
+The preferences live in `shared/preferences/` (in `shared/` because startup needs them):
 
 | File                  | Job                                                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `preferences.ts`      | Pure helpers: parse, read and write the stored value, apply it to `<html>` as `data-text-size="large"`.      |
+| `preferences.ts`      | Pure helpers: parse, read and write the stored values, apply them to `<html>` (`data-text-size`, `lang`).    |
 | `preferencesStore.ts` | The current value in memory; `start()` runs in `main.tsx` before the first render, so there is no size jump. |
 | `usePreferences.ts`   | Hook for the page (`useSyncExternalStore`).                                                                  |
 
-It is stored per browser in `localStorage` under `forjafit:preferences`. This does not break the E3-06 rule "localStorage is never used": that rule is about the session token, which must not outlive the tab (it stays in `sessionStorage`). A text size is harmless if someone else reads it, and it should survive closing the browser. Every storage access is wrapped in try/catch: when storage is blocked, the change still applies to the open page and is just not remembered.
+They are stored per browser in `localStorage` under `forjafit:preferences`. This does not break the E3-06 rule "localStorage is never used": that rule is about the session token, which must not outlive the tab (it stays in `sessionStorage`). A text size or a language is harmless if someone else reads it, and it should survive closing the browser. Every storage access is wrapped in try/catch: when storage is blocked, the change still applies to the open page and is just not remembered.
 
 ## 6. Pieces
 
 `SettingsPage` is the container (the only piece with hooks); the rest of `features/settings/` is presentational or pure.
 
-| Piece             | File                                                                        | Job                                                                                           |
-| ----------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Container         | `SettingsPage.tsx`                                                          | Session, preferences, screen size, dialog state and the change password mutation.             |
-| View              | `SettingsView.tsx`                                                          | Title, the four cards and the dialog.                                                         |
-| Card / row        | `SettingsCard.tsx`, `SettingsRow.tsx`                                       | Labelled `section` with an `h2`; label on the left, control on the right (stacked on phones). |
-| Sections          | `AccountSection`, `SecuritySection`, `AccessibilitySection`, `AboutSection` | One per card.                                                                                 |
-| Text size control | `TextSizeControl.tsx`                                                       | Native radio buttons styled as a segmented control (`radiogroup`, arrow keys for free).       |
-| Dialog            | `ChangePasswordDialog.tsx`, `ChangePasswordForm.tsx`                        | Modal + the three fields; the form keeps its values and starts empty each time it opens.      |
-| Form checks       | `changePasswordValidation.ts`                                               | Pure checks before sending.                                                                   |
-| API               | `api/useChangePassword.ts`, `api/changePasswordErrorMessage.ts`             | TanStack mutation and the Spanish message per error.                                          |
-| App info          | `appInfo.ts`                                                                | `APP_VERSION` and `IS_DEMO_MODE`.                                                             |
+| Piece             | File                                                                                           | Job                                                                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Container         | `SettingsPage.tsx`                                                                             | Session, preferences, screen size, dialog state and the change password mutation.                                                |
+| View              | `SettingsView.tsx`                                                                             | Title, the five cards and the dialog.                                                                                            |
+| Card / row        | `SettingsCard.tsx`, `SettingsRow.tsx`                                                          | Labelled `section` with an `h2`; label on the left, control on the right (stacked on phones).                                    |
+| Sections          | `AccountSection`, `SecuritySection`, `LanguageSection`, `AccessibilitySection`, `AboutSection` | One per card.                                                                                                                    |
+| Segmented control | `SegmentedControl.tsx`                                                                         | Native radio buttons styled as a segmented control (`radiogroup`, arrow keys for free); used for the language and the text size. |
+| Dialog            | `ChangePasswordDialog.tsx`, `ChangePasswordForm.tsx`                                           | Modal + the three fields; the form keeps its values and starts empty each time it opens.                                         |
+| Form checks       | `changePasswordValidation.ts`                                                                  | Pure checks before sending.                                                                                                      |
+| API               | `api/useChangePassword.ts`, `api/changePasswordErrorMessage.ts`                                | TanStack mutation and the message per error.                                                                                     |
+| App info          | `appInfo.ts`                                                                                   | `APP_VERSION` and `IS_DEMO_MODE`.                                                                                                |
 
 ## 7. Phone layout
 
-The same cards as on desktop (CSS plus `isPhone` from `useMediaQuery(PHONE_MEDIA_QUERY)`): the "Cambiar contraseña" button and the text size control go under their label at full width, rows are at least 48px tall, and the dialog fills the screen with full-width buttons.
+The same cards as on desktop (CSS plus `isPhone` from `useMediaQuery(PHONE_MEDIA_QUERY)`): the "Cambiar contraseña" button and the language and text size controls go under their label at full width, rows are at least 48px tall, and the dialog fills the screen with full-width buttons.
 
 ## 8. Trying it
 

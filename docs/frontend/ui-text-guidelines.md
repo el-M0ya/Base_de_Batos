@@ -2,16 +2,16 @@
 
 How to write every piece of text a user can see or hear in the frontend: labels, buttons, titles, messages, placeholders and screen-reader text.
 
-**Goal:** the application reads as if one person wrote it, with correct Spanish spelling, and is ready to support more languages later.
+**Goal:** the application reads as if one person wrote it, with correct Spanish spelling, in Spanish (the default) and English.
 
 ## 1. Language split
 
-| What                                                           | Language    |
-| -------------------------------------------------------------- | ----------- |
-| Text shown to users (UI)                                       | **Spanish** |
-| Code, identifiers, file names, comments, commit messages, docs | **English** |
+| What                                                           | Language                                                       |
+| -------------------------------------------------------------- | -------------------------------------------------------------- |
+| Text shown to users (UI)                                       | **Spanish** (default) and **English**, chosen in Configuración |
+| Code, identifiers, file names, comments, commit messages, docs | **English**                                                    |
 
-`messages.ts` keys are code, so they are in English; their values are UI text, so they are in Spanish:
+Dictionary keys are code, so they are in English; their values are UI text, in the dictionary's language:
 
 ```ts
 login: {
@@ -22,7 +22,7 @@ login: {
 
 ## 2. Where text lives: `messages.ts` only
 
-All UI text lives in [`frontend/src/shared/i18n/messages.ts`](../../frontend/src/shared/i18n/messages.ts). Components import it; they never contain literal UI text.
+All UI text lives in two dictionaries with the same keys: [`messages.es.ts`](../../frontend/src/shared/i18n/messages.es.ts) (Spanish) and [`messages.en.ts`](../../frontend/src/shared/i18n/messages.en.ts) (English). Components import `messages` from [`messages.ts`](../../frontend/src/shared/i18n/messages.ts), which is the dictionary of the chosen language; they never contain literal UI text.
 
 ```tsx
 // ✅ Do
@@ -38,13 +38,13 @@ Why:
 
 - Spelling and tone can be reviewed in one file.
 - The same sentence is never written twice in two slightly different ways.
-- Translating the app later means translating one file (see section 8).
+- Every text exists in both languages (see section 8).
 
 Organisation:
 
 - Group keys by screen or component: `login`, `alert`, `modal`, `states`…
 - Name keys after their purpose, not their text: `emailRequired`, not `introduceTuCorreo`.
-- Keep the object `as const`, so TypeScript catches misspelled keys.
+- Keep the Spanish object `as const`, so TypeScript catches misspelled keys. The English one is typed as `Messages` (the shape of the Spanish one), so a key missing or left over in either file fails `npm run typecheck`.
 
 **Exception:** test files may use literal Spanish strings in queries such as `getByRole('button', { name: 'Entrar' })`. A test that reads the text the user sees also checks that the text is right.
 
@@ -104,23 +104,23 @@ Rules:
 - Decorative icons get `aria-hidden="true"` and no text.
 - Do not repeat what is already visible: a button with the text _Entrar_ needs no `aria-label`.
 
-## 8. Future: multiple languages
+## 8. Languages
 
-Long-term goal: **English by default, Spanish selectable in the settings.** Not part of the current issues, but today's rules keep that change small. When it is done:
+Spanish is the default; English is picked in Configuración › Idioma (see `settings.md`).
 
-1. Split `messages.ts` into `frontend/src/shared/i18n/locales/en.ts` and `es.ts`. Both are typed with the same shape, so TypeScript reports any missing translation.
-2. Add a language provider and a `useMessages()` hook. Components call `useMessages()` instead of importing `messages` directly.
-3. Save the chosen language (for example in `localStorage`) and default to English.
-4. Update `<html lang>` when the language changes, so screen readers pronounce the text correctly.
-5. Format dates and numbers with `Intl` and the active locale, never by hand.
-
-Until then, the only requirement is the one in section 2: **no UI text outside `messages.ts`.**
+1. **Where the choice lives:** with the other display preferences, in `localStorage` (`forjafit:preferences`, field `language`). `shared/i18n/locale.ts` reads it once at startup and exports `language` and `intlLocale`.
+2. **Switching reloads the page.** Screens read their texts when their module loads (`const t = messages.x`), so `messages` is picked once, in `messages.ts`. Configuración stores the new language and reloads; nothing else needs to know.
+3. **`<html lang>`** follows the language (`applyPreferences`), so screen readers pronounce the text correctly.
+4. **Dates, numbers and plurals** use `intlLocale`: `formatDate`, `formatPercent`, `plural` and any `Intl` formatter. Never pass `'es'` to a formatter. Sorting names (`localeCompare`, `sortAlphabetically`) keeps Spanish rules on purpose: the names are Spanish data in both languages.
+5. **Data stays as entered:** names of exercises, programs, sites and routines are not translated. The one exception is the "(ajustada)" suffix the backend adds to adjusted routines, shown in the interface language by `routineName()`.
+6. **Writing English texts:** sentence case, address the user directly ("Enter your email"), the same short tone. Use the project's terms: routine, program, muscle group, site, trainer, client, adjustment, assignment, enrollment, and **Room Chief** for _jefe de sala_.
+7. **Tests** run in Spanish (empty `localStorage`), so they keep querying Spanish text. English is covered by `messages.en.test.ts` and `locale.test.ts`.
 
 ## 9. Review checklist
 
 Before opening a pull request that adds or changes UI text:
 
-- [ ] All new UI text (including `aria-label` and `title`) is in `messages.ts`.
+- [ ] All new UI text (including `aria-label` and `title`) is in `messages.es.ts` and translated in `messages.en.ts`.
 - [ ] Accents, `ñ`, `¿` and `¡` are correct.
 - [ ] Sentence case; no text written in uppercase.
 - [ ] _tú_ form throughout.

@@ -5,6 +5,7 @@ import { LoadingState } from '../../shared/components/feedback/LoadingState';
 import { RoundIcon } from '../../shared/components/identity/RoundIcon';
 import { RecordCard } from '../../shared/components/lists/RecordCard';
 import { RecordList } from '../../shared/components/lists/RecordList';
+import { intlLocale } from '../../shared/i18n/locale';
 import { messages } from '../../shared/i18n/messages';
 import type { MuscleGroup } from '../../shared/types/muscleGroup';
 import { sortAlphabetically } from '../../shared/utils/sortAlphabetically';
@@ -18,7 +19,7 @@ const t = messages.muscleGroups.cards;
  * Not `formatDate`: that one is for `YYYY-MM-DD` days and formats in UTC,
  * while `createdAt` is a full timestamp whose day is the local one.
  */
-const createdFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'medium' });
+const createdFormatter = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' });
 
 /** Props of the muscle-group cards. */
 export interface MuscleGroupCardListProps {
