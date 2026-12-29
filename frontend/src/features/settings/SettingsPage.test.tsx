@@ -1,9 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { authApiMock, resetAuthApiMock } from '../../shared/auth/authApi.mock';
 import { resetPreferencesStore } from '../../shared/preferences/preferencesStore';
 import { stubMatchMedia } from '../../test/matchMedia';
 import { act, renderWithQueryClient, screen, within } from '../../test/test-utils';
+import { reloadPage } from '../../shared/utils/reloadPage';
 import { SettingsPage } from './SettingsPage';
+
+vi.mock('../../shared/utils/reloadPage', () => ({ reloadPage: vi.fn() }));
 
 /** Signs in the room chief demo account, as a page reload would find it. */
 function setChiefSession() {
@@ -33,7 +36,9 @@ afterEach(() => {
   localStorage.clear();
   resetPreferencesStore();
   resetAuthApiMock();
+  vi.mocked(reloadPage).mockClear();
   document.documentElement.removeAttribute('data-text-size');
+  document.documentElement.setAttribute('lang', 'es');
 });
 
 describe('SettingsPage', () => {
@@ -57,7 +62,31 @@ describe('SettingsPage', () => {
 
     expect(screen.getByRole('radio', { name: 'Grande' })).toBeChecked();
     expect(document.documentElement).toHaveAttribute('data-text-size', 'large');
-    expect(localStorage.getItem('forjafit:preferences')).toBe('{"textSize":"large"}');
+    expect(localStorage.getItem('forjafit:preferences')).toBe(
+      '{"textSize":"large","language":"es"}',
+    );
+  });
+
+  it('stores the language the user picks and reloads the page', async () => {
+    const { user } = renderWithQueryClient(<SettingsPage />);
+    await waitForSession();
+
+    await user.click(screen.getByRole('radio', { name: 'English' }));
+
+    expect(localStorage.getItem('forjafit:preferences')).toBe(
+      '{"textSize":"normal","language":"en"}',
+    );
+    expect(document.documentElement).toHaveAttribute('lang', 'en');
+    expect(reloadPage).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not reload when the current language is picked again', async () => {
+    const { user } = renderWithQueryClient(<SettingsPage />);
+    await waitForSession();
+
+    await user.click(screen.getByRole('radio', { name: 'Español' }));
+
+    expect(reloadPage).not.toHaveBeenCalled();
   });
 
   it('starts from the text size saved in this browser', async () => {

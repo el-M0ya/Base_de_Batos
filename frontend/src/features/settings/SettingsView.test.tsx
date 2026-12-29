@@ -27,10 +27,13 @@ function passwordWith(changes: Partial<PasswordChangeProps> = {}): PasswordChang
 
 function renderView(props: Partial<SettingsViewProps> = {}) {
   const onTextSizeChange = vi.fn();
+  const onLanguageChange = vi.fn();
   render(
     <SettingsView
       user={userWith('client')}
       password={passwordWith()}
+      language="es"
+      onLanguageChange={onLanguageChange}
       textSize="normal"
       onTextSizeChange={onTextSizeChange}
       version="1.2.3"
@@ -39,7 +42,7 @@ function renderView(props: Partial<SettingsViewProps> = {}) {
       {...props}
     />,
   );
-  return { onTextSizeChange };
+  return { onTextSizeChange, onLanguageChange };
 }
 
 describe('SettingsView', () => {
@@ -50,6 +53,7 @@ describe('SettingsView', () => {
     expect(screen.getByText('Tu cuenta y tus preferencias en este navegador')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Mi cuenta' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Seguridad' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Idioma' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Accesibilidad' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Acerca de' })).toBeInTheDocument();
   });
@@ -138,6 +142,27 @@ describe('SettingsView - Seguridad', () => {
     renderView({ isPhone: true });
 
     expect(screen.getByRole('button', { name: 'Cambiar contraseña' })).toHaveClass('fullWidth');
+  });
+});
+
+describe('SettingsView - Idioma', () => {
+  it('offers both languages, each named in itself, with the saved one checked', () => {
+    renderView({ language: 'en' });
+
+    const group = screen.getByRole('radiogroup', { name: 'Idioma de la interfaz' });
+    expect(within(group).getByRole('radio', { name: 'English' })).toBeChecked();
+    expect(within(group).getByRole('radio', { name: 'Español' })).not.toBeChecked();
+    expect(within(group).getByText('English')).toHaveAttribute('lang', 'en');
+    expect(screen.getByText('La página se recarga al cambiarlo.')).toBeInTheDocument();
+  });
+
+  it('reports the language the user picks', async () => {
+    const user = userEvent.setup();
+    const { onLanguageChange } = renderView({ language: 'es' });
+
+    await user.click(screen.getByRole('radio', { name: 'English' }));
+
+    expect(onLanguageChange).toHaveBeenCalledWith('en');
   });
 });
 

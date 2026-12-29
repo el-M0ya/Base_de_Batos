@@ -88,8 +88,8 @@ export function ExerciseUsageReport() {
   // Build PDF export options
   async function buildExportOptions(withChart: boolean): Promise<PdfExportOptions> {
     const subtitleParts = [`${t.pdfProgramLabel}: ${applied?.programId ?? ''}`];
-    if (applied?.startDate) subtitleParts.push(`Desde ${formatDate(applied.startDate)}`);
-    if (applied?.endDate) subtitleParts.push(`Hasta ${formatDate(applied.endDate)}`);
+    if (applied?.startDate) subtitleParts.push(t.pdfDateFrom(formatDate(applied.startDate)));
+    if (applied?.endDate) subtitleParts.push(t.pdfDateTo(formatDate(applied.endDate)));
     if (selectedMuscleGroup !== 'all') {
       const chip = computed.muscleGroupChips.find((c) => c.value === selectedMuscleGroup);
       if (chip) subtitleParts.push(chip.label);
@@ -101,7 +101,7 @@ export function ExerciseUsageReport() {
       subtitle: subtitleParts.join(' · '),
       table: buildPdfTable(
         [
-          { accessor: 'rank', header: 'Nº' },
+          { accessor: 'rank', header: t.pdfRankColumn },
           { accessor: 'exerciseName', header: t.columns.exerciseName },
           { accessor: 'muscleGroupName', header: t.columns.muscleGroupName },
           { accessor: 'routineIntensity', header: t.columns.routineIntensity },
@@ -133,7 +133,7 @@ export function ExerciseUsageReport() {
         <>
           <ProgramReportFilters onApply={handleApplyFilters} />
           {state === 'ready' && (
-            <div className={styles.chipFilter} aria-label="Filtro de grupo muscular">
+            <div className={styles.chipFilter} aria-label={t.muscleGroupFilterAriaLabel}>
               <ChoiceChips
                 legend={t.muscleGroupFilterLabel}
                 hideLegend

@@ -1,7 +1,6 @@
 import type { Rep03Result } from '../api/types';
 import { messages } from '../../../shared/i18n/messages';
 import { formatDate } from '../../../shared/i18n/formatDate';
-import { plural } from '../../../shared/i18n/plural';
 import type { ChartDatum } from '../components/ChartPanel';
 
 const t = messages.reports.rep03;
@@ -118,7 +117,7 @@ export function buildFilterSummary(
 
 /** Results count text using plural. */
 export function resultsCount(count: number): string {
-  return `${count} ${plural(count, { one: 'validación', other: 'validaciones' })}`;
+  return t.resultsCount(count);
 }
 
 /** Sort direction labels for accessibility. */
@@ -155,5 +154,5 @@ export function buildDecisionLegend(
 
 /** Builds the results header label: "14 validaciones de Ana Lorente". */
 export function buildResultsHeaderLabel(count: number, reviewerName: string): string {
-  return `${count} ${plural(count, { one: 'validación', other: 'validaciones' })} de ${reviewerName}`;
+  return t.resultsHeaderLabel(count, reviewerName);
 }

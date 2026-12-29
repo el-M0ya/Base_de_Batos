@@ -1,6 +1,7 @@
 import type { Rep02Result } from '../api/types';
 import type { ChoiceChipOption } from '../../../shared/components/forms/ChoiceChips';
 import { sortRows } from '../../../shared/components/DataTable/sortRows';
+import { messages } from '../../../shared/i18n/messages';
 
 /** Intensity levels as they come from the API. */
 export type IntensityLevel = 'LOW' | 'MEDIUM' | 'HIGH';
@@ -66,7 +67,7 @@ export const DEFAULT_SORT: ExerciseUsageSort = {
 const MAX_MUSCLE_GROUPS = 6;
 
 /** Label for the "Otros" group. */
-const OTROS_LABEL = 'Otros';
+const OTROS_LABEL = messages.reports.rep02.otherMuscleGroups;
 
 /** Sort order for intensity levels: LOW < MEDIUM < HIGH. */
 const INTENSITY_SORT_ORDER: Record<IntensityLevel, number> = {
@@ -171,7 +172,11 @@ function buildMuscleGroupChips(rows: readonly RankedExerciseUsageRow[]): ChoiceC
   const sortedGroups = [...groupCounts.entries()].sort((a, b) => b[1].count - a[1].count);
 
   const chips: ChoiceChipOption[] = [
-    { value: 'all', label: 'Todos', count: rows.reduce((sum, r) => sum + r.usageCount, 0) },
+    {
+      value: 'all',
+      label: messages.reports.rep02.allMuscleGroups,
+      count: rows.reduce((sum, r) => sum + r.usageCount, 0),
+    },
   ];
 
   for (const [id, { name, count }] of sortedGroups) {
@@ -350,11 +355,7 @@ export function getIntensityDistribution(
 
   // Order for display: Alta, Media, Baja (HIGH, MEDIUM, LOW)
   const order: IntensityLevel[] = ['HIGH', 'MEDIUM', 'LOW'];
-  const labels: Record<IntensityLevel, string> = {
-    HIGH: 'Alta',
-    MEDIUM: 'Media',
-    LOW: 'Baja',
-  };
+  const labels: Record<IntensityLevel, string> = messages.reports.rep02.intensityLevels;
 
   return order.map((level) => ({
     key: level,

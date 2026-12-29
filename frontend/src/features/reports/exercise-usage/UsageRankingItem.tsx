@@ -1,7 +1,10 @@
 import { Badge } from '../../../shared/components/badges/Badge';
 import { IntensityLabel } from '../../../shared/components/badges/IntensityLabel';
+import { messages } from '../../../shared/i18n/messages';
 import type { RankedExerciseUsageRow } from './exerciseUsageData';
 import styles from './UsageRankingItem.module.css';
+
+const t = messages.reports.rep02;
 
 interface UsageRankingItemProps {
   /** The ranked row to display. */
@@ -30,7 +33,7 @@ export function UsageRankingItem({ item, maxUsageCount, isTop3 }: UsageRankingIt
       <div className={styles.content}>
         <div className={styles.nameRow}>
           <span className={styles.exerciseName}>{item.exerciseName}</span>
-          <span className={styles.usageCount}>{item.usageCount} usos</span>
+          <span className={styles.usageCount}>{t.usageCount(item.usageCount)}</span>
         </div>
 
         <div className={styles.badges}>
@@ -46,7 +49,7 @@ export function UsageRankingItem({ item, maxUsageCount, isTop3 }: UsageRankingIt
           className={styles.bar}
           style={{ width: `${barWidth}%` } as React.CSSProperties}
           role="img"
-          aria-label={`${Math.round(barWidth)}% del máximo`}
+          aria-label={t.barLabel(Math.round(barWidth))}
         />
       </div>
     </article>

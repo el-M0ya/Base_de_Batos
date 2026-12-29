@@ -1,11 +1,17 @@
 import { useId } from 'react';
 import { messages } from '../../shared/i18n/messages';
 import type { TextSize } from '../../shared/preferences/preferences';
+import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 import { SettingsCard } from './SettingsCard';
 import { SettingsRow } from './SettingsRow';
-import { TextSizeControl } from './TextSizeControl';
 
 const t = messages.settings.accessibility;
+
+/** Options in display order: "Normal | Grande". */
+const TEXT_SIZE_OPTIONS: readonly SegmentedOption<TextSize>[] = [
+  { value: 'normal', label: t.textSizes.normal },
+  { value: 'large', label: t.textSizes.large },
+];
 
 /** Props of the "Accesibilidad" card. */
 export interface AccessibilitySectionProps {
@@ -35,7 +41,8 @@ export function AccessibilitySection({
   return (
     <SettingsCard title={t.title}>
       <SettingsRow label={t.textSize} labelId={labelId} stacked={isPhone}>
-        <TextSizeControl
+        <SegmentedControl
+          options={TEXT_SIZE_OPTIONS}
           value={textSize}
           onChange={onTextSizeChange}
           labelledBy={labelId}

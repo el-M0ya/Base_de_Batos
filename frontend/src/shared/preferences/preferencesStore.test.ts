@@ -24,8 +24,10 @@ describe('preferencesStore', () => {
 
     preferencesStore.update({ textSize: 'large' });
 
-    expect(preferencesStore.get()).toEqual({ textSize: 'large' });
-    expect(localStorage.getItem('forjafit:preferences')).toBe('{"textSize":"large"}');
+    expect(preferencesStore.get()).toEqual({ textSize: 'large', language: 'es' });
+    expect(localStorage.getItem('forjafit:preferences')).toBe(
+      '{"textSize":"large","language":"es"}',
+    );
     expect(root).toHaveAttribute('data-text-size', 'large');
     expect(listener).toHaveBeenCalledTimes(1);
   });

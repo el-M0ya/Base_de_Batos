@@ -15,7 +15,7 @@ describe('usePreferences', () => {
 
     const { result } = renderHook(() => usePreferences());
 
-    expect(result.current.preferences).toEqual({ textSize: 'large' });
+    expect(result.current.preferences).toEqual({ textSize: 'large', language: 'es' });
   });
 
   it('re-renders every user of the hook after a change', () => {

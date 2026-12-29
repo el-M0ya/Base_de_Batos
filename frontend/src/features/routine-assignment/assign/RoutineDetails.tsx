@@ -1,5 +1,6 @@
 import { RoutineStatusBadge } from '../../../shared/components/badges/RoutineStatusBadge';
 import { formatDate } from '../../../shared/i18n/formatDate';
+import { intlLocale } from '../../../shared/i18n/locale';
 import { messages } from '../../../shared/i18n/messages';
 import type { AssignableRoutine, RoutineDistribution } from '../api/types';
 import styles from './RoutineDetails.module.css';
@@ -7,7 +8,7 @@ import styles from './RoutineDetails.module.css';
 const t = messages.routineAssignment.details;
 
 /** Percentages with at most one decimal, Spanish style ("33,3"). */
-const percentFormatter = new Intl.NumberFormat('es', { maximumFractionDigits: 1 });
+const percentFormatter = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 });
 
 /**
  * Writes the distribution, largest share first: "Fuerza 50 % · Cardio 30 % · Flexibilidad 20 %".

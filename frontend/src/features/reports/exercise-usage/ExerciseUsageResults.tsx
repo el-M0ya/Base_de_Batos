@@ -2,6 +2,7 @@ import { type RefObject } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '../../../shared/components/forms/Button';
 import { SelectField } from '../../../shared/components/forms/SelectField';
+import { messages } from '../../../shared/i18n/messages';
 import { UsageRankingItem } from './UsageRankingItem';
 import { UsageDistributionPanel } from './UsageDistributionPanel';
 import type {
@@ -10,6 +11,9 @@ import type {
   ExerciseUsageSortAccessor,
 } from './exerciseUsageData';
 import styles from './ExerciseUsageResults.module.css';
+
+const t = messages.reports.rep02;
+const detail = messages.reports.detail;
 
 interface ExerciseUsageResultsProps {
   /** Computed data from exerciseUsageData. */
@@ -26,11 +30,11 @@ interface ExerciseUsageResultsProps {
   onToggleExpand: () => void;
 }
 
-const SORT_OPTIONS: { value: ExerciseUsageSortAccessor; label: string }[] = [
-  { value: 'usageCount', label: 'Usos' },
-  { value: 'exerciseName', label: 'Ejercicio' },
-  { value: 'muscleGroupName', label: 'Grupo muscular' },
-  { value: 'routineIntensity', label: 'Intensidad (Baja → Alta)' },
+const SORT_ACCESSORS: readonly ExerciseUsageSortAccessor[] = [
+  'usageCount',
+  'exerciseName',
+  'muscleGroupName',
+  'routineIntensity',
 ];
 
 /**
@@ -55,11 +59,11 @@ export function ExerciseUsageResults({
   return (
     <div className={styles.container}>
       {/* Sort controls */}
-      <div className={styles.sortControls} aria-label="Opciones de ordenación">
+      <div className={styles.sortControls} aria-label={t.sortControlsLabel}>
         <div className={styles.sortSelectWrapper}>
           <SelectField
-            label="Ordenar por"
-            options={SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            label={detail.sortBy}
+            options={SORT_ACCESSORS.map((value) => ({ value, label: t.sortOptions[value] }))}
             value={sort.accessor}
             onChange={(event) =>
               onSortChange({
@@ -72,7 +76,7 @@ export function ExerciseUsageResults({
         <Button
           type="button"
           variant="ghost"
-          aria-label={sort.direction === 'desc' ? 'Ordenar ascendente' : 'Ordenar descendente'}
+          aria-label={sort.direction === 'desc' ? detail.sortAscending : detail.sortDescending}
           aria-pressed={true}
           onClick={() =>
             onSortChange({
@@ -91,18 +95,12 @@ export function ExerciseUsageResults({
         <section className={styles.rankingSection} aria-labelledby="ranking-heading">
           <header className={styles.rankingHeader}>
             <h2 id="ranking-heading" className={styles.rankingTitle}>
-              Ranking de uso
+              {t.rankingTitle}
             </h2>
-            <span className={styles.resultsCount}>
-              {rankedRows.length} resultado{rankedRows.length !== 1 ? 's' : ''}
-            </span>
+            <span className={styles.resultsCount}>{detail.resultsCount(rankedRows.length)}</span>
           </header>
 
-          <div
-            className={styles.rankingList}
-            role="list"
-            aria-label="Ranking de ejercicios más utilizados"
-          >
+          <div className={styles.rankingList} role="list" aria-label={t.rankingListLabel}>
             {displayRows.map((row) => (
               <UsageRankingItem
                 key={`${row.idExercise}-${row.routineIntensity}-${row.idMuscleGroup}`}
@@ -121,7 +119,7 @@ export function ExerciseUsageResults({
                 onClick={onToggleExpand}
                 className={styles.viewAllButton}
               >
-                Ver los {rankedRows.length} resultados
+                {t.showAll(rankedRows.length)}
               </Button>
             </div>
           )}

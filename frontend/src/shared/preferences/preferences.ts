@@ -1,5 +1,6 @@
 /**
- * Display preferences of this browser (Configuración › Accesibilidad).
+ * Display preferences of this browser (Configuración › Idioma and
+ * Accesibilidad).
  *
  * @remarks
  * Pure helpers: parse, read and write the stored preferences, and apply them
@@ -16,14 +17,19 @@
 /** Size of the app text: the browser's default, or one step bigger. */
 export type TextSize = 'normal' | 'large';
 
+/** Language of the interface: Spanish (the default) or English. */
+export type Language = 'es' | 'en';
+
 /** Display preferences stored per browser. */
 export interface Preferences {
   /** Root font size; every size in the app is in `rem`, so it all scales. */
   textSize: TextSize;
+  /** Language of every text; read once at startup (see `shared/i18n/locale`). */
+  language: Language;
 }
 
 /** Preferences of a browser that has never changed them. */
-export const DEFAULT_PREFERENCES: Preferences = { textSize: 'normal' };
+export const DEFAULT_PREFERENCES: Preferences = { textSize: 'normal', language: 'es' };
 
 /** `localStorage` key, with the same prefix as the session keys. */
 const STORAGE_KEY = 'forjafit:preferences';
@@ -44,7 +50,10 @@ export function parsePreferences(raw: string | null): Preferences {
   }
   if (typeof stored !== 'object' || stored === null) return DEFAULT_PREFERENCES;
   const fields = stored as Partial<Record<keyof Preferences, unknown>>;
-  return { textSize: fields.textSize === 'large' ? 'large' : 'normal' };
+  return {
+    textSize: fields.textSize === 'large' ? 'large' : 'normal',
+    language: fields.language === 'en' ? 'en' : 'es',
+  };
 }
 
 /**
@@ -81,7 +90,8 @@ export function writePreferences(preferences: Preferences): void {
  * Applies the preferences to the root element as data attributes.
  *
  * @remarks
- * `data-text-size="large"` makes `global.css` raise the root font size.
+ * `data-text-size="large"` makes `global.css` raise the root font size;
+ * `lang` tells the browser and screen readers which language the page is in.
  *
  * @param preferences - Preferences to apply.
  * @param root - Element to mark; `<html>` by default.
@@ -95,4 +105,5 @@ export function applyPreferences(
   } else {
     root.removeAttribute('data-text-size');
   }
+  root.setAttribute('lang', preferences.language);
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ReportCardList } from '../components/ReportCardList';
 import { SegmentedBar } from '../../../shared/components/dashboard/SegmentedBar';
 import { SummaryCards, SummaryCard } from '../../../shared/components/dashboard/SummaryCards';
+import { formatDate } from '../../../shared/i18n/formatDate';
 import { messages } from '../../../shared/i18n/messages';
 import { SelectField } from '../../../shared/components/forms/SelectField';
 import type { Rep03Result } from '../api/types';
@@ -61,13 +62,6 @@ export function ReviewerValidationsResults({
 }: ReviewerValidationsResultsProps) {
   const summary = getSummaryCounts(rows);
   const segments = buildDecisionSegments(rows);
-
-  const formatDate = (value: string): string => {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? value
-      : new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
-  };
 
   const filterParts = [`${t.filterReviewerLabel}: ${reviewerName}`];
   if (startDate) filterParts.push(`${t.dateDelimiter} ${formatDate(startDate)}`);

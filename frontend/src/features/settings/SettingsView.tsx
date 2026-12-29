@@ -1,11 +1,12 @@
 import { messages } from '../../shared/i18n/messages';
-import type { TextSize } from '../../shared/preferences/preferences';
+import type { Language, TextSize } from '../../shared/preferences/preferences';
 import type { AuthenticatedUser } from '../../shared/types/roles';
 import { AboutSection } from './AboutSection';
 import { AccessibilitySection } from './AccessibilitySection';
 import { AccountSection } from './AccountSection';
 import type { ChangePasswordInput } from './api/useChangePassword';
 import { ChangePasswordDialog } from './ChangePasswordDialog';
+import { LanguageSection } from './LanguageSection';
 import { SecuritySection } from './SecuritySection';
 import styles from './SettingsView.module.css';
 
@@ -35,6 +36,10 @@ export interface SettingsViewProps {
   user: AuthenticatedUser;
   /** Password change state and actions, for "Seguridad". */
   password: PasswordChangeProps;
+  /** Interface language saved in this browser. */
+  language: Language;
+  /** Called with the new language. */
+  onLanguageChange: (language: Language) => void;
   /** Text size saved in this browser. */
   textSize: TextSize;
   /** Called with the new text size. */
@@ -60,6 +65,8 @@ export interface SettingsViewProps {
 export function SettingsView({
   user,
   password,
+  language,
+  onLanguageChange,
   textSize,
   onTextSizeChange,
   version,
@@ -79,6 +86,7 @@ export function SettingsView({
         onDismissPasswordChanged={password.onDismissChanged}
         isPhone={isPhone}
       />
+      <LanguageSection language={language} onLanguageChange={onLanguageChange} isPhone={isPhone} />
       <AccessibilitySection
         textSize={textSize}
         onTextSizeChange={onTextSizeChange}

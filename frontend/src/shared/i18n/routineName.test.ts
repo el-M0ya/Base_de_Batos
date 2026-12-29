@@ -14,4 +14,10 @@ describe('routineName', () => {
   it('falls back to the id when the name is blank', () => {
     expect(routineName('   ', 7)).toBe('Rutina #7');
   });
+
+  it("keeps the backend's adjusted suffix in the interface language", () => {
+    expect(routineName('Fuerza tren superior (ajustada)', 9)).toBe(
+      'Fuerza tren superior (ajustada)',
+    );
+  });
 });

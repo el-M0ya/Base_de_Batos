@@ -1,5 +1,8 @@
+import { intlLocale } from './locale';
+
 /**
- * Formatter for calendar dates, in Spanish (e.g. "28 nov 2026").
+ * Formatter for calendar dates in the interface language (e.g. "28 nov 2026"
+ * or "Nov 28, 2026").
  *
  * @remarks
  * Created once and reused: building an `Intl.DateTimeFormat` is relatively
@@ -7,7 +10,7 @@
  * which JavaScript reads as UTC midnight; formatting in local time would show
  * the previous day in time zones behind UTC, such as Cuba's.
  */
-const dateFormatter = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'UTC' });
+const dateFormatter = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeZone: 'UTC' });
 
 /**
  * Formats a `YYYY-MM-DD` date for display.

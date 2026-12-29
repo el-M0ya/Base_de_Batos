@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { ClipboardCheck, ClipboardList, Users, WandSparkles } from 'lucide-react';
+import { intlLocale } from '../../shared/i18n/locale';
 import { messages } from '../../shared/i18n/messages';
 import type { AuthenticatedUser } from '../../shared/types/roles';
 
@@ -19,12 +20,13 @@ export function greetingFor(now: Date): string {
 }
 
 /**
- * Today's date as the hero's eyebrow, e.g. "Martes, 15 de diciembre".
+ * Today's date as the hero's eyebrow, e.g. "Martes, 15 de diciembre" or
+ * "Tuesday, December 15".
  *
  * @param now - Current date and time.
  */
 export function formatToday(now: Date): string {
-  const text = new Intl.DateTimeFormat('es-ES', {
+  const text = new Intl.DateTimeFormat(intlLocale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

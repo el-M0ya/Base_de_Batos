@@ -1,4 +1,5 @@
 import { ApiError } from '../../../shared/api/apiError';
+import { intlLocale } from '../../../shared/i18n/locale';
 import { messages } from '../../../shared/i18n/messages';
 import type { RoutineExerciseType } from '../../../shared/types/routine';
 import { ROUTINE_GENERATION_ERROR_CODES as CODES } from './types';
@@ -36,7 +37,9 @@ export function routineGenerationErrorMessage(error: unknown): string {
 
   const missingType = missingExerciseType(error);
   if (missingType !== undefined) {
-    return t.errors.notEnoughExercises(messages.exerciseTypes[missingType].toLocaleLowerCase('es'));
+    return t.errors.notEnoughExercises(
+      messages.exerciseTypes[missingType].toLocaleLowerCase(intlLocale),
+    );
   }
 
   if (error.code === CODES.permissionDenied || error.status === 403) return t.errors.forbidden;

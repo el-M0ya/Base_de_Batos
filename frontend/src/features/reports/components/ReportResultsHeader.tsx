@@ -55,7 +55,7 @@ export function ReportResultsHeader({
       </h2>
       <div className={styles.controls}>
         <SelectField
-          label="Ordenar por"
+          label={t.sortBy}
           options={sortOptions}
           value={activeSort}
           onChange={(e) => onSortChange(e.target.value)}

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useAuth } from '../../shared/auth/useAuth';
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '../../shared/hooks/useMediaQuery';
+import type { Language } from '../../shared/preferences/preferences';
 import { usePreferences } from '../../shared/preferences/usePreferences';
+import { reloadPage } from '../../shared/utils/reloadPage';
 import { changePasswordErrorMessage } from './api/changePasswordErrorMessage';
 import { useChangePassword, type ChangePasswordInput } from './api/useChangePassword';
 import { APP_VERSION, IS_DEMO_MODE } from './appInfo';
@@ -18,6 +20,9 @@ import { SettingsView } from './SettingsView';
  *
  * After a successful change the dialog closes, a success message appears
  * under the password row and the user stays signed in (the token is still valid).
+ *
+ * Changing the language stores it and reloads the page: every screen reads
+ * its texts once, when it loads (see `shared/i18n/locale.ts`).
  */
 export function SettingsPage() {
   const { user } = useAuth();
@@ -39,6 +44,13 @@ export function SettingsPage() {
   function closeDialog() {
     if (changePassword.isPending) return;
     setIsDialogOpen(false);
+  }
+
+  /** Stores the new language and reloads the page so every text uses it. */
+  function changeLanguage(language: Language) {
+    if (language === preferences.language) return;
+    updatePreferences({ language });
+    reloadPage();
   }
 
   /** Sends the change; on success closes the dialog and shows the message. */
@@ -64,6 +76,8 @@ export function SettingsPage() {
         onSubmit: submit,
         onDismissChanged: () => setIsPasswordChanged(false),
       }}
+      language={preferences.language}
+      onLanguageChange={changeLanguage}
       textSize={preferences.textSize}
       onTextSizeChange={(textSize) => updatePreferences({ textSize })}
       version={APP_VERSION}
